@@ -23,11 +23,17 @@ slot-scheduled; transpile with optimization_level=1 and a 1:1 layout only.
 Mirror circuits carry barriers so the echo halves cannot be cancelled.
 """
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Operator, Statevector
 
-from fast_engine import kin_gate, ansatz_gate, AL, BE
+if str(Path(__file__).resolve().parent) not in sys.path:   # works under `python -I` too
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from fast_engine import kin_gate, ansatz_gate, AL, BE  # noqa: E402
 
 
 # ------------------------------------------------------------------ blocks

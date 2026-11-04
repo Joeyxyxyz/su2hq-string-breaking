@@ -16,17 +16,30 @@ Circuit inventory (round 1, 12 qubits, g=2, m=1, dt=0.5, string={6,7,8}):
   control  : scram_n10 (depth-matched random angles)         ( 1 x 8000)
 Arms: A = paper basin theta=(0.116298, 0.248276)  [reproduction arm]
       B = high-fidelity basin theta=(0.178684, 0.105872)  [improvement arm]
+
+Usage (refined 2026-11-04): python -I code/make_bundle.py [--out DIR]   (default <repo>/bundle)
+The circuits, reference.json and PREREGISTRATION.md are byte-identical to the round-1
+bundle as received; README_RUN.md is the Ubuntu version of the checklist (CHANGES.md).
 """
 
+import argparse
 import json
 import os
-import numpy as np
-from qiskit import QuantumCircuit
-from qiskit.quantum_info import Statevector
-from qiskit.qasm3 import dumps as qasm3_dumps
+import sys
+from pathlib import Path
 
-from fast_engine import Engine
-from circuits_v2 import (build_physics, build_mirror, build_scrambled,
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:          # sibling imports also work under `python -I`
+    sys.path.insert(0, str(HERE))
+
+from qiskit import QuantumCircuit  # noqa: E402
+from qiskit.quantum_info import Statevector  # noqa: E402
+from qiskit.qasm3 import dumps as qasm3_dumps  # noqa: E402
+
+from fast_engine import Engine  # noqa: E402
+from circuits_v2 import (build_physics, build_mirror, build_scrambled,  # noqa: E402
                          witness_circuits, readout_cal_circuits)
 
 N, G, M, DT = 12, 2.0, 1.0, 0.5
@@ -146,59 +159,76 @@ any claim about the nullification operator; any claim beyond 12 qubits.
 plan (10 min available).
 """
 
-README = """# How to run round 1 (Joey's checklist)
+README = """# How to run round 1 (Joey's checklist, Ubuntu)
 
-## 0. One-time setup (your machine)  [verified against 2026 docs]
-    pip install -U qiskit "qiskit-ibm-runtime>=0.40" numpy
+Run everything from the repository root. No sudo and no system pip: Ubuntu's
+python3 has no pip/ensurepip, so the project uses its own venv.
 
-Grab two strings from https://quantum.cloud.ibm.com :
+## 0. One-time setup (your machine)
+    ./run.sh --setup-only
+creates .venv from env/requirements.lock.txt (every wheel hash-pinned).
+Below, PY means the venv's interpreter:
+    PY=.venv/bin/python
+
+Save the account. You type the key yourself at a hidden prompt; it is not
+echoed, not logged and not kept in shell history:
+    $PY -I code/run_on_ibm.py save-account
+It asks for two strings from https://quantum.cloud.ibm.com :
   - your IBM Cloud API key (Home -> create/manage API key)
   - the CRN of your OPEN instance "preContinua3" (Instances -> copy icon
     on its row). Do NOT use the Continum2t (paygo) CRN.
 
-    python - <<'PY'
-    from qiskit_ibm_runtime import QiskitRuntimeService
-    QiskitRuntimeService.save_account(
-        channel="ibm_quantum_platform",
-        token="YOUR_IBM_CLOUD_API_KEY",
-        instance="crn:...preContinua3-CRN...",
-        set_as_default=True, overwrite=True)
-    PY
-
 Note: with no instance set, the service auto-discovers and prioritizes
 free instances -- but we pin the open CRN explicitly so the paygo
-instance can never be touched. You can also pin per-session:
-    python run_on_ibm.py rings --backend ibm_marrakesh --instance "crn:..."
+instance can never be touched. Every submission prints the backend, ring
+and instance and waits for you to type yes; with no instance pinned it
+refuses. You can also pin per-session:
+    $PY -I code/run_on_ibm.py rings --backend ibm_marrakesh --instance "crn:..."
+
+State (session.json, counts, manifest, results) goes to hardware_run/
+(override with --workdir).
 
 ## 1. Pick the ring (no QPU time used)
-    python run_on_ibm.py rings --backend ibm_marrakesh
-Prints the 5 best 12-qubit heavy-hex loops by current calibration and
-saves the winner to session.json. Override anytime with
-    python run_on_ibm.py rings --backend ibm_marrakesh --ring q0,q1,...,q11
+    $PY -I code/run_on_ibm.py rings --backend ibm_marrakesh
+Prints the 5 best 12-qubit heavy-hex loops by current calibration (rings
+with any qubit at readout error >= 5% are ranked last, since the witness
+requires < 5%) and saves the winner to session.json. Override anytime with
+    $PY -I code/run_on_ibm.py rings --backend ibm_marrakesh --ring q0,q1,...,q11
 
 ## 2. Witness + calibration job  (~30 s QPU)
-    python run_on_ibm.py submit-witness
+    $PY -I code/run_on_ibm.py submit-witness
 Wait for the job (queue time doesn't burn QPU minutes), then:
-    python run_on_ibm.py fetch --job witness
-    python run_on_ibm.py validate
+    $PY -I code/run_on_ibm.py fetch --job witness
+    $PY -I code/run_on_ibm.py validate
 If validate prints PASS, the manifest is verified and physics is unlocked.
-If it FAILS, send me witness_counts.json -- do not proceed.
+It checks both the bit order (per-link marginals) and the pre-registered
+criterion (every walk_k modal outcome is link k alone; per-link readout
+error < 5%). If it FAILS, send me witness_counts.json and
+witness_report.json -- do not proceed.
 
 ## 3. Physics job  (~2 min QPU)
-    python run_on_ibm.py submit-physics
-    python run_on_ibm.py fetch --job physics
-    python run_on_ibm.py analyze
+    $PY -I code/run_on_ibm.py submit-physics
+    $PY -I code/run_on_ibm.py fetch --job physics
+    $PY -I code/run_on_ibm.py analyze
+analyze prints and stores (results.json, block "preregistered") the
+PREREGISTRATION.md verdicts as written, with raw and rescaled shown apart.
 
 ## 4. Send me
     session.json, manifest_verified.json, witness_counts.json,
-    physics_counts.json, results.json
+    witness_report.json, physics_counts.json, results.json
 (That's the whole evidentiary chain: ring choice, register proof, raw
 counts, analysis.)
 
-## Offline dress rehearsal (no account needed)
-    python run_on_ibm.py all --synthetic
+## Offline dress rehearsals (no account needed)
+    $PY -I code/run_on_ibm.py all --synthetic --workdir runs/synthetic
 Runs the entire flow with simulated counts (readout noise + depth-dependent
-depolarizing) so you can see every artifact before touching the QPU.
+global depolarizing). Note: ODR-lite inverts exactly this noise model, so the
+rescaled columns agree by construction here.
+    $PY -I code/run_on_ibm.py all --fake FakeMarrakesh --workdir runs/fake
+Runs the real submission path (ring finder, transpiler, SamplerV2 options)
+in qiskit-ibm-runtime local mode on the FakeMarrakesh calibration snapshot,
+simulated with qiskit-aer (density matrix, about an hour). Local mode ignores
+twirling and dynamical decoupling.
 
 ## Notes
 - All circuits are ring-native and pre-scheduled; the runner transpiles at
@@ -215,22 +245,25 @@ depolarizing) so you can see every artifact before touching the QPU.
 """
 
 
-def main():
-    os.makedirs("bundle/qasm", exist_ok=True)
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(HERE.parent / "bundle"))
+    out = Path(ap.parse_args(argv).out)
+    (out / "qasm").mkdir(parents=True, exist_ok=True)
     circs = build_all()
     for name, qc in circs.items():
-        with open(f"bundle/qasm/{name}.qasm", "w") as f:
+        with open(out / "qasm" / f"{name}.qasm", "w") as f:
             f.write(qasm3_dumps(qc))
     ref = exact_reference()
-    with open("bundle/reference.json", "w") as f:
+    with open(out / "reference.json", "w") as f:
         json.dump(ref, f, indent=1)
-    with open("bundle/PREREGISTRATION.md", "w") as f:
+    with open(out / "PREREGISTRATION.md", "w") as f:
         f.write(PREREG)
-    with open("bundle/README_RUN.md", "w") as f:
+    with open(out / "README_RUN.md", "w") as f:
         f.write(README)
-    with open("bundle/inventory.json", "w") as f:
+    with open(out / "inventory.json", "w") as f:
         json.dump(dict(job_W=JOB_W, job_P=JOB_P, shots=SHOTS), f, indent=1)
-    print(f"bundle written: {len(circs)} circuits, "
+    print(f"bundle written to {out}: {len(circs)} circuits, "
           f"job_W={len(JOB_W)}, job_P={len(JOB_P)}")
 
 

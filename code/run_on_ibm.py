@@ -1,44 +1,88 @@
 """
 run_on_ibm.py -- round-1 runner. Subcommands:
 
+  save-account     store the IBM Cloud API key and the OPEN instance CRN (hidden prompt)
   rings            pick the best-calibrated 12-qubit heavy-hex loop
   submit-witness   witness+cal job (register-integrity suite first, R3)
   fetch            retrieve a job's counts to JSON (--job witness|physics)
   validate         verify the manifest from witness counts (unlocks physics)
   submit-physics   physics job (REFUSES without a verified manifest, R2)
-  analyze          readout-corrected, bootstrapped comparison vs reference
-  all --synthetic  entire flow offline with simulated counts
+  analyze          readout-corrected, bootstrapped comparison vs reference, and the
+                   PREREGISTRATION.md verdicts evaluated as written
+  all --synthetic  entire flow offline with simulated counts (ideal circuits + global
+                   depolarizing mix; NB this is the noise model ODR-lite inverts exactly)
+  all --fake NAME  entire flow offline through the real submission path: NAME is a
+                   qiskit-ibm-runtime fake backend (e.g. FakeMarrakesh, a calibration
+                   snapshot), run in local testing mode on qiskit-aer. Nothing is sent to IBM.
 
-State lives in session.json next to this script. Requires bundle/ from
-make_bundle.py. Network commands need qiskit-ibm-runtime + saved account.
+State (session.json, counts, manifest, results) lives in --workdir (default
+<repo>/hardware_run); the bundle is read from --bundle (default <repo>/bundle).
+Network commands need qiskit-ibm-runtime and a saved account; --fake and --synthetic
+need neither.
+
+Refined 2026-11-04 from the round-1 bundle as received; every change is listed in
+CHANGES.md at the repository root.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sys
+import time
+from pathlib import Path
+
 import numpy as np
 
-from measurement_manifest import (MeasurementManifest, validate_witness,
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+if str(HERE) not in sys.path:          # sibling imports also work under `python -I`
+    sys.path.insert(0, str(HERE))
+
+from measurement_manifest import (MeasurementManifest, validate_witness,  # noqa: E402
                                   decode_counts, link_marginals)
-from make_bundle import (build_all, JOB_W, JOB_P, SHOTS, N, FLIP, STEPS,
-                         ARMS)
+from make_bundle import (build_all, JOB_W, JOB_P, SHOTS, N, FLIP, STEPS,  # noqa: E402
+                         ARMS, DT)
 
 SESSION = "session.json"
+# PREREGISTRATION.md, "Pass criteria (round 1)": boundary sites x=5,8 and interior x=6,7
+PREREG_SITES = (5, 6, 7, 8)
+PREREG_T_PASS = 3.0          # t <= 3 carries a pass/fail verdict; t = 4, 5 are report-only
+PREREG_Z = 3.0               # "within 3 sigma"
+PREREG_READOUT = 0.05        # witness: "per-link readout error < 5%"
+FAR_SITES = (0, 1, 2, 3, 10, 11)   # >= 2 sites from the string boundaries x=5,8
+
+_STATE = {"workdir": REPO / "hardware_run", "bundle": REPO / "bundle",
+          "fake": None, "seed": 20261104, "backend_obj": None}
+
+
+def _p(name):
+    return Path(_STATE["workdir"]) / name
+
+
+def _sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _utc():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
 def load_session():
-    return json.load(open(SESSION)) if os.path.exists(SESSION) else {}
+    f = _p(SESSION)
+    return json.loads(f.read_text()) if f.exists() else {}
 
 
 def save_session(s):
-    json.dump(s, open(SESSION, "w"), indent=1)
+    _p(SESSION).write_text(json.dumps(s, indent=1, default=str))
 
 
 # ------------------------------------------------------------- ring finder
 
-def find_rings(backend, top=5):
-    """All 12-cycles in the coupling graph, scored by calibration."""
+def find_rings(backend, top=5, max_readout=PREREG_READOUT):
+    """All 12-cycles in the coupling graph, scored by calibration. Rings with any
+    qubit whose calibrated readout error is >= max_readout are listed last (the
+    pre-registered witness requires every link's readout error < 5%)."""
     cm = backend.coupling_map
     edges = set()
     for a, b in cm.get_edges():
@@ -96,9 +140,11 @@ def find_rings(backend, top=5):
     for cyc in cycles:
         ge = np.mean([e2(cyc[i], cyc[(i + 1) % 12]) for i in range(12)])
         re = np.mean([erd(q) for q in cyc])
-        scored.append((ge + 0.5 * re, ge, re, list(cyc)))
-    scored.sort(key=lambda r: r[0])
-    return scored[:top], twoq
+        worst_ro = max(erd(q) for q in cyc)
+        scored.append((worst_ro >= max_readout, ge + 0.5 * re, ge, re, list(cyc)))
+    scored.sort(key=lambda r: (r[0], r[1]))
+    n_bad = sum(1 for r in scored if r[0])
+    return [r[1:] for r in scored[:top]], twoq, dict(n_rings=len(scored), n_readout_excluded=n_bad)
 
 
 # -------------------------------------------------------------- transpile
@@ -125,6 +171,8 @@ def make_manifest(device, ring):
 # ------------------------------------------------------------- submission
 
 def get_service():
+    if _STATE["fake"]:
+        raise SystemExit("no IBM service in --fake mode (local jobs are written at submission)")
     from qiskit_ibm_runtime import QiskitRuntimeService
     inst = load_session().get("instance")
     return (QiskitRuntimeService(instance=inst) if inst
@@ -132,13 +180,55 @@ def get_service():
 
 
 def get_backend(name):
+    if _STATE["fake"]:
+        if _STATE["backend_obj"] is None:
+            from qiskit_ibm_runtime import fake_provider
+            be = getattr(fake_provider, _STATE["fake"])()
+            # exact noisy simulation (12 active qubits) with a fixed sampling seed
+            be.set_options(method="density_matrix", seed_simulator=_STATE["seed"])
+            _STATE["backend_obj"] = be
+        return _STATE["backend_obj"]
     return get_service().backend(name)
 
 
-def submit(names, shots_map, backend, tag):
+def _confirm_submission(tag, names, shots_map, backend, ring, tqs, assume_yes):
+    """Real hardware only: show what is about to be spent and on which instance."""
+    inst = load_session().get("instance")
+    if not inst:
+        try:
+            inst = (get_service().active_account() or {}).get("instance")
+        except Exception:
+            inst = None
+    total = sum(shots_map[nm] for nm in names)
+    d2 = max(tq.depth(lambda i: i.operation.num_qubits == 2) for tq in tqs)
+    print(f"\nabout to submit the {tag} job: {len(names)} circuits, {total} shots, "
+          f"max 2Q depth {d2}\n  backend  {backend.name}\n  ring     {ring}\n"
+          f"  instance {inst}")
+    if not inst:
+        raise SystemExit("REFUSED: no IBM Cloud instance is pinned. Pin the OPEN-plan CRN "
+                         "with --instance 'crn:...' (or save-account) so a paid instance "
+                         "can never be used.")
+    if assume_yes:
+        return
+    if input("type yes to submit (this uses QPU time on that instance): ").strip() != "yes":
+        raise SystemExit("not submitted")
+
+
+def _write_counts(tag, res, names):
+    out = {}
+    for i, nm in enumerate(names):
+        out[nm] = dict(res[i].data.c.get_counts())
+    fn = _p(f"{tag}_counts.json")
+    fn.write_text(json.dumps(out, indent=0))
+    print(f"wrote {fn} ({len(out)} circuits)")
+
+
+def submit(names, shots_map, backend, tag, assume_yes=False):
     from qiskit_ibm_runtime import SamplerV2
     ring = load_session()["ring"]
     tqs = transpiled_job(names, ring, backend)
+    if not _STATE["fake"]:
+        _confirm_submission(tag, names, shots_map, backend, ring, tqs, assume_yes)
     sampler = SamplerV2(mode=backend)
     o = sampler.options
     o.dynamical_decoupling.enable = True
@@ -146,25 +236,54 @@ def submit(names, shots_map, backend, tag):
     o.twirling.enable_gates = True
     o.twirling.enable_measure = True
     pubs = [(tq, None, shots_map[nm]) for tq, nm in zip(tqs, names)]
+    t0 = time.time()
     job = sampler.run(pubs)
     s = load_session()
-    s[f"job_{tag}"] = dict(id=job.job_id(), names=names)
+    s[f"job_{tag}"] = dict(id=job.job_id(), names=names, backend=backend.name,
+                           submitted_utc=_utc(), local_fake=bool(_STATE["fake"]))
     save_session(s)
     print(f"submitted {tag}: job_id={job.job_id()}  ({len(names)} circuits)")
+    if _STATE["fake"]:
+        _write_counts(tag, job.result(), names)
+        s = load_session()
+        s[f"job_{tag}"]["local_seconds"] = round(time.time() - t0, 1)
+        save_session(s)
 
 
 def fetch(tag):
     s = load_session()
     info = s[f"job_{tag}"]
+    if info.get("local_fake"):
+        print(f"{tag}: local fake-backend job; counts were written at submission")
+        return
     svc = get_service()
     job = svc.job(info["id"])
     res = job.result()
-    out = {}
-    for i, nm in enumerate(info["names"]):
-        out[nm] = dict(res[i].data.c.get_counts())
-    fn = f"{tag}_counts.json"
-    json.dump(out, open(fn, "w"), indent=0)
-    print(f"wrote {fn} ({len(out)} circuits)")
+    _write_counts(tag, res, info["names"])
+    for k in ("metrics", "usage"):
+        try:
+            info[k] = getattr(job, k)()
+        except Exception as e:  # record, never fail the fetch over bookkeeping
+            info[k] = f"unavailable: {type(e).__name__}"
+    info["fetched_utc"] = _utc()
+    save_session(s)
+
+
+def save_account():
+    """Joey types the key; it goes straight to qiskit-ibm-runtime's account file
+    (~/.qiskit/qiskit-ibm.json) and is never echoed, logged or put in shell history."""
+    import getpass
+    from qiskit_ibm_runtime import QiskitRuntimeService
+    token = getpass.getpass("IBM Cloud API key (hidden): ").strip()
+    crn = input("CRN of the OPEN-plan instance (not the paygo one): ").strip()
+    if not token or not crn.startswith("crn:"):
+        raise SystemExit("not saved: need a key and a CRN starting with 'crn:'")
+    QiskitRuntimeService.save_account(channel="ibm_quantum_platform", token=token,
+                                      instance=crn, set_as_default=True, overwrite=True)
+    s = load_session()
+    s["instance"] = crn
+    save_session(s)
+    print("saved; instance pinned in session.json as well")
 
 
 # -------------------------------------------------------------- synthetic
@@ -199,6 +318,69 @@ def synthesize(names, seed=99, e_read=0.02, dep_per_depth=0.002):
     return out
 
 
+# --------------------------------------------------------------- witness
+
+def prereg_witness(wc, bit_order):
+    """PREREGISTRATION.md control 1, as written: every walk_k modal outcome decodes to
+    link k alone; per-link readout error < 5% (from cal_0 / cal_1)."""
+    man = make_manifest("witness", list(range(N)))
+    man.bit_order = bit_order or "index_from_right"
+    checks, ok = [], True
+    for name in ["all_zeros"] + [f"walk_{k}" for k in range(N)]:
+        dec = decode_counts(wc[name], man, _witness_mode=True)
+        modal = max(dec, key=dec.get)
+        want = tuple(int(name == f"walk_{l}") for l in man.links)
+        good = modal == want
+        ok &= good
+        checks.append(dict(circuit=name, modal_matches=good,
+                           modal_fraction=round(dec[modal] / sum(dec.values()), 4)))
+    m0 = link_marginals_w(wc["cal_0"], man)
+    m1 = link_marginals_w(wc["cal_1"], man)
+    ro = {l: dict(p1_given_0=round(m0[l], 5), p0_given_1=round(1 - m1[l], 5)) for l in man.links}
+    worst = max(max(v["p1_given_0"], v["p0_given_1"]) for v in ro.values())
+    ok &= worst < PREREG_READOUT
+    return dict(passed=bool(ok), modal_checks=checks, readout=ro,
+                worst_readout_error=worst, threshold=PREREG_READOUT)
+
+
+def link_marginals_w(counts, man):
+    dec = decode_counts(counts, man, _witness_mode=True)
+    tot = sum(dec.values())
+    return {ln: sum(t[i] * c for t, c in dec.items()) / tot for i, ln in enumerate(man.links)}
+
+
+def do_validate():
+    s = load_session()
+    man = make_manifest(s.get("backend", "?"), s.get("ring", list(range(N))))
+    wc = json.loads(_p("witness_counts.json").read_text())
+    res = {k: wc[k] for k in ["all_zeros"] + [f"walk_{k}" for k in range(N)]}
+    rep = validate_witness(res, man)
+    pre = prereg_witness(wc, rep.get("bit_order")) if rep["passed"] else None
+    report = dict(marginal_suite=rep, preregistered=pre, at=_utc())
+    _p("witness_report.json").write_text(json.dumps(report, indent=1, default=str))
+    if rep["passed"] and pre["passed"]:
+        man.bit_order = rep["bit_order"]
+        man.verified = True
+        man.verified_at = _utc()
+        _p("manifest_verified.json").write_text(man.to_json())
+        print(f"WITNESS PASS  bit_order={rep['bit_order']}  worst readout error "
+              f"{pre['worst_readout_error']:.4f} (< {PREREG_READOUT})  "
+              f"manifest_verified.json written -- physics unlocked")
+        errs = link_marginals(wc["all_zeros"], man)
+        print(" per-link P(read 1 | all-zeros): " +
+              " ".join(f"{l}:{errs[l]:.3f}" for l in man.links))
+        return True
+    print("WITNESS FAIL -- do not submit physics. See witness_report.json")
+    if not rep["passed"]:
+        print(json.dumps(rep, indent=1, default=str)[:2000])
+    else:
+        bad = [c["circuit"] for c in pre["modal_checks"] if not c["modal_matches"]]
+        print(f" marginal suite passed (bit_order={rep['bit_order']}) but the pre-registered "
+              f"criterion failed: modal mismatches {bad or 'none'}, worst readout error "
+              f"{pre['worst_readout_error']:.4f} (threshold {PREREG_READOUT})")
+    return False
+
+
 # --------------------------------------------------------------- analysis
 
 def _pair_correct(p4, eA, eB):
@@ -213,12 +395,13 @@ def _pair_correct(p4, eA, eB):
 
 
 def analyze(synthetic=False):
-    man = MeasurementManifest.from_json(open("manifest_verified.json").read())
+    man = MeasurementManifest.from_json(_p("manifest_verified.json").read_text())
     if not man.verified:
         raise SystemExit("manifest not verified -- run validate first (R2)")
-    wc = json.load(open("witness_counts.json"))
-    pc = json.load(open("physics_counts.json"))
-    ref = json.load(open("bundle/reference.json"))
+    wc = json.loads(_p("witness_counts.json").read_text())
+    pc = json.loads(_p("physics_counts.json").read_text())
+    ref_path = Path(_STATE["bundle"]) / "reference.json"
+    ref = json.loads(ref_path.read_text())
     links = man.links
 
     # per-link readout errors from cal circuits
@@ -251,31 +434,35 @@ def analyze(synthetic=False):
         boots = np.empty((nboot, N))
         for i in range(nboot):
             boots[i] = one(rng.multinomial(tot, w / tot).astype(float))
-        return mean, boots.std(axis=0)
+        return mean, boots.std(axis=0), boots
 
+    sites = list(PREREG_SITES)
     results = {"per_arm": {}}
     for arm in ARMS:
         results["per_arm"][arm] = {}
         for n in STEPS:
-            ms, ss = profile(pc[f"{arm}_str_n{n}"])
-            mv, sv = profile(pc[f"{arm}_vac_n{n}"])
+            ms, ss, _ = profile(pc[f"{arm}_str_n{n}"])
+            mv, sv, _ = profile(pc[f"{arm}_vac_n{n}"])
             sub = ms - mv
             err = np.sqrt(ss ** 2 + sv ** 2)
             exact = np.array(ref[f"arm_{arm}"][str(n)]["subtracted"])
             z = (sub - exact) / np.maximum(err, 1e-9)
             results["per_arm"][arm][n] = dict(
                 subtracted=sub.tolist(), err=err.tolist(),
-                exact=exact.tolist(), max_abs_z=float(np.max(np.abs(z))))
+                exact=exact.tolist(), max_abs_z=float(np.max(np.abs(z))),
+                z=z.tolist(), max_abs_z_prereg_sites=float(np.max(np.abs(z[sites]))))
     # mirrors: the echo inverts the X-prep too, so ideal return = all zeros
     tgt = tuple(0 for _ in range(N))
     ro_zero = float(np.prod([1.0 - e0[l] for l in links]))  # P(read all-0|all-0)
-    mret = {}
+    mret, mraw = {}, {}
     for n in STEPS:
         dec = decode_counts(pc[f"A_mirror_n{n}"], man)
         tot = sum(dec.values())
         raw = dec.get(tgt, 0) / tot
+        mraw[n] = raw
         mret[n] = min(1.0, raw / max(1e-6, ro_zero))  # readout-corrected
     results["mirror_return"] = {str(k): v for k, v in mret.items()}
+    results["mirror_return_raw"] = {str(k): v for k, v in mraw.items()}
     # ODR-lite rescale
     for arm in ARMS:
         for n in STEPS:
@@ -284,46 +471,115 @@ def analyze(synthetic=False):
             resc = np.array(r["subtracted"]) / f
             exact = np.array(r["exact"])
             err = np.array(r["err"]) / f
+            rz = (resc - exact) / np.maximum(err, 1e-9)
+            r["rescale_factor"] = float(f)
             r["rescaled"] = resc.tolist()
-            r["rescaled_max_abs_z"] = float(
-                np.max(np.abs((resc - exact) / np.maximum(err, 1e-9))))
+            r["rescaled_z"] = rz.tolist()
+            r["rescaled_max_abs_z"] = float(np.max(np.abs(rz)))
+            r["rescaled_max_abs_z_prereg_sites"] = float(np.max(np.abs(rz[sites])))
     # scrambled control
-    msc, ssc = profile(pc["scram_n10"])
+    msc, ssc, bsc = profile(pc["scram_n10"])
     ex = np.array(ref["scrambled_n10"]["profile"])
     chi2 = float(np.mean(((msc - ex) / np.maximum(ssc, 1e-9)) ** 2))
+    # boundary-structure score: PREREGISTRATION.md names it but does not define it.
+    # Operationalised here (see PREREGISTRATION_AMENDMENT_1.md, a draft awaiting Joey):
+    # B = mean residual at the string boundaries x=5,8 minus mean residual at the far
+    # sites, residual = measured - exact, sigma from the same bootstrap resamples.
+    resid_boot = bsc - ex
+    bb = resid_boot[:, [5, 8]].mean(axis=1) - resid_boot[:, list(FAR_SITES)].mean(axis=1)
+    bscore = float((msc - ex)[[5, 8]].mean() - (msc - ex)[list(FAR_SITES)].mean())
     results["scrambled"] = dict(profile=msc.tolist(), err=ssc.tolist(),
-                                exact=ex.tolist(), chi2_per_dof=chi2)
-    json.dump(results, open("results.json", "w"), indent=1)
+                                exact=ex.tolist(), chi2_per_dof=chi2,
+                                boundary_score=bscore, boundary_score_err=float(bb.std()))
+
+    # ---------------- the pre-registered verdicts, evaluated as written
+    verdicts = {"criteria": "PREREGISTRATION.md (round 1), 'Pass criteria'", "arms": {}}
+    for arm in ARMS:
+        rows = {}
+        for n in STEPS:
+            r = results["per_arm"][arm][n]
+            t = n * DT
+            raw_ok = r["max_abs_z_prereg_sites"] <= PREREG_Z
+            resc_ok = r["rescaled_max_abs_z_prereg_sites"] <= PREREG_Z
+            if t <= PREREG_T_PASS + 1e-9:
+                v = "PASS" if (raw_ok or resc_ok) else "FAIL"
+            else:
+                v = "REPORT"
+            rows[f"t={t:.1f}"] = dict(steps=n, verdict=v, raw_within_3sigma=raw_ok,
+                                      rescaled_within_3sigma=resc_ok,
+                                      raw_max_abs_z_sites_5to8=round(r["max_abs_z_prereg_sites"], 3),
+                                      rescaled_max_abs_z_sites_5to8=round(
+                                          r["rescaled_max_abs_z_prereg_sites"], 3))
+        gated = [v for v in rows.values() if v["verdict"] != "REPORT"]
+        verdicts["arms"][arm] = dict(
+            by_time=rows,
+            pass_t_le_3=all(v["verdict"] == "PASS" for v in gated),
+            pass_t_le_3_raw_only=all(v["raw_within_3sigma"] for v in gated),
+            pass_t_le_3_rescaled_only=all(v["rescaled_within_3sigma"] for v in gated))
+    verdicts["scrambled"] = dict(
+        chi2_per_dof=round(chi2, 3), chi2_ok=chi2 < 3,
+        boundary_score=round(bscore, 5), boundary_score_err=round(float(bb.std()), 5),
+        boundary_ok=abs(bscore) <= PREREG_Z * float(bb.std()),
+        note="chi2 'O(1)' is operationalised as < 3, as the as-received runner printed it; "
+             "the boundary score is defined only in the draft amendment")
+    results["preregistered"] = verdicts
+    results["provenance"] = dict(
+        analyzed_utc=_utc(), synthetic=bool(synthetic), fake_backend=_STATE["fake"],
+        inputs_sha256={nm: _sha256(_p(nm)) for nm in
+                       ("witness_counts.json", "physics_counts.json", "manifest_verified.json")},
+        reference_sha256=_sha256(ref_path), runner_sha256=_sha256(__file__))
+    _p("results.json").write_text(json.dumps(results, indent=1))
 
     print("\n=== round 1 analysis ===")
     print(f" mirror return prob: " +
           " ".join(f"n={n}:{mret[n]:.3f}" for n in STEPS))
     print(f" scrambled control: chi2/dof = {chi2:.2f} "
-          f"({'OK' if chi2 < 3 else 'INVESTIGATE'})")
+          f"({'OK' if chi2 < 3 else 'INVESTIGATE'}); boundary score "
+          f"{bscore:+.4f} +- {bb.std():.4f}")
     for arm in ARMS:
         for n in STEPS:
             r = results["per_arm"][arm][n]
-            print(f" arm {arm} t={n*0.5:.1f}: raw max|z|={r['max_abs_z']:.1f}"
-                  f"  rescaled max|z|={r['rescaled_max_abs_z']:.1f}")
-    print("wrote results.json")
+            v = verdicts["arms"][arm]["by_time"][f"t={n * DT:.1f}"]["verdict"]
+            print(f" arm {arm} t={n*DT:.1f}: raw max|z|={r['max_abs_z']:.1f} "
+                  f"(sites 5-8: {r['max_abs_z_prereg_sites']:.1f})  rescaled "
+                  f"max|z|={r['rescaled_max_abs_z']:.1f} (sites 5-8: "
+                  f"{r['rescaled_max_abs_z_prereg_sites']:.1f})  -> {v}")
+    for arm in ARMS:
+        a = verdicts["arms"][arm]
+        print(f" PREREGISTERED arm {arm}, t<=3: {'PASS' if a['pass_t_le_3'] else 'FAIL'} "
+              f"(raw alone {'PASS' if a['pass_t_le_3_raw_only'] else 'FAIL'}, "
+              f"rescaled alone {'PASS' if a['pass_t_le_3_rescaled_only'] else 'FAIL'})")
+    print(f"wrote {_p('results.json')}")
 
 
 # -------------------------------------------------------------------- cli
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["rings", "submit-witness", "fetch",
-                                    "validate", "submit-physics", "analyze",
-                                    "all"])
+    ap.add_argument("cmd", choices=["save-account", "rings", "submit-witness", "fetch",
+                                    "validate", "submit-physics", "analyze", "all"])
     ap.add_argument("--backend", default="ibm_marrakesh")
     ap.add_argument("--ring", default=None)
     ap.add_argument("--job", default=None, choices=[None, "witness",
                                                     "physics"])
     ap.add_argument("--synthetic", action="store_true")
+    ap.add_argument("--fake", default=None, metavar="FAKE_BACKEND",
+                    help="run locally on a qiskit-ibm-runtime fake backend, e.g. FakeMarrakesh")
+    ap.add_argument("--seed", type=int, default=20261104, help="sampling seed for --fake")
     ap.add_argument("--instance", default=None,
                     help="IBM Cloud instance CRN (pin the OPEN instance, "
                          "e.g. preContinua3 -- never the paygo one)")
-    a = ap.parse_args()
+    ap.add_argument("--workdir", default=None, help="state/counts/results folder")
+    ap.add_argument("--bundle", default=None, help="bundle folder (reference.json)")
+    ap.add_argument("--yes", action="store_true", help="skip the submission prompt")
+    a = ap.parse_args(argv)
+
+    if a.workdir:
+        _STATE["workdir"] = Path(a.workdir).resolve()
+    if a.bundle:
+        _STATE["bundle"] = Path(a.bundle).resolve()
+    _STATE["fake"], _STATE["seed"] = a.fake, a.seed
+    Path(_STATE["workdir"]).mkdir(parents=True, exist_ok=True)
 
     if a.instance:
         s = load_session()
@@ -331,25 +587,15 @@ def main():
         save_session(s)
         print(f"instance pinned: {a.instance[:40]}...")
 
-    if a.cmd == "rings":
-        if a.ring:
-            ring = [int(x) for x in a.ring.split(",")]
-        else:
-            be = get_backend(a.backend)
-            top, twoq = find_rings(be)
-            print(f"best 12-rings on {a.backend} (2Q gate: {twoq}):")
-            for sc, ge, re_, cyc in top:
-                print(f"  score={sc:.4f} (2Q err {ge:.4f}, readout {re_:.4f})"
-                      f": {cyc}")
-            ring = top[0][3]
-        s = load_session()
-        s.update(ring=ring, backend=a.backend)
-        save_session(s)
-        print(f"ring saved: {ring}")
+    if a.cmd == "save-account":
+        save_account()
+
+    elif a.cmd == "rings":
+        cmd_rings(a)
 
     elif a.cmd == "submit-witness":
         if a.synthetic:
-            json.dump(synthesize(JOB_W), open("witness_counts.json", "w"))
+            _p("witness_counts.json").write_text(json.dumps(synthesize(JOB_W)))
             s = load_session()
             s.setdefault("ring", list(range(N)))
             s["backend"] = "synthetic"
@@ -359,98 +605,69 @@ def main():
             be = get_backend(load_session()["backend"])
             submit(JOB_W, {nm: (SHOTS["witness"] if not nm.startswith("cal")
                                 else SHOTS["cal"]) for nm in JOB_W}, be,
-                   "witness")
+                   "witness", assume_yes=a.yes)
 
     elif a.cmd == "fetch":
         fetch(a.job)
 
     elif a.cmd == "validate":
-        s = load_session()
-        man = make_manifest(s.get("backend", "?"), s.get("ring", list(range(N))))
-        wc = json.load(open("witness_counts.json"))
-        res = {k: wc[k] for k in ["all_zeros"] + [f"walk_{k}" for k in range(N)]}
-        rep = validate_witness(res, man)
-        if rep["passed"]:
-            man.bit_order = rep["bit_order"]
-            man.verified = True
-            import time
-            man.verified_at = time.strftime("%Y-%m-%dT%H:%M:%S")
-            open("manifest_verified.json", "w").write(man.to_json())
-            print(f"WITNESS PASS  bit_order={rep['bit_order']}  "
-                  f"manifest_verified.json written -- physics unlocked")
-            errs = link_marginals(wc["all_zeros"], man)
-            print(" per-link P(read 1 | all-zeros): " +
-                  " ".join(f"{l}:{errs[l]:.3f}" for l in man.links))
-        else:
-            print("WITNESS FAIL -- do not submit physics. Report:")
-            print(json.dumps(rep, indent=1)[:2000])
+        do_validate()
 
     elif a.cmd == "submit-physics":
-        if not os.path.exists("manifest_verified.json"):
+        if not _p("manifest_verified.json").exists():
             raise SystemExit("REFUSED (R3): no verified manifest. "
                              "Run witness + validate first.")
-        man = MeasurementManifest.from_json(open("manifest_verified.json").read())
+        man = MeasurementManifest.from_json(_p("manifest_verified.json").read_text())
         if not man.verified:
             raise SystemExit("REFUSED (R2): manifest present but unverified.")
         if a.synthetic:
-            json.dump(synthesize(JOB_P), open("physics_counts.json", "w"))
+            _p("physics_counts.json").write_text(json.dumps(synthesize(JOB_P)))
             print("synthetic physics_counts.json written")
         else:
             be = get_backend(load_session()["backend"])
             submit(JOB_P, {nm: SHOTS["physics"] for nm in JOB_P}, be,
-                   "physics")
+                   "physics", assume_yes=a.yes)
 
     elif a.cmd == "analyze":
         analyze(synthetic=a.synthetic)
 
     elif a.cmd == "all":
-        if not a.synthetic:
-            raise SystemExit("'all' is only for --synthetic rehearsal")
-        for step in ("submit-witness", "validate", "submit-physics",
-                     "analyze"):
-            print(f"\n--- {step} (synthetic) ---")
-            sys.argv = [sys.argv[0], step, "--synthetic"]
-            main_once(step, synthetic=True)
+        if not (a.synthetic or a.fake):
+            raise SystemExit("'all' is only for offline rehearsal: --synthetic or --fake NAME")
+        flags = ["--workdir", str(_STATE["workdir"]), "--bundle", str(_STATE["bundle"])]
+        flags += ["--synthetic"] if a.synthetic else ["--fake", a.fake, "--seed", str(a.seed)]
+        steps = (["submit-witness", "validate", "submit-physics", "analyze"] if a.synthetic else
+                 ["rings", "submit-witness", "validate", "submit-physics", "analyze"])
+        for step in steps:
+            print(f"\n--- {step} ({'synthetic' if a.synthetic else a.fake}) ---", flush=True)
+            if step == "submit-physics" and not _p("manifest_verified.json").exists():
+                raise SystemExit("witness failed in rehearsal: physics not submitted")
+            main([step] + flags)
 
 
-def main_once(cmd, synthetic):
-    class A:
-        pass
-    a = A()
-    a.cmd, a.synthetic, a.backend, a.ring, a.job = cmd, synthetic, \
-        "synthetic", None, None
-    _dispatch(a)
-
-
-def _dispatch(a):
-    # thin re-entry used by 'all'; mirrors main()'s branches
-    if a.cmd == "submit-witness":
-        json.dump(synthesize(JOB_W), open("witness_counts.json", "w"))
+def cmd_rings(a):
+    if a.ring:
+        ring = [int(x) for x in a.ring.split(",")]
+        name = a.fake or a.backend
+    else:
+        be = get_backend(a.backend)
+        name = be.name
+        top, twoq, info = find_rings(be)
+        print(f"best 12-rings on {name} (2Q gate: {twoq}; {info['n_rings']} rings, "
+              f"{info['n_readout_excluded']} with a qubit at readout error >= "
+              f"{PREREG_READOUT} ranked last):")
+        for sc, ge, re_, cyc in top:
+            print(f"  score={sc:.4f} (2Q err {ge:.4f}, readout {re_:.4f})"
+                  f": {cyc}")
+        ring = top[0][3]
         s = load_session()
-        s.setdefault("ring", list(range(N)))
-        s["backend"] = "synthetic"
+        s["ring_candidates"] = [dict(score=float(sc), err2q=float(ge), err_readout=float(re_),
+                                     ring=cyc) for sc, ge, re_, cyc in top]
         save_session(s)
-        print("synthetic witness_counts.json written")
-    elif a.cmd == "validate":
-        s = load_session()
-        man = make_manifest(s.get("backend", "?"), s.get("ring", list(range(N))))
-        wc = json.load(open("witness_counts.json"))
-        res = {k: wc[k] for k in ["all_zeros"] + [f"walk_{k}" for k in range(N)]}
-        rep = validate_witness(res, man)
-        if rep["passed"]:
-            man.bit_order = rep["bit_order"]
-            man.verified = True
-            import time
-            man.verified_at = time.strftime("%Y-%m-%dT%H:%M:%S")
-            open("manifest_verified.json", "w").write(man.to_json())
-            print(f"WITNESS PASS  bit_order={rep['bit_order']}")
-        else:
-            raise SystemExit("WITNESS FAIL in rehearsal -- bug, report")
-    elif a.cmd == "submit-physics":
-        json.dump(synthesize(JOB_P), open("physics_counts.json", "w"))
-        print("synthetic physics_counts.json written")
-    elif a.cmd == "analyze":
-        analyze(synthetic=True)
+    s = load_session()
+    s.update(ring=ring, backend=name if a.fake else a.backend)
+    save_session(s)
+    print(f"ring saved: {ring}")
 
 
 if __name__ == "__main__":
