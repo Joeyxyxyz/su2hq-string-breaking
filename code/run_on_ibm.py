@@ -149,13 +149,39 @@ def find_rings(backend, top=5, max_readout=PREREG_READOUT):
 
 # -------------------------------------------------------------- transpile
 
+def check_ring(ring, backend):
+    """A ring must be 12 distinct qubits, each consecutive pair (cyclically) coupled."""
+    edges = {tuple(sorted(e)) for e in backend.coupling_map.get_edges()}
+    bad = [(ring[i], ring[(i + 1) % len(ring)]) for i in range(len(ring))
+           if tuple(sorted((ring[i], ring[(i + 1) % len(ring)]))) not in edges]
+    if len(ring) != N or len(set(ring)) != N or bad:
+        raise SystemExit(f"REFUSED: ring {ring} is not a coupled {N}-cycle on {backend.name} "
+                         f"(uncoupled pairs: {bad})")
+
+
+def expected_cost(name):
+    """2Q depth and 2Q count of each circuit after transpiling 1:1 onto a ring (RZZ = 2 CZ):
+    physics 12 + 16n and 72 + 96n; mirrors twice that; scram_n10 like n = 10; witness/cal 0."""
+    if name.startswith(("all_", "walk_", "cal_")):
+        return 0, 0
+    n = int(name.rsplit("_n", 1)[1])
+    d, c = 12 + 16 * n, 72 + 96 * n
+    return (2 * d, 2 * c) if "_mirror_" in name else (d, c)
+
+
 def transpiled_job(names, ring, backend):
     from qiskit import transpile
+    check_ring(ring, backend)
     circs = build_all()
     tqs = []
     for nm in names:
         tq = transpile(circs[nm], backend=backend, initial_layout=ring,
                        optimization_level=1, seed_transpiler=7)
+        d2 = tq.depth(lambda i: i.operation.num_qubits == 2)
+        c2 = sum(1 for i in tq.data if i.operation.num_qubits == 2)
+        if (d2, c2) != expected_cost(nm):
+            raise SystemExit(f"REFUSED: {nm} transpiled to 2Q depth {d2} / count {c2}, expected "
+                             f"{expected_cost(nm)} -- routing or optimisation changed the circuit")
         tqs.append(tq)
     return tqs
 
@@ -208,6 +234,17 @@ def _confirm_submission(tag, names, shots_map, backend, ring, tqs, assume_yes):
         raise SystemExit("REFUSED: no IBM Cloud instance is pinned. Pin the OPEN-plan CRN "
                          "with --instance 'crn:...' (or save-account) so a paid instance "
                          "can never be used.")
+    plan = None
+    try:
+        for i in get_service().instances():
+            if i.get("crn") == inst:
+                plan = i.get("plan")
+    except Exception:
+        pass
+    print(f"  plan     {plan if plan else 'unknown (could not be read)'}")
+    if plan and "open" not in str(plan).lower() and not _STATE.get("allow_paid"):
+        raise SystemExit(f"REFUSED: the pinned instance's plan is {plan!r}, not the Open Plan. "
+                         "Pass --allow-paid-plan only if you really mean to pay.")
     if assume_yes:
         return
     if input("type yes to submit (this uses QPU time on that instance): ").strip() != "yes":
@@ -236,6 +273,11 @@ def submit(names, shots_map, backend, tag, assume_yes=False):
     o.twirling.enable_gates = True
     o.twirling.enable_measure = True
     pubs = [(tq, None, shots_map[nm]) for tq, nm in zip(tqs, names)]
+    from qiskit.qasm3 import dumps as qasm3_dumps
+    isa = _p(f"isa_qasm_{tag}")
+    isa.mkdir(exist_ok=True)
+    for tq, nm in zip(tqs, names):
+        (isa / f"{nm}.qasm").write_text(qasm3_dumps(tq))
     t0 = time.time()
     job = sampler.run(pubs)
     s = load_session()
@@ -280,6 +322,9 @@ def save_account():
         raise SystemExit("not saved: need a key and a CRN starting with 'crn:'")
     QiskitRuntimeService.save_account(channel="ibm_quantum_platform", token=token,
                                       instance=crn, set_as_default=True, overwrite=True)
+    acct = Path.home() / ".qiskit" / "qiskit-ibm.json"
+    if acct.exists():
+        os.chmod(acct, 0o600)      # the key is stored in plain text by qiskit-ibm-runtime
     s = load_session()
     s["instance"] = crn
     save_session(s)
@@ -362,6 +407,7 @@ def do_validate():
         man.bit_order = rep["bit_order"]
         man.verified = True
         man.verified_at = _utc()
+        man.notes += f"; witness job {s.get('job_witness', {}).get('id', 'synthetic')}"
         _p("manifest_verified.json").write_text(man.to_json())
         print(f"WITNESS PASS  bit_order={rep['bit_order']}  worst readout error "
               f"{pre['worst_readout_error']:.4f} (< {PREREG_READOUT})  "
@@ -370,6 +416,10 @@ def do_validate():
         print(" per-link P(read 1 | all-zeros): " +
               " ".join(f"{l}:{errs[l]:.3f}" for l in man.links))
         return True
+    old = _p("manifest_verified.json")
+    if old.exists():
+        old.rename(_p(f"manifest_verified.json.retired-{time.strftime('%Y%m%dT%H%M%S')}"))
+        print(" an existing manifest_verified.json was retired (renamed), so physics stays locked")
     print("WITNESS FAIL -- do not submit physics. See witness_report.json")
     if not rep["passed"]:
         print(json.dumps(rep, indent=1, default=str)[:2000])
@@ -451,6 +501,51 @@ def analyze(synthetic=False):
                 subtracted=sub.tolist(), err=err.tolist(),
                 exact=exact.tolist(), max_abs_z=float(np.max(np.abs(z))),
                 z=z.tolist(), max_abs_z_prereg_sites=float(np.max(np.abs(z[sites]))))
+
+    # Additional error estimate (not the pre-registered one): the as-received bootstrap keeps
+    # the readout calibration fixed, which understates errors at high-contrast sites. Here each
+    # replicate also resamples cal_0 / cal_1 and re-derives e0, e1. Separate RNG, so every
+    # pre-registered number above is unchanged.
+    rng_full = np.random.default_rng(8)
+    cal = {}
+    for k in ("cal_0", "cal_1"):
+        d = decode_counts(wc[k], man)
+        cal[k] = (np.array(list(d.keys())), np.array(list(d.values()), float))
+
+    def prof_with(arr, weights, e0v, e1v):
+        out = np.zeros(N)
+        tot = max(1.0, weights.sum())
+        for x in range(N):
+            a, b = x, (x + 1) % N
+            p4 = np.array([weights[(arr[:, a] == i) & (arr[:, b] == j)].sum()
+                           for i, j in ((0, 0), (0, 1), (1, 0), (1, 1))]) / tot
+            q = _pair_correct(p4, (e0v[a], e1v[a]), (e0v[b], e1v[b]))
+            out[x] = q[1] + q[2]
+        return out
+
+    def full_boot_err(cs, cv, nboot=200):
+        ds, dv = decode_counts(cs, man), decode_counts(cv, man)
+        As, ws = np.array(list(ds.keys())), np.array(list(ds.values()), float)
+        Av, wv = np.array(list(dv.keys())), np.array(list(dv.values()), float)
+        reps = np.empty((nboot, N))
+        for i in range(nboot):
+            (A0, w0), (A1, w1) = cal["cal_0"], cal["cal_1"]
+            r0 = rng_full.multinomial(int(w0.sum()), w0 / w0.sum())
+            r1 = rng_full.multinomial(int(w1.sum()), w1 / w1.sum())
+            e0v = (A0 * r0[:, None]).sum(0) / r0.sum()
+            e1v = 1.0 - (A1 * r1[:, None]).sum(0) / r1.sum()
+            rs = rng_full.multinomial(int(ws.sum()), ws / ws.sum()).astype(float)
+            rv = rng_full.multinomial(int(wv.sum()), wv / wv.sum()).astype(float)
+            reps[i] = prof_with(As, rs, e0v, e1v) - prof_with(Av, rv, e0v, e1v)
+        return reps.std(axis=0)
+
+    for arm in ARMS:
+        for n in STEPS:
+            r = results["per_arm"][arm][n]
+            ef = full_boot_err(pc[f"{arm}_str_n{n}"], pc[f"{arm}_vac_n{n}"])
+            zf = (np.array(r["subtracted"]) - np.array(r["exact"])) / np.maximum(ef, 1e-9)
+            r["err_with_calibration"] = ef.tolist()
+            r["max_abs_z_with_calibration_prereg_sites"] = float(np.max(np.abs(zf[sites])))
     # mirrors: the echo inverts the X-prep too, so ideal return = all zeros
     tgt = tuple(0 for _ in range(N))
     ro_zero = float(np.prod([1.0 - e0[l] for l in links]))  # P(read all-0|all-0)
@@ -477,6 +572,8 @@ def analyze(synthetic=False):
             r["rescaled_z"] = rz.tolist()
             r["rescaled_max_abs_z"] = float(np.max(np.abs(rz)))
             r["rescaled_max_abs_z_prereg_sites"] = float(np.max(np.abs(rz[sites])))
+            rzf = (resc - exact) / np.maximum(np.array(r["err_with_calibration"]) / f, 1e-9)
+            r["rescaled_max_abs_z_with_calibration_prereg_sites"] = float(np.max(np.abs(rzf[sites])))
     # scrambled control
     msc, ssc, bsc = profile(pc["scram_n10"])
     ex = np.array(ref["scrambled_n10"]["profile"])
@@ -515,7 +612,12 @@ def analyze(synthetic=False):
             by_time=rows,
             pass_t_le_3=all(v["verdict"] == "PASS" for v in gated),
             pass_t_le_3_raw_only=all(v["raw_within_3sigma"] for v in gated),
-            pass_t_le_3_rescaled_only=all(v["rescaled_within_3sigma"] for v in gated))
+            pass_t_le_3_rescaled_only=all(v["rescaled_within_3sigma"] for v in gated),
+            not_preregistered_with_calibration_errors=dict(
+                raw={f"t={n * DT:.1f}": round(results["per_arm"][arm][n][
+                    "max_abs_z_with_calibration_prereg_sites"], 3) for n in STEPS},
+                rescaled={f"t={n * DT:.1f}": round(results["per_arm"][arm][n][
+                    "rescaled_max_abs_z_with_calibration_prereg_sites"], 3) for n in STEPS}))
     verdicts["scrambled"] = dict(
         chi2_per_dof=round(chi2, 3), chi2_ok=chi2 < 3,
         boundary_score=round(bscore, 5), boundary_score_err=round(float(bb.std()), 5),
@@ -572,10 +674,17 @@ def main(argv=None):
     ap.add_argument("--workdir", default=None, help="state/counts/results folder")
     ap.add_argument("--bundle", default=None, help="bundle folder (reference.json)")
     ap.add_argument("--yes", action="store_true", help="skip the submission prompt")
+    ap.add_argument("--allow-paid-plan", action="store_true",
+                    help="permit submitting to an instance whose plan is not the Open Plan")
     a = ap.parse_args(argv)
 
     if a.workdir:
         _STATE["workdir"] = Path(a.workdir).resolve()
+    elif a.synthetic or a.fake:
+        _STATE["workdir"] = REPO / "runs" / ("synthetic" if a.synthetic else f"fake_{a.fake}")
+    if (a.synthetic or a.fake) and Path(_STATE["workdir"]) == (REPO / "hardware_run").resolve():
+        raise SystemExit("REFUSED: rehearsals may not write into hardware_run/ (the real evidence folder)")
+    _STATE["allow_paid"] = a.allow_paid_plan
     if a.bundle:
         _STATE["bundle"] = Path(a.bundle).resolve()
     _STATE["fake"], _STATE["seed"] = a.fake, a.seed
@@ -608,6 +717,8 @@ def main(argv=None):
                    "witness", assume_yes=a.yes)
 
     elif a.cmd == "fetch":
+        if a.job is None:
+            raise SystemExit("fetch needs --job witness or --job physics")
         fetch(a.job)
 
     elif a.cmd == "validate":
@@ -620,6 +731,13 @@ def main(argv=None):
         man = MeasurementManifest.from_json(_p("manifest_verified.json").read_text())
         if not man.verified:
             raise SystemExit("REFUSED (R2): manifest present but unverified.")
+        s = load_session()
+        if not (a.synthetic or a.fake):
+            wid = s.get("job_witness", {}).get("id")
+            if (man.device != s.get("backend") or s.get("backend") in (None, "synthetic")
+                    or str(man.device).startswith("fake_") or not wid or wid not in man.notes):
+                raise SystemExit("REFUSED (R2): the verified manifest is not from this session's own "
+                                 f"witness job on {s.get('backend')} (manifest device {man.device!r})")
         if a.synthetic:
             _p("physics_counts.json").write_text(json.dumps(synthesize(JOB_P)))
             print("synthetic physics_counts.json written")
