@@ -16,13 +16,15 @@ import run_on_ibm as R  # noqa: E402
 
 
 class Svc:
-    def __init__(self, active, plan, pricing):
-        self.a, self.p, self.pr = active, plan, pricing
+    def __init__(self, active, plan, pricing, broken=False):
+        self.a, self.p, self.pr, self.broken = active, plan, pricing, broken
 
     def active_instance(self):
         return self.a
 
     def instances(self):
+        if self.broken:
+            raise RuntimeError("instance listing unavailable")
         return [dict(crn=self.a, plan=self.p, name="stub", pricing_type=self.pr)]
 
 
@@ -35,15 +37,20 @@ class TQ:
         return 44
 
 
-def guard(pinned, svc, allow=False):
+def guard(pinned, svc, allow_paid=False, allow_unverified=False, typed="yes"):
+    import builtins
     R.save_session({"instance": pinned} if pinned else {})
     R.get_service = lambda: svc
-    R._STATE["allow_paid"] = allow
+    R._STATE["allow_paid"], R._STATE["allow_unverified"] = allow_paid, allow_unverified
+    real_input = builtins.input
+    builtins.input = lambda prompt="": typed
     try:
-        R._confirm_submission("witness", ["a"], {"a": 10}, BE(), list(range(12)), [TQ()], assume_yes=True)
+        R._confirm_submission("witness", ["a"], {"a": 10}, BE(), list(range(12)), [TQ()])
         return "submit"
     except SystemExit:
         return "refused"
+    finally:
+        builtins.input = real_input
 
 
 def refused(fn):
@@ -58,11 +65,15 @@ def main(out):
     tmp = Path(tempfile.mkdtemp())
     R._STATE["workdir"] = tmp
     cases = {}
-    cases["open plan, pinned = active -> submit"] = guard("crn:o", Svc("crn:o", "Open", "free")) == "submit"
+    cases["open plan, pinned = active, typed yes -> submit"] = guard("crn:o", Svc("crn:o", "Open", "free")) == "submit"
+    cases["open plan, typed anything but yes -> not submitted"] = guard("crn:o", Svc("crn:o", "Open", "free"), typed="y") == "refused"
     cases["pay-as-you-go -> refused"] = guard("crn:o", Svc("crn:o", "Pay-As-You-Go", "paid")) == "refused"
     cases["active instance differs from pinned -> refused"] = guard("crn:o", Svc("crn:x", "Open", "free")) == "refused"
-    cases["no instance at all -> refused"] = guard(None, Svc(None, None, None)) == "refused"
-    cases["paid plan with --allow-paid-plan -> submit"] = guard("crn:p", Svc("crn:p", "Premium", "paid"), True) == "submit"
+    cases["nothing pinned in session.json (even with an active default) -> refused"] = guard(None, Svc("crn:o", "Open", "free")) == "refused"
+    cases["plan cannot be read -> refused"] = guard("crn:o", Svc("crn:o", None, None, broken=True)) == "refused"
+    cases["plan cannot be read, --allow-unverified-plan -> submit"] = guard("crn:o", Svc("crn:o", None, None, broken=True), allow_unverified=True) == "submit"
+    cases["paid plan with --allow-paid-plan -> submit"] = guard("crn:p", Svc("crn:p", "Premium", "paid"), allow_paid=True) == "submit"
+    cases["there is no --yes flag"] = refused(lambda: R.main(["submit-witness", "--yes", "--workdir", str(tmp)]))
 
     from qiskit_ibm_runtime.fake_provider import FakeMarrakesh
     be = FakeMarrakesh()

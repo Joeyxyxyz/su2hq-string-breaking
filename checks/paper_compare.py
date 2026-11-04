@@ -222,8 +222,8 @@ def main(bundle, out):
     # ---------------- spectrum
     H = hamiltonian(N, G, M, A0, A1)
     w, V = eigh(H.toarray())
-    result["spectrum"] = dict(meson_gap_12sites=float(w[1] - w[0]), paper_fig13_E0_10sites=FIG13_E0,
-                              diff=float(w[1] - w[0] - FIG13_E0))
+    result["spectrum"] = dict(meson_gap_12sites=float(w[1] - w[0]),
+                              paper_fig13_E0_10_physical_sites=FIG13_E0, diff=float(w[1] - w[0] - FIG13_E0))
 
     # ---------------- protocols vs the published classical column
     U_oe = trotter_unitary(N, first_targets_even=True)    # Eq. (11) as printed
@@ -233,6 +233,8 @@ def main(bundle, out):
         "paper_protocol_armB": dict(th=arms["B"], U=U_oe, undo=True),
         "paper_protocol_armA": dict(th=arms["A"], U=U_oe, undo=True),
         "paper_protocol_theta_inf": dict(th=(0.17813376, 0.07866721), U=U_oe, undo=True),
+        "paper_protocol_theta_paperL5": dict(th=(FIG6_THETA1[3], FIG7_THETA2[3]), U=U_oe, undo=True),
+        "paper_protocol_theta_paperL7": dict(th=(FIG6_THETA1[5], FIG7_THETA2[5]), U=U_oe, undo=True),
         "paper_protocol_theta_paperL6_other_trotter_order": dict(th=th_paper6, U=U_eo, undo=True),
         "paper_protocol_theta_paperL6_exact_evolution": dict(th=th_paper6, U=None, undo=True, exact=True),
         "bundle_protocol_armA": dict(th=arms["A"], U=U_oe, undo=False),
@@ -285,11 +287,17 @@ def main(bundle, out):
 
     # ---------------- the bundle's pre-registered rule applied to the paper's published hardware data
     pre = {}
+    exact_pp = profiles["paper_protocol_theta_paperL6"]
     for t in ("1.0", "2.0", "3.0", "4.0", "5.0"):
         rows = {r["x"]: r for r in T12[t]}
         z = {x: (rows[x]["ibm"] - rows[x]["classical"]) / rows[x]["ibm_err"] for x in (5, 6, 7, 8)}
+        n_t = int(round(float(t) / DT))
+        dex = exact_pp[n_t][0] - exact_pp[n_t][1]
+        zx = {x: (rows[x]["ibm"] - dex[x]) / rows[x]["ibm_err"] for x in (5, 6, 7, 8)}
         pre[t] = dict(z_sites_5to8={str(k): round(v, 2) for k, v in z.items()},
                       max_abs_z=round(max(abs(v) for v in z.values()), 2),
+                      max_abs_z_vs_exact_simulation=round(max(abs(v) for v in zx.values()), 2),
+                      max_abs_dev_sites_5to8=round(max(abs(rows[x]["ibm"] - rows[x]["classical"]) for x in (5, 6, 7, 8)), 4),
                       verdict=("PASS" if max(abs(v) for v in z.values()) <= 3 else "FAIL")
                       if float(t) <= 3 else "REPORT")
     result["prereg_on_paper"] = pre
@@ -308,14 +316,15 @@ def main(bundle, out):
     result["elapsed_s"] = round(time.time() - t0, 1)
     Path(out).write_text(json.dumps(result, indent=1))
 
-    print(f"meson gap at 12 sites {w[1]-w[0]:.9f} vs paper Fig. 13 (10 sites) {FIG13_E0:.9f}")
+    print(f"meson gap at 12 sites {w[1]-w[0]:.9f} vs paper Fig. 13 (10 physical = 20 staggered sites, digitized) {FIG13_E0:.9f}")
     for name, r in prot.items():
         k = "vs_paper_classical_t1to13" if "vs_paper_classical_t1to13" in r else "vs_paper_classical_t1to5"
         extra = (f"  ML shots {r[k]['ml_shots_if_sampled']:9.0f}  chi2/dof@8000 {r[k]['chi2_per_dof_at_8000_shots']:8.2f}"
                  if "ml_shots_if_sampled" in r[k] else "")
         print(f" {name:55s} max|diff| {r[k]['max_abs']:.4f}  rms {r[k]['rms']:.4f}  ({k[-6:]}){extra}")
     for t, v in pre.items():
-        print(f" bundle prereg rule on paper's ibm_torino data t={t}: max|z| (x=5..8) = {v['max_abs_z']:5.2f} -> {v['verdict']}  {v['z_sites_5to8']}")
+        print(f" bundle prereg rule on paper's ibm_torino data t={t}: max|z| (x=5..8) = {v['max_abs_z']:5.2f} -> {v['verdict']}  {v['z_sites_5to8']}"
+              f"  (vs exact simulation: {v['max_abs_z_vs_exact_simulation']:.2f}; max |dev| {v['max_abs_dev_sites_5to8']:.4f})")
     print(f" elapsed {result['elapsed_s']} s")
     return 0
 

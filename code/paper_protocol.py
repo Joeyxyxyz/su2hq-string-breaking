@@ -11,7 +11,9 @@ gate-level blocks of circuits_v2.py.
 Different from round 1:
   1. U_dag(theta) is applied before measurement. The paper measures P0,x P1,x+1 + P1,x P0,x+1
      after undoing the state preparation (Sec. III, "measurement ... done variationally");
-     its quoted CNOT depths 16 n + 12 include U and U_dag. Round 1 measures without U_dag.
+     its quoted CNOT depths (204, 428, 172) fit 16 n + 12, i.e. U and U_dag at depth 6 each
+     plus 16 per step (a reconstruction; the paper gives only the totals). Round 1 measures
+     without U_dag.
   2. theta = the paper's own SC^2-VQE optimum at L = 6 (12 sites; Figs. 6-7), as recomputed from
      Eq. (7) by checks/paper_compare.py, not the round-1 arm A angles.
   3. Error-mitigation reference circuits as the paper describes them (Sec. IV.B, Ref. [34]):
@@ -169,7 +171,7 @@ def main(argv=None):
     ref["meta"]["theta_source"] = src
     (out / "reference.json").write_text(json.dumps(ref, indent=1))
     job_w = ["all_zeros"] + [f"walk_{k}" for k in range(N)] + ["cal_0", "cal_1"]
-    job_p = [f"P_{s}_n{n}" for s in ("str", "vac", "ref_str", "ref_vac") for n in STEPS]
+    job_p = [f"P_{s}_n{n}" for s in ("str", "vac", "ref_str", "ref_vac") for n in STEPS] + ["cal_0", "cal_1"]
     (out / "inventory.json").write_text(json.dumps(dict(job_W=job_w, job_P=job_p, shots=SHOTS,
                                                         status="CANDIDATE, not pre-registered"), indent=1))
     print(f"candidate round-1b bundle written to {out}: {len(circs)} circuits, theta={th} ({src})")

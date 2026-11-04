@@ -76,7 +76,21 @@ check("paper comparison present", bool(pc), "paper_compare section in the receip
 check("arm A origin", v.get("arm_a_origin", {}).get("arm_A_is_the_round1_frame_fit"), "least-squares fit without U-dagger to Tables I-V lands on arm A")
 cand = v.get("candidate_round1b", {})
 check("candidate round 1b", cand.get("replay_pass") and cand.get("theta_pass") and cand.get("reference_depth_pass"), "replay, angles, reference depth")
-print(f"info  mode={r['mode']}; fake-backend rehearsal: {json.dumps(v.get('fake_marrakesh_rehearsal'))[:200]}")
+pr = pc.get("prereg_rule_on_paper_hardware", {})
+check("pre-registered rule on the paper's data", [pr.get(t) for t in ("1.0", "2.0", "3.0")] == ["PASS", "FAIL", "FAIL"], f"t=1,2,3: {[pr.get(t) for t in ('1.0', '2.0', '3.0')]} (REPORT: PASS, FAIL, FAIL)")
+sp = v.get("scrambled_control_fraction_labelled_OK", {})
+check("scrambled-control power", round(sp.get("0.5", -1), 2) == 0.96 and round(sp.get("1.0", -1), 2) == 0.20, f"labelled OK at p=0.5/1.0: {sp.get('0.5')}/{sp.get('1.0')} (REPORT: 0.96/0.20)")
+fm = v.get("fake_marrakesh_rehearsal")
+if isinstance(fm, dict):
+    check("round-1 rehearsal verdict", fm["prereg_arm_pass_t_le_3"] == {"A": False, "B": False}, f"pre-registered t<=3: {fm['prereg_arm_pass_t_le_3']} (REPORT: FAIL for both arms)")
+else:
+    print("info  round-1 fake-backend rehearsal not in this receipt (./run.sh --quick)")
+av = v.get("fake_marrakesh_asis_vs_refined")
+if isinstance(av, dict):
+    check("as-received runner = refined runner on the fake backend", av.get("passed"), f"counts byte-identical: {av.get('counts')}")
+else:
+    print("info  as-received fake-backend rehearsal not in this receipt (needs ./run.sh --with-asis-noise)")
+print(f"info  receipt: {r.get('command')} at commit {r['git'].get('head_at_start')}, code paths changed at start: {r['git'].get('code_paths_changed_at_start')}")
 sys.exit(0 if ok else 1)
 PY
 

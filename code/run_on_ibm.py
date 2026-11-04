@@ -217,41 +217,46 @@ def get_backend(name):
     return get_service().backend(name)
 
 
-def _confirm_submission(tag, names, shots_map, backend, ring, tqs, assume_yes):
-    """Real hardware only: show what is about to be spent and on which instance."""
+def _confirm_submission(tag, names, shots_map, backend, ring, tqs):
+    """Real hardware only. Refuses unless: a CRN is pinned in session.json (save-account or
+    --instance), the service's active instance is that CRN, and the instance's plan reads as the
+    Open Plan (or the user passed --allow-unverified-plan / --allow-paid-plan). Then it shows what
+    is about to be spent and waits for a typed 'yes'. There is no flag that skips the prompt."""
     pinned = load_session().get("instance")
+    total = sum(shots_map[nm] for nm in names)
+    d2 = max(tq.depth(lambda i: i.operation.num_qubits == 2) for tq in tqs)
+    print(f"\nabout to submit the {tag} job: {len(names)} circuits, {total} shots, "
+          f"max 2Q depth {d2}\n  backend  {backend.name}\n  ring     {ring}\n"
+          f"  pinned   {pinned}")
+    if not pinned:
+        raise SystemExit("REFUSED: no IBM Cloud instance is pinned in session.json. Run save-account "
+                         "(it pins the CRN you type) or pass --instance 'crn:...', so that a paid "
+                         "instance is never used by default.")
     svc = get_service()
     try:
         active = svc.active_instance()          # the CRN the service will really use
     except Exception:
         active = None
-    total = sum(shots_map[nm] for nm in names)
-    d2 = max(tq.depth(lambda i: i.operation.num_qubits == 2) for tq in tqs)
-    print(f"\nabout to submit the {tag} job: {len(names)} circuits, {total} shots, "
-          f"max 2Q depth {d2}\n  backend  {backend.name}\n  ring     {ring}\n"
-          f"  instance {active} (pinned: {pinned})")
-    if not pinned and not active:
-        raise SystemExit("REFUSED: no IBM Cloud instance is pinned. Pin the OPEN-plan CRN "
-                         "with --instance 'crn:...' (or save-account) so a paid instance "
-                         "can never be used.")
-    if pinned and active and pinned != active:
+    print(f"  active   {active}")
+    if active and active != pinned:
         raise SystemExit(f"REFUSED: the service would use {active}, not the pinned {pinned}")
-    inst = active or pinned
     plan, pricing = None, None
     try:
         for i in svc.instances():
-            if i.get("crn") == inst:
+            if i.get("crn") == pinned:
                 plan, pricing = i.get("plan"), i.get("pricing_type")
     except Exception:
         pass
     print(f"  plan     {plan or 'unknown (could not be read)'} (pricing: {pricing or 'unknown'})")
+    if not plan and not _STATE.get("allow_unverified"):
+        raise SystemExit("REFUSED: the pinned instance's plan could not be read. Check on "
+                         "quantum.cloud.ibm.com that it is the Open Plan, then pass "
+                         "--allow-unverified-plan.")
     paid = ((plan and "open" not in str(plan).lower())
             or (pricing and str(pricing).lower() not in ("free", "unknown")))
     if paid and not _STATE.get("allow_paid"):
         raise SystemExit(f"REFUSED: the instance's plan is {plan!r} (pricing {pricing!r}), not the "
                          "Open Plan. Pass --allow-paid-plan only if you really mean to pay.")
-    if assume_yes:
-        return
     if input("type yes to submit (this uses QPU time on that instance): ").strip() != "yes":
         raise SystemExit("not submitted")
 
@@ -265,12 +270,12 @@ def _write_counts(tag, res, names):
     print(f"wrote {fn} ({len(out)} circuits)")
 
 
-def submit(names, shots_map, backend, tag, assume_yes=False):
+def submit(names, shots_map, backend, tag):
     from qiskit_ibm_runtime import SamplerV2
     ring = load_session()["ring"]
     tqs = transpiled_job(names, ring, backend)
     if not _STATE["fake"]:
-        _confirm_submission(tag, names, shots_map, backend, ring, tqs, assume_yes)
+        _confirm_submission(tag, names, shots_map, backend, ring, tqs)
     sampler = SamplerV2(mode=backend)
     o = sampler.options
     o.dynamical_decoupling.enable = True
@@ -695,9 +700,11 @@ def main(argv=None):
                          "e.g. preContinua3 -- never the paygo one)")
     ap.add_argument("--workdir", default=None, help="state/counts/results folder")
     ap.add_argument("--bundle", default=None, help="bundle folder (reference.json)")
-    ap.add_argument("--yes", action="store_true", help="skip the submission prompt")
     ap.add_argument("--allow-paid-plan", action="store_true",
                     help="permit submitting to an instance whose plan is not the Open Plan")
+    ap.add_argument("--allow-unverified-plan", action="store_true",
+                    help="permit submitting when the instance's plan cannot be read "
+                         "(check it is the Open Plan first)")
     a = ap.parse_args(argv)
 
     if a.workdir:
@@ -707,6 +714,7 @@ def main(argv=None):
     if (a.synthetic or a.fake) and Path(_STATE["workdir"]) == (REPO / "hardware_run").resolve():
         raise SystemExit("REFUSED: rehearsals may not write into hardware_run/ (the real evidence folder)")
     _STATE["allow_paid"] = a.allow_paid_plan
+    _STATE["allow_unverified"] = a.allow_unverified_plan
     if a.bundle:
         _STATE["bundle"] = Path(a.bundle).resolve()
     _STATE["fake"], _STATE["seed"] = a.fake, a.seed
@@ -736,7 +744,7 @@ def main(argv=None):
             be = get_backend(load_session()["backend"])
             submit(JOB_W, {nm: (SHOTS["witness"] if not nm.startswith("cal")
                                 else SHOTS["cal"]) for nm in JOB_W}, be,
-                   "witness", assume_yes=a.yes)
+                   "witness")
 
     elif a.cmd == "fetch":
         if a.job is None:
@@ -766,7 +774,7 @@ def main(argv=None):
         else:
             be = get_backend(load_session()["backend"])
             submit(JOB_P, {nm: SHOTS["physics"] for nm in JOB_P}, be,
-                   "physics", assume_yes=a.yes)
+                   "physics")
 
     elif a.cmd == "analyze":
         analyze(synthetic=a.synthetic)

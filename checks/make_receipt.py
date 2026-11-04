@@ -4,6 +4,7 @@ Collects environment, inputs, stage timings and the verdict of every stage from 
 A missing stage (e.g. the noisy rehearsal under --quick) is recorded as "not run".
 
 Usage: python -I checks/make_receipt.py <results_dir> <start_utc> <quick 0|1> <stage_seconds_json>
+                                       <asis_noise 0|1> <head_at_start> <code_paths_changed_at_start>
 """
 
 import hashlib
@@ -39,7 +40,7 @@ def git(*args):
         return None
 
 
-def main(res, start, quick, stage_json):
+def main(res, start, quick, stage_json, asis_noise="0", head_start=None, code_dirty="?"):
     res = Path(res)
     import numpy, scipy, qiskit, qiskit_aer, qiskit_ibm_runtime  # noqa: E401
     freeze = subprocess.run([sys.executable, "-I", "-m", "pip", "freeze", "--all"],
@@ -47,7 +48,9 @@ def main(res, start, quick, stage_json):
     r = {
         "receipt": "su2hq round-1 working copy, ./run.sh",
         "started_utc": start, "finished_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "mode": "quick (no noisy rehearsal)" if quick == "1" else "full",
+        "mode": ("quick (no noisy rehearsal)" if quick == "1" else "full") +
+                (", with the as-received runner's fake-backend rehearsal" if asis_noise == "1" else ""),
+        "command": "./run.sh" + (" --quick" if quick == "1" else "") + (" --with-asis-noise" if asis_noise == "1" else ""),
         "stage_seconds": json.loads(stage_json),
         "machine": dict(platform=platform.platform(), python=platform.python_version(),
                         processor=platform.machine(), cpus=__import__("os").cpu_count()),
@@ -56,7 +59,11 @@ def main(res, start, quick, stage_json):
                             lock_sha256=sha(ROOT / "env" / "requirements.lock.txt"),
                             pip_freeze_sha256=hashlib.sha256(freeze.encode()).hexdigest(),
                             pip_freeze_matches_env_file=freeze == text(ROOT / "env" / "pip-freeze.txt")),
-        "git": dict(head=git("rev-parse", "HEAD"), dirty=bool(git("status", "--porcelain"))),
+        "git": dict(head_at_start=head_start,
+                    code_paths_changed_at_start=code_dirty,
+                    code_paths="code checks env run.sh verify.sh as-received reference_paper",
+                    head_at_end=git("rev-parse", "HEAD"),
+                    note="generated folders (bundle/, candidates/, results/) are untracked while the run writes them"),
         "inputs": dict(zip_sha256=sha(ROOT / "as-received/downloads_quantum/su2hq_round1_bundle.zip"),
                        as_received_sha256sums_sha256=sha(ROOT / "as-received/SHA256SUMS"),
                        inputs_verified="files verify" in text(res / "inputs.txt")),
@@ -140,8 +147,8 @@ def main(res, start, quick, stage_json):
     (res / "RUN_RECEIPT.json").write_text(json.dumps(r, indent=1, default=str))
 
     lines = [f"# Run receipt ({r['mode']})", "",
-             f"Started {r['started_utc']}, finished {r['finished_utc']}; git {r['git']['head']}"
-             f"{' (dirty)' if r['git']['dirty'] else ''}.",
+             f"`{r['command']}` started {r['started_utc']} at commit {r['git']['head_at_start']} "
+             f"(code paths changed at start: {r['git']['code_paths_changed_at_start']}), finished {r['finished_utc']}.",
              f"Python {r['machine']['python']} on {r['machine']['platform']}; qiskit {qiskit.__version__}, "
              f"qiskit-aer {qiskit_aer.__version__}, qiskit-ibm-runtime {qiskit_ibm_runtime.__version__}.",
              f"Input zip sha256 {r['inputs']['zip_sha256']}.", "", "| check | result |", "|---|---|"]
@@ -153,4 +160,4 @@ def main(res, start, quick, stage_json):
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:5]))
+    sys.exit(main(*sys.argv[1:8]))

@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # One command for the whole round-1 working copy.
 #
-#   ./run.sh                 everything (about 1.5 h on 8 cores; the noisy rehearsal is ~1 h)
-#   ./run.sh --quick         everything except the noisy fake-backend rehearsals (~15 min)
+#   ./run.sh                 everything (about 2.5-3 h on 8 cores, most of it noisy density-matrix
+#                            simulation; results/RUN_RECEIPT.json records each stage's seconds)
+#   ./run.sh --quick         everything except the noisy fake-backend rehearsals (~20-25 min)
 #   ./run.sh --setup-only    just create/repair .venv from the hash-pinned lock
 #   ./run.sh --with-asis-noise   also run the as-received runner through the same fake-backend
-#                            rehearsal and require byte-identical counts (+ ~1 h)
+#                            rehearsal and require byte-identical counts (+ ~1.3 h)
 #
 # Stages (each writes under results/, logs included):
 #   0 setup    env/bootstrap_venv.sh: .venv from env/requirements.lock.txt (no sudo)
@@ -41,6 +42,9 @@ for arg in "$@"; do
   esac
 done
 PY="$ROOT/.venv/bin/python"
+# provenance: the commit this run starts from, and whether any code path differs from it
+HEAD_START="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo none)"
+CODE_DIRTY="$(git -C "$ROOT" status --porcelain -- code checks env run.sh verify.sh as-received reference_paper 2>/dev/null | wc -l)"
 AR="$ROOT/as-received/downloads_quantum/su2hq_round1_bundle/su2hq_round1"
 RES="$ROOT/results"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -133,7 +137,7 @@ fi
 stage receipt
 "$PY" -I checks/make_figures.py "$RES" "$RES/figures" 2>&1 | tee "$RES/figures.log"
 T_JSON="{"; for k in "${!T[@]}"; do T_JSON+="\"$k\": ${T[$k]},"; done; T_JSON="${T_JSON%,}}"
-"$PY" -I checks/make_receipt.py "$RES" "$STAMP" "$QUICK" "$T_JSON"
+"$PY" -I checks/make_receipt.py "$RES" "$STAMP" "$QUICK" "$T_JSON" "$ASIS_NOISE" "$HEAD_START" "$CODE_DIRTY"
 (cd "$RES" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)
 echo "results/SHA256SUMS: $(wc -l < "$RES/SHA256SUMS") files"
 done_stage receipt

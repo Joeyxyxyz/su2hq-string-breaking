@@ -23,6 +23,10 @@ PIP_URL="https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb971
 PIP_SHA256="f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13"
 CACHE="$ROOT/.cache/wheels"
 
+if [ "$(uname -m)" != x86_64 ] || [ "$(uname -s)" != Linux ]; then
+  echo "bootstrap: the lock is for CPython 3.14 on Linux x86_64; this machine is $(uname -s) $(uname -m)." >&2
+  exit 2
+fi
 ver="$("$PYTHON" -I -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
 if [ "$ver" != "3.14" ]; then
   echo "bootstrap: the lock is for CPython 3.14 (linux x86_64); $PYTHON is $ver. Set PYTHON=python3.14." >&2

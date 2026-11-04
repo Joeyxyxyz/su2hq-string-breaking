@@ -93,6 +93,28 @@ def main():
                                    fraction_labelled_OK=float(np.mean(chis < 3)))
         print(f"p={p:4.2f}: chi2/dof median {np.median(chis):6.2f} [5%..95%: {np.quantile(chis,0.05):5.2f}..{np.quantile(chis,0.95):6.2f}]"
               f"  labelled OK (<3) in {100*np.mean(chis<3):5.1f}% of trials", flush=True)
+    # gross mislabelling: the arm-A string circuit at t = 1 analysed as if it were scram_n10
+    qa = qasm3.loads((bundle / "qasm" / "A_str_n2.qasm").read_text()).remove_final_measurements(inplace=False)
+    pa = np.abs(Statevector.from_int(0, 2 ** N).evolve(qa).data) ** 2
+    pr = pa.reshape([2] * N)
+    for ax in range(N):
+        pr = np.moveaxis(np.tensordot(flip, pr, axes=([1], [ax])), 0, ax)
+    pread = pr.reshape(-1) / pr.sum()
+    chis = []
+    for _ in range(max(20, a.trials // 5)):
+        w = rng.multinomial(a.shots, pread).astype(float)
+        nz = np.nonzero(w)[0]
+        mean = profile_from_counts(nz, w[nz], N, a.e)
+        boots = np.empty((200, N))
+        for i in range(200):
+            bw = rng.multinomial(int(w[nz].sum()), w[nz] / w[nz].sum()).astype(float)
+            boots[i] = profile_from_counts(nz, bw, N, a.e)
+        chis.append(float(np.mean(((mean - exact) / np.maximum(boots.std(axis=0), 1e-9)) ** 2)))
+    chis = np.array(chis)
+    res["mislabelled_A_str_n2_as_scram"] = dict(chi2_median=float(np.median(chis)),
+                                                fraction_labelled_OK=float(np.mean(chis < 3)))
+    print(f"mislabelled (A_str_n2 analysed as scram_n10): chi2/dof median {np.median(chis):.0f}, "
+          f"labelled OK in {100*np.mean(chis<3):.0f}% of trials", flush=True)
     Path(a.out).write_text(json.dumps(res, indent=1))
     return 0
 
