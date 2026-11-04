@@ -130,6 +130,7 @@ if [ "$QUICK" = 0 ]; then
 fi
 
 stage receipt
+"$PY" -I checks/make_figures.py "$RES" "$RES/figures" 2>&1 | tee "$RES/figures.log"
 T_JSON="{"; for k in "${!T[@]}"; do T_JSON+="\"$k\": ${T[$k]},"; done; T_JSON="${T_JSON%,}}"
 "$PY" -I checks/make_receipt.py "$RES" "$STAMP" "$QUICK" "$T_JSON"
 (cd "$RES" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)

@@ -106,6 +106,7 @@ def main(res, start, quick, stage_json):
     if cc:
         v["candidate_round1b"] = dict(
             replay_pass=cc["replay_pass"], theta_pass=cc["theta_pass"], theta=cc["theta"],
+            reference_depth_pass=cc.get("reference_depth_pass"),
             vs_paper_classical=cc["vs_paper_all"],
             depth_2q={n: cc["cost"][n]["str"]["depth_2q"] for n in cc["cost"]})
     cr = load(res / "candidate/fake_marrakesh_rehearsal.json")

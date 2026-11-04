@@ -80,6 +80,7 @@ def main(bundle, pc_path, out):
             tq = transpile(circs[f"P_{k}_n{n}"], backend=be, initial_layout=ring, optimization_level=1, seed_transpiler=7)
             row[k] = dict(depth_2q=tq.depth(lambda i: i.operation.num_qubits == 2),
                           count_2q=sum(1 for i in tq.data if i.operation.num_qubits == 2))
+        row["reference_same_2q_structure_as_physics"] = row["ref_str"] == row["str"]
         row["paper_cnot_depth_16n_plus_12"] = 16 * n + 12
         row["round1_depth_12_plus_16n_without_Udag"] = 12 + 16 * n
         rep["cost"][str(n)] = row
@@ -94,7 +95,10 @@ def main(bundle, pc_path, out):
         print(f"  n={n:>2}: candidate 2Q depth {row['str']['depth_2q']} (count {row['str']['count_2q']}), reference circuit "
               f"{row['ref_str']['depth_2q']}; paper 16n+12 = {row['paper_cnot_depth_16n_plus_12']}; round 1 "
               f"(no U_dag) {row['round1_depth_12_plus_16n_without_Udag']}")
-    return 0 if (rep["replay_pass"] and rep["theta_pass"]) else 1
+    rep["reference_depth_pass"] = all(r["reference_same_2q_structure_as_physics"] for r in rep["cost"].values())
+    Path(out).write_text(json.dumps(rep, indent=1))
+    print(f"reference circuits have the physics circuits' 2Q depth and count at every n: {rep['reference_depth_pass']}")
+    return 0 if (rep["replay_pass"] and rep["theta_pass"] and rep["reference_depth_pass"]) else 1
 
 
 if __name__ == "__main__":

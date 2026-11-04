@@ -1,0 +1,201 @@
+# SU(2) heavy-quark string breaking, round 1: reproduction, comparison and refinement
+
+Working copy of 2026-11-04 for Joey Messina's round-1 bundle (`su2hq_round1_bundle.zip`, sha256
+`8a8e5ba2…`). Everything here is classical simulation on a laptop. **No quantum hardware was
+used.** Hashes, versions and the run receipt are in `results/`, and `./verify.sh` re-checks them.
+
+## Summary
+
+**What it is.** A pre-registered hardware experiment for IBM Heron. Its stated aim is to reproduce
+the 12-qubit string-breaking run of Ciavarella, PRD 111, 054501 (2025), on `ibm_marrakesh`, and
+to compare two state-preparation angle sets ("arms"). It consists of:
+* 41 circuits (OpenQASM 3);
+* their exact predictions;
+* a register-integrity witness suite;
+* a mitigation scheme ("ODR-lite") and a runner.
+
+**What reproduces.** Everything the bundle computes about itself:
+* The bundle regenerates byte for byte from its own code on a pinned 2026 software stack.
+* Its circuits, read back from QASM, produce its reference values.
+* An independent sparse-matrix model of the paper's Hamiltonian reproduces those values to
+  5×10⁻⁷.
+* Its depth claims hold on the real Heron r2 coupling map.
+
+**What does not.** Three things, in order of weight:
+
+1. *It is not the paper's measurement.* The paper undoes the state preparation, applying U†(θ)
+   before measuring. Round 1 does not, so its predicted profiles are not the paper's for either
+   arm. Up to 0.04 at the string walls for arm A, and up to 0.17 in the interior for arm B.
+2. *The arms are mislabelled.* Arm B, called the "improvement", is the paper's own SC²-VQE optimum
+   at 12 sites. Arm A, called the "reproduction", is not a point the paper reports. It appears to
+   be tuned so that the protocol without U† tracks the paper's curves.
+3. *The pre-registered pass rule is stricter than the reference achieved.* The paper's own
+   published hardware data fail it at t = 2 and 3.
+
+The bundle's install steps also could not run on this Ubuntu 26.04 laptop, and parts of its
+analysis did not compute what its pre-registration says.
+
+**How it compares.** It shares with the paper the Hamiltonian, lattice, couplings, string, ansatz,
+Trotter formula, time step, block-level circuits, CNOT count and two-qubit depth per step. It
+differs in four places:
+* the missing U†;
+* a cruder error mitigation;
+* a fixed qubit layout;
+* 80× fewer shots per time point.
+
+COMPARISON.md classifies each difference.
+
+**What was done.**
+* The bundle runs on Ubuntu without sudo, from one command, with hash-pinned dependencies and
+  hashed outputs.
+* The runner's hardware path is exercised offline on a fake Heron backend.
+* It now has guards against a paid instance and against stale state.
+* It evaluates the pre-registered criteria exactly as written.
+* A candidate "round 1b" with the paper's protocol is prepared.
+* Every change is listed in CHANGES.md. Proposed corrections to the pre-registration are a draft
+  (PREREGISTRATION_AMENDMENT_1.md), and the decisions are Joey's (DECISIONS.md).
+
+## 1. Inventory of the bundle as received
+
+`as-received/` holds it unchanged: the zip, its extracted tree (verified member by member), and two
+loose duplicates (byte-identical). The bundle's files are dated 2026-07-21.
+
+| File | Content |
+|---|---|
+| `fast_engine.py` | Exact gate-level simulator of the qubit model (3-qubit blocks on a statevector) |
+| `circuits_v2.py` | Qiskit builders: 4-CX kinetic and ansatz blocks, slot-scheduled layers, Trotter steps with merged half-steps, mirrors, scrambled control, witness and calibration circuits, self-checks |
+| `make_bundle.py` | Writes `bundle/`: `reference.json`, 41 QASM files, `PREREGISTRATION.md`, `README_RUN.md`, `inventory.json` |
+| `measurement_manifest.py` | Register-integrity rules R1–R4: a clbit→link manifest that must be verified by a witness suite before any physics decoding |
+| `run_on_ibm.py` | Ring finder, submit/fetch through qiskit-ibm-runtime SamplerV2, validate, analyze, and a synthetic rehearsal |
+
+The circuits are 13 witness, 2 calibration, 20 physics (2 arms × string and vacuum × t = 1..5),
+5 mirrors and 1 scrambled control. That is 250,000 shots in all. No hardware counts were in the
+bundle; round 1 had never been run.
+
+**Toolchain:** Qiskit, qiskit-ibm-runtime (≥ 0.40) and NumPy; no Aer.
+
+**Claims it makes:** the depths 44/76/108/140/172 and 344, block identities exact to 1e-12,
+"paper-parity depth" (428/26 ≈ 16.5 per step), "accuracy to ~204 on the same processor family",
+the identity of the two arms, and the shot and QPU budget.
+
+## 2. Reproduction
+
+Commands are in `run.sh`; outputs are in `results/asis/` and `results/refined/`.
+
+| Claim or property | Result |
+|---|---|
+| The bundle regenerates from its code | **Yes.** 45/45 files byte-identical (qiskit 2.6.1, numpy 2.5.4, CPython 3.14.4) |
+| Kinetic and ansatz blocks equal their closed forms | **Yes.** Worst entry difference 3.3×10⁻¹⁶ |
+| Full circuit equals the engine (N = 8, 3 steps) | **Yes.** 4.9×10⁻¹⁶ |
+| 2Q depths after transpiling to CZ on a 12-ring | **Yes.** 44/76/108/140/172 at t = 1..5; mirror 344; CZ counts 264..1032. The same holds on FakeMarrakesh's real coupling map: every one of the 41 circuits transpiles to its expected cost |
+| The shipped QASM reproduces `reference.json` | **Yes.** To the file's 6-decimal rounding (max 4.98×10⁻⁷). Mirrors return to \|0…0⟩ with probability 1. |
+| Independent model of Eq. (2) and Eq. (11) reproduces `reference.json` | **Yes.** 4.98×10⁻⁷ (`checks/exact_model.py`, no shared code) |
+| Measurement-manifest self-tests | **Yes** |
+| `run_on_ibm.py all --synthetic` runs end to end | **Yes**, but the rehearsal is circular. Its noise model, global depolarizing, is exactly the model ODR-lite inverts, so the rescaled columns agree by construction. |
+| The install steps of `README_RUN.md` | **No.** Ubuntu 26.04's python3 has no pip and no ensurepip. PEP 668 blocks system installs. `python` does not exist, and the indented heredoc breaks when pasted. Fixed without sudo (`env/bootstrap_venv.sh`). |
+| The pre-registered analysis | **Not as written.** The code maximised \|z\| over all 12 sites instead of x = 5..8, never produced a PASS/FAIL, did not compute the "boundary-structure score", and enforced a 15% witness tolerance where the text says 5%. Now evaluated as written, with the original numbers unchanged on identical counts (542/542 fields). |
+| "paper-parity depth" and "accuracy to ~204" | **Yes.** The paper's 16n + 12 includes U and U†. Its stated accuracy limit is t ≈ 6 at CNOT depth 204 on ibm_torino (Heron r1). |
+| Shot budget "15 × 2000 + 26 × 8000 ~ 240k" | **Slightly off.** 13 × 2000 + 2 × 8000 + 26 × 8000 = 250,000. IBM's estimate is about 1.5 min of QPU time. |
+
+## 3. Independent checks of the physics
+
+* **Trotter error.**
+  * At dt = 0.5 the Trotterized vacuum-subtracted profiles differ from exact continuous-time
+    evolution by up to 0.15 (t = 4–5).
+  * At x = 6, t = 5 the Trotterized value is 0.306 against an exact 0.154 (arm A).
+  * The bundle, like the paper, compares the hardware with the Trotterized circuit. That is the
+    right target for testing a device; it is not a statement about continuum dynamics.
+* **The arms.**
+  * Vacuum fidelity per site is constant in N, as expected for a product-like ansatz: 0.99631 for
+    arm A and 0.99999 for arm B.
+  * The total is 0.957 (A) and 0.99986 (B) at 12 sites, and 0.943 and 0.99981 at 16.
+  * The energy density error is 1.6×10⁻² (A) against 5.8×10⁻⁵ (B).
+  * The only minimum of ⟨H⟩ in |θ| ≤ 0.8 is at (0.1775, 0.048). Arm B is near it; arm A is not.
+  * (`results/checks/exact_model.json`)
+* **The paper's own optimisation, redone.** Maximising the paper's average fidelity (Eq. 7) with
+  exact meson eigenstates gives [PENDING].
+* **The scrambled control.**
+  * Its exact profile is about 0.5 at every site, the value of a maximally mixed state.
+  * With the runner's own analysis and its "OK if χ²/dof < 3" rule, 8000 shots and 1% readout
+    error, it labels devices OK at these rates (`results/checks/scrambled_power.json`):
+
+    | Depolarizing fraction | Labelled OK |
+    |---|---|
+    | 0.5 | 96% |
+    | 0.75 | 76% |
+    | 1.0 (fully depolarized) | 20% |
+  * It can catch gross mislabelling, but it cannot show that the analysis chain works.
+
+## 4. Comparison with the reference experiment
+
+See COMPARISON.md. In brief:
+
+* **Same:** theory, lattice, couplings and string; ansatz, Trotter formula and time step; block
+  circuits; CNOT count and 2Q depth per n. The meson gap at 12 sites, 3.744983, matches the paper's
+  Fig. 13.
+* **Different:** round 1 omits U†(θ) before measurement. The paper's protocol with the paper's
+  angles, simulated exactly, reproduces the paper's published classical column to within that
+  column's own shot noise [PENDING: numbers]. Round 1's references do not.
+* **Simplified:** mitigation (a global double-depth mirror against the paper's same-depth,
+  per-observable ODR), a fixed layout against randomized, and 8000 shots per circuit against
+  80 × 8000 per time point.
+* **Wrong in the pre-registration:** the arm labels; "Fig. 5 fidelity decay" (Fig. 5 is fidelity
+  against size); the mirror target; the shot arithmetic.
+* **Stricter than the reference:** the pass rule. On the paper's ibm_torino data it gives PASS at
+  t = 1 (max |z| 2.4) and FAIL at t = 2 (7.0) and t = 3 (4.9), both failures at site x = 8.
+
+## 5. What hardware would likely show: a rehearsal on a fake Heron r2
+
+[PENDING: FakeMarrakesh rehearsal of round 1 (refined and as-received runner, identical counts
+required), and of candidate round 1b. Calibration snapshot of 2025-02-26, density matrix, local
+mode, no twirling or dynamical decoupling, no crosstalk, leakage or drift.]
+
+## 6. Refinements
+
+See CHANGES.md. Physics and circuits are unchanged. The bundle regenerates byte-identically except
+its README. In outline:
+
+* **Ubuntu and reproducibility:** venv without sudo, hash-pinned wheels, one-command `run.sh`,
+  `verify.sh`, paths independent of the current directory.
+* **The hardware path:**
+  * `--fake` local rehearsal through the real submission code;
+  * a guard against paid plans and unpinned or mismatched instances;
+  * ring and transpiled-depth assertions;
+  * ISA circuits kept;
+  * stale-manifest protection;
+  * a hidden-prompt `save-account`.
+
+  Fifteen offline guard tests cover these.
+* **The analysis:**
+  * the pre-registered verdicts as written;
+  * the witness criterion as written;
+  * the defined scrambled boundary score;
+  * error bars that include calibration uncertainty, labelled not pre-registered;
+  * per-site mirror rescaling, labelled exploratory;
+  * input hashes.
+
+## 7. Open questions
+
+1. How well does ODR-lite, or the paper's ODR, work on the real device's noise? Only hardware can
+   answer this; the rehearsal gives a model-dependent expectation.
+2. Which angles did the paper load on hardware? It does not say. The L = 6 optimum reproduces its
+   classical column, which is strong but indirect evidence.
+3. Was the paper's classical column sampled? Its residuals against an exact simulation are
+   consistent with about 10⁴ shots per circuit, but the paper does not say.
+4. Can depth go below 16 per step? Combining round 1's half-step merging with the paper's CNOT
+   cancellation suggests about 14. This was not implemented or verified.
+5. Does the Open Plan currently offer `ibm_marrakesh` or `ibm_torino`? This needs Joey's account.
+
+## 8. Claim register
+
+| Status | Claim |
+|---|---|
+| VERIFIED | The bundle's circuits implement Eq. (2) with the second-order Trotter formula Eq. (11) at dt = 0.5 on a 12-link ring. Its reference values are their exact Trotterized predictions. |
+| VERIFIED | Arm B is the paper's SC²-VQE optimum at 12 sites to within 3×10⁻⁵. |
+| VERIFIED | Round 1 omits U†(θ) before measurement. The paper's protocol with the paper's angles reproduces the paper's published classical column within its own scatter; round 1's references do not. |
+| VERIFIED | The pre-registered pass rule fails on the paper's own published hardware data at t = 2 and 3. |
+| VERIFIED | The scrambled control's χ² rule cannot distinguish a working device from a heavily depolarized one. |
+| INFERRED | Arm A was chosen to make the protocol without U† track the paper's curves. It tracks the interior within 0.025, where arm B is off by up to 0.17. |
+| INFERRED | The paper's classical column is a finite-shot simulation. |
+| PREDICTED (simulation only) | [PENDING: round 1 and round 1b outcomes on the fake backend] |
+| OPEN | Everything that needs hardware. |

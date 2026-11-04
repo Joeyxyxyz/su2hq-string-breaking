@@ -43,10 +43,13 @@ from circuits_v2 import (ansatz_layer, _ansatz_sublayer, trotter_steps,  # noqa:
 N, G, M, DT = 12, 2.0, 1.0, 0.5
 FLIP = (6, 7, 8)
 STEPS = (2, 4, 6, 8, 10, 12)              # t = 1..6; the paper reports accuracy up to t = 6
-# SC^2-VQE optimum of Eq. (7) at L = 6, g = 2, m = 1, PBC (checks/paper_compare.py, section
-# sc2vqe); theta_0 multiplies P0 Y P0, theta_1 multiplies P1 Y P1 (paper's theta_1, theta_2).
-# Filled in from results/checks/paper_compare.json by --theta-from, or the default below.
-THETA_PAPER_L6 = (0.1786916642, 0.1058969158)   # Figs. 6-7 (digitized), overridden by --theta-from
+# SC^2-VQE optimum of the paper's Eq. (7) at L = 6 (12 sites), g = 2, m = 1, PBC, recomputed by
+# checks/paper_compare.py (section sc2vqe; four starting points converge to it within 4e-8) and
+# fixed here to 10 decimals so the circuits are byte-stable across machines. theta_0 multiplies
+# P0 Y P0, theta_1 multiplies P1 Y P1 (the paper's theta_1, theta_2). The paper's Figs. 6-7
+# (digitized) give (0.1786916642, 0.1058969158), 3.9e-6 and 1.9e-6 away; the round-1 arm B,
+# (0.178684, 0.105872), is 3.8e-6 and 2.3e-5 away. checks/candidate_check.py re-checks this.
+THETA_PAPER_L6 = (0.1786877611, 0.1058949898)
 SHOTS = {"witness": 2000, "cal": 8000, "physics": 8000}
 
 
@@ -71,19 +74,35 @@ def build_physics_pp(n, th, flipped, n_steps, measure=True):
     return qc
 
 
+def signed_trotter_steps(qc, n, signs, kin_par=1):
+    """Second-order steps U(s_i * dt) for s_i in signs, with the same exact half-step merging
+    as circuits_v2.trotter_steps: A(s_0 h) [B D B A((s_i + s_i+1) h)] ... B D B A(s_last h).
+    With all signs +1 this is gate-for-gate trotter_steps. At a -1 -> +1 junction the merged
+    layer is A(0): the same CX skeleton with zero angles (an identity), so a backward/forward
+    reference circuit has exactly the physics circuit's two-qubit structure and depth."""
+    from circuits_v2 import kin_sublayer, diag_layer
+    A, B = kin_par, 1 - kin_par
+    h = DT / 2.0
+    kin_sublayer(qc, n, A, signs[0] * h)
+    for i, s in enumerate(signs):
+        kin_sublayer(qc, n, B, s * h)
+        diag_layer(qc, n, s * DT, G, M)
+        kin_sublayer(qc, n, B, s * h)
+        nxt = signs[i + 1] if i + 1 < len(signs) else 0
+        kin_sublayer(qc, n, A, (s + nxt) * h if i + 1 < len(signs) else s * h)
+
+
 def build_reference_pp(n, th, flipped, n_steps, measure=True):
     """Paper-style mitigation circuit: n/2 steps with -dt, then n/2 steps with +dt. For the
-    symmetric second-order formula U(-dt) = U(dt)^-1, so the noiseless output is X_S|0>.
-    A barrier between the halves keeps the transpiler from cancelling the junction."""
+    symmetric second-order formula U(-dt) = U(dt)^-1, so the noiseless output is X_S|0>;
+    the two-qubit structure and depth equal the physics circuit's (checks/candidate_check.py)."""
     assert n_steps % 2 == 0
     qc = QuantumCircuit(n, n if measure else 0,
                         name=f"ref_f{''.join(map(str, flipped)) or 'vac'}_n{n_steps}")
     for l in flipped:
         qc.x(l)
     ansatz_layer(qc, n, th, par_first=0)
-    trotter_steps(qc, n, n_steps // 2, -DT, G, M, kin_par=1)
-    qc.barrier()
-    trotter_steps(qc, n, n_steps // 2, DT, G, M, kin_par=1)
+    signed_trotter_steps(qc, n, [-1] * (n_steps // 2) + [1] * (n_steps // 2), kin_par=1)
     ansatz_layer_dagger(qc, n, th, par_first=0)
     if measure:
         qc.measure(range(n), range(n))
@@ -136,7 +155,7 @@ def main(argv=None):
                     help="paper_compare.json: use its recomputed SC2-VQE optimum at L = 6")
     a = ap.parse_args(argv)
     th = THETA_PAPER_L6
-    src = "Figs. 6-7 of the paper (digitized)"
+    src = "SC2-VQE optimum of Eq. (7) at L = 6, recomputed (checks/paper_compare.py), fixed to 10 decimals"
     if a.theta_from:
         pc = json.loads(Path(a.theta_from).read_text())
         th = tuple(pc["sc2vqe"]["6"]["best"]["theta"])
