@@ -1,0 +1,145 @@
+# Hash-pinned lock for the su2hq round-1 working copy.
+# Generated 2026-11-04 by `pip download` of env/requirements.in on CPython 3.14.4, Ubuntu 26.04, x86_64.
+# Every file is a prebuilt wheel from PyPI; the sha256 values are those of the files pip downloaded.
+# Install: python -m pip install --require-hashes --only-binary=:all: -r env/requirements.lock.txt
+annotated-types==0.8.0 \
+    --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
+    # annotated_types-0.8.0-py3-none-any.whl
+antlr4-python3-runtime==4.13.2 \
+    --hash=sha256:fe3835eb8d33daece0e799090eda89719dbccee7aa39ef94eed3818cafa5a7e8
+    # antlr4_python3_runtime-4.13.2-py3-none-any.whl
+certifi==2026.10.23 \
+    --hash=sha256:e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1
+    # certifi-2026.10.23-py3-none-any.whl
+cffi==2.1.1 \
+    --hash=sha256:b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96
+    # cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+charset-normalizer==3.5.2 \
+    --hash=sha256:34276fd796040bf0993ab33a369aa572e6979c7aab225a88893667ad8eac8f7a
+    # charset_normalizer-3.5.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
+contourpy==1.4.0 \
+    --hash=sha256:e439ab450c93455feb0218532ded3e946ec7a9b5f459069f122cfa44b89229f6
+    # contourpy-1.4.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+cryptography==50.0.2 \
+    --hash=sha256:9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079
+    # cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl
+cycler==0.12.1 \
+    --hash=sha256:85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30
+    # cycler-0.12.1-py3-none-any.whl
+dill==0.4.1 \
+    --hash=sha256:1e1ce33e978ae97fcfcff5638477032b801c46c7c65cf717f95fbc2248f79a9d
+    # dill-0.4.1-py3-none-any.whl
+fonttools==4.68.0 \
+    --hash=sha256:cbb63b26d33acc3eb61f544c22a0cadbe01682fc064b266bb0e33fa66cea853f
+    # fonttools-4.68.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+ibm-cloud-sdk-core==3.28.1 \
+    --hash=sha256:76d255273232ff82188916cfeecafeeb1867b49862333e0471629804451aaf48
+    # ibm_cloud_sdk_core-3.28.1-py3-none-any.whl
+ibm-platform-services==0.77.2 \
+    --hash=sha256:71f71063db5f15fbb97b787d88633445a3576b6b7714ef1a5580896b49f9e8de
+    # ibm_platform_services-0.77.2-py3-none-any.whl
+ibm-quantum-schemas==0.13.20261016 \
+    --hash=sha256:5d957996e367baac8d74a3885a0bf6c3b0aefa5d943beed173a83db45619cf11
+    # ibm_quantum_schemas-0.13.20261016-py3-none-any.whl
+idna==3.20 \
+    --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c
+    # idna-3.20-py3-none-any.whl
+kiwisolver==1.5.1 \
+    --hash=sha256:18a0cfb124546a4c2e6087c5f3029c7f44b37c85b142e0ced71f73a7599ac208
+    # kiwisolver-1.5.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+matplotlib==3.11.2 \
+    --hash=sha256:8c8255de28f986d935a64c9ca71c0ec2d2f41d355691f5ea684725dc91413f71
+    # matplotlib-3.11.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+numpy==2.5.4 \
+    --hash=sha256:d549420b8858885cea8838a727842249218b9c1da24dd517e25c9c7a948310a3
+    # numpy-2.5.4-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+openqasm3==1.0.1 \
+    --hash=sha256:0d3a1ebe3465e3ea619bcaa369858bba8944cbb0c49604b24f94662d3ec41d41
+    # openqasm3-1.0.1-py3-none-any.whl
+orjson==3.13.0 \
+    --hash=sha256:58a9619d88f8818d9ab6b39d70d203789457ba13c1ed5d274f33ce9ae7e81a36
+    # orjson-3.13.0-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+packaging==26.3 \
+    --hash=sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c
+    # packaging-26.3-py3-none-any.whl
+pillow==13.0.0 \
+    --hash=sha256:e91c2b1cbeae768c98752e67e717e283d68dae45717b41f2d91eaee648e37b7d
+    # pillow-13.0.0-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+pip==26.3 \
+    --hash=sha256:f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13
+    # pip-26.3-py3-none-any.whl
+psutil==7.2.2 \
+    --hash=sha256:076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9
+    # psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl
+pybase64==1.5.1 \
+    --hash=sha256:41f2692e016f3ae436fbf65aed57b974f41c941aee256adc3c0ecc7b87a1a48f
+    # pybase64-1.5.1-cp314-cp314-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl
+pycparser==3.12 \
+    --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+    # pycparser-3.12-py3-none-any.whl
+pydantic==2.14.2 \
+    --hash=sha256:7efbf7507b937931cd32a5755acb00ea1cf5ccb1d4e8067a5850d5069e382118
+    # pydantic-2.14.2-py3-none-any.whl
+pydantic-core==2.50.2 \
+    --hash=sha256:b29b7c5adf4b2be7c941f7f76432aa3269cd5052ff8610376b8ece24d7b02c51
+    # pydantic_core-2.50.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+pyjwt==2.15.1 \
+    --hash=sha256:42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193
+    # pyjwt-2.15.1-py3-none-any.whl
+pyparsing==3.3.3 \
+    --hash=sha256:ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4
+    # pyparsing-3.3.3-py3-none-any.whl
+pyspnego==0.12.4 \
+    --hash=sha256:a29a34de1abe9e9b30d9aa1d363f8e49fc159eb7355b1f2ee86ccb3a2ce3bba9
+    # pyspnego-0.12.4-py3-none-any.whl
+python-dateutil==3.0.0 \
+    --hash=sha256:3c79630202e4152c6add678446984236efe4f57e84d8e892aab0637bab82e9fd
+    # python_dateutil-3.0.0-py2.py3-none-any.whl
+qiskit==2.6.1 \
+    --hash=sha256:c35f12552e689a8ca5216c133414cff84be6d41fe63f70494fbd31a8ccf06d34
+    # qiskit-2.6.1-cp310-abi3-manylinux_2_28_x86_64.whl
+qiskit-aer==0.18.2 \
+    --hash=sha256:956d1b6bc307b7e7aaff1a61654303bd755ca737f6c6293f746fee73219638d2
+    # qiskit_aer-0.18.2-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+qiskit-ibm-runtime==0.51.0 \
+    --hash=sha256:eb3fd3dbf09e7a066106fc557bb4beb8a3cbf3cbc40623c8e9647db00ed7c28c
+    # qiskit_ibm_runtime-0.51.0-py3-none-any.whl
+qiskit-mitigation==0.1.1 \
+    --hash=sha256:a99c9a9b67a734675ff1f3a1cefdefe06507761b8771e87b1d10fcc9a812f7b0
+    # qiskit_mitigation-0.1.1-py3-none-any.whl
+qiskit-qasm3-import==0.6.0 \
+    --hash=sha256:2109b65a6859bec4a51e7b61bd525365f298f67f19b3952bf602423c6d21d697
+    # qiskit_qasm3_import-0.6.0-py3-none-any.whl
+requests==2.34.2 \
+    --hash=sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0
+    # requests-2.34.2-py3-none-any.whl
+requests-ntlm==1.3.0 \
+    --hash=sha256:4c7534a7d0e482bb0928531d621be4b2c74ace437e88c5a357ceb7452d25a510
+    # requests_ntlm-1.3.0-py3-none-any.whl
+rustworkx==0.18.1 \
+    --hash=sha256:1ebd2441a51c68a784df8c62dc2e6f1a9f58c0eb1c2e21fd59776e08f55c0c0b
+    # rustworkx-0.18.1-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+samplomatic==0.21.0 \
+    --hash=sha256:1224b2ff916895c86adca6df7b03234b7dff5502089e6c404ac4e8ac42b110aa
+    # samplomatic-0.21.0-py3-none-any.whl
+scipy==1.18.1 \
+    --hash=sha256:ac0333bdf38309aa3dcbe7e3fa7ea29e7a2c37c6ea306a757b700ded8e4596ad
+    # scipy-1.18.1-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+six==1.17.0 \
+    --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274
+    # six-1.17.0-py2.py3-none-any.whl
+stevedore==5.9.1 \
+    --hash=sha256:5c8ff3a9f336cc1a06ac0f597bc79d11a2f950bfd32e290ca56b5a301fafafbf
+    # stevedore-5.9.1-py3-none-any.whl
+typing-extensions==4.16.0 \
+    --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+    # typing_extensions-4.16.0-py3-none-any.whl
+typing-inspection==0.4.5 \
+    --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39
+    # typing_inspection-0.4.5-py3-none-any.whl
+tzdata==2026.6 \
+    --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec
+    # tzdata-2026.6-py2.py3-none-any.whl
+urllib3==2.8.0 \
+    --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3
+    # urllib3-2.8.0-py3-none-any.whl
