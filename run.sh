@@ -20,9 +20,12 @@
 #   4 checks   independent checks: QASM replay of bundle/, exact model (Trotter vs exact,
 #              ansatz quality vs N, energy landscape), scrambled-control power, paper
 #              comparison (checks/paper_compare.py)
-#   5 noise    fake-backend rehearsal of the refined runner (FakeMarrakesh calibration
+#   5 candidate the CANDIDATE round-1b bundle (paper protocol; not pre-registered):
+#              regenerated, replayed, compared with the paper's published classical column, and
+#              [full mode] rehearsed on the same fake backend with paper-style ODR
+#   6 noise    fake-backend rehearsal of the refined runner (FakeMarrakesh calibration
 #              snapshot, density matrix, local mode) [skipped by --quick]
-#   6 receipt  results/RUN_RECEIPT.json (versions, timings, verdicts) and results/SHA256SUMS
+#   7 receipt  results/RUN_RECEIPT.json (versions, timings, verdicts) and results/SHA256SUMS
 #
 # Nothing here contacts IBM. Network use: PyPI (stage 0, hash-checked) only.
 set -euo pipefail
@@ -53,7 +56,7 @@ done_stage setup
 
 rm -rf "$RES" runs/asis runs/refined_synth runs/fake_marrakesh
 [ "$ASIS_NOISE" = 1 ] && rm -rf runs/fake_marrakesh_asis
-mkdir -p "$RES"/{asis,refined,checks,noise} runs
+mkdir -p "$RES"/{asis,refined,checks,noise,candidate} runs
 
 stage inputs
 (cd as-received/downloads_quantum && sha256sum --quiet -c ../SHA256SUMS) \
@@ -82,6 +85,8 @@ rm -rf bundle && "$PY" -I code/make_bundle.py --out bundle 2>&1 | tee "$RES/refi
 cp runs/refined_synth/results.json "$RES/refined/results_synthetic.json"
 "$PY" -I checks/compare_results.py runs/asis/results.json runs/refined_synth/results.json \
   "$RES/refined/synthetic_asis_vs_refined.json"
+"$PY" -I checks/runner_guards_test.py "$RES/refined/runner_guards.json" > "$RES/refined/runner_guards.log" 2>&1
+grep -E "^(ok|FAIL)  |runner guards" "$RES/refined/runner_guards.log"
 done_stage refined
 
 stage checks
@@ -90,10 +95,19 @@ stage checks
   | tee "$RES/checks/exact_model.log"
 "$PY" -I checks/scrambled_power.py bundle "$RES/checks/scrambled_power.json" --trials 100 2>&1 \
   | tee "$RES/checks/scrambled_power.log"
-if [ -f checks/paper_compare.py ]; then
-  "$PY" -I checks/paper_compare.py bundle "$RES/checks/paper_compare.json" 2>&1 | tee "$RES/checks/paper_compare.log"
-fi
+"$PY" -I checks/paper_compare.py bundle "$RES/checks/paper_compare.json" 2>&1 | tee "$RES/checks/paper_compare.log"
 done_stage checks
+
+stage candidate
+rm -rf candidates/round1b/bundle
+"$PY" -I code/paper_protocol.py --out candidates/round1b/bundle 2>&1 | tee "$RES/candidate/make_bundle.log"
+"$PY" -I checks/candidate_check.py candidates/round1b/bundle "$RES/checks/paper_compare.json" \
+  "$RES/candidate/candidate_check.json" 2>&1 | tee "$RES/candidate/candidate_check.log"
+if [ "$QUICK" = 0 ]; then
+  "$PY" -I checks/candidate_rehearsal.py candidates/round1b/bundle "$RES/candidate/fake_marrakesh_rehearsal.json" \
+    --backend FakeMarrakesh --seed 20261104 2>&1 | tee "$RES/candidate/fake_marrakesh_rehearsal.log"
+fi
+done_stage candidate
 
 if [ "$QUICK" = 0 ]; then
   stage noise

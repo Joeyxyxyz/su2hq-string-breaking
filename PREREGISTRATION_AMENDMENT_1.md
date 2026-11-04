@@ -1,0 +1,116 @@
+# Pre-registration, round 1: amendment 1 (DRAFT, not adopted)
+
+Drafted 2026-11-04, before any hardware run of round 1. No counts exist. `bundle/PREREGISTRATION.md`
+is unchanged, and byte-identical to the bundle as received. Nothing below takes effect unless Joey
+adopts it. Items are independent, so any subset can be adopted. Adopted text should go into a new
+file (`PREREGISTRATION_v1.1.md`) with its own hash and date, with the original kept beside it.
+Evidence for each item is cited from `results/` (`run.sh`) and from the reference paper,
+A. N. Ciavarella, PRD 111, 054501 (2025), arXiv:2411.05915v2.
+
+## A. Corrections of fact (the experiment does not change)
+
+**A1. Mirror target.**
+* *Now:* "return probability to the string basis state".
+* *Problem:* the mirror circuit undoes the X preparation as well, so its ideal output is |0…0⟩.
+  The code is right and the text is not (`results/checks/qasm_replay.json`: P(0…0) = 1).
+* *Proposed:* "return probability to |0…0⟩".
+
+**A2. Shot budget.**
+* *Now:* "15 x 2000 + 26 x 8000 shots ~ 240k shots, est. 2-3 min QPU on the open plan (10 min
+  available)".
+* *Correct figure:* 13 × 2000 + 2 × 8000 + 26 × 8000 = 250,000 shots. IBM's estimate is about
+  1.5 min of QPU time. The Open Plan allows 10 min per rolling 28-day window.
+
+**A3. The arms.**
+* *Now:* arm A is the "reproduction ... basin consistent with the paper's published dynamics and
+  its Fig. 5 fidelity decay"; arm B is the "improvement candidate".
+* *Problem:*
+  * The paper's Fig. 5 is average fidelity against lattice size, not a decay in time. The paper
+    prints no angles; it plots its SC²-VQE optimum in Figs. 6–7.
+  * Arm B, θ = (0.178684, 0.105872), is that optimum at L = 6 (12 sites). It agrees with the
+    figures, and with the optimum recomputed from the paper's Eq. (7), to better than 3×10⁻⁵
+    (`results/checks/paper_compare.json`, `sc2vqe`).
+  * Arm A, θ = (0.116298, 0.248276), is not a value the paper reports. Its vacuum fidelity at 12
+    sites is 0.957, against 0.99986 for arm B, and it is not an energy minimum
+    (`results/checks/exact_model.json`).
+  * Arm A brings round 1's measurement, which has no U†(θ), closer to the paper's published
+    curves than arm B does. That is presumably why it was chosen.
+* *Proposed:* arm B, "the paper's SC²-VQE angles at 12 sites"; arm A, "angles chosen so that
+  round 1's protocol (no U†) tracks the paper's published curves".
+
+**A4. What agreement means.**
+* *Problem:* each arm is compared with its own Trotterized exact reference. That is the right
+  target for a device test. At dt = 0.5, though, the Trotterized profiles differ from exact
+  continuous-time evolution by up to 0.15 (`results/checks/exact_model.json`).
+* *Proposed:* "agreement tests the device on these circuits; it is not a statement about the
+  continuum-time dynamics".
+
+## B. Terms the pre-registration uses but does not define
+
+**B1. "raw or rescaled".**
+* *Problem:* vacuum subtraction removes depolarizing noise's additive offset but leaves its
+  multiplicative decay. Raw agreement within 3σ at the boundary sites would need the observable's
+  fidelity to be ≥ 0.99 after 264–648 CZ, so raw cannot pass on a real device. "Either" also
+  gives two chances.
+* *Proposed:* the mitigated column is the test statistic, and raw is reported descriptively.
+
+**B2. The scrambled "boundary-structure score |D-like contrast|".**
+* *Proposed definition:* B is the mean residual (measured minus exact) at x = 5 and 8, minus the
+  mean residual at x ∈ {0, 1, 2, 3, 10, 11}, with σ from the same bootstrap. It passes if
+  |B| ≤ 3σ. This is what the refined runner computes, labelled as defined only here.
+
+**B3. "chi²/dof ~ O(1)".**
+* *Proposed:* drop the verdict (see C2). Otherwise define it as < 3, the threshold the
+  as-received runner printed.
+
+**B4. Error bars.**
+* *Problem:* the "multinomial bootstrap" as implemented resamples only the physics counts. Holding
+  the readout calibration fixed understates the errors at high-contrast sites by up to about 1.3×.
+* *Proposed:* resample cal_0 and cal_1 in every replicate. The refined runner reports this as the
+  `err_with_calibration` column.
+
+## C. Criteria that cannot do what they are meant to
+
+**C1. The witness criterion.**
+* *Now:* "modal outcome decodes to link k alone; per-link readout error < 5%".
+* *Problem:* the as-received code checked only per-link marginals at a 15% tolerance.
+* *Fix:* the refined runner now enforces the pre-registered text. Adopting this item confirms it.
+
+**C2. The scrambled control's power.**
+* *Problem:* its exact profile is about 0.5 at every site, and so is a fully depolarized
+  device's. In simulation, with the runner's analysis, the χ² < 3 rule labels a 50%-depolarized
+  device OK in 96% of trials and a fully depolarized one in 20% (`results/checks/scrambled_power.json`).
+* *Proposed:* use it only as the null test B2. Do not read it as evidence that the analysis chain
+  works.
+
+**C3. The 3σ rule at x = 5..8 for t ≤ 3.**
+* *Problem:* applied to the paper's own published, mitigated ibm_torino data (80 twirls × 8000
+  shots per time slice), this rule passes at t = 1 and fails at t = 2 and t = 3. In both failures
+  the site is x = 8, at −7.0σ and −4.9σ (`results/checks/paper_compare.json`, `prereg_on_paper`).
+* *Options:*
+  * Keep the rule, and declare in advance that a FAIL is expected at paper-level quality.
+  * Use an absolute tolerance from the reference's achieved accuracy, |D_meas − D_exact| ≤ 0.04
+    at x = 5..8 for t ≤ 3. This is the paper's largest deviation at those sites and times.
+  * Use the meson number O(t) = ½ Σ_x D_x, as the paper reports.
+
+**C4. ODR-lite.**
+* *Problem:* round 1 rescales every site by the square root of a double-depth mirror's global
+  return probability, a 12-body quantity. Under local noise, a 2-site observable decays more
+  slowly than the global return probability, so the rescaled values overshoot. Results under the
+  FakeMarrakesh noise model are in REPORT.md §5.
+* *Proposed:* per-site rescaling. Either use the mirror's own per-site ⟨Z_x Z_x+1⟩ (implemented as
+  an exploratory column), or adopt the paper's same-depth backward/forward reference (D2).
+
+## D. Protocol changes (these change the experiment; see `candidates/round1b/`)
+
+**D1.** Apply U†(θ) before measurement, with the paper's θ at L = 6. This is the paper's
+measurement protocol, and its quoted CNOT depths 16n + 12 include U and U†.
+
+**D2.** Mitigation reference circuits as in the paper: backward Trotter steps for the first half,
+forward for the second, at the same depth as the physics circuit, with per-site rescaling of
+Z_x Z_x+1.
+
+**D3.** Readout calibration circuits in the physics job too.
+
+**D4.** Times t = 1..6, to the paper's stated accuracy limit (CNOT depth 204 in the paper; 2Q
+depth after transpilation is in `results/candidate/candidate_check.json`).

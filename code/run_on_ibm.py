@@ -219,32 +219,37 @@ def get_backend(name):
 
 def _confirm_submission(tag, names, shots_map, backend, ring, tqs, assume_yes):
     """Real hardware only: show what is about to be spent and on which instance."""
-    inst = load_session().get("instance")
-    if not inst:
-        try:
-            inst = (get_service().active_account() or {}).get("instance")
-        except Exception:
-            inst = None
+    pinned = load_session().get("instance")
+    svc = get_service()
+    try:
+        active = svc.active_instance()          # the CRN the service will really use
+    except Exception:
+        active = None
     total = sum(shots_map[nm] for nm in names)
     d2 = max(tq.depth(lambda i: i.operation.num_qubits == 2) for tq in tqs)
     print(f"\nabout to submit the {tag} job: {len(names)} circuits, {total} shots, "
           f"max 2Q depth {d2}\n  backend  {backend.name}\n  ring     {ring}\n"
-          f"  instance {inst}")
-    if not inst:
+          f"  instance {active} (pinned: {pinned})")
+    if not pinned and not active:
         raise SystemExit("REFUSED: no IBM Cloud instance is pinned. Pin the OPEN-plan CRN "
                          "with --instance 'crn:...' (or save-account) so a paid instance "
                          "can never be used.")
-    plan = None
+    if pinned and active and pinned != active:
+        raise SystemExit(f"REFUSED: the service would use {active}, not the pinned {pinned}")
+    inst = active or pinned
+    plan, pricing = None, None
     try:
-        for i in get_service().instances():
+        for i in svc.instances():
             if i.get("crn") == inst:
-                plan = i.get("plan")
+                plan, pricing = i.get("plan"), i.get("pricing_type")
     except Exception:
         pass
-    print(f"  plan     {plan if plan else 'unknown (could not be read)'}")
-    if plan and "open" not in str(plan).lower() and not _STATE.get("allow_paid"):
-        raise SystemExit(f"REFUSED: the pinned instance's plan is {plan!r}, not the Open Plan. "
-                         "Pass --allow-paid-plan only if you really mean to pay.")
+    print(f"  plan     {plan or 'unknown (could not be read)'} (pricing: {pricing or 'unknown'})")
+    paid = ((plan and "open" not in str(plan).lower())
+            or (pricing and str(pricing).lower() not in ("free", "unknown")))
+    if paid and not _STATE.get("allow_paid"):
+        raise SystemExit(f"REFUSED: the instance's plan is {plan!r} (pricing {pricing!r}), not the "
+                         "Open Plan. Pass --allow-paid-plan only if you really mean to pay.")
     if assume_yes:
         return
     if input("type yes to submit (this uses QPU time on that instance): ").strip() != "yes":

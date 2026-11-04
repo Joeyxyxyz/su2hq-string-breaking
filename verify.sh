@@ -67,6 +67,7 @@ check("2Q depths", v["asis_2q_depths"] == [44, 76, 108, 140, 172, 344], str(v["a
 check("manifest self-tests", v["asis_manifest_selftest"] and v["refined_manifest_selftest"], "ALL SELF-TESTS PASSED")
 check("refined bundle", v["refined_bundle_identical_except_readme"], "identical except README_RUN.md")
 check("refined analysis = as-received analysis", v["refined_synthetic_analysis_equals_asis"], "same numbers on the same counts")
+check("runner guards", v.get("refined_runner_guards"), "15 offline guard tests")
 check("QASM replay", v["qasm_replay_matches_reference"], "shipped circuits reproduce reference.json")
 em = v.get("exact_model", {})
 check("independent model", em.get("independent_trotter_vs_reference_max_abs", 1) < 1e-6, f"max |diff| {em.get('independent_trotter_vs_reference_max_abs')}")

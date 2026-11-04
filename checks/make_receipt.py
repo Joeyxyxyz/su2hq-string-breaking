@@ -75,6 +75,8 @@ def main(res, start, quick, stage_json):
     v["refined_manifest_selftest"] = "ALL SELF-TESTS PASSED" in text(res / "refined/measurement_manifest.log")
     s = load(res / "refined/synthetic_asis_vs_refined.json")
     v["refined_synthetic_analysis_equals_asis"] = s and s["passed"]
+    g = load(res / "refined/runner_guards.json")
+    v["refined_runner_guards"] = g and g["passed"]
     q = load(res / "checks/qasm_replay.json")
     v["qasm_replay_matches_reference"] = q and q["pass"]
     e = load(res / "checks/exact_model.json")
@@ -100,6 +102,19 @@ def main(res, start, quick, stage_json):
             sc2vqe_theta_star={L: pc["sc2vqe"][L]["best"]["theta"] for L in pc["sc2vqe"]},
             sc2vqe_theta_minus_paper={L: pc["sc2vqe"][L]["theta_diff_vs_paper"] for L in pc["sc2vqe"]},
             prereg_rule_on_paper_hardware={t: pc["prereg_on_paper"][t]["verdict"] for t in pc["prereg_on_paper"]})
+    cc = load(res / "candidate/candidate_check.json")
+    if cc:
+        v["candidate_round1b"] = dict(
+            replay_pass=cc["replay_pass"], theta_pass=cc["theta_pass"], theta=cc["theta"],
+            vs_paper_classical=cc["vs_paper_all"],
+            depth_2q={n: cc["cost"][n]["str"]["depth_2q"] for n in cc["cost"]})
+    cr = load(res / "candidate/fake_marrakesh_rehearsal.json")
+    v["candidate_round1b_fake_marrakesh"] = ({t: dict(raw_max_abs_dev=round(x["raw_max_abs_dev_sites_5to8"], 4),
+                                                      odr_max_abs_dev=round(x["odr_max_abs_dev_sites_5to8"], 4),
+                                                      odr_max_abs_z=round(x["odr_max_abs_z_sites_5to8"], 2),
+                                                      paper_ibm_torino_max_abs_dev=round(
+                                                          x["paper_ibm_torino_max_abs_dev_sites_5to8"], 4))
+                                              for t, x in cr["by_time"].items()} if cr else "not run")
     nz = load(res / "noise/fake_marrakesh_results.json")
     if nz:
         pv = nz["preregistered"]
