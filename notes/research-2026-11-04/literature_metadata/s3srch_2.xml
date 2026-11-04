@@ -1,0 +1,919 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/nAl7+UbaFYqmnlxot3StCiKggI4</id>
+  <title>arXiv Query: search_query=abs:"string breaking" AND abs:superconducting&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:34:01Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22string+breaking%22+AND+abs:superconducting&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>11</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2509.03586v1</id>
+    <title>Quantum simulation of out-of-equilibrium dynamics in gauge theories</title>
+    <updated>2025-09-03T18:00:29Z</updated>
+    <link href="https://arxiv.org/abs/2509.03586v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2509.03586v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent advances in quantum technologies have enabled quantum simulation of gauge theories -- some of the most fundamental frameworks of nature -- in regimes far from equilibrium, where classical computation is severely limited. These simulators, primarily based on neutral atoms, trapped ions, and superconducting circuits, hold the potential to address long-standing questions in nuclear, high-energy, and condensed-matter physics, and may ultimately allow first-principles studies of matter evolution in settings ranging from the early universe to high-energy collisions. Research in this rapidly growing field is also driving the convergence of concepts across disciplines and uncovering new phenomena. In this Review, we highlight recent experimental and theoretical developments, focusing on phenomena accessible in current and near-term quantum simulators, including particle production and string breaking, collision dynamics, thermalization, ergodicity breaking, and dynamical quantum phase transitions. We conclude by outlining promising directions for future research and opportunities enabled by available quantum hardware.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.stat-mech" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-09-03T18:00:29Z</published>
+    <arxiv:comment>Review article, $94$ pages, $20$ figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+    <author>
+      <name>Niklas Mueller</name>
+    </author>
+    <author>
+      <name>Johannes Knolle</name>
+    </author>
+    <author>
+      <name>Zlatko Papić</name>
+    </author>
+    <author>
+      <name>Zohreh Davoudi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2508.20759v1</id>
+    <title>Observation of Inelastic Meson Scattering in a Floquet System using a Digital Quantum Simulator</title>
+    <updated>2025-08-28T13:16:39Z</updated>
+    <link href="https://arxiv.org/abs/2508.20759v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2508.20759v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lattice gauge theories provide a non-perturbative framework for understanding confinement and hadronic physics, but their real-time dynamics remain challenging for classical computations. However, quantum simulators offer a promising alternative for exploring such dynamics beyond classical capabilities. Here, we experimentally investigate meson scattering using a superconducting quantum processor. Employing a digital protocol, we realize a Floquet spin chain equivalent to a one-dimensional Floquet $\mathbb{Z}_2$ lattice gauge theory. We observe Bloch oscillations of single kinks and strong binding between adjacent kinks, signaling confinement and the formation of stable mesons in this Floquet system. Using full-system joint readout, we resolve meson populations by string length, enabling identification of meson scattering channels. Our results reveal the fragmentation of a long-string meson into multiple short-string mesons, which is also an experimental signature of string breaking. Moreover, we directly observe inelastic meson scattering, where two short-string mesons can merge into a longer one. Our results pave the way for studying interacting gauge particles and composite excitations on digital quantum simulators.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-08-28T13:16:39Z</published>
+    <arxiv:comment>7+3 pages, 4+2 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Ziting Wang</name>
+    </author>
+    <author>
+      <name>Zi-Yong Ge</name>
+    </author>
+    <author>
+      <name>Yun-Hao Shi</name>
+    </author>
+    <author>
+      <name>Zheng-An Wang</name>
+    </author>
+    <author>
+      <name>Si-Yun Zhou</name>
+    </author>
+    <author>
+      <name>Hao Li</name>
+    </author>
+    <author>
+      <name>Kui Zhao</name>
+    </author>
+    <author>
+      <name>Yue-Shan Xu</name>
+    </author>
+    <author>
+      <name>Wei-Guo Ma</name>
+    </author>
+    <author>
+      <name>Hao-Tian Liu</name>
+    </author>
+    <author>
+      <name>Cai-Ping Fang</name>
+    </author>
+    <author>
+      <name>Jia-Cheng Song</name>
+    </author>
+    <author>
+      <name>Tian-Ming Li</name>
+    </author>
+    <author>
+      <name>Jia-Chi Zhang</name>
+    </author>
+    <author>
+      <name>Yu Liu</name>
+    </author>
+    <author>
+      <name>Cheng-Lin Deng</name>
+    </author>
+    <author>
+      <name>Guangming Xue</name>
+    </author>
+    <author>
+      <name>Haifeng Yu</name>
+    </author>
+    <author>
+      <name>Kai Xu</name>
+    </author>
+    <author>
+      <name>Kaixuan Huang</name>
+    </author>
+    <author>
+      <name>Franco Nori</name>
+    </author>
+    <author>
+      <name>Heng Fan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2507.01950v1</id>
+    <title>String Breaking Dynamics and Glueball Formation in a $2+1$D Lattice Gauge Theory</title>
+    <updated>2025-07-02T17:57:52Z</updated>
+    <link href="https://arxiv.org/abs/2507.01950v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2507.01950v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>With the advent of advanced quantum processors capable of probing lattice gauge theories (LGTs) in higher spatial dimensions, it is crucial to understand string dynamics in such models to guide upcoming experiments and to make connections to high-energy physics (HEP). Using tensor network methods, we study the far-from-equilibrium quench dynamics of electric flux strings between two static charges in the $2+1$D $\mathbb{Z}_2$ LGT with dynamical matter. We calculate the probabilities of finding the time-evolved wave function in string configurations of the same length as the initial string. At resonances determined by the the electric field strength and the mass, we identify various string breaking processes accompanied with matter creation. Away from resonance strings exhibit intriguing confined dynamics which, for strong electric fields, we fully characterize through effective perturbative models. Starting in maximal-length strings, we find that the wave function enters a dynamical regime where it splits into shorter strings and disconnected loops, with the latter bearing qualitative resemblance to glueballs in quantum chromodynamics (QCD). Our findings can be probed on state-of-the-art superconducting-qubit and trapped-ion quantum processors.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.stat-mech" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-07-02T17:57:52Z</published>
+    <arxiv:comment>$9+7$ pages, $4+8$ figures, $0+1$ table</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Kaidi Xu</name>
+    </author>
+    <author>
+      <name>Umberto Borla</name>
+    </author>
+    <author>
+      <name>Sergej Moroz</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2501.17929v1</id>
+    <title>String Breaking in a $2+1$D $\mathbb{Z}_2$ Lattice Gauge Theory</title>
+    <updated>2025-01-29T19:00:04Z</updated>
+    <link href="https://arxiv.org/abs/2501.17929v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2501.17929v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>String breaking is an intriguing phenomenon crucial to the understanding of lattice gauge theories (LGTs), with strong relevance to both condensed matter and high-energy physics (HEP). Recent experiments investigating string breaking in $2+1$D (two spatial and one temporal dimensions) LGTs motivate a thorough analysis of its underlying mechanisms. Here, we perform matrix product state (MPS) simulations of string breaking in an experimentally relevant $2+1$D $\mathbb{Z}_2$ LGT in the presence of two external charges. We provide a detailed description of the system in the confined phase, highlight a number of mechanisms which are responsible for string breaking, and argue that magnetic fluctuations have a stabilizing effect on the strings. Moreover, we show that deep in the confined regime the problem is dual to one-dimensional free fermions hopping on an open chain. Our work elucidates the microscopic processes of string breaking in $2+1$D LGTs, and our findings can be probed on current superconducting-qubit quantum computers.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-01-29T19:00:04Z</published>
+    <arxiv:comment>5 pages, 4 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Umberto Borla</name>
+    </author>
+    <author>
+      <name>Jesse J. Osborne</name>
+    </author>
+    <author>
+      <name>Sergej Moroz</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2409.17142v2</id>
+    <title>Visualizing Dynamics of Charges and Strings in (2+1)D Lattice Gauge Theories</title>
+    <updated>2025-07-01T01:46:37Z</updated>
+    <link href="https://arxiv.org/abs/2409.17142v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2409.17142v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lattice gauge theories (LGTs) can be employed to understand a wide range of phenomena, from elementary particle scattering in high-energy physics to effective descriptions of many-body interactions in materials. Studying dynamical properties of emergent phases can be challenging as it requires solving many-body problems that are generally beyond perturbative limits. Here, we investigate the dynamics of local excitations in a $\mathbb{Z}_2$ LGT using a two-dimensional lattice of superconducting qubits. We first construct a simple variational circuit which prepares low-energy states that have a large overlap with the ground state; then we create charge excitations with local gates and simulate their quantum dynamics via a discretized time evolution. As the electric field coupling constant is increased, our measurements show signatures of transitioning from deconfined to confined dynamics. For confined excitations, the electric field induces a tension in the string connecting them. Our method allows us to experimentally image string dynamics in a (2+1)D LGT from which we uncover two distinct regimes inside the confining phase: for weak confinement the string fluctuates strongly in the transverse direction, while for strong confinement transverse fluctuations are effectively frozen. In addition, we demonstrate a resonance condition at which dynamical string breaking is facilitated. Our LGT implementation on a quantum processor presents a novel set of techniques for investigating emergent excitations and string dynamics.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-09-25T17:59:05Z</published>
+    <arxiv:comment>Main article, methods, and supplemental materials</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Nature 642, 315-320 (2025)</arxiv:journal_ref>
+    <author>
+      <name>Tyler A. Cochran</name>
+    </author>
+    <author>
+      <name>Bernhard Jobst</name>
+    </author>
+    <author>
+      <name>Eliott Rosenberg</name>
+    </author>
+    <author>
+      <name>Yuri D. Lensky</name>
+    </author>
+    <author>
+      <name>Gaurav Gyawali</name>
+    </author>
+    <author>
+      <name>Norhan Eassa</name>
+    </author>
+    <author>
+      <name>Melissa Will</name>
+    </author>
+    <author>
+      <name>Dmitry Abanin</name>
+    </author>
+    <author>
+      <name>Rajeev Acharya</name>
+    </author>
+    <author>
+      <name>Laleh Aghababaie Beni</name>
+    </author>
+    <author>
+      <name>Trond I. Andersen</name>
+    </author>
+    <author>
+      <name>Markus Ansmann</name>
+    </author>
+    <author>
+      <name>Frank Arute</name>
+    </author>
+    <author>
+      <name>Kunal Arya</name>
+    </author>
+    <author>
+      <name>Abraham Asfaw</name>
+    </author>
+    <author>
+      <name>Juan Atalaya</name>
+    </author>
+    <author>
+      <name>Ryan Babbush</name>
+    </author>
+    <author>
+      <name>Brian Ballard</name>
+    </author>
+    <author>
+      <name>Joseph C. Bardin</name>
+    </author>
+    <author>
+      <name>Andreas Bengtsson</name>
+    </author>
+    <author>
+      <name>Alexander Bilmes</name>
+    </author>
+    <author>
+      <name>Alexandre Bourassa</name>
+    </author>
+    <author>
+      <name>Jenna Bovaird</name>
+    </author>
+    <author>
+      <name>Michael Broughton</name>
+    </author>
+    <author>
+      <name>David A. Browne</name>
+    </author>
+    <author>
+      <name>Brett Buchea</name>
+    </author>
+    <author>
+      <name>Bob B. Buckley</name>
+    </author>
+    <author>
+      <name>Tim Burger</name>
+    </author>
+    <author>
+      <name>Brian Burkett</name>
+    </author>
+    <author>
+      <name>Nicholas Bushnell</name>
+    </author>
+    <author>
+      <name>Anthony Cabrera</name>
+    </author>
+    <author>
+      <name>Juan Campero</name>
+    </author>
+    <author>
+      <name>Hung-Shen Chang</name>
+    </author>
+    <author>
+      <name>Zijun Chen</name>
+    </author>
+    <author>
+      <name>Ben Chiaro</name>
+    </author>
+    <author>
+      <name>Jahan Claes</name>
+    </author>
+    <author>
+      <name>Agnetta Y. Cleland</name>
+    </author>
+    <author>
+      <name>Josh Cogan</name>
+    </author>
+    <author>
+      <name>Roberto Collins</name>
+    </author>
+    <author>
+      <name>Paul Conner</name>
+    </author>
+    <author>
+      <name>William Courtney</name>
+    </author>
+    <author>
+      <name>Alexander L. Crook</name>
+    </author>
+    <author>
+      <name>Ben Curtin</name>
+    </author>
+    <author>
+      <name>Sayan Das</name>
+    </author>
+    <author>
+      <name>Sean Demura</name>
+    </author>
+    <author>
+      <name>Laura De Lorenzo</name>
+    </author>
+    <author>
+      <name>Agustin Di Paolo</name>
+    </author>
+    <author>
+      <name>Paul Donohoe</name>
+    </author>
+    <author>
+      <name>Ilya Drozdov</name>
+    </author>
+    <author>
+      <name>Andrew Dunsworth</name>
+    </author>
+    <author>
+      <name>Alec Eickbusch</name>
+    </author>
+    <author>
+      <name>Aviv Moshe Elbag</name>
+    </author>
+    <author>
+      <name>Mahmoud Elzouka</name>
+    </author>
+    <author>
+      <name>Catherine Erickson</name>
+    </author>
+    <author>
+      <name>Vinicius S. Ferreira</name>
+    </author>
+    <author>
+      <name>Leslie Flores Burgos</name>
+    </author>
+    <author>
+      <name>Ebrahim Forati</name>
+    </author>
+    <author>
+      <name>Austin G. Fowler</name>
+    </author>
+    <author>
+      <name>Brooks Foxen</name>
+    </author>
+    <author>
+      <name>Suhas Ganjam</name>
+    </author>
+    <author>
+      <name>Robert Gasca</name>
+    </author>
+    <author>
+      <name>Élie Genois</name>
+    </author>
+    <author>
+      <name>William Giang</name>
+    </author>
+    <author>
+      <name>Dar Gilboa</name>
+    </author>
+    <author>
+      <name>Raja Gosula</name>
+    </author>
+    <author>
+      <name>Alejandro Grajales Dau</name>
+    </author>
+    <author>
+      <name>Dietrich Graumann</name>
+    </author>
+    <author>
+      <name>Alex Greene</name>
+    </author>
+    <author>
+      <name>Jonathan A. Gross</name>
+    </author>
+    <author>
+      <name>Steve Habegger</name>
+    </author>
+    <author>
+      <name>Monica Hansen</name>
+    </author>
+    <author>
+      <name>Matthew P. Harrigan</name>
+    </author>
+    <author>
+      <name>Sean D. Harrington</name>
+    </author>
+    <author>
+      <name>Paula Heu</name>
+    </author>
+    <author>
+      <name>Oscar Higgott</name>
+    </author>
+    <author>
+      <name>Jeremy Hilton</name>
+    </author>
+    <author>
+      <name>Hsin-Yuan Huang</name>
+    </author>
+    <author>
+      <name>Ashley Huff</name>
+    </author>
+    <author>
+      <name>William J. Huggins</name>
+    </author>
+    <author>
+      <name>Evan Jeffrey</name>
+    </author>
+    <author>
+      <name>Zhang Jiang</name>
+    </author>
+    <author>
+      <name>Cody Jones</name>
+    </author>
+    <author>
+      <name>Chaitali Joshi</name>
+    </author>
+    <author>
+      <name>Pavol Juhas</name>
+    </author>
+    <author>
+      <name>Dvir Kafri</name>
+    </author>
+    <author>
+      <name>Hui Kang</name>
+    </author>
+    <author>
+      <name>Amir H. Karamlou</name>
+    </author>
+    <author>
+      <name>Kostyantyn Kechedzhi</name>
+    </author>
+    <author>
+      <name>Trupti Khaire</name>
+    </author>
+    <author>
+      <name>Tanuj Khattar</name>
+    </author>
+    <author>
+      <name>Mostafa Khezri</name>
+    </author>
+    <author>
+      <name>Seon Kim</name>
+    </author>
+    <author>
+      <name>Paul V. Klimov</name>
+    </author>
+    <author>
+      <name>Bryce Kobrin</name>
+    </author>
+    <author>
+      <name>Alexander N. Korotkov</name>
+    </author>
+    <author>
+      <name>Fedor Kostritsa</name>
+    </author>
+    <author>
+      <name>John Mark Kreikebaum</name>
+    </author>
+    <author>
+      <name>Vladislav D. Kurilovich</name>
+    </author>
+    <author>
+      <name>David Landhuis</name>
+    </author>
+    <author>
+      <name>Tiano Lange-Dei</name>
+    </author>
+    <author>
+      <name>Brandon W. Langley</name>
+    </author>
+    <author>
+      <name>Kim-Ming Lau</name>
+    </author>
+    <author>
+      <name>Justin Ledford</name>
+    </author>
+    <author>
+      <name>Kenny Lee</name>
+    </author>
+    <author>
+      <name>Brian J. Lester</name>
+    </author>
+    <author>
+      <name>Loïck Le Guevel</name>
+    </author>
+    <author>
+      <name>Wing Yan Li</name>
+    </author>
+    <author>
+      <name>Alexander T. Lill</name>
+    </author>
+    <author>
+      <name>William P. Livingston</name>
+    </author>
+    <author>
+      <name>Aditya Locharla</name>
+    </author>
+    <author>
+      <name>Daniel Lundahl</name>
+    </author>
+    <author>
+      <name>Aaron Lunt</name>
+    </author>
+    <author>
+      <name>Sid Madhuk</name>
+    </author>
+    <author>
+      <name>Ashley Maloney</name>
+    </author>
+    <author>
+      <name>Salvatore Mandrà</name>
+    </author>
+    <author>
+      <name>Leigh S. Martin</name>
+    </author>
+    <author>
+      <name>Orion Martin</name>
+    </author>
+    <author>
+      <name>Cameron Maxfield</name>
+    </author>
+    <author>
+      <name>Jarrod R. McClean</name>
+    </author>
+    <author>
+      <name>Matt McEwen</name>
+    </author>
+    <author>
+      <name>Seneca Meeks</name>
+    </author>
+    <author>
+      <name>Anthony Megrant</name>
+    </author>
+    <author>
+      <name>Kevin C. Miao</name>
+    </author>
+    <author>
+      <name>Reza Molavi</name>
+    </author>
+    <author>
+      <name>Sebastian Molina</name>
+    </author>
+    <author>
+      <name>Shirin Montazeri</name>
+    </author>
+    <author>
+      <name>Ramis Movassagh</name>
+    </author>
+    <author>
+      <name>Charles Neill</name>
+    </author>
+    <author>
+      <name>Michael Newman</name>
+    </author>
+    <author>
+      <name>Anthony Nguyen</name>
+    </author>
+    <author>
+      <name>Murray Nguyen</name>
+    </author>
+    <author>
+      <name>Chia-Hung Ni</name>
+    </author>
+    <author>
+      <name>Murphy Yuezhen Niu</name>
+    </author>
+    <author>
+      <name>William D. Oliver</name>
+    </author>
+    <author>
+      <name>Kristoffer Ottosson</name>
+    </author>
+    <author>
+      <name>Alex Pizzuto</name>
+    </author>
+    <author>
+      <name>Rebecca Potter</name>
+    </author>
+    <author>
+      <name>Orion Pritchard</name>
+    </author>
+    <author>
+      <name>Chris Quintana</name>
+    </author>
+    <author>
+      <name>Ganesh Ramachandran</name>
+    </author>
+    <author>
+      <name>Matthew J. Reagor</name>
+    </author>
+    <author>
+      <name>David M. Rhodes</name>
+    </author>
+    <author>
+      <name>Gabrielle Roberts</name>
+    </author>
+    <author>
+      <name>Kannan Sankaragomathi</name>
+    </author>
+    <author>
+      <name>Kevin J. Satzinger</name>
+    </author>
+    <author>
+      <name>Henry F. Schurkus</name>
+    </author>
+    <author>
+      <name>Michael J. Shearn</name>
+    </author>
+    <author>
+      <name>Aaron Shorter</name>
+    </author>
+    <author>
+      <name>Noah Shutty</name>
+    </author>
+    <author>
+      <name>Vladimir Shvarts</name>
+    </author>
+    <author>
+      <name>Volodymyr Sivak</name>
+    </author>
+    <author>
+      <name>Spencer Small</name>
+    </author>
+    <author>
+      <name>W. Clarke Smith</name>
+    </author>
+    <author>
+      <name>Sofia Springer</name>
+    </author>
+    <author>
+      <name>George Sterling</name>
+    </author>
+    <author>
+      <name>Jordan Suchard</name>
+    </author>
+    <author>
+      <name>Aaron Szasz</name>
+    </author>
+    <author>
+      <name>Alex Sztein</name>
+    </author>
+    <author>
+      <name>Douglas Thor</name>
+    </author>
+    <author>
+      <name>M. Mert Torunbalci</name>
+    </author>
+    <author>
+      <name>Abeer Vaishnav</name>
+    </author>
+    <author>
+      <name>Justin Vargas</name>
+    </author>
+    <author>
+      <name>Sergey Vdovichev</name>
+    </author>
+    <author>
+      <name>Guifre Vidal</name>
+    </author>
+    <author>
+      <name>Catherine Vollgraff Heidweiller</name>
+    </author>
+    <author>
+      <name>Steven Waltman</name>
+    </author>
+    <author>
+      <name>Shannon X. Wang</name>
+    </author>
+    <author>
+      <name>Brayden Ware</name>
+    </author>
+    <author>
+      <name>Theodore White</name>
+    </author>
+    <author>
+      <name>Kristi Wong</name>
+    </author>
+    <author>
+      <name>Bryan W. K. Woo</name>
+    </author>
+    <author>
+      <name>Cheng Xing</name>
+    </author>
+    <author>
+      <name>Z. Jamie Yao</name>
+    </author>
+    <author>
+      <name>Ping Yeh</name>
+    </author>
+    <author>
+      <name>Bicheng Ying</name>
+    </author>
+    <author>
+      <name>Juhwan Yoo</name>
+    </author>
+    <author>
+      <name>Noureldin Yosri</name>
+    </author>
+    <author>
+      <name>Grayson Young</name>
+    </author>
+    <author>
+      <name>Adam Zalcman</name>
+    </author>
+    <author>
+      <name>Yaxing Zhang</name>
+    </author>
+    <author>
+      <name>Ningfeng Zhu</name>
+    </author>
+    <author>
+      <name>Nicholas Zobris</name>
+    </author>
+    <author>
+      <name>Sergio Boixo</name>
+    </author>
+    <author>
+      <name>Julian Kelly</name>
+    </author>
+    <author>
+      <name>Erik Lucero</name>
+    </author>
+    <author>
+      <name>Yu Chen</name>
+    </author>
+    <author>
+      <name>Vadim Smelyanskiy</name>
+    </author>
+    <author>
+      <name>Hartmut Neven</name>
+    </author>
+    <author>
+      <name>Adam Gammon-Smith</name>
+    </author>
+    <author>
+      <name>Frank Pollmann</name>
+    </author>
+    <author>
+      <name>Michael Knap</name>
+    </author>
+    <author>
+      <name>Pedram Roushan</name>
+    </author>
+    <arxiv:doi>10.1038/s41586-025-08999-9</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s41586-025-08999-9" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1604.03124v2</id>
+    <title>Analog Quantum Simulation of (1+1)D Lattice QED with Trapped Ions</title>
+    <updated>2017-08-18T15:47:51Z</updated>
+    <link href="https://arxiv.org/abs/1604.03124v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1604.03124v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The prospect of quantum simulating lattice gauge theories opens exciting possibilities for understanding fundamental forms of matter. Here, we show that trapped ions represent a promising platform in this context when simultaneously exploiting internal pseudo-spins and external phonon vibrations. We illustrate our ideas with two complementary proposals for simulating lattice-regularized quantum electrodynamics (QED) in (1+1) space-time dimensions. The first scheme replaces the gauge fields by local vibrations with a high occupation number. By numerical finite-size scaling, we demonstrate that this model recovers Wilson's lattice gauge theory in a controlled way. Its implementation can be scaled up to tens of ions in an array of micro-traps. The second scheme represents the gauge fields by spins 1/2, and thus simulates a quantum link model. As we show, this allows the fermionic matter to be replaced by bosonic degrees of freedom, permitting small-scale implementations in a linear Paul trap. Both schemes work on energy scales significantly larger than typical decoherence rates in experiments, thus enabling the investigation of phenomena such as string breaking, Coleman's quantum phase transition, and false-vacuum decay. The underlying ideas of the proposed analog simulation schemes may also be adapted to other platforms, such as superconducting qubits.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2016-04-11T20:02:04Z</published>
+    <arxiv:comment>17+2 pages, 8+1 figures, published version</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. A 94, 052321 (2016)</arxiv:journal_ref>
+    <author>
+      <name>Dayou Yang</name>
+    </author>
+    <author>
+      <name>Gouri Shankar Giri</name>
+    </author>
+    <author>
+      <name>Michael Johanning</name>
+    </author>
+    <author>
+      <name>Christof Wunderlich</name>
+    </author>
+    <author>
+      <name>Peter Zoller</name>
+    </author>
+    <author>
+      <name>Philipp Hauke</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevA.94.052321</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevA.94.052321" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1505.04440v2</id>
+    <title>Real-time Dynamics in U(1) Lattice Gauge Theories with Tensor Networks</title>
+    <updated>2016-01-15T09:58:36Z</updated>
+    <link href="https://arxiv.org/abs/1505.04440v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1505.04440v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Tensor network algorithms provide a suitable route for tackling real-time dependent problems in lattice gauge theories, enabling the investigation of out-of-equilibrium dynamics. We analyze a U(1) lattice gauge theory in (1+1) dimensions in the presence of dynamical matter for different mass and electric field couplings, a theory akin to quantum-electrodynamics in one-dimension, which displays string-breaking: the confining string between charges can spontaneously break during quench experiments, giving rise to charge-anticharge pairs according to the Schwinger mechanism. We study the real-time spreading of excitations in the system by means of electric field and particle fluctuations: we determine a dynamical state diagram for string breaking and quantitatively evaluate the time-scales for mass production. We also show that the time evolution of the quantum correlations can be detected via bipartite von Neumann entropies, thus demonstrating that the Schwinger mechanism is tightly linked to entanglement spreading. To present the variety of possible applications of this simulation platform, we show how one could follow the real-time scattering processes between mesons and the creation of entanglement during scattering processes. Finally, we test the quality of quantum simulations of these dynamics, quantifying the role of possible imperfections in cold atoms, trapped ions, and superconducting circuit systems. Our results demonstrate how entanglement properties can be used to deepen our understanding of basic phenomena in the real-time dynamics of gauge theories such as string breaking and collisions.</summary>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2015-05-17T19:29:49Z</published>
+    <arxiv:comment>15 pages, 25 figures. Published version</arxiv:comment>
+    <arxiv:primary_category term="cond-mat.quant-gas"/>
+    <arxiv:journal_ref>Phys. Rev. X 6, 011023 (2016)</arxiv:journal_ref>
+    <author>
+      <name>T. Pichler</name>
+    </author>
+    <author>
+      <name>M. Dalmonte</name>
+    </author>
+    <author>
+      <name>E. Rico</name>
+    </author>
+    <author>
+      <name>P. Zoller</name>
+    </author>
+    <author>
+      <name>S. Montangero</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevX.6.011023</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevX.6.011023" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1306.1674v2</id>
+    <title>Superconducting Circuits for Quantum Simulation of Dynamical Gauge Fields</title>
+    <updated>2013-09-27T12:28:50Z</updated>
+    <link href="https://arxiv.org/abs/1306.1674v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1306.1674v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We describe a superconducting-circuit lattice design for the implementation and simulation of dynamical lattice gauge theories. We illustrate our proposal by analyzing a one-dimensional U(1) quantum-link model, where superconducting qubits play the role of matter fields on the lattice sites and the gauge fields are represented by two coupled microwave resonators on each link between neighboring sites. A detailed analysis of a minimal experimental protocol for probing the physics related to string breaking effects shows that despite the presence of decoherence in these systems, distinctive phenomena from condensed-matter and high-energy physics can be visualized with state-of-the-art technology in small superconducting-circuit arrays.</summary>
+    <category term="cond-mat.mes-hall" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2013-06-07T09:51:29Z</published>
+    <arxiv:primary_category term="cond-mat.mes-hall"/>
+    <arxiv:journal_ref>Phys. Rev. Lett. 111, 110504 (2013)</arxiv:journal_ref>
+    <author>
+      <name>D. Marcos</name>
+    </author>
+    <author>
+      <name>P. Rabl</name>
+    </author>
+    <author>
+      <name>E. Rico</name>
+    </author>
+    <author>
+      <name>P. Zoller</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevLett.111.110504</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevLett.111.110504" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/hep-th/0401234v1</id>
+    <title>Color superconductivity, BPS strings and monopole confinement in N=2 and N=4 super Yang-Mills theories</title>
+    <updated>2004-01-29T19:08:13Z</updated>
+    <link href="https://arxiv.org/abs/hep-th/0401234v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/hep-th/0401234v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>  We review some recent developments on BPS string solutions and monopole confinement in the Higgs or (color) superconducting phase of deformed N=2 and N=4 super Yang-Mills theories. In particular, the monopole magnetic fluxes are shown to be always integer linear combinations of string fluxes. Moreover, a bound for the threshold length of the string breaking is obtained. When the gauge group SU(N) is broken to Z_N, the BPS string tension satisfies the Casimir scaling law. Furthermore in the SU(3) case the string solutions are such that they allow the formation of a confining system with three monopoles.</summary>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2004-01-29T19:08:13Z</published>
+    <arxiv:comment>9 pages, 2 figures, invited talk given at 24th Brazilian National Meeting on Particles and Fields</arxiv:comment>
+    <arxiv:primary_category term="hep-th"/>
+    <arxiv:journal_ref>Braz.J.Phys. 34 (2004) 1335-1342</arxiv:journal_ref>
+    <author>
+      <name>Marco A. C. Kneipp</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/hep-th/0308086v4</id>
+    <title>Color superconductivity, Z_N flux tubes and monopole confinement in deformed N=2* super Yang-Mills theories</title>
+    <updated>2004-02-19T18:39:28Z</updated>
+    <link href="https://arxiv.org/abs/hep-th/0308086v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/hep-th/0308086v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>  We study the Z_N flux tubes and monopole confinement in deformed N=2* super Yang-Mills theories. In order to do that we consider an N=4 super Yang-Mills theory with an arbitrary gauge group G and add some N=2, N=1 and N=0 deformation terms. We analyze some possible vacuum solutions and phases of the theory, depending on the deformation terms which are added. In the Coulomb phase for the N=2* theory, G is broken to U(1)^r and the theory has monopole solutions. Then, by adding some deformation terms, the theory passes to the Higgs or color superconducting phase, in which G is broken to its center C_G. In this phase we construct the Z_N flux tubes ansatz and obtain the BPS string tension. We show that the monopole magnetic fluxes are linear integer combinations of the string fluxes and therefore the monopoles can become confined. Then, we obtain a bound for the threshold length of the string-breaking. We also show the possible formation of a confining system with 3 different monopoles for the SU(3) gauge group. Finally we show that the BPS string tensions of the theory satisfy the Casimir scaling law.</summary>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2003-08-13T17:31:01Z</published>
+    <arxiv:comment>18 pages, 2 figures, typo corrections. Version to appear in Phys. Rev. D</arxiv:comment>
+    <arxiv:primary_category term="hep-th"/>
+    <arxiv:journal_ref>Phys.Rev. D69 (2004) 045007</arxiv:journal_ref>
+    <author>
+      <name>Marco A. C. Kneipp</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.69.045007</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.69.045007" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/hep-ph/0207135v1</id>
+    <title>Description of Deconfinement at Finite Matter Density in a Generalized Nambu--Jona-Lasinio Model</title>
+    <updated>2002-07-10T17:43:49Z</updated>
+    <link href="https://arxiv.org/abs/hep-ph/0207135v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/hep-ph/0207135v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>  Recent years have seen extensive applications of the Nambu--Jona-Lasinio (NJL) model in the study of matter at high density. There is a good deal of interest in the predictions of diquark condensation and color superconductivity, with suggested applications to the study the properties of neutron stars. As the researchers in this field note, the NJL model does not describe confinement, so that one is limited to the study of the deconfined phase, which may set in at several times nuclear matter density. Recently, we have extended the NJL model to include a covariant confinement model. In the present work our goal is to include a phenomenological model of deconfinement at finite matter density, using some analogy to what is known concerning "string breaking" and deconfinement at finite temperature. Various models may be used, but for this work we choose a specific model for the density dependence of the parameters of our confining interaction. We perform relativistic random-phase-approximation (RPA) calculations of the properties of the $π(138), K(495), f_0(980), a_0(980)$ and $K_0^*(1430)$ mesons and their radial excitations. In the model chosen for this work, there are no mesonic states beyond about $2ρ_{NM}$, where $ρ_{NM}$ is the density of nuclear matter. This inability of the model to support hadronic excitations at large values of the density is taken as a signal of deconfinement. In addition to the density dependence of the confining interaction, we use the density-dependent quark mass values obtained in either the SU(2) or SU(3)-flavor versions of the NJL model.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2002-07-10T17:43:49Z</published>
+    <arxiv:comment>28 pages, 10 figures, revtex4</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <arxiv:journal_ref>Phys.Rev.D66:074016,2002</arxiv:journal_ref>
+    <author>
+      <name>Hu Li</name>
+    </author>
+    <author>
+      <name>C. M. Shakin</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.66.074016</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.66.074016" title="doi"/>
+  </entry>
+</feed>

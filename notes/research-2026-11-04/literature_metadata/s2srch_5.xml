@@ -1,0 +1,188 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/09iG4jZzgBOmtD1crbX56+cQvZE</id>
+  <title>arXiv Query: search_query=abs:"non-Abelian" AND abs:IBM AND abs:gauge&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:33:10Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22non-Abelian%22+AND+(abs:IBM+AND+abs:gauge)&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>7</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2602.18080v3</id>
+    <title>Observation of Robust and Coherent Non-Abelian Hadron Dynamics on Noisy Quantum Processors</title>
+    <updated>2026-05-29T15:49:53Z</updated>
+    <link href="https://arxiv.org/abs/2602.18080v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2602.18080v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The real-time evolution of strongly interacting matter remains a frontier of fundamental physics, as classical simulations are hampered by exponential Hilbert space growth and rapid, unmanageable growth of quantum entanglement. This study reports the quantum simulation of hadron dynamics within a $(1+1)$-dimensional SU(2) lattice gauge theory using a 156-qubit IBM superconducting processor. Leveraging a hardware-efficient Loop-String-Hadron (LSH) encoding, we simulate the dynamics of the physical degrees of freedom on a $60$-site lattice in the weak-coupling regime, as a crucial step toward the continuum limit. The hardware data reveal confined meson propagation and early-time oscillations of the mesonic profile, from which we extract a breathing-mode frequency as a spectroscopic observable. Benchmarking against tensor-network simulations of the full LSH Hamiltonian and Pauli-propagation simulations of the noiseless circuit supports the validity of the physical approximation, the quantum algorithm and the observed dynamics within the accessible time window. These results show that physics-native encodings can enable scalable access to coherent non-Abelian real-time dynamics on noisy quantum hardware.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-02-20T09:09:55Z</published>
+    <arxiv:comment>v3 contains additional results and a few changes in figures. The main conclusion remains unchanged</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Fran Ilčić</name>
+    </author>
+    <author>
+      <name>Ritajit Majumdar</name>
+    </author>
+    <author>
+      <name>Emil Mathew</name>
+    </author>
+    <author>
+      <name>Md. Osama Ali</name>
+    </author>
+    <author>
+      <name>Nathan Earnest-Noble</name>
+    </author>
+    <author>
+      <name>Indrakshi Raychowdhury</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2411.05915v2</id>
+    <title>String Breaking in the Heavy Quark Limit with Scalable Circuits</title>
+    <updated>2025-02-10T22:00:56Z</updated>
+    <link href="https://arxiv.org/abs/2411.05915v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.05915v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of non-Abelian gauge theories require efficient mappings onto quantum computers and practical state preparation and measurement procedures. A truncation of the Hilbert space of non-Abelian lattice gauge theories with matter in the heavy quark limit is developed. This truncation is applied to $SU(2)$ lattice gauge theory in $1+1D$ to map the theory efficiently onto a quantum computer. Scalable variational circuits are found to prepare the vacuum and single meson states. It is also shown how these state preparation circuits can be used to perform measurements of the number of mesons produced during the system's time evolution. A state with a single $q\overline{q}$ pair is prepared on quantum hardware and the inelastic production of $q\overline{q}$ pairs is observed using $104$ qubits on IBM's Heron quantum computer ibm_torino.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-08T19:00:27Z</published>
+    <arxiv:comment>28 pages, 16 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.14570v2</id>
+    <title>From square plaquettes to triamond lattices for SU(2) gauge theory</title>
+    <updated>2024-06-28T14:03:46Z</updated>
+    <link href="https://arxiv.org/abs/2401.14570v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.14570v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lattice gauge theory should be able to address significant new scientific questions when implemented on quantum computers. In practice, error-mitigation techniques have already allowed encouraging progress on small lattices. In this work we focus on a truncated version of SU(2) gauge theory, which is a familiar non-Abelian step toward quantum chromodynamics. First, we demonstrate effective error mitigation for imaginary time evolution on a lattice having two square plaquettes, obtaining the ground state using an IBM quantum computer and observing that this would have been impossible without error mitigation. Then we propose the triamond lattice as an expedient approach to lattice gauge theories in three spatial dimensions and we derive the Hamiltonian. Finally, error-mitigated imaginary time evolution is applied to the three-dimensional triamond unit cell, and its ground state is obtained from an IBM quantum computer. Future work will want to relax the truncation on the gauge fields, and the triamond lattice is increasingly valuable for such studies.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-25T23:59:12Z</published>
+    <arxiv:comment>14 pages, 8 figures, v2 has additional results and matches the published version</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Commun Phys 7, 208 (2024)</arxiv:journal_ref>
+    <author>
+      <name>Ali H. Z. Kavaki</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <arxiv:doi>10.1038/s42005-024-01697-4</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s42005-024-01697-4" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2210.11606v1</id>
+    <title>Real time evolution and a traveling excitation in SU(2) pure gauge theory on a quantum computer</title>
+    <updated>2022-10-20T21:43:46Z</updated>
+    <link href="https://arxiv.org/abs/2210.11606v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2210.11606v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The Hamiltonian approach can be used successfully to study the real-time evolution of a non-Abelian lattice gauge theory on the available noisy quantum computers. In this work, results from the real-time evolution of SU(2) pure gauge theory on IBM hardware are presented. The long real-time evolution spanning dozens of Trotter steps with hundreds of CNOT gates and the observation of a traveling excitation on the lattice were made possible by using a collection of error mitigation techniques. Self-mitigation is our novel tool, which consists of using the same physics circuit as a noise-mitigation circuit.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-10-20T21:43:46Z</published>
+    <arxiv:comment>10 pages, 14 figures, Proceedings of the 39th International Symposium on Lattice Field Theory, LATTICE2022, 8th-13th August, 2022, Rheinische Friedrich-Wilhelms-Universität Bonn, Bonn, Germany</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Sarmed A Rahman</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Emanuele Mendicelli</name>
+    </author>
+    <author>
+      <name>Sarah Powell</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2106.01398v2</id>
+    <title>Worldline Path Integrals for Gauge Fields and Quantum Computing</title>
+    <updated>2021-10-17T14:15:23Z</updated>
+    <link href="https://arxiv.org/abs/2106.01398v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2106.01398v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study different aspects the worldline path integrals with gauge fields using quantum computing. We use the Variational Quantum Eigensolver (VQE) and Evolution of Hamiltonian (EOH) quantum algorithms and IBM QISKit to perform our computations. We apply these methods to the path integral of a particle moving in a Abelian and non-Abelian background gauge field associated with a constant magnetic field and the field of a chromo-magnetic field. In all cases we found excellent agreement with the classical computation. We also discuss the insertion of vertex operators into the worldline path integrals to study scattering and show how to represent them using unitary operators and quantum gates on near term quantum computers.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-06-02T18:04:15Z</published>
+    <arxiv:comment>added references</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Yuan Feng</name>
+    </author>
+    <author>
+      <name>Michael McGuigan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2102.08920v3</id>
+    <title>SU(2) hadrons on a quantum computer</title>
+    <updated>2021-03-02T18:42:51Z</updated>
+    <link href="https://arxiv.org/abs/2102.08920v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2102.08920v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We realize, for the first time, a non-Abelian gauge theory with both gauge and matter fields on a quantum computer. This enables the observation of hadrons and the calculation of their associated masses. The SU(2) gauge group considered here represents an important first step towards ultimately studying quantum chromodynamics, the theory that describes the properties of protons, neutrons and other hadrons. Quantum computers are able to create important new opportunities for ongoing essential research on gauge theories by providing simulations that are unattainable on classical computers. Our calculations on an IBM superconducting platform utilize a variational quantum eigensolver to study both meson and baryon states, hadrons which have never been seen in a non-Abelian simulation on a quantum computer. We develop a resource-efficient approach that not only allows the implementation of a full SU(2) gauge theory on present-day quantum hardware, but further lays out the premises for future quantum simulations that will address currently unanswered questions in particle and nuclear physics.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-02-17T18:23:34Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Nature Communications 12, 6499 (2021)</arxiv:journal_ref>
+    <author>
+      <name>Yasar Atas</name>
+    </author>
+    <author>
+      <name>Jinglei Zhang</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Amin Jahanpour</name>
+    </author>
+    <author>
+      <name>Jan F. Haase</name>
+    </author>
+    <author>
+      <name>Christine A. Muschik</name>
+    </author>
+    <arxiv:doi>10.1038/s41467-021-26825-4</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s41467-021-26825-4" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1908.06935v1</id>
+    <title>SU(2) non-Abelian gauge field theory in one dimension on digital quantum computers</title>
+    <updated>2019-08-19T17:18:26Z</updated>
+    <link href="https://arxiv.org/abs/1908.06935v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1908.06935v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>An improved mapping of one-dimensional SU(2) non-Abelian gauge theory onto qubit degrees of freedom is presented. This new mapping allows for a reduced unphysical Hilbert space. Insensitivity to interactions within this unphysical space is exploited to design more efficient quantum circuits. Local gauge symmetry is used to analytically incorporate the angular momentum alignment, leading to qubit registers encoding the total angular momentum on each link. The results of a multi-plaquette calculation on IBM's quantum hardware are presented.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-08-19T17:18:26Z</published>
+    <arxiv:comment>8 pages, 4 figures, 3 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 101, 074512 (2020)</arxiv:journal_ref>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+    <author>
+      <name>Jesse R. Stryker</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.101.074512</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.101.074512" title="doi"/>
+  </entry>
+</feed>

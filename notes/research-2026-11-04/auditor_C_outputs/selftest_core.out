@@ -1,0 +1,9 @@
+sparse H vs dense Eq.(2): 0.0
+diag E+m vs dense: 0.0
+Pauli form of kinetic term: 0.0
+E+m Pauli form (g=2,m=1): 0.0
+Trotter step (gates) vs dense Eq.(11): 8.89289032550165e-17
+Ansatz (gates) vs dense Eq.(3): 5.003707553108402e-17
+Udag(U psi) = psi: 5.721958498152797e-17
+each layer commutes internally: 0.0
+[H,T1]: 0.0  [U,T1]: 0.03159229763972564  [U,T2]: 5.551115123125783e-17

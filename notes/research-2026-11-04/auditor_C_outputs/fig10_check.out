@@ -1,0 +1,21 @@
+model built 1.4s, nnz=11534336
+angles L10 (0.1782116568, 0.1003284138)
+   t    Fig10   exact(vac-sub+... see note)  exact(raw)   trotter(vac-sub)
+  0.0  nan   1.00000   1.00000   1.00000
+  0.5  1.04180   1.04180   1.04249   1.00275
+  1.0  1.15505   1.15505   1.15575   1.11114
+  1.5  1.30888   1.30888   1.30907   1.30819
+  2.0  1.46495   1.46495   1.46540   1.43707
+  2.5  1.58449   1.58449   1.58525   1.55609
+  3.0  1.63933   1.63933   1.63975   1.67430
+angles L6 (0.1786916642, 0.1058969158)
+   t    Fig10   exact(vac-sub+... see note)  exact(raw)   trotter(vac-sub)
+  0.0  nan   1.00000   1.00000   1.00000
+  0.5  1.04180   1.04244   1.04320   1.00263
+  1.0  1.15505   1.15758   1.15834   1.11262
+  1.5  1.30888   1.31401   1.31422   1.31284
+  2.0  1.46495   1.47253   1.47305   1.44336
+  2.5  1.58449   1.59386   1.59469   1.56401
+  3.0  1.63933   1.64941   1.64985   1.68413
+note: 'vac-sub' = string minus vacuum of (1/2)sum walls; the plotted Fig.10 starts at 1 at t=0, so a vacuum-subtracted quantity is expected to equal 1 at t=0 only if the vacuum term is subtracted.
+done 353.9s

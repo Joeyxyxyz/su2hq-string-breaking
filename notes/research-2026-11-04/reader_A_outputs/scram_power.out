@@ -1,0 +1,32 @@
+exact scrambled profile: 0.5049 0.5009 0.4961 0.4884 0.5115 0.4984 0.4830 0.5040 0.5127 0.4931 0.5002 0.5183
+max |ex-0.5| = 0.0183 ; rms(ex-0.5) = 0.0098
+
+--- readout e=0.015: sigma per site ~ 0.00594
+correct chain, global depolarising F=1.0: E[chi2/dof] = 1.00
+correct chain, global depolarising F=0.5: E[chi2/dof] = 1.69
+correct chain, global depolarising F=0.2: E[chi2/dof] = 2.76
+correct chain, global depolarising F=0.0: E[chi2/dof] = 3.74
+BROKEN link map, F=1.0: rotation-by-1 6.92, reflection 7.69, random permutation median 5.46 (10%..90%: 3.53..7.57)
+BROKEN link map, F=0.5: rotation-by-1 4.65, reflection 5.03, random permutation median 4.15 (10%..90%: 3.35..5.06)
+BROKEN link map, F=0.2: rotation-by-1 3.94, reflection 4.09, random permutation median 3.80 (10%..90%: 3.52..4.15)
+READOUT bug, F=1.0: no correction -> 1.01; correction with 3x wrong e -> 1.05
+READOUT bug, F=0.5: no correction -> 1.77; correction with 3x wrong e -> 1.51
+MISLABEL (A_str_n2 data as scram), F=1.0: E[chi2/dof] = 5670.4
+MISLABEL (A_str_n2 data as scram), F=0.5: E[chi2/dof] = 1416.8
+MISLABEL (A_str_n2 data as scram), F=0.2: E[chi2/dof] = 228.1
+
+--- readout e=0.03: sigma per site ~ 0.00633
+correct chain, global depolarising F=1.0: E[chi2/dof] = 1.00
+correct chain, global depolarising F=0.5: E[chi2/dof] = 1.60
+correct chain, global depolarising F=0.2: E[chi2/dof] = 2.55
+correct chain, global depolarising F=0.0: E[chi2/dof] = 3.42
+BROKEN link map, F=1.0: rotation-by-1 6.22, reflection 6.90, random permutation median 4.93 (10%..90%: 3.23..6.79)
+BROKEN link map, F=0.5: rotation-by-1 4.21, reflection 4.56, random permutation median 3.77 (10%..90%: 3.07..4.58)
+BROKEN link map, F=0.2: rotation-by-1 3.59, reflection 3.73, random permutation median 3.47 (10%..90%: 3.22..3.78)
+READOUT bug, F=1.0: no correction -> 1.03; correction with 3x wrong e -> 1.24
+READOUT bug, F=0.5: no correction -> 1.75; correction with 3x wrong e -> 1.28
+MISLABEL (A_str_n2 data as scram), F=1.0: E[chi2/dof] = 5000.7
+MISLABEL (A_str_n2 data as scram), F=0.5: E[chi2/dof] = 1249.6
+MISLABEL (A_str_n2 data as scram), F=0.2: E[chi2/dof] = 201.3
+
+exact scrambled 'boundary contrast' mean(C5,C8)-mean(others) = +0.0055

@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/it1JYUXOAviHkdRPpF6+urCPw98</id>
+  <title>arXiv Query: search_query=abs:"lattice gauge" AND (abs:ibm_fez OR abs:ibm_marrakesh OR abs:ibm_kingston OR abs:ibm_torino OR abs:ibm_boston OR abs:ibm_pittsburgh OR abs:ibm_aachen)&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:34:16Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22lattice+gauge%22+AND+(abs:ibm_fez+OR+(abs:ibm_marrakesh+OR+(abs:ibm_kingston+OR+(abs:ibm_torino+OR+(abs:ibm_boston+OR+(abs:ibm_pittsburgh+OR+abs:ibm_aachen))))))&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>6</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2610.28993v1</id>
+    <title>Digital Quantum Simulation of Dynamics in Interacting Fields</title>
+    <updated>2026-10-20T23:47:40Z</updated>
+    <link href="https://arxiv.org/abs/2610.28993v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.28993v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Matter under extreme conditions behaves as a non-equilibrium, strongly-interacting quantum system. Such systems are in the non-perturbative regime of quantum chromodynamics (QCD), where their time evolution is classically intractable. Quantum computing offers a promising alternative, but present-day devices are limited in qubit count and circuit depth, so efficient formulations and algorithms are key to scaling toward experimentally relevant QCD simulations. A scalable framework is established for simulating energy loss and hadronization in 1+1-dimensional SU(2) lattice gauge theory, in which a heavy quark traverses a lattice of light quarks. Classical lattice QCD methods are translated into physics-informed circuits to prepare the interacting ground state. The evolution is run on IBM's quantum processor ibm_pittsburgh, where the charge distribution and energy loss are measured. A further study develops the quantum simulation of the fully gauge-fixed SU(2) Hamiltonian in a mixed basis, a formulation that is expected to remain efficient at all gauge couplings. Digitizing the continuous gauge fields with as few as three qubits per plaquette reproduces low-energy observables with $10^{-3}$ precision. Scaling to larger systems is limited by resource overhead, which motivates truncations that preserve the relevant observables. Sequency Hierarchy Truncation (SeqHT) exploits the hierarchy in basis-operator contributions. Demonstrated on the adiabatic preparation of the $λφ^4$ ground state on ibm_sherbrooke, SeqHT reduces circuit depth by ~30%, suppressing hardware noise in the extracted observables. All simulations in this dissertation are validated on quantum hardware against classical benchmarks. These studies advance quantum simulations of real-time QCD dynamics.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-20T23:47:40Z</published>
+    <arxiv:comment>PhD Thesis. 265 pages, 58 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Zhiyao Li</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.28752v1</id>
+    <title>Quantum Simulations of Two-Dimensional Non-Abelian Adjoint String Breaking</title>
+    <updated>2026-08-28T18:00:11Z</updated>
+    <link href="https://arxiv.org/abs/2608.28752v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.28752v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum computers offer the potential to directly probe the dynamics of strongly coupled quantum field theories. As a step towards reaching this potential, local Krylov-based truncations of a pure SU(2) lattice gauge theory on a triangular lattice are constructed. Adjoint strings connected to dynamical gluons are constructed in this truncated theory, and the resonances dominating the long-term dynamics at a large value of the gauge coupling are determined. Local operators are constructed to identify string oscillations and breakings. This is used to perform a quantum simulation of adjoint string breaking on an $8\times8$ and $16\times8$-site lattice with ibm_boston using all 156 qubits. Quantitative agreement with tensor network simulations is obtained for circuits with 7,634 CZ gates with a two-qubit gate depth of 218. In this simulation, the rates of oscillations and glueball production are identified with a distinctly non-Abelian signature of the underlying gauge group.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-28T18:00:11Z</published>
+    <arxiv:comment>26 pages, 16 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+    <author>
+      <name>Roland de Putter</name>
+    </author>
+    <author>
+      <name>Ed Younis</name>
+    </author>
+    <author>
+      <name>Ermal Rrapaj</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2606.14842v1</id>
+    <title>Measuring Non-Stabilizerness in an SU(2) Lattice Gauge Theory</title>
+    <updated>2026-06-12T18:00:00Z</updated>
+    <link href="https://arxiv.org/abs/2606.14842v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2606.14842v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>One of the goals of quantum simulation is to provide novel insights into quantum systems, such as the gauge theories that are relevant for high-energy and nuclear physics. Recent years have seen rapid improvements in both the hardware and software necessary for these simulations. A central consideration in the design of such simulations is the quantum complexity of a given quantum state. This work takes a step towards studying a specific kind of complexity, namely the non-stabilizerness, in a simple yet non-trivial system: SU(2) lattice gauge theory of two plaquettes. The non-stabilizerness of low-energy eigenstates is studied and the implications for quantum simulations are discussed. The real-time evolution of this system is simulated on ibm_marrakesh and the non-stabilizerness is measured using a random measurement protocol. New techniques enhancing the efficiency of this protocol are developed, including both a new way to calculate the estimator for non-stabilizerness and a flexible error mitigation technique called Bit String Decoherence Renormalization. This mitigation method is central to accurately resolving the experimental time dependence of non-stabilizerness, and is anticipated to have broad applicability in digital quantum simulations.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-06-12T18:00:00Z</published>
+    <arxiv:comment>21 pages, 4 figures, 1 table</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Henry Froland</name>
+    </author>
+    <author>
+      <name>Dorota M. Grabowska</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2512.22782v1</id>
+    <title>Simulating Fully Gauge-Fixed SU(2) Hamiltonian Dynamics on Digital Quantum Computers</title>
+    <updated>2025-12-28T04:56:25Z</updated>
+    <link href="https://arxiv.org/abs/2512.22782v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2512.22782v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of many-body systems offer novel methods for probing the dynamics of the Standard Model and its constituent gauge theories. Extracting low-energy predictions from such simulations rely on formulating systematically-improvable representations of lattice gauge theory Hamiltonians that are efficient at all values of the gauge coupling. One such candidate representation for SU(2) is the fully gauge-fixed Hamiltonian defined in the mixed basis. This work focuses on the quantum simulation of the smallest non-trivial system: two plaquettes with open boundary conditions. A mapping of the continuous gauge field degrees of freedom to qubit-based representations is developed. It is found that as few as three qubits per plaquette is sufficient to reach per-mille level precision on predictions for observables. Two distinct algorithms for implementing time evolution in the mixed basis are developed and analyzed in terms of quantum resource estimates. One algorithm has favorable scaling in circuit depth for large numbers of qubits, while the other is more practical when qubit count is limited. The latter algorithm is used in the measurement of a real-time observable on IBM's Heron superconducting quantum processor, ibm_fez. The quantum results match classical predictions at the percent-level. This work lays out a path forward for two- and three-dimensional simulations of larger systems, as well as demonstrating the viability of mixed-basis formulations for studying the properties of SU(2) gauge theories at all values of the gauge coupling.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-12-28T04:56:25Z</published>
+    <arxiv:comment>27 pages, 7 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Henry Froland</name>
+    </author>
+    <author>
+      <name>Dorota M. Grabowska</name>
+    </author>
+    <author>
+      <name>Zhiyao Li</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2411.05915v2</id>
+    <title>String Breaking in the Heavy Quark Limit with Scalable Circuits</title>
+    <updated>2025-02-10T22:00:56Z</updated>
+    <link href="https://arxiv.org/abs/2411.05915v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.05915v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of non-Abelian gauge theories require efficient mappings onto quantum computers and practical state preparation and measurement procedures. A truncation of the Hilbert space of non-Abelian lattice gauge theories with matter in the heavy quark limit is developed. This truncation is applied to $SU(2)$ lattice gauge theory in $1+1D$ to map the theory efficiently onto a quantum computer. Scalable variational circuits are found to prepare the vacuum and single meson states. It is also shown how these state preparation circuits can be used to perform measurements of the number of mesons produced during the system's time evolution. A state with a single $q\overline{q}$ pair is prepared on quantum hardware and the inelastic production of $q\overline{q}$ pairs is observed using $104$ qubits on IBM's Heron quantum computer ibm_torino.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-08T19:00:27Z</published>
+    <arxiv:comment>28 pages, 16 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.10265v4</id>
+    <title>Quantum Simulation of SU(3) Lattice Yang Mills Theory at Leading Order in Large N</title>
+    <updated>2024-08-26T20:57:20Z</updated>
+    <link href="https://arxiv.org/abs/2402.10265v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.10265v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of the dynamics of QCD have been limited by the complexities of mapping the continuous gauge fields onto quantum computers. By parametrizing the gauge invariant Hilbert space in terms of plaquette degrees of freedom, we show how the Hilbert space and interactions can be expanded in inverse powers of N_c. At leading order in this expansion, the Hamiltonian simplifies dramatically, both in the required size of the Hilbert space as well as the type of interactions involved. Adding a truncation of the resulting Hilbert space in terms of local energy states we give explicit constructions that allow simple representations of SU(3) gauge fields on qubits and qutrits. This formulation allows a simulation of the real time dynamics of a SU(3) lattice gauge theory on a 5x5 and 8x8 lattice on ibm_torino with a CNOT depth of 113.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-15T19:00:01Z</published>
+    <arxiv:comment>10 pages main text, 13 pages supplemental material</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+    <author>
+      <name>Christian W. Bauer</name>
+    </author>
+  </entry>
+</feed>

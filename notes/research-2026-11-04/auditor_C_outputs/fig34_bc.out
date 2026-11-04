@@ -1,0 +1,9 @@
+Fig.3 <H_E>/(2L)
+  series orange : best g=2.0 OBC-7 max|dev|=2.75e-07;  same g: OBC-7 2.75e-07, PBC-8 7.91e-03
+  series teal   : best g=1.5 OBC-7 max|dev|=4.78e-08;  same g: OBC-7 4.78e-08, PBC-8 4.59e-03
+  series purple : best g=1.0 OBC-7 max|dev|=4.55e-08;  same g: OBC-7 4.55e-08, PBC-8 2.06e-03
+Fig.4 <H_m>/(2mL)+1
+  series orange : best g=2.0 OBC-7 max|dev|=7.90e-08;  same g: OBC-7 7.90e-08, PBC-8 1.05e-02
+  series teal   : best g=1.5 OBC-7 max|dev|=3.43e-07;  same g: OBC-7 3.43e-07, PBC-8 1.08e-02
+  series purple : best g=1.0 OBC-7 max|dev|=4.85e-07;  same g: OBC-7 4.85e-07, PBC-8 1.09e-02
+g=2,m=1 OBC-7: (np.float64(0.040752220440644166), np.float64(0.054329985043536484))  PBC-8: (np.float64(0.045415657894218656), np.float64(0.06054459902898052))

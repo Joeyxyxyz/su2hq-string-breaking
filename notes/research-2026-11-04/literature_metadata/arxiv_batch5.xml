@@ -1,0 +1,423 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/rim+dS8Md0zxEpbg+Kgs4xfaOYk</id>
+  <title>arXiv Query: search_query=&amp;id_list=2610.24091,2604.14094,2402.07987,2506.10945,2605.15076,2606.14842,2608.02756,2608.19243,2606.19601,2508.20759,2411.18869,2408.10079,2509.03586&amp;start=0&amp;max_results=30</title>
+  <updated>2026-11-04T15:34:46Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=30&amp;id_list=2610.24091,2604.14094,2402.07987,2506.10945,2605.15076,2606.14842,2608.02756,2608.19243,2606.19601,2508.20759,2411.18869,2408.10079,2509.03586" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>30</opensearch:itemsPerPage>
+  <opensearch:totalResults>13</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2408.10079v1</id>
+    <title>Floquet prethermalization of ${\bf Z}_2$ lattice gauge theory on superconducting qubits</title>
+    <updated>2024-08-19T15:22:17Z</updated>
+    <link href="https://arxiv.org/abs/2408.10079v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2408.10079v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Simulating nonequilibirum dynamics of a quantum many-body system is one of the promising applications of quantum computing. We simulate the time evolution of one-dimensional ${\bf Z}_2$ lattice gauge theory on IBM's superconducting 156-qubit device ibm\_fez. We consider the Floquet circuit made of the Trotter decomposition of Hamiltonian evolution and focus on its dynamics toward thermalization. Quantum simulation with the help of error mitigation is successful in running the Floquet circuit made of $38$ and $116$ qubits up to $10$ Trotter steps in the best case. This is enough to reach the early stage of prethermalization. Our work would be a benchmark for the potential power of quantum computing for high-energy physics problems.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-08-19T15:22:17Z</published>
+    <arxiv:comment>11 pages, 8 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Tomoya Hayata</name>
+    </author>
+    <author>
+      <name>Kazuhiro Seki</name>
+    </author>
+    <author>
+      <name>Arata Yamamoto</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2605.15076v1</id>
+    <title>Deforming the Trail: Baseline Quantum Circuitry for $\text{SU(2)}_k$ Lattice Gauge Theory</title>
+    <updated>2026-05-14T17:01:35Z</updated>
+    <link href="https://arxiv.org/abs/2605.15076v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2605.15076v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantifying quantum resources for simulating the fundamental forces of Nature is sensitive to the mapping of gauge fields onto finite quantum computational architectures. When locally truncating lattice gauge theories in the irreducible representation basis, it has been proposed to further deform the theory via quantum groups. The purpose of this deformation is (1) to provide an infinite tower of finite-dimensional ($d = k+1$) groups systematically approximating the infinite-dimensional gauge links and (2) to restore the physical unitarity of a plaquette operator diagonalization procedure analytically derived from the field continuum by recontracting vertex pairs. For the SU(2)$_k$ Yang-Mills pure-gauge theory, we provide a constructive strategy of gauge-variant completions to extend this unitarity to the entire computational Hilbert space, leading to well-defined time evolution unitaries as targets for optimized circuit synthesis. Leveraging basic circuit decompositions and symmetries of the diagonalized plaquette operator, we report resource upper-bounds on the generalized-controlled-X two-qudit gates for arbitrary local truncation $d$, reducing estimates and scaling relative to the non-deformed theory by three polynomial powers from $O(d^8)$ to $O(d^5)$. Examining the stronger q-deformed gauge constraint, which softens the total flux at vertices, we show that the physical Hilbert space dimension of the deformed plaquette operator scales equivalently to its non-deformed counterpart with a constant factor $0.2563(5)$. Thus, despite affecting interactions at all scales as exemplified by the observed flux hierarchy inversion symmetry, q-deformation continues to pass scrutiny as a reliable truncation offering advantages in quantum circuit synthesis.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-05-14T17:01:35Z</published>
+    <arxiv:comment>35 pages, 8 figures, 3 appendices</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Zoë Webb-Mack</name>
+    </author>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2411.18869v3</id>
+    <title>Quantum computing of chirality imbalance in SU(2) gauge theory</title>
+    <updated>2025-04-01T08:08:58Z</updated>
+    <link href="https://arxiv.org/abs/2411.18869v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.18869v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We implement a variational quantum algorithm to investigate the chiral condensate in a 1+1 dimensional SU(2) non-Abelian gauge theory. The algorithm is evaluated using a proposed Monte Carlo sampling method, which allows the extension to large qubit systems. The obtained results through quantum simulations on classical and actual quantum hardware are in good agreement with exact diagonalization of the lattice Hamiltonian, revealing the phenomena of chiral symmetry breaking and restoration as functions of both temperature and chemical potential. Our findings underscore the potential of near-term quantum computing for exploring QCD systems at finite temperature and density in non-Abelian gauge theories.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-28T02:27:35Z</published>
+    <arxiv:comment>9 pages, 6 figures, published version</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <arxiv:journal_ref>Phys.Rev.D 111 (2025) 5, 056031</arxiv:journal_ref>
+    <author>
+      <name>Guofeng Zhang</name>
+      <arxiv:affiliation>QuNu Collaboration</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Xingyu Guo</name>
+      <arxiv:affiliation>QuNu Collaboration</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Enke Wang</name>
+      <arxiv:affiliation>QuNu Collaboration</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Hongxi Xing</name>
+      <arxiv:affiliation>QuNu Collaboration</arxiv:affiliation>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.111.056031</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.111.056031" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2506.10945v1</id>
+    <title>Non-Abelian dynamics on a cube: improving quantum compilation through qudit-based simulations</title>
+    <updated>2025-06-12T17:49:08Z</updated>
+    <link href="https://arxiv.org/abs/2506.10945v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2506.10945v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent developments in mapping lattice gauge theories relevant to the Standard Model onto digital quantum computers identify scalable paths with well-defined quantum compilation challenges toward the continuum. As an entry point to these challenges, we address the simulation of SU(2) lattice gauge theory. Using qudit registers to encode the digitized gauge field, we provide quantum resource estimates, in terms of elementary qudit gates, for arbitrarily high local gauge field truncations. We then demonstrate an end-to-end simulation of real-time, qutrit-digitized SU(2) dynamics on a cube. Through optimizing the simulation, we improved circuit decompositions for uniformly-controlled qudit rotations, an algorithmic primitive for general applications of quantum computing. The decompositions also apply to mixed-dimensional qudit systems, which we found advantageous for compiling lattice gauge theory simulations. Furthermore, we parallelize the evolution of opposite faces in anticipation of similar opportunities arising in three-dimensional lattice volumes. This work details an ambitious executable for future qudit hardware and attests to the value of codesign strategies between lattice gauge theory simulation and quantum compilation.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-06-12T17:49:08Z</published>
+    <arxiv:comment>22 pages, 22 figures, code available</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Jacky Jiang</name>
+    </author>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+    <author>
+      <name>Olivia Di Matteo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2610.24091v1</id>
+    <title>Trapped-ion quantum simulation of (1+1)D SU(2) lattice gauge theory via loop-string-hadron formulation</title>
+    <updated>2026-10-16T18:21:27Z</updated>
+    <link href="https://arxiv.org/abs/2610.24091v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.24091v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a quantum simulation of the SU(2) lattice gauge theory in 1+1 dimensions with one flavor of fermions, performed using the trapped-ion Quantinuum System Model H2. This work is based on the loop-string-hadron (LSH) formulation of the gauge theory, and is distinguished by using qubits to represent both bosonic-gauge and fermionic-matter degrees of freedom. Furthermore, we access the $j=1$ electric-flux sector beyond the $j_{\max}=1/2$ truncation commonly used in SU(2) quantum simulations. To that end, we digitize an electric-field degree of freedom using a multiqubit register for representing the bosonic quantum number. Our simulation therefore synthesizes several key ingredients relevant to quantum simulations in higher spatial dimensions, in particular explicit local gauge-field degrees of freedom represented here by a multiqubit bosonic register, while relying solely on circuit-construction optimizations that are expected to scale polynomially with lattice size. This work demonstrates that modern quantum hardware is increasingly able to accommodate the features of complicated but physically important lattice gauge theories while successfully reproducing the expected Trotterized dynamics.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-16T18:21:27Z</published>
+    <arxiv:comment>23 pages, 12 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Toshiaki Kaji</name>
+    </author>
+    <author>
+      <name>Jesse R. Stryker</name>
+    </author>
+    <author>
+      <name>Yutaro Iiyama</name>
+    </author>
+    <author>
+      <name>Lento Nagano</name>
+    </author>
+    <author>
+      <name>Enrico Rinaldi</name>
+    </author>
+    <author>
+      <name>Christian W. Bauer</name>
+    </author>
+    <author>
+      <name>Koji Terashi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.07987v3</id>
+    <title>Digital quantum simulation of a (1+1)D SU(2) lattice gauge theory with ion qudits</title>
+    <updated>2024-10-21T23:00:35Z</updated>
+    <link href="https://arxiv.org/abs/2402.07987v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.07987v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a quantum simulation strategy for a (1+1)D SU(2) non-abelian lattice gauge theory with dynamical matter, a hardcore-gluon Hamiltonian Yang-Mills, tailored to a six-level trapped-ion qudit quantum processor, as recently experimentally realized. We employ a qudit encoding fulfilling gauge invariance, an SU(2) Gauss law. We discuss the experimental feasibility of generalized Mölmer-Sörensen gates used to efficiently simulate the dynamics. We illustrate how a shallow circuit with these resources is sufficient to implement scalable digital quantum simulation of the model. We also numerically show that this model, albeit simple, can dynamically manifest physically-relevant properties specific to non-abelian field theories, such as baryon excitations.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-12T19:00:08Z</published>
+    <arxiv:comment>15 pages, 8 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>PRX Quantum 5, 040309 2024</arxiv:journal_ref>
+    <author>
+      <name>Giuseppe Calajò</name>
+    </author>
+    <author>
+      <name>Giuseppe Magnifico</name>
+    </author>
+    <author>
+      <name>Claire Edmunds</name>
+    </author>
+    <author>
+      <name>Martin Ringbauer</name>
+    </author>
+    <author>
+      <name>Simone Montangero</name>
+    </author>
+    <author>
+      <name>Pietro Silvi</name>
+    </author>
+    <arxiv:doi>10.1103/PRXQuantum.5.040309</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PRXQuantum.5.040309" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2508.20759v1</id>
+    <title>Observation of Inelastic Meson Scattering in a Floquet System using a Digital Quantum Simulator</title>
+    <updated>2025-08-28T13:16:39Z</updated>
+    <link href="https://arxiv.org/abs/2508.20759v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2508.20759v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lattice gauge theories provide a non-perturbative framework for understanding confinement and hadronic physics, but their real-time dynamics remain challenging for classical computations. However, quantum simulators offer a promising alternative for exploring such dynamics beyond classical capabilities. Here, we experimentally investigate meson scattering using a superconducting quantum processor. Employing a digital protocol, we realize a Floquet spin chain equivalent to a one-dimensional Floquet $\mathbb{Z}_2$ lattice gauge theory. We observe Bloch oscillations of single kinks and strong binding between adjacent kinks, signaling confinement and the formation of stable mesons in this Floquet system. Using full-system joint readout, we resolve meson populations by string length, enabling identification of meson scattering channels. Our results reveal the fragmentation of a long-string meson into multiple short-string mesons, which is also an experimental signature of string breaking. Moreover, we directly observe inelastic meson scattering, where two short-string mesons can merge into a longer one. Our results pave the way for studying interacting gauge particles and composite excitations on digital quantum simulators.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-08-28T13:16:39Z</published>
+    <arxiv:comment>7+3 pages, 4+2 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Ziting Wang</name>
+    </author>
+    <author>
+      <name>Zi-Yong Ge</name>
+    </author>
+    <author>
+      <name>Yun-Hao Shi</name>
+    </author>
+    <author>
+      <name>Zheng-An Wang</name>
+    </author>
+    <author>
+      <name>Si-Yun Zhou</name>
+    </author>
+    <author>
+      <name>Hao Li</name>
+    </author>
+    <author>
+      <name>Kui Zhao</name>
+    </author>
+    <author>
+      <name>Yue-Shan Xu</name>
+    </author>
+    <author>
+      <name>Wei-Guo Ma</name>
+    </author>
+    <author>
+      <name>Hao-Tian Liu</name>
+    </author>
+    <author>
+      <name>Cai-Ping Fang</name>
+    </author>
+    <author>
+      <name>Jia-Cheng Song</name>
+    </author>
+    <author>
+      <name>Tian-Ming Li</name>
+    </author>
+    <author>
+      <name>Jia-Chi Zhang</name>
+    </author>
+    <author>
+      <name>Yu Liu</name>
+    </author>
+    <author>
+      <name>Cheng-Lin Deng</name>
+    </author>
+    <author>
+      <name>Guangming Xue</name>
+    </author>
+    <author>
+      <name>Haifeng Yu</name>
+    </author>
+    <author>
+      <name>Kai Xu</name>
+    </author>
+    <author>
+      <name>Kaixuan Huang</name>
+    </author>
+    <author>
+      <name>Franco Nori</name>
+    </author>
+    <author>
+      <name>Heng Fan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.19243v2</id>
+    <title>The HALO Engine: $\mathcal{O}(1)$-Step Compilation and Localized String Rupture for Lattice Gauge Theories on Quantum Hardware</title>
+    <updated>2026-09-10T12:05:11Z</updated>
+    <link href="https://arxiv.org/abs/2608.19243v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.19243v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Simulating real-time dynamics in lattice gauge theories (LGTs) is severely constrained by the circuit depth overhead of standard fermion-to-qubit mappings, which scale linearly or quadratically with system size. To overcome this depth-scaling bottleneck, we introduce the Hardware-Aware Lattice Optimization (HALO) compiler, an architecture executing global time-evolution in an immutable $\mathcal{O}(1)$ circuit depth per Trotter step. By natively mapping composite gauge links to hardware topologies, HALO achieves a $91.36\%$ reduction in entangling gate overhead compared to unoptimized Jordan-Wigner baselines, compressing a 16-qubit global step to 56 CNOTs and bypassing extensive $\mathcal{O}(N)$ scaling limits. We validate this compiler on IBM superconducting transmon processors by simulating the mesoscopic Quantum Link Model (QLM) truncation of the Schwinger model. Coupling $\mathcal{O}(1)$ compilation with Zero-Noise Extrapolation (ZNE), we track localized string rupture, extracting the dynamical crossover of pair creation at $t \approx 0.790$ with an $18.3 \pm 2.2\%$ rupture probability. Furthermore, we map the dynamical phase diagram, identifying the confinement phase boundary at $g_c = 1.0$. Finally, we introduce a scalable 2D unit-cell blueprint, paving a direct pathway toward the fault-tolerant simulation of two-dimensional Quantum Chromodynamics (QCD).</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-14T13:07:47Z</published>
+    <arxiv:comment>12 pages, 9 figures, 1 table, 4 appendices</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Abhiroop Gohar</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2606.19601v1</id>
+    <title>String dynamics of a (2+1)D U(1) quantum link model on a digital quantum computer</title>
+    <updated>2026-06-17T21:11:32Z</updated>
+    <link href="https://arxiv.org/abs/2606.19601v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2606.19601v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The (2+1)D U(1) pure gauge theory always exists in the confining phase, with strings of non-zero string tension giving a characteristic linear potential between static charges. This makes it a useful testing ground for quantum computing methods designed to study string dynamics of confining gauge theories. Here we implement a minimal U(1) quantum link model on a quantum computer with qubit degrees of freedom representing the dual height variables of the model. This facilitates an efficient realization of plaquette interactions and enables effective calculations of real-time dynamics that are inaccessible to traditional quantum Monte Carlo. A specifically tailored lattice geometry is chosen to match the heavy-hexagonal geometry of the IBM quantum hardware used here, minimizing non-adjacent qubit interactions. By performing quantum quenches from a simple initial string state, we probe the transverse quantum fluctuations of the string before it thermalizes. Our experimental results from digital quantum simulations, with up to 112 qubits, show good agreement with reference tensor-network calculations at short times and with thermal averages at long times. Near the phase transition, the quench dynamics exhibit large fluctuations of the initial string that extend across both spatial dimensions of the lattice. Nonetheless, our error-mitigated estimators from the quantum hardware also give accurate predictions in that regime, with noise-induced violations of local gauge symmetries comparable to finite-bond-dimension tensor-network results.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-06-17T21:11:32Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony Gandon</name>
+    </author>
+    <author>
+      <name>Alessandro Mariani</name>
+    </author>
+    <author>
+      <name>Debasish Banerjee</name>
+    </author>
+    <author>
+      <name>Emilie Huffman</name>
+    </author>
+    <author>
+      <name>Gurtej Kanwar</name>
+    </author>
+    <author>
+      <name>Francesco Tacchino</name>
+    </author>
+    <author>
+      <name>Uwe-Jens Wiese</name>
+    </author>
+    <author>
+      <name>Ivano Tavernelli</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2604.14094v2</id>
+    <title>Simulating the dynamics of an SU(2) matrix model on a trapped-ion quantum computer</title>
+    <updated>2026-06-01T22:06:58Z</updated>
+    <link href="https://arxiv.org/abs/2604.14094v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2604.14094v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Matrix models are an important class of systems in string theory and theoretical physics, with applications to random matrix theory, quantum chaos, and black holes. Hamiltonian Monte Carlo simulations and gauge/gravity duality have been used to study these systems at thermal equilibrium, and the bootstrap program has been used to efficiently determine operator expectation values by imposing positivity constraints. However, simulating real-time, non-equilibrium dynamics remains a fundamental challenge. In this work, we present the first digital quantum simulation of a bosonic matrix model, executed on the Quantinuum System Model H2 trapped-ion quantum computer. We focus on an $\mathrm{SU}(2)$ gauge theory with a quartic potential as it is simple enough to validate against exact classical solutions and yet complex enough to reflect the non-local structure of larger theories. Using the Loschmidt echo as our primary dynamical observable, we systematically decompose simulation errors into three distinct sources: Hilbert space truncation, Trotterization, and hardware noise. We demonstrate a new post-selection scheme that detects and discards gauge-symmetry violations in the Fock basis and show that at small scales it, along with zero-noise extrapolation, can give modest improvements in fidelity. These approaches struggle to scale to larger system sizes in their current implementations, emphasizing the need to move beyond them and to focus on depth reduction through improved compilation and unitary synthesis, and run-time error handling such as additional error suppression, error detection, as well as error correction approaches. This work establishes a foundation for extending digital quantum simulation to more complex matrix models -- revealing that fundamental challenges in qubit resources and circuit depth remain formidable obstacles for scaling to holographically interesting regimes.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-04-15T17:08:31Z</published>
+    <arxiv:comment>29 pages, 9 figures. Data and code available at https://doi.org/10.5281/zenodo.20498411</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Gavin S. Hartnett</name>
+    </author>
+    <author>
+      <name>Haoran Liao</name>
+    </author>
+    <author>
+      <name>Enrico Rinaldi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2606.14842v1</id>
+    <title>Measuring Non-Stabilizerness in an SU(2) Lattice Gauge Theory</title>
+    <updated>2026-06-12T18:00:00Z</updated>
+    <link href="https://arxiv.org/abs/2606.14842v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2606.14842v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>One of the goals of quantum simulation is to provide novel insights into quantum systems, such as the gauge theories that are relevant for high-energy and nuclear physics. Recent years have seen rapid improvements in both the hardware and software necessary for these simulations. A central consideration in the design of such simulations is the quantum complexity of a given quantum state. This work takes a step towards studying a specific kind of complexity, namely the non-stabilizerness, in a simple yet non-trivial system: SU(2) lattice gauge theory of two plaquettes. The non-stabilizerness of low-energy eigenstates is studied and the implications for quantum simulations are discussed. The real-time evolution of this system is simulated on ibm_marrakesh and the non-stabilizerness is measured using a random measurement protocol. New techniques enhancing the efficiency of this protocol are developed, including both a new way to calculate the estimator for non-stabilizerness and a flexible error mitigation technique called Bit String Decoherence Renormalization. This mitigation method is central to accurately resolving the experimental time dependence of non-stabilizerness, and is anticipated to have broad applicability in digital quantum simulations.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-06-12T18:00:00Z</published>
+    <arxiv:comment>21 pages, 4 figures, 1 table</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Henry Froland</name>
+    </author>
+    <author>
+      <name>Dorota M. Grabowska</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2509.03586v1</id>
+    <title>Quantum simulation of out-of-equilibrium dynamics in gauge theories</title>
+    <updated>2025-09-03T18:00:29Z</updated>
+    <link href="https://arxiv.org/abs/2509.03586v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2509.03586v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent advances in quantum technologies have enabled quantum simulation of gauge theories -- some of the most fundamental frameworks of nature -- in regimes far from equilibrium, where classical computation is severely limited. These simulators, primarily based on neutral atoms, trapped ions, and superconducting circuits, hold the potential to address long-standing questions in nuclear, high-energy, and condensed-matter physics, and may ultimately allow first-principles studies of matter evolution in settings ranging from the early universe to high-energy collisions. Research in this rapidly growing field is also driving the convergence of concepts across disciplines and uncovering new phenomena. In this Review, we highlight recent experimental and theoretical developments, focusing on phenomena accessible in current and near-term quantum simulators, including particle production and string breaking, collision dynamics, thermalization, ergodicity breaking, and dynamical quantum phase transitions. We conclude by outlining promising directions for future research and opportunities enabled by available quantum hardware.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.stat-mech" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-09-03T18:00:29Z</published>
+    <arxiv:comment>Review article, $94$ pages, $20$ figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+    <author>
+      <name>Niklas Mueller</name>
+    </author>
+    <author>
+      <name>Johannes Knolle</name>
+    </author>
+    <author>
+      <name>Zlatko Papić</name>
+    </author>
+    <author>
+      <name>Zohreh Davoudi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.02756v1</id>
+    <title>Dynamic Induction of Lattice Gauge Theories on a Quantum Computer</title>
+    <updated>2026-08-03T18:02:42Z</updated>
+    <link href="https://arxiv.org/abs/2608.02756v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.02756v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Gauge invariance is central to modern physics and underpins quantum simulations of lattice gauge theories (LGTs). Existing quantum simulation approaches employ Gauss's law either to energetically suppress gauge-violating processes in analog platforms or to detect and discard gauge-violating outcomes in digital devices. Here we introduce a third paradigm, in which Gauss's law is used to dynamically generate the gauge theory itself from a substantially simpler Hamiltonian. Starting from a readily programmable three-body XXX model, we employ experimentally efficient single-qubit U(1) gauge symmetry-generator terms that induce the dynamics of a U(1) LGT. We implement this approach using 101 qubits on a 156-qubit IBM quantum processor and observe real-time dynamics in quantitative agreement with the target LGT while reducing the entangling-gate depth per Trotter step by a factor of five compared with a direct implementation. Our results establish gauge protection as a resource for Hamiltonian engineering rather than merely symmetry preservation, opening a scalable resource-efficient route towards digital quantum simulations of increasingly complex gauge theories in higher spatial dimensions.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-03T18:02:42Z</published>
+    <arxiv:comment>6+3 pages, 4 figures, 2 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Barbara Andrade</name>
+    </author>
+    <author>
+      <name>Declan Millar</name>
+    </author>
+    <author>
+      <name>Lewis Anderson</name>
+    </author>
+    <author>
+      <name>Vincent R. Pascuzzi</name>
+    </author>
+    <author>
+      <name>Maciej Lewenstein</name>
+    </author>
+    <author>
+      <name>Ivano Tavernelli</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+    <author>
+      <name>Tobias Grass</name>
+    </author>
+  </entry>
+</feed>

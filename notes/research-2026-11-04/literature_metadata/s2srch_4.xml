@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/hVRP6IYIaaD++x3lksEkLjCSnXA</id>
+  <title>arXiv Query: search_query=abs:"SU(3)" AND abs:IBM AND abs:gauge&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:33:07Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22SU(3)%22+AND+(abs:IBM+AND+abs:gauge)&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>6</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2409.20263v1</id>
+    <title>Floquet evolution of the q-deformed \texorpdfstring{SU(3)${}_1$}{SU(3)1} Yang-Mills theory on a two-leg ladder</title>
+    <updated>2024-09-30T13:02:53Z</updated>
+    <link href="https://arxiv.org/abs/2409.20263v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2409.20263v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We simulate Floquet time-evolution of a truncated SU(3) lattice Yang-Mills theory on a two-leg ladder geometry under open boundary conditions using IBM's superconducting 156-qubit device ibm\_fez. To this end, we derive the quantum spin representation of the lattice Yang-Mills theory, and compose a quantum circuit carefully tailored to hard wares, reducing the use of CZ gates. Since it is still challenging to simulate Hamiltonian evolution in present noisy quantum processors, we make the step size in the Suzuki-Trotter decomposition very large, and simulate thermalization dynamics in Floquet circuit composed of the Suzuki-Trotter evolution. We demonstrate that IBM's Heron quantum processor can simulate, by error mitigation, Floqeut thermalization dynamics in a large system consisting of $62$ qubits. Our work would be a benchmark for further quantum simulations of lattice gauge theories using real devices.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-09-30T13:02:53Z</published>
+    <arxiv:comment>10 pages, 6 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Tomoya Hayata</name>
+    </author>
+    <author>
+      <name>Yoshimasa Hidaka</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2307.05593v3</id>
+    <title>Quantum Simulation of Lattice QCD with Improved Hamiltonians</title>
+    <updated>2023-11-06T17:38:56Z</updated>
+    <link href="https://arxiv.org/abs/2307.05593v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2307.05593v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of lattice gauge theories are anticipated to directly probe the real time dynamics of QCD, but scale unfavorably with the required truncation of the gauge fields. Improved Hamiltonians are derived to correct for the effects of gauge field truncations on the SU(3) Kogut-Susskind Hamiltonian. It is shown in $1+1D$ that this enables low chromo-electric field truncations to quantitatively reproduce features of the untruncated theory over a range of couplings and quark masses. In $3+1D$, an improved Hamiltonian is derived for lattice QCD with staggered massless fermions. It is shown in the strong coupling limit that the spectrum qualitatively reproduces aspects of two flavor QCD and simulations of a small system are performed on IBM's {\tt Perth} quantum processor.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-07-10T18:09:46Z</published>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2112.09083v3</id>
+    <title>Preparation of the SU(3) Lattice Yang-Mills Vacuum with Variational Quantum Methods</title>
+    <updated>2022-04-21T18:35:28Z</updated>
+    <link href="https://arxiv.org/abs/2112.09083v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2112.09083v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Studying QCD and other gauge theories on quantum hardware requires the preparation of physically interesting states. The Variational Quantum Eigensolver (VQE) provides a way of performing vacuum state preparation on quantum hardware. In this work, VQE is applied to pure SU(3) lattice Yang-Mills on a single plaquette and one dimensional plaquette chains. Bayesian optimization and gradient descent were investigated for performing the classical optimization. Ansatz states for plaquette chains are constructed in a scalable manner from smaller systems using domain decomposition and a stitching procedure analogous to the Density Matrix Renormalization Group (DMRG). Small examples are performed on IBM's superconducting Manila processor.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-12-16T18:08:22Z</published>
+    <arxiv:comment>23 pages, 16 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony N Ciavarella</name>
+    </author>
+    <author>
+      <name>Ivan A Chernyshev</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.105.074504</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.105.074504" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2106.02196v1</id>
+    <title>Effective Matrix Model for Gauge Theories at Finite Temperature and Density using Quantum Computing</title>
+    <updated>2021-06-04T00:55:19Z</updated>
+    <link href="https://arxiv.org/abs/2106.02196v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2106.02196v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study the effective matrix model for for gauge fields and fermions on a quantum computer. We use the Variational Quantum Eigensolver (VQE) using IBM QISKit for the effective matrix model for SU(2) and SU(3) including fermions in the fundamental representation. For SU(2) we study the effects of finite temperature and nonzero chemical potential. In all cases we find excellent agreement with the classical computation.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-06-04T00:55:19Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Yuan Feng</name>
+    </author>
+    <author>
+      <name>Michael McGuigan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2101.10227v2</id>
+    <title>A Trailhead for Quantum Simulation of SU(3) Yang-Mills Lattice Gauge Theory in the Local Multiplet Basis</title>
+    <updated>2021-02-21T18:41:14Z</updated>
+    <link href="https://arxiv.org/abs/2101.10227v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2101.10227v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Maintaining local interactions in the quantum simulation of gauge field theories relegates most states in the Hilbert space to be unphysical -- theoretically benign, but experimentally difficult to avoid. Reformulations of the gauge fields can modify the ratio of physical to gauge-variant states often through classically preprocessing the Hilbert space and modifying the representation of the field on qubit degrees of freedom. This paper considers the implications of representing SU(3) Yang-Mills gauge theory on a lattice of irreducible representations in both a global basis of projected global quantum numbers and a local basis in which controlled-plaquette operators support efficient time evolution. Classically integrating over the internal gauge space at each vertex (e.g., color isospin and color hypercharge) significantly reduces both the qubit requirements and the dimensionality of the unphysical Hilbert space. Initiating tuning procedures that may inform future calculations at scale, the time evolution of one- and two-plaquettes are implemented on one of IBM's superconducting quantum devices, and early benchmark quantities are identified. The potential advantages of qudit environments, with either constrained 2D hexagonal or 1D nearest-neighbor internal state connectivity, are discussed for future large-scale calculations.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-01-25T16:41:56Z</published>
+    <arxiv:comment>51 pages, 17 figures (references added, single qubit results re-analyzed, typos fixed)</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 103, 094501 (2021)</arxiv:journal_ref>
+    <author>
+      <name>Anthony Ciavarella</name>
+    </author>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.103.094501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.103.094501" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/hep-th/0606109v3</id>
+    <title>The landscape of intersecting brane models</title>
+    <updated>2006-12-07T01:54:48Z</updated>
+    <link href="https://arxiv.org/abs/hep-th/0606109v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/hep-th/0606109v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>  We develop tools for analyzing the space of intersecting brane models. We apply these tools to a particular T^6/Z_2^2 orientifold which has been used for model building. We prove that there are a finite number of intersecting brane models on this orientifold which satisfy the Diophantine equations coming from supersymmetry. We give estimates for numbers of models with specific gauge groups, which we confirm numerically. We analyze the distributions and correlations of intersection numbers which characterize the numbers of generations of chiral fermions, and show that intersection numbers are roughly independent, with a characteristic distribution which is peaked around 0 and in which integers with fewer divisors are mildly suppressed. As an application, the number of models containing a gauge group SU(3) x SU(2) x U(1) or SU(4) x SU(2) x SU(2) and 3 generations of appropriate types of chiral matter is estimated to be order O (10), in accord with previous explicit constructions. As another application of the methods developed in the paper, we construct a new pair of 3-generation SU(4) x SU(2) x SU(2) Pati-Salam models using intersecting branes. We conclude with a description of how this analysis can be generalized to a broader class of Calabi-Yau orientifolds, and a discussion of how the numbers of IBM's are related to numbers of stabilized vacua.</summary>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2006-06-12T19:47:21Z</published>
+    <arxiv:comment>59 pages, 8 figures; v2, v3: references added, minor corrections</arxiv:comment>
+    <arxiv:primary_category term="hep-th"/>
+    <arxiv:journal_ref>JHEP 0701:031,2007</arxiv:journal_ref>
+    <author>
+      <name>Michael R. Douglas</name>
+      <arxiv:affiliation>Rutgers and IHES</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Washington Taylor</name>
+      <arxiv:affiliation>MIT and Stanford</arxiv:affiliation>
+    </author>
+    <arxiv:doi>10.1088/1126-6708/2007/01/031</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1088/1126-6708/2007/01/031" title="doi"/>
+  </entry>
+</feed>

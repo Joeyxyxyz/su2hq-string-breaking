@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/VyxI03e4RIcPEQkJIehNKZn54Kg</id>
+  <title>arXiv Query: search_query=abs:"SU(3)" AND abs:"quantum hardware"&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:34:30Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22SU(3)%22+AND+abs:%22quantum+hardware%22&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2509.25865v3</id>
+    <title>Perturbation theory, irrep truncations, and state preparation methods for quantum simulations of SU(3) lattice gauge theory</title>
+    <updated>2026-06-09T16:05:36Z</updated>
+    <link href="https://arxiv.org/abs/2509.25865v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2509.25865v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study methods for efficient preparation of approximate ground states of $SU(3)$ lattice gauge theory on quantum hardware. Working in a variant of the electric basis, we introduce a refinement of the irrep truncation based on the energy density of site singlets, which provides a finer gradation of simulation complexity. Using strong-coupling perturbation theory as a guide, we develop simple ansatz circuits for ground state preparation and test them via classical simulation on small lattices, including the $2\times 2$ plaquette lattice in $d=2$ and the cube in $d=3$. We contrast state fidelities and resource requirements of variational methods against adiabatic state preparation and introduce a method that hybridizes the two approaches. Finally, we report on the public release of \texttt{ymcirc} -- a package of tools for building $SU(3)$ circuits and processing measurements -- and \texttt{pyclebsch}, a package for efficiently computing $SU(N)$ Clebsch-Gordan coefficients.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-09-30T07:01:26Z</published>
+    <arxiv:comment>40 pages. v3: typos fixed, version published in PRD. v2: updated refs. The SU(3) circuit-generating package ymcirc is available from https://github.com/hepqis-uiuc/ymcirc and the SU(N) Clebsch-Gordan package is available from https://github.com/hepqis-uiuc/pyclebsch . A Jupyter notebook demonstrating a ymcirc workflow is included in the ancillary files</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Praveen Balaji</name>
+    </author>
+    <author>
+      <name>Cianan Conefrey-Shinozaki</name>
+    </author>
+    <author>
+      <name>Patrick Draper</name>
+    </author>
+    <author>
+      <name>Jason K. Elhaderi</name>
+    </author>
+    <author>
+      <name>Drishti Gupta</name>
+    </author>
+    <author>
+      <name>Luis Hidalgo</name>
+    </author>
+    <author>
+      <name>Andrew Lytle</name>
+    </author>
+    <arxiv:doi>10.1103/m719-7tdf</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/m719-7tdf" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2403.14537v2</id>
+    <title>Qu8its for Quantum Simulations of Lattice Quantum Chromodynamics</title>
+    <updated>2024-07-16T15:13:54Z</updated>
+    <link href="https://arxiv.org/abs/2403.14537v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2403.14537v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We explore the utility of $d=8$ qudits, qu8its, for quantum simulations of the dynamics of 1+1D SU(3) lattice quantum chromodynamics, including a mapping for arbitrary numbers of flavors and lattice size and a re-organization of the Hamiltonian for efficient time-evolution. Recent advances in parallel gate applications, along with the shorter application times of single-qudit operations compared with two-qudit operations, lead to significant projected advantages in quantum simulation fidelities and circuit depths using qu8its rather than qubits. The number of two-qudit entangling gates required for time evolution using qu8its is found to be more than a factor of five fewer than for qubits. We anticipate that the developments presented in this work will enable improved quantum simulations to be performed using emerging quantum hardware.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-03-21T16:39:12Z</published>
+    <arxiv:comment>20 pages, 4 figures, 1 table; published verison</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 110 (2024), 014507</arxiv:journal_ref>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Caroline E. P. Robin</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.110.014507</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.110.014507" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2112.09083v3</id>
+    <title>Preparation of the SU(3) Lattice Yang-Mills Vacuum with Variational Quantum Methods</title>
+    <updated>2022-04-21T18:35:28Z</updated>
+    <link href="https://arxiv.org/abs/2112.09083v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2112.09083v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Studying QCD and other gauge theories on quantum hardware requires the preparation of physically interesting states. The Variational Quantum Eigensolver (VQE) provides a way of performing vacuum state preparation on quantum hardware. In this work, VQE is applied to pure SU(3) lattice Yang-Mills on a single plaquette and one dimensional plaquette chains. Bayesian optimization and gradient descent were investigated for performing the classical optimization. Ansatz states for plaquette chains are constructed in a scalable manner from smaller systems using domain decomposition and a stitching procedure analogous to the Density Matrix Renormalization Group (DMRG). Small examples are performed on IBM's superconducting Manila processor.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-12-16T18:08:22Z</published>
+    <arxiv:comment>23 pages, 16 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony N Ciavarella</name>
+    </author>
+    <author>
+      <name>Ivan A Chernyshev</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.105.074504</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.105.074504" title="doi"/>
+  </entry>
+</feed>

@@ -13,6 +13,7 @@ P0,x P1,x+1 + P1,x P0,x+1 (a quark or antiquark on the site between links x and 
 
 How the file was made, and how to re-make it:
 
+    mkdir -p .cache/paper
     curl -fsSL -o .cache/paper/arXiv-2411.05915v2.tar.gz https://arxiv.org/src/2411.05915v2
     python3 -I checks/extract_paper_tables.py .cache/paper/arXiv-2411.05915v2.tar.gz reference_paper/ciavarella2025_appendixB_tables.json
 
@@ -23,9 +24,9 @@ standard library. `./verify.sh --network` repeats both steps and requires an ide
 
 The paper also reports values it only plots: the SC²-VQE angles θ₁(L) and θ₂(L) (Figs. 6–7),
 the average fidelity O(L) (Fig. 5) and the meson dispersion (Fig. 13). The values used in
-`checks/paper_compare.py` were read from the vector data of those figure PDFs in the same arXiv
-source by the research pass of 2026-11-04. Two independent readers did this, and the values are
-labelled "digitized" wherever they appear. They are cross-checked by recomputing the SC²-VQE
+`checks/paper_compare.py` were read from the vector data of those figure PDFs, in the same arXiv
+source, on 2026-11-04. Two separate Claude Code research passes did this; their scripts and outputs
+are in `notes/research-2026-11-04/`. The values are labelled "digitized" wherever they appear. They are cross-checked by recomputing the SC²-VQE
 optimum from the paper's equations (`checks/paper_compare.py`, section `sc2vqe`).
 
 The journal's version of record could not be read, because the APS page returned HTTP 403. Crossref

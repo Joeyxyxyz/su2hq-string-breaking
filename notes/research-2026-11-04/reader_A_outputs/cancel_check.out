@@ -1,0 +1,8 @@
+A_str_n2.qasm        cancellable adjacent CZ pairs: 0
+A_str_n10.qasm       cancellable adjacent CZ pairs: 0
+A_vac_n10.qasm       cancellable adjacent CZ pairs: 0
+B_str_n10.qasm       cancellable adjacent CZ pairs: 0
+B_vac_n10.qasm       cancellable adjacent CZ pairs: 0
+A_mirror_n2.qasm     cancellable adjacent CZ pairs: 0
+A_mirror_n10.qasm    cancellable adjacent CZ pairs: 0
+scram_n10.qasm       cancellable adjacent CZ pairs: 0

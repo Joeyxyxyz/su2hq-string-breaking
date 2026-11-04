@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/+NjhyCmsp1USZKoKexYHdUqCOEc</id>
+  <title>arXiv Query: search_query=&amp;id_list=2506.05757,2402.04221&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-04T15:42:48Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=10&amp;id_list=2506.05757,2402.04221" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>2</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2506.05757v2</id>
+    <title>Pathfinding Quantum Simulations of Neutrinoless Double-Beta Decay</title>
+    <updated>2026-02-21T04:22:41Z</updated>
+    <link href="https://arxiv.org/abs/2506.05757v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2506.05757v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present results from co-designed quantum simulations of the neutrinoless double-beta decay of a simple nucleus in 1+1D quantum chromodynamics using IonQ's Forte-generation trapped-ion quantum computers. Electrons, neutrinos, and up and down quarks are distributed across two lattice sites and mapped to 32 qubits, with an additional 4 qubits used for flag-based error mitigation. A four-fermion interaction is used to implement weak interactions, and lepton-number violation is induced by a neutrino Majorana mass. Quantum circuits that prepare the initial nucleus and time evolve with the Hamiltonian containing the strong and weak interactions are executed on IonQ Forte Enterprise. Enabled by tuned model parameters, lepton-number violation is observed in real time, providing a clear signal of neutrinoless double-beta decay. This was made possible by co-designing the simulation to maximally utilize the all-to-all connectivity and native gate-set available on IonQ's quantum computers. Quantum circuit compilation techniques and co-designed error-mitigation methods, informed from executing benchmarking circuits with up to 2,356 two-qubit gates, enabled observables to be extracted with high precision. We discuss the potential of future quantum simulations to provide yocto-second resolution of the reaction pathways in these, and other, nuclear processes.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-06-06T05:31:16Z</published>
+    <arxiv:comment>35 pages, 15 figures, 7 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Nat Commun 17, 1826 (2026)</arxiv:journal_ref>
+    <author>
+      <name>Ivan A. Chernyshev</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <author>
+      <name>Andrii Maksymov</name>
+    </author>
+    <author>
+      <name>Felix Tripier</name>
+    </author>
+    <author>
+      <name>Miguel Angel Lopez-Ruiz</name>
+    </author>
+    <author>
+      <name>Andrew Arrasmith</name>
+    </author>
+    <author>
+      <name>Yvette de Sereville</name>
+    </author>
+    <author>
+      <name>Aharon Brodutch</name>
+    </author>
+    <author>
+      <name>Claudio Girotto</name>
+    </author>
+    <author>
+      <name>Ananth Kaushik</name>
+    </author>
+    <author>
+      <name>Martin Roetteler</name>
+    </author>
+    <arxiv:doi>10.1038/s41467-026-68536-8</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s41467-026-68536-8" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.04221v3</id>
+    <title>Classical and Quantum Computing of Shear Viscosity for $2+1D$ SU(2) Gauge Theory</title>
+    <updated>2024-06-14T04:12:51Z</updated>
+    <link href="https://arxiv.org/abs/2402.04221v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.04221v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We perform a nonperturbative calculation of the shear viscosity for $(2+1)$-dimensional SU(2) gauge theory by using the lattice Hamiltonian formulation. The retarded Green's function of the stress-energy tensor is calculated from real time evolution via exact diagonalization of the lattice Hamiltonian with a local Hilbert space truncation, and the shear viscosity is obtained via the Kubo formula. When taking the continuum limit, we account for the renormalization group flow of the coupling but no additional operator renormalization. We find the ratio of the shear viscosity and the entropy density $\fracη{s}$ is consistent with a well-known holographic result $\frac{1}{4π}$ at several temperatures on a $4\times4$ honeycomb lattice with the local electric representation truncated at $j_{\rm max}=\frac{1}{2}$. We also find the ratio of the spectral function and frequency $\frac{ρ^{xy}(ω)}ω$ exhibits a peak structure when the frequency is small.
+  Both the exact diagonalization method and simple matrix product state classical simulation method beyond $j_{\rm max}=\frac{1}{2}$ on bigger lattices require exponentially growing resources. So we develop a quantum computing method to calculate the retarded Green's function and analyze various systematics of the calculation including $j_{\rm max}$ truncation and finite size effects, Trotter errors and the thermal state preparation efficiency. Our thermal state preparation method still requires resources that grow exponentially with the lattice size, but with a very small prefactor at high temperature. We test our quantum circuit on both the Quantinuum emulator and the IBM simulator for a small lattice and obtain results consistent with the classical computing ones.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-06T18:25:41Z</published>
+    <arxiv:comment>21 pages, 19 figures; v2: added a discussion on matching; v3: added a subsection on thermal state preparation, published version</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Phys. Rev. D 109, 114511 (2024)</arxiv:journal_ref>
+    <author>
+      <name>Francesco Turro</name>
+    </author>
+    <author>
+      <name>Anthony Ciavarella</name>
+    </author>
+    <author>
+      <name>Xiaojun Yao</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.109.114511</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.109.114511" title="doi"/>
+  </entry>
+</feed>

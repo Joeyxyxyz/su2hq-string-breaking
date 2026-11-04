@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/mAI6cWazAWJD8UGyY2+VkWE5nt4</id>
+  <title>arXiv Query: search_query=ti:"Trailhead" AND au:Ciavarella&amp;id_list=&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-04T15:20:05Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:%22Trailhead%22+AND+au:Ciavarella&amp;start=0&amp;max_results=10&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2101.10227v2</id>
+    <title>A Trailhead for Quantum Simulation of SU(3) Yang-Mills Lattice Gauge Theory in the Local Multiplet Basis</title>
+    <updated>2021-02-21T18:41:14Z</updated>
+    <link href="https://arxiv.org/abs/2101.10227v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2101.10227v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Maintaining local interactions in the quantum simulation of gauge field theories relegates most states in the Hilbert space to be unphysical -- theoretically benign, but experimentally difficult to avoid. Reformulations of the gauge fields can modify the ratio of physical to gauge-variant states often through classically preprocessing the Hilbert space and modifying the representation of the field on qubit degrees of freedom. This paper considers the implications of representing SU(3) Yang-Mills gauge theory on a lattice of irreducible representations in both a global basis of projected global quantum numbers and a local basis in which controlled-plaquette operators support efficient time evolution. Classically integrating over the internal gauge space at each vertex (e.g., color isospin and color hypercharge) significantly reduces both the qubit requirements and the dimensionality of the unphysical Hilbert space. Initiating tuning procedures that may inform future calculations at scale, the time evolution of one- and two-plaquettes are implemented on one of IBM's superconducting quantum devices, and early benchmark quantities are identified. The potential advantages of qudit environments, with either constrained 2D hexagonal or 1D nearest-neighbor internal state connectivity, are discussed for future large-scale calculations.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-01-25T16:41:56Z</published>
+    <arxiv:comment>51 pages, 17 figures (references added, single qubit results re-analyzed, typos fixed)</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 103, 094501 (2021)</arxiv:journal_ref>
+    <author>
+      <name>Anthony Ciavarella</name>
+    </author>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.103.094501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.103.094501" title="doi"/>
+  </entry>
+</feed>

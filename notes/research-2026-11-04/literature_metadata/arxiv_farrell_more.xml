@@ -1,0 +1,583 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Hb5+KnVFoJxEAoxExGisL5Y1DM8</id>
+  <title>arXiv Query: search_query=au:"Roland C. Farrell"&amp;id_list=&amp;start=0&amp;max_results=40</title>
+  <updated>2026-11-04T15:42:13Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=au:%22Roland+C.+Farrell%22&amp;start=0&amp;max_results=40&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>40</opensearch:itemsPerPage>
+  <opensearch:totalResults>21</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2610.29077v1</id>
+    <title>Reformulation of the pionless effective field theory for practical few- and many-body applications</title>
+    <updated>2026-10-21T02:06:30Z</updated>
+    <link href="https://arxiv.org/abs/2610.29077v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.29077v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The effective field theory (EFT) of contact forces which describes few-nucleon systems at distance scales larger than the pion Compton wavelength ${\rm EFT}({π\hskip-0.54em /})$ can be defined in terms of momentum-dependent potentials that contain a fixed number of simple poles and generate the effective-range expansion to a given fixed order. These potentials provide a practical generalization of the standard ${\rm EFT}({π\hskip-0.54em /})$ power-counting scheme which, for instance, naturally accounts for the large effective ranges in the s-wave channels. Nucleon-nucleon phase shifts computed in this formulation of ${\rm EFT}({π\hskip-0.54em /})$ are compared to modern phase-shift analyses, and effective-range parameters are tabulated. The ${\rm EFT}({π\hskip-0.54em /})$ potentials, which provide a rational approximation of the S-matrix, are easily extended into the regime of pion physics through the inclusion of additional S-matrix poles and zeros, and provide an accurate description of data up to pion-production threshold. The potentials in this scheme are in an important sense weak over all relevant distance scales, and are therefore of utility for systematic calculations of many-nucleon observables.</summary>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-21T02:06:30Z</published>
+    <arxiv:comment>48 pages, 10 figures</arxiv:comment>
+    <arxiv:primary_category term="nucl-th"/>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Cameron P. Shotwell</name>
+    </author>
+    <author>
+      <name>Ubirajara van Kolck</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2610.20434v1</id>
+    <title>Universal enhancement of the pairing gap in a dilute Fermi superfluid</title>
+    <updated>2026-10-14T16:24:45Z</updated>
+    <link href="https://arxiv.org/abs/2610.20434v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.20434v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>At zero temperature, a dilute Fermi gas with an attractive contact interaction forms a superfluid with gapped fermionic excitations. We show that the gap at weak coupling can be organized as a trans-series expansion in the interaction strength and the asymptotic Gor'kov-Melik-Barkhudarov gap. Low-energy virtual quasiparticles generate corrections that are linear in the gap with a leading coefficient nearly 25$\times$ larger than the other known coefficients. This substantially increases the gap at intermediate densities, highlighting that systematic corrections are crucial for quantitative predictions.</summary>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.supr-con" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-14T16:24:45Z</published>
+    <arxiv:comment>47 pages, 6 figures</arxiv:comment>
+    <arxiv:primary_category term="cond-mat.quant-gas"/>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Cameron P. Shotwell</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2610.06791v1</id>
+    <title>Local universality of non-local quantum resources in rotationally invariant scattering</title>
+    <updated>2026-10-05T17:48:25Z</updated>
+    <link href="https://arxiv.org/abs/2610.06791v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.06791v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Elastic scattering can generate entanglement and non-local magic between the spins of the two outgoing particles. The amount of entanglement and magic produced is encoded in the S-matrix; a unitary quantum gate that acts on the joint Hilbert space of the two spin-J particles. Previous work derived the entanglement power in terms of the scattering phase shifts for rotationally invariant S-matrices with J=1/2,1,3/2. In this paper, a closed form solution is derived for all J. We further prove that a broad class of non-local quantum resources depend to leading order only on the squared projective Hilbert-Schmidt distance from the nearest non-entangling gate. This holds for the entanglement power and non-local magic power, and the choice of resource simply changes the overall normalization. This universality establishes a common geometric origin for the leading resource-generating capacity of scattering, independent of the details of the interaction.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-05T17:48:25Z</published>
+    <arxiv:comment>22 pages, 2 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2605.26245v2</id>
+    <title>Preparing thermal states of frustrated quantum spin systems using 139 qubits</title>
+    <updated>2026-06-29T20:35:12Z</updated>
+    <link href="https://arxiv.org/abs/2605.26245v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2605.26245v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Finite-temperature properties of strongly correlated quantum matter are central to condensed matter, chemistry, and high-energy physics, yet are often inaccessible to classical methods such as quantum Monte Carlo (QMC). Here, we investigate dissipative thermal state preparation of frustrated spin systems using digital quantum computers. We focus on two paradigmatic models on the kagome lattice: the antiferromagnetic Heisenberg model (AFHM), whose finite-temperature properties are inaccessible to QMC due to a severe sign problem, and the antiferromagnetic Ising model (AFIM), which serves as a sign-problem-free benchmark. Using IBM quantum processors, we prepare approximate thermal states of the AFIM on kagome lattices with up to 79 spins coupled to 60 environment qubits. We observe the emergence of a robust steady state with an adjustable effective temperature that persists in circuits with over 1000 layers of two-qubit gates. We further study the scalability of the dissipative protocol through classical statevector simulations of the AFIM and AFHM. On lattices with up to 27 sites, we find that the circuit depth to reach thermal equilibrium is independent of system size and grows at most linearly with inverse temperature. These results establish engineered dissipation as a promising approach to finite-temperature quantum simulation of frustrated matter, and point toward regimes where quantum devices may outperform classical methods.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.stat-mech" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-05-25T18:12:10Z</published>
+    <arxiv:comment>32 pages, 21 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Yongtao Zhan</name>
+    </author>
+    <author>
+      <name>Lucas Katschke</name>
+    </author>
+    <author>
+      <name>Lode Pollet</name>
+    </author>
+    <author>
+      <name>Ilan T. Rosen</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2602.16772v1</id>
+    <title>Finite-Temperature Dynamical Phase Diagram of the $2+1$D Quantum Ising Model</title>
+    <updated>2026-02-18T19:00:00Z</updated>
+    <link href="https://arxiv.org/abs/2602.16772v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2602.16772v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Mapping finite-temperature dynamical phase diagrams of quantum many-body models is a necessary step towards establishing a framework of far-from-equilibrium quantum many-body universality. However, this is quite difficult due, in part, to the severe challenges in representing the volume-law entanglement that is generated under nonequilibrium dynamics at finite temperatures. Here, we address these challenges with an efficient equilibrium quantum Monte Carlo (QMC) framework for computing the finite-temperature dynamical phase diagram. Our method uses energy conservation and the self-thermalizing properties of ergodic quantum systems to determine observables at late times after a quantum quench. We use this technique to chart the dynamical phase diagram of the $2+1$D quantum Ising model generated by quenches of the transverse field in initial thermal states. Our approach allows us to track the evolution of dynamical phases as a function of both the initial temperature and transverse field. Surprisingly, we identify quenches in the ordered phase that cool the system as well as an interval of initial temperatures where it is possible to quench from the paramagnetic (PM) to ferromagnetic (FM) phases. Our method gives access to dynamical properties without explicitly simulating unitary time evolution, and is immediately applicable to other lattice geometries and interacting many-body systems. Finally, we propose a quantum simulation experiment on state-of-the-art digital quantum hardware to directly probe the predicted dynamical phases and their real-time formation.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.stat-mech" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-02-18T19:00:00Z</published>
+    <arxiv:comment>$11+2$ pages, $4+3$ figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Lucas Katschke</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Umberto Borla</name>
+    </author>
+    <author>
+      <name>Lode Pollet</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2601.16180v1</id>
+    <title>Studying energy-resolved transport with wavepacket dynamics on quantum computers</title>
+    <updated>2026-01-22T18:30:30Z</updated>
+    <link href="https://arxiv.org/abs/2601.16180v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2601.16180v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Probing energy-dependent transport in quantum simulators requires preparing states with tunable energy and small energy variance. Existing approaches often study quench dynamics of simple initial states, such as computational basis states, which are far from energy eigenstates and therefore limit the achievable energy resolution. In this work, we propose using wavepackets to probe transport properties with improved energy resolution. To demonstrate the utility of this approach, we prepare and evolve wavepackets on Quantinuum's H2-2 quantum computer and identify an energy-dependent localization transition in the Anderson model on an 8x7 lattice--a finite-size mobility edge. We observe that a wavepacket initialized at low energy remains spatially localized under time evolution, while a high-energy wavepacket delocalizes, consistent with the presence of a mobility edge. Crucial to our experiments is an error mitigation strategy that infers the noiseless output bit string distribution using maximum-likelihood estimation. Compared to post-selection, this method removes systematic errors and reduces statistical uncertainty by up to a factor of 5. We extend our methods to the many-particle regime by developing a quantum algorithm for preparing quasiparticle wavepackets in a one-dimensional model of interacting fermions. This technique has modest quantum resource requirements, making wavepacket-based studies of transport in many-body systems a promising application for near-term quantum computers.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.dis-nn" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-01-22T18:30:30Z</published>
+    <arxiv:comment>21 pages, 11 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Melody Lee</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2506.05757v2</id>
+    <title>Pathfinding Quantum Simulations of Neutrinoless Double-Beta Decay</title>
+    <updated>2026-02-21T04:22:41Z</updated>
+    <link href="https://arxiv.org/abs/2506.05757v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2506.05757v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present results from co-designed quantum simulations of the neutrinoless double-beta decay of a simple nucleus in 1+1D quantum chromodynamics using IonQ's Forte-generation trapped-ion quantum computers. Electrons, neutrinos, and up and down quarks are distributed across two lattice sites and mapped to 32 qubits, with an additional 4 qubits used for flag-based error mitigation. A four-fermion interaction is used to implement weak interactions, and lepton-number violation is induced by a neutrino Majorana mass. Quantum circuits that prepare the initial nucleus and time evolve with the Hamiltonian containing the strong and weak interactions are executed on IonQ Forte Enterprise. Enabled by tuned model parameters, lepton-number violation is observed in real time, providing a clear signal of neutrinoless double-beta decay. This was made possible by co-designing the simulation to maximally utilize the all-to-all connectivity and native gate-set available on IonQ's quantum computers. Quantum circuit compilation techniques and co-designed error-mitigation methods, informed from executing benchmarking circuits with up to 2,356 two-qubit gates, enabled observables to be extracted with high precision. We discuss the potential of future quantum simulations to provide yocto-second resolution of the reaction pathways in these, and other, nuclear processes.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-06-06T05:31:16Z</published>
+    <arxiv:comment>35 pages, 15 figures, 7 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Nat Commun 17, 1826 (2026)</arxiv:journal_ref>
+    <author>
+      <name>Ivan A. Chernyshev</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <author>
+      <name>Andrii Maksymov</name>
+    </author>
+    <author>
+      <name>Felix Tripier</name>
+    </author>
+    <author>
+      <name>Miguel Angel Lopez-Ruiz</name>
+    </author>
+    <author>
+      <name>Andrew Arrasmith</name>
+    </author>
+    <author>
+      <name>Yvette de Sereville</name>
+    </author>
+    <author>
+      <name>Aharon Brodutch</name>
+    </author>
+    <author>
+      <name>Claudio Girotto</name>
+    </author>
+    <author>
+      <name>Ananth Kaushik</name>
+    </author>
+    <author>
+      <name>Martin Roetteler</name>
+    </author>
+    <arxiv:doi>10.1038/s41467-026-68536-8</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s41467-026-68536-8" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2505.03111v2</id>
+    <title>Digital quantum simulations of scattering in quantum field theories using W states</title>
+    <updated>2025-10-30T01:15:22Z</updated>
+    <link href="https://arxiv.org/abs/2505.03111v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2505.03111v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>High-energy particle collisions can convert energy into matter through the inelastic production of new particles. Quantum computers are an ideal platform for simulating the out-of-equilibrium dynamics of collisions and the formation of subsequent many-particle states. In this work, evidence for inelastic particle production is observed in one-dimensional Ising field theory using IBM's quantum computers. The scattering experiment is performed on 104 qubits of ibm_marrakesh and uses up to 5,589 two-qubit gates to access the post-collision dynamics. An outgoing heavy particle produced in the collision is identified from the skewness of the measured energy density. Integral to this computation is a new quantum algorithm for preparing the initial state (wavepackets) of a quantum field theory scattering simulation. This method efficiently prepares wavepackets by extending recent protocols for creating W states with mid-circuit measurement and feedforward. The required circuit depth is independent of wavepacket size and spatial dimension, representing a superexponential improvement over previous methods. Our wavepacket preparation algorithm can be applied to a wide range of lattice models and is demonstrated in one-dimensional Ising field theory, scalar field theory, the Schwinger model and two-dimensional Ising field theory.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-05-06T02:07:04Z</published>
+    <arxiv:comment>54 pages, 30 figures, 12 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Nikita A. Zemlevskiy</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>John Preskill</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2409.03123v1</id>
+    <title>High Energy Physics from Low Energy Physics</title>
+    <updated>2024-09-04T23:17:38Z</updated>
+    <link href="https://arxiv.org/abs/2409.03123v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2409.03123v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The separation between physics at low and high energies is essential for physics to have any utility; the details of quantum gravity are not necessary to calculate the trajectory of a cannon ball. However, physics at low and high energies are not completely independent, and this thesis explores two ways that they are related. The first is through a UV/IR symmetry that relates scattering processes at low and high energies. This UV/IR symmetry manifests in geometrical properties of the $S$-matrix, and of the RG flow of the coupling constants in the corresponding effective field theory. Low energy nuclear physics nearly realizes this UV/IR symmetry, providing an explanation for the smallness of shape parameters in the effective range expansion of nucleon-nucleon scattering, and inspiring a new way to organize the interactions between neutrons and protons. The second is through the use of quantum computers to simulate lattice gauge theories. Quantum simulations rely on the universality of the rules of quantum mechanics, which can be applied equally well to describe a (low energy) transmon qubit at 15 milli-Kelvin as a (high energy) 1 TeV quark. This thesis presents the first simulations of one dimensional lattice quantum chromodynamics on a quantum computer, culminating in a real-time simulation of beta-decay. Results from the first simulations of a lattice gauge theory on 100+ qubits of a quantum computer are also presented. The methods developed in this thesis for quantum simulation are ``physics-aware", and are guided by the symmetries and hierarchies in length scales of the systems being studied. Without these physics-aware methods, 100+ qubit simulations of lattice gauge theories would not have been possible on the noisy quantum computers that are presently available.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-09-04T23:17:38Z</published>
+    <arxiv:comment>PhD Thesis: 420 pages, 101 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2407.20168v2</id>
+    <title>Universal corrections to the superfluid gap in a cold Fermi gas</title>
+    <updated>2025-01-18T19:49:42Z</updated>
+    <link href="https://arxiv.org/abs/2407.20168v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2407.20168v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A framework for computing the superfluid gap in an effective field theory (EFT) of fermions interacting via momentum-independent contact forces is developed. The leading universal corrections in the EFT are one-loop in-medium effects at the Fermi surface, and reproduce the well-known Gor'kov-Melik-Barkhudarov result. The complete subleading universal corrections are presented here, and include one-loop effects away from the Fermi surface, two-loop in-medium effects, as well as modifications to the fermion propagator. Together, these effects are found to reduce the gap at low densities. Applications to neutron superfluidity in neutron stars are also discussed.</summary>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.supr-con" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-07-29T16:56:51Z</published>
+    <arxiv:comment>11 pages + appendices. 10 figures</arxiv:comment>
+    <arxiv:primary_category term="nucl-th"/>
+    <arxiv:journal_ref>Phys.Rev.A 111 (2025) 1, 013309</arxiv:journal_ref>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Zeno Capatti</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2405.06620v2</id>
+    <title>Steps Toward Quantum Simulations of Hadronization and Energy-Loss in Dense Matter</title>
+    <updated>2025-01-18T19:39:31Z</updated>
+    <link href="https://arxiv.org/abs/2405.06620v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2405.06620v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A framework for simulating the real-time dynamics of composite particles in a simple model of dense matter that is amenable to quantum computers is developed. As a demonstration, we perform classical simulations of heavy-hadrons propagating through a dense medium in the Schwinger model. Measurements of the time-dependent energy and charge density are used to identify mechanisms responsible for energy loss and hadron production (hadronization). A study of entanglement dynamics highlights the importance of quantum coherence between the particles that make up the dense medium. Throughout this work, care is taken to isolate, and remove, phenomena that arise solely from a finite lattice spacing. It is found that signatures of entanglement are more sensitive to lattice artifacts than other observables. Toward quantum simulations, we present an efficient method and the corresponding quantum circuits for preparing ground states in the presence of heavy mesons. These circuits are used to estimate the resources required to simulate in-medium energy loss and hadronization in the Schwinger model using quantum computers.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-05-10T17:31:20Z</published>
+    <arxiv:comment>22 pages, 10 figures, 3 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys.Rev.C 111 (2025) 1, 015202</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.08044v2</id>
+    <title>Quantum Simulations of Hadron Dynamics in the Schwinger Model using 112 Qubits</title>
+    <updated>2024-06-11T13:54:24Z</updated>
+    <link href="https://arxiv.org/abs/2401.08044v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.08044v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Hadron wavepackets are prepared and time evolved in the Schwinger model using 112 qubits of IBM's 133-qubit Heron quantum computer ibm_torino. The initialization of the hadron wavepacket is performed in two steps. First, the vacuum is prepared across the whole lattice using the recently developed SC-ADAPT-VQE algorithm and workflow. SC-ADAPT-VQE is then extended to the preparation of localized states, and used to establish a hadron wavepacket on top of the vacuum. This is done by adaptively constructing low-depth circuits that maximize the overlap with an adiabatically prepared hadron wavepacket. Due to the localized nature of the wavepacket, these circuits can be determined on a sequence of small lattices using classical computers, and then robustly scaled to prepare wavepackets on large lattices for simulations using quantum computers. Time evolution is implemented with a second-order Trotterization. To reduce both the required qubit connectivity and circuit depth, an approximate quasi-local interaction is introduced. This approximation is made possible by the emergence of confinement at long distances, and converges exponentially with increasing distance of the interactions. Using multiple error-mitigation strategies, up to 14 Trotter steps of time evolution are performed, employing 13,858 two-qubit gates (with a CNOT depth of 370). The propagation of hadrons is clearly identified, with results that compare favorably with Matrix Product State simulations. Prospects for a near-term quantum advantage in simulations of hadron scattering are discussed.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-16T01:51:19Z</published>
+    <arxiv:comment>54 pages, 19 figures, 20 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys.Rev.D 109 (2024) 11, 114510</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2308.04481v3</id>
+    <title>Scalable Circuits for Preparing Ground States on Digital Quantum Computers: The Schwinger Model Vacuum on 100 Qubits</title>
+    <updated>2024-04-22T17:49:55Z</updated>
+    <link href="https://arxiv.org/abs/2308.04481v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2308.04481v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The vacuum of the lattice Schwinger model is prepared on up to 100 qubits of IBM's Eagle-processor quantum computers. A new algorithm to prepare the ground state of a gapped translationally-invariant system on a quantum computer is presented, which we call Scalable Circuits ADAPT-VQE (SC-ADAPT-VQE). This algorithm uses the exponential decay of correlations between distant regions of the ground state, together with ADAPT-VQE, to construct quantum circuits for state preparation that can be scaled to arbitrarily large systems. These scalable circuits can be determined using classical computers, avoiding the challenging task of optimizing parameterized circuits on a quantum computer. SC-ADAPT-VQE is applied to the Schwinger model, and shown to be systematically improvable, with an accuracy that converges exponentially with circuit depth. Both the structure of the circuits and the deviations of prepared wavefunctions are found to become independent of the number of spatial sites, $L$. This allows for a controlled extrapolation of the circuits, determined using small or modest-sized systems, to arbitrarily large $L$. The circuits for the Schwinger model are determined on lattices up to $L=14$ (28 qubits) with the qiskit classical simulator, and subsequently scaled up to prepare the $L=50$ (100 qubits) vacuum on IBM's 127 superconducting-qubit quantum computers ibm_brisbane and ibm_cusco. After introducing an improved error-mitigation technique, which we call Operator Decoherence Renormalization, the chiral condensate and charge-charge correlators obtained from the quantum computers are found to be in good agreement with classical Matrix Product State simulations.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-08-08T18:00:00Z</published>
+    <arxiv:comment>15 pages + appendices. 17 figures, 13 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>PRX Quantum 5 (2024) 2, 020315</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2212.05177v2</id>
+    <title>Toward precision Fermi liquid theory in two dimensions</title>
+    <updated>2023-04-14T18:53:43Z</updated>
+    <link href="https://arxiv.org/abs/2212.05177v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2212.05177v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The ultra-cold and weakly-coupled Fermi gas in two spatial dimensions is studied in an effective field theory framework. It has long been observed that universal corrections to the energy density to two orders in the interaction strength do not agree with Monte Carlo simulations in the weak-coupling regime. Here, universal corrections to three orders in the interaction strength are obtained for the first time, and are shown to provide agreement between theory and simulation. Special consideration is given to the scale ambiguity associated with the non-trivial renormalization of the singular contact interactions. The isotropic superfluid gap is obtained to next-to-leading order, and nonuniversal contributions to the energy density due to effective range effects, p-wave interactions and three-body forces are computed. Results are compared with precise Monte Carlo simulations of the energy density and the contact in the weakly-coupled attractive and repulsive Fermi liquid regimes. In addition, the known all-orders sum of ladder and ring diagrams is compared with Monte Carlo simulations at weak coupling and beyond.</summary>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-12-10T02:04:39Z</published>
+    <arxiv:comment>35 pages, 18 figures. Clarifications and references added in v2</arxiv:comment>
+    <arxiv:primary_category term="cond-mat.quant-gas"/>
+    <arxiv:journal_ref>Phys. Rev. A 107, 043314, 2023</arxiv:journal_ref>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Gianluca Bertaina</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>William R. Marshall</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevA.107.043314</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevA.107.043314" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2209.10781v3</id>
+    <title>Preparations for Quantum Simulations of Quantum Chromodynamics in 1+1 Dimensions: (II) Single-Baryon $β$-Decay in Real Time</title>
+    <updated>2023-04-10T22:49:43Z</updated>
+    <link href="https://arxiv.org/abs/2209.10781v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2209.10781v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A framework for quantum simulations of real-time weak decays of hadrons and nuclei in a 2-flavor lattice theory in one spatial dimension is presented. A single generation of the Standard Model is found to require 16 qubits per spatial lattice site after mapping to spin operators via the Jordan-Wigner transformation. Both quantum chromodynamics and flavor-changing weak interactions are included in the dynamics, the latter through four-Fermi effective operators. Quantum circuits which implement time evolution in this lattice theory are developed and run on Quantinuum's H1-1 20-qubit trapped ion system to simulate the $β$-decay of a single baryon on one lattice site. These simulations include the initial state preparation and are performed for both one and two Trotter time steps. The potential intrinsic error-correction properties of this type of lattice theory are discussed and the leading lattice Hamiltonian required to simulate $0νββ$-decay of nuclei induced by a neutrino Majorana mass term is provided.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-09-22T04:58:54Z</published>
+    <arxiv:comment>27 pages, 11 figures. Typo fixed in v3</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 107, 054513 (2023)</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Ivan A. Chernyshev</name>
+    </author>
+    <author>
+      <name>Sarah J. M. Powell</name>
+    </author>
+    <author>
+      <name>Nikita A. Zemlevskiy</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.107.054513</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.107.054513" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2207.01731v3</id>
+    <title>Preparations for Quantum Simulations of Quantum Chromodynamics in 1+1 Dimensions: (I) Axial Gauge</title>
+    <updated>2023-04-10T22:54:27Z</updated>
+    <link href="https://arxiv.org/abs/2207.01731v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2207.01731v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Tools necessary for quantum simulations of $1+1$ dimensional quantum chromodynamics are developed. When formulated in axial gauge and with two flavors of quarks, this system requires 12 qubits per spatial site with the gauge fields included via non-local interactions. Classical computations and D-Wave's quantum annealer Advantage are used to determine the hadronic spectrum, enabling a decomposition of the masses and a study of quark entanglement. Color edge states confined within a screening length of the end of the lattice are found. IBM's 7-qubit quantum computers, ibmq_jakarta and ibm_perth, are used to compute dynamics from the trivial vacuum in one-flavor QCD with one spatial site. More generally, the Hamiltonian and quantum circuits for time evolution of $1+1$ dimensional $SU(N_c)$ gauge theory with $N_f$ flavors of quarks are developed, and the resource requirements for large-scale quantum simulations are estimated.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-07-04T21:47:36Z</published>
+    <arxiv:comment>53 pages, 29 figures. Typo fixed in v3</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 107, 054512 (2023)</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Ivan A. Chernyshev</name>
+    </author>
+    <author>
+      <name>Sarah J. M. Powell</name>
+    </author>
+    <author>
+      <name>Nikita A. Zemlevskiy</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.107.054512</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.107.054512" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2112.05800v2</id>
+    <title>Symmetries of the nucleon-nucleon $S$-matrix and effective field theory expansions</title>
+    <updated>2022-05-05T16:49:49Z</updated>
+    <link href="https://arxiv.org/abs/2112.05800v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2112.05800v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The s-wave nucleon-nucleon (NN) scattering matrix ($S$-matrix) exhibits UV/IR symmetries which are hidden in the effective field theory (EFT) action and scattering amplitudes, and which explain some generic features of the phase shifts. These symmetries offer clarifying interpretations of existing pionless EFT expansions, and suggest starting points for novel expansions. The leading-order (LO) $S$-matrix obtained in the pionless EFT with scattering lengths treated exactly is shown to have a UV/IR symmetry which leaves the sum of s-wave phase shifts invariant. A new scheme, which treats effective range corrections exactly, and which possesses a distinct UV/IR symmetry at LO, is developed up to NLO (next-to-LO) and compared with data.</summary>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-12-10T19:39:53Z</published>
+    <arxiv:comment>20 pages, 4 figures. Contribution to Special Issue of Few-Body Systems: Celebrating 30 years of Steven Weinberg's papers on Nuclear Forces from Chiral Lagrangians. References and clarifications added in v2</arxiv:comment>
+    <arxiv:primary_category term="nucl-th"/>
+    <arxiv:journal_ref>Few Body Syst. 63 (2022) 2, 45</arxiv:journal_ref>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <arxiv:doi>10.1007/s00601-022-01748-y</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1007/s00601-022-01748-y" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2112.03472v2</id>
+    <title>UV/IR symmetries of the $S$-matrix and RG flow</title>
+    <updated>2022-05-21T00:03:56Z</updated>
+    <link href="https://arxiv.org/abs/2112.03472v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2112.03472v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The low energy $S$-matrix which describes non-relativistic scattering arising from finite-range forces has UV/IR symmetries that are hidden in the corresponding effective field theory (EFT) action. It is shown that the $S$-matrix symmetries are manifest as geometric symmetries of the RG flow of coupling constants in the EFT action in both three and two spatial dimensions. An example is given demonstrating that UV/IR symmetry breaking in the $S$-matrix implies strong constraints on the RG flow of the coefficients of the corresponding symmetry-breaking operators in the EFT.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-12-07T03:41:28Z</published>
+    <arxiv:comment>15 pages, 4 figures. Examples and an appendix added in v2</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <arxiv:doi>10.1016/j.nuclphysa.2022.122478</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.nuclphysa.2022.122478" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2112.02733v2</id>
+    <title>Causality and dimensionality in geometric scattering</title>
+    <updated>2022-04-04T23:02:19Z</updated>
+    <link href="https://arxiv.org/abs/2112.02733v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2112.02733v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The scattering matrix which describes low-energy, non-relativistic scattering of spin-1/2 fermions interacting via finite-range potentials can be obtained from a geometric action principle in which space and time do not appear explicitly arXiv:2011.01278. In the case of zero-range forces, causality leads to constraints on scattering trajectories in the geometric picture. The effect of spatial dimensionality is also investigated by considering scattering in two and three dimensions. In the geometric formulation it is found that dimensionality is encoded in the phase of the harmonic potential that appears in the geometric action.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-12-06T01:49:45Z</published>
+    <arxiv:comment>18 pages, 4 figures. References and clarifications added in v2</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Annals Phys. 440 (2022) 168841</arxiv:journal_ref>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <arxiv:doi>10.1016/j.aop.2022.168841</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.aop.2022.168841" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2108.00646v2</id>
+    <title>Entanglement minimization in hadronic scattering with pions</title>
+    <updated>2022-01-04T05:23:14Z</updated>
+    <link href="https://arxiv.org/abs/2108.00646v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2108.00646v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent work arXiv:1812.03138 [nucl-th] conjectured that entanglement is minimized in low-energy hadronic scattering processes. It was shown that the minimization of the entanglement power (EP) of the low-energy baryon-baryon $S$-matrix implies novel spin-flavor symmetries that are distinct from large-$N_c$ QCD predictions and are confirmed by high-precision lattice QCD simulations. Here the conjecture of minimal entanglement is investigated for scattering processes involving pions and nucleons. The EP of the $S$-matrix is constructed for the $ππ$ and $πN$ systems, and the consequences of minimization of entanglement are discussed and compared with large-$N_c$ QCD expectations.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-08-02T05:39:44Z</published>
+    <arxiv:comment>18 pages, 2 figures. References and clarifications added in v2</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <arxiv:journal_ref>Int.J.Mod.Phys.A 36 (2021) 30, 2150205</arxiv:journal_ref>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Mira Varma</name>
+    </author>
+    <arxiv:doi>10.1142/S0217751X21502055</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1142/S0217751X21502055" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2011.01278v2</id>
+    <title>Geometry and entanglement in the scattering matrix</title>
+    <updated>2021-08-30T16:59:47Z</updated>
+    <link href="https://arxiv.org/abs/2011.01278v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2011.01278v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A formulation of nucleon-nucleon scattering is developed in which the S-matrix, rather than an effective-field theory (EFT) action, is the fundamental object. Spacetime plays no role in this description: the S-matrix is a trajectory that moves between RG fixed points in a compact theory space defined by unitarity. This theory space has a natural operator definition, and a geometric embedding of the unitarity constraints in four-dimensional Euclidean space yields a flat torus, which serves as the stage on which the S-matrix propagates. Trajectories with vanishing entanglement are special geodesics between RG fixed points on the flat torus, while entanglement is driven by an external potential. The system of equations describing S-matrix trajectories is in general complicated, however the very-low-energy S-matrix -- that appears at leading-order in the EFT description -- possesses a UV/IR conformal invariance which renders the system of equations integrable, and completely determines the potential. In this geometric viewpoint, inelasticity is in correspondence with the radius of a three-dimensional hyperbolic space whose two-dimensional boundary is the flat torus. This space has a singularity at vanishing radius, corresponding to maximal violation of unitarity. The trajectory on the flat torus boundary can be explicitly constructed from a bulk trajectory with a quantifiable error, providing a simple example of a holographic quantum error correcting code.</summary>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-11-02T19:49:53Z</published>
+    <arxiv:comment>44 pages, 18 figures. References and clarifications added in v2</arxiv:comment>
+    <arxiv:primary_category term="hep-th"/>
+    <author>
+      <name>Silas R. Beane</name>
+    </author>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <arxiv:doi>10.1016/j.aop.2021.168581</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.aop.2021.168581" title="doi"/>
+  </entry>
+</feed>

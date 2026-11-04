@@ -1,0 +1,550 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/Zl0V7V6dqCwvOI/ECkpdoPhV1Zg</id>
+  <title>arXiv Query: search_query=abs:"SU(2)" AND abs:"quantum hardware"&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:34:26Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22SU(2)%22+AND+abs:%22quantum+hardware%22&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>20</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2610.28993v1</id>
+    <title>Digital Quantum Simulation of Dynamics in Interacting Fields</title>
+    <updated>2026-10-20T23:47:40Z</updated>
+    <link href="https://arxiv.org/abs/2610.28993v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.28993v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Matter under extreme conditions behaves as a non-equilibrium, strongly-interacting quantum system. Such systems are in the non-perturbative regime of quantum chromodynamics (QCD), where their time evolution is classically intractable. Quantum computing offers a promising alternative, but present-day devices are limited in qubit count and circuit depth, so efficient formulations and algorithms are key to scaling toward experimentally relevant QCD simulations. A scalable framework is established for simulating energy loss and hadronization in 1+1-dimensional SU(2) lattice gauge theory, in which a heavy quark traverses a lattice of light quarks. Classical lattice QCD methods are translated into physics-informed circuits to prepare the interacting ground state. The evolution is run on IBM's quantum processor ibm_pittsburgh, where the charge distribution and energy loss are measured. A further study develops the quantum simulation of the fully gauge-fixed SU(2) Hamiltonian in a mixed basis, a formulation that is expected to remain efficient at all gauge couplings. Digitizing the continuous gauge fields with as few as three qubits per plaquette reproduces low-energy observables with $10^{-3}$ precision. Scaling to larger systems is limited by resource overhead, which motivates truncations that preserve the relevant observables. Sequency Hierarchy Truncation (SeqHT) exploits the hierarchy in basis-operator contributions. Demonstrated on the adiabatic preparation of the $λφ^4$ ground state on ibm_sherbrooke, SeqHT reduces circuit depth by ~30%, suppressing hardware noise in the extracted observables. All simulations in this dissertation are validated on quantum hardware against classical benchmarks. These studies advance quantum simulations of real-time QCD dynamics.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-20T23:47:40Z</published>
+    <arxiv:comment>PhD Thesis. 265 pages, 58 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Zhiyao Li</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2610.24091v1</id>
+    <title>Trapped-ion quantum simulation of (1+1)D SU(2) lattice gauge theory via loop-string-hadron formulation</title>
+    <updated>2026-10-16T18:21:27Z</updated>
+    <link href="https://arxiv.org/abs/2610.24091v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.24091v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a quantum simulation of the SU(2) lattice gauge theory in 1+1 dimensions with one flavor of fermions, performed using the trapped-ion Quantinuum System Model H2. This work is based on the loop-string-hadron (LSH) formulation of the gauge theory, and is distinguished by using qubits to represent both bosonic-gauge and fermionic-matter degrees of freedom. Furthermore, we access the $j=1$ electric-flux sector beyond the $j_{\max}=1/2$ truncation commonly used in SU(2) quantum simulations. To that end, we digitize an electric-field degree of freedom using a multiqubit register for representing the bosonic quantum number. Our simulation therefore synthesizes several key ingredients relevant to quantum simulations in higher spatial dimensions, in particular explicit local gauge-field degrees of freedom represented here by a multiqubit bosonic register, while relying solely on circuit-construction optimizations that are expected to scale polynomially with lattice size. This work demonstrates that modern quantum hardware is increasingly able to accommodate the features of complicated but physically important lattice gauge theories while successfully reproducing the expected Trotterized dynamics.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-16T18:21:27Z</published>
+    <arxiv:comment>23 pages, 12 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Toshiaki Kaji</name>
+    </author>
+    <author>
+      <name>Jesse R. Stryker</name>
+    </author>
+    <author>
+      <name>Yutaro Iiyama</name>
+    </author>
+    <author>
+      <name>Lento Nagano</name>
+    </author>
+    <author>
+      <name>Enrico Rinaldi</name>
+    </author>
+    <author>
+      <name>Christian W. Bauer</name>
+    </author>
+    <author>
+      <name>Koji Terashi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2610.00561v1</id>
+    <title>Optimal two-mode bosonic loss codes from finite group symmetry</title>
+    <updated>2026-09-30T18:35:44Z</updated>
+    <link href="https://arxiv.org/abs/2610.00561v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.00561v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Photon loss is a dominant noise process in bosonic quantum hardware, including superconducting cavities. Fixed-total-photon-number qubit encodings in two bosonic modes retain the loss-detection advantage of dual-rail qubits while supporting photon loss correction. Optimizing entanglement fidelity in this setting for $4\leq n\leq25$ over arbitrary encoders and decoders reveals finite-group structure in every best-found code: 11 correspond to two-dimensional irreducible representations and 11 to reducible ones. Motivated by this emergence, we derive the necessary-and-sufficient Knill-Laflamme conditions for arbitrary finite-group-invariant codes, reducing their construction to equations on representation multiplicity spaces. For every finite subgroup of $SU(2)$ and every tensor rank, we explicitly construct the minimum number of operators required to impose all corresponding loss-correction constraints. These results produce analytic counterparts to most numerical codes and predict constructions missed by the initial search. Exact MacWilliams-Farkas certificates show that our codes achieve the maximum possible loss distance in 21 of the 22 sectors, and we prove that the resulting distance bound is monotone in total photon number. Beyond the scan, we identify a binary-polyhedral sequence with photon number $n_d=\lceil(3d^2+1)/4\rceil$ and construct each corresponding code through distance $d=10$. To our knowledge, the constructed $(n,d)=(28,6),(49,8),(76,10)$ codes give the smallest reported $n$ for their respective distances; all members through $d=9$ attain the fixed-$n$ LP distance bound. Together, these constructions, certificates, and a symmetry-reduced constraint count provide evidence for an infinite code family conjectured to attain every distance at the minimum photon number.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-09-30T18:35:44Z</published>
+    <arxiv:comment>7-page Letter and 65-page Supplemental Material; 3 main figures and 28 supplementary figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Argyris Giannisis Manes</name>
+    </author>
+    <author>
+      <name>Mahadevan Subramanian</name>
+    </author>
+    <author>
+      <name>Liang Jiang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2606.04771v1</id>
+    <title>Pushing the Classical Frontier of 1D Fermi-Hubbard Quench Dynamics Beyond Current Quantum Simulations</title>
+    <updated>2026-06-03T11:52:47Z</updated>
+    <link href="https://arxiv.org/abs/2606.04771v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2606.04771v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Establishing quantum advantage requires comparison against the best achievable classical simulation. The Q-CTRL team recently simulated quench dynamics of the one-dimensional Fermi-Hubbard model on an IBM processor, completing a $L=60$ evolution to time $t=6$ in under three minutes and claiming a $3000\times$ speedup over classical Time-Dependent Variational Principle (TDVP) simulation at bond dimension $χ=4096$. Their classical benchmark required over 160 hours on a CPU cluster, failed to converge in the high-entanglement regime $t\in[5.2,6]$, and left the most challenging window of the experiment unverified. Here, we push the boundaries of classical simulation by exploiting the full $\mathrm{U}(1)\times\mathrm{SU}(2)$ symmetry of the Fermi-Hubbard Hamiltonian combined with GPU-accelerated tensor contractions. Reaching bond dimensions up to $χ\approx62{,}000$ on four NVIDIA H200 GPUs -- among the largest ever achieved in TDVP simulations and fifteen times larger than Q-CTRL's classical baseline -- we achieve fully converged results across the entire simulation window, including rigorous certification of the previously unresolved high-entanglement regime $t\in[5.2,6]$. We further advance the classical frontier to $t=7$, which lies beyond the quantum hardware experiment and any previously verified classical evolution of the full wavefunction. At the bond dimension comparable to Q-CTRL's best classical run, our GPU implementation completes in $\sim\!100$ minutes, directly reducing the claimed $3000\times$ quantum advantage to $\sim\!36\times$. These results substantially narrow the quantum-classical performance gap and establish a new standard for tensor-network benchmarking of large-scale quantum simulations.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-06-03T11:52:47Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Roman Rausch</name>
+    </author>
+    <author>
+      <name>Sukhbinder Singh</name>
+    </author>
+    <author>
+      <name>Saeed S. Jahromi</name>
+    </author>
+    <author>
+      <name>Augustine Kshetrimayum</name>
+    </author>
+    <author>
+      <name>Roman Orus</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2605.22977v1</id>
+    <title>Absorbing Many-Body Correlations into Core-Optimized Orbitals</title>
+    <updated>2026-05-21T19:15:57Z</updated>
+    <link href="https://arxiv.org/abs/2605.22977v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2605.22977v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The cost of simulating quantum many-body systems - on classical or quantum hardware - scales with the number of variational parameters, so progress at fixed computational budget hinges on more parameter-efficient ansätze. Configuration Interaction (CI) is widely dismissed as parameter-heavy; we show this verdict is an artifact of the orbital basis. Co-optimizing the orbital basis with a sparse CI wavefunction - a method we call Core-Optimized Orbitals (COO) - absorbs a large fraction of the dynamical correlation directly into the single-particle basis, cutting the determinant count by several orders of magnitude beyond the already compact TrimCI ansatz on which it builds. On [Fe$_4$S$_4$] (54e, 36o), a billion-determinant TrimCI+COO wavefunction reaches accuracy that would require $3\!\times\!10^{14}$ determinants in a localized basis. At matched accuracy, it is $8\times$ more compact than the largest unrestricted-DMRG benchmark ($25\times$ with PT2). Across the iron-sulfur series - from [Fe$_2$S$_2$] (30e,20o) to the P-cluster (114e,73o) - TrimCI+COO is $10$-$100\times$ more compact than SU(2)-adapted DMRG with entanglement-minimized orbitals at matched accuracy. A tunable Hubbard-on-graph model factorizes the advantage into an orbital-basis gain and an ansatz gain, the latter capturing multi-center entanglement that resists MPS localization. COO therefore changes the picture of CI efficiency: sparse CI with optimized orbitals can outperform state-of-the-art tensor networks on strongly correlated multi-center systems.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="physics.chem-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="physics.comp-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-05-21T19:15:57Z</published>
+    <arxiv:comment>main text: 6 pages, 5 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Hao Zhang</name>
+    </author>
+    <author>
+      <name>Matthew Otten</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2604.07452v1</id>
+    <title>Quantum Simulation of Collective Neutrino Oscillations using Dicke States</title>
+    <updated>2026-04-08T18:00:06Z</updated>
+    <link href="https://arxiv.org/abs/2604.07452v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2604.07452v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In dense neutrino gases, which exist for instance in supernovae, the flavour states of different neutrinos may become entangled with one another. The theoretical description of such systems may therefore call for simulations on a quantum computer. Existing quantum simulations of simple toy systems are not optimal in the sense that they do not fully exploit the symmetries of the system. Here, we propose a new class of qubit-efficient algorithms based on Dicke states and the $su(2)$ spin algebra. We demonstrate the excellent performance of these algorithms both on classical and on quantum hardware.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="astro-ph.HE" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-04-08T18:00:06Z</published>
+    <arxiv:comment>13 pages, 13 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Katarina Bleau</name>
+    </author>
+    <author>
+      <name>Nikolina Ilic</name>
+    </author>
+    <author>
+      <name>Joachim Kopp</name>
+    </author>
+    <author>
+      <name>Ushak Rahaman</name>
+    </author>
+    <author>
+      <name>Xin Yue Yu</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2603.23948v4</id>
+    <title>Local Thermalization of SU(2) Lattice Gauge Fields on Quantum Computers</title>
+    <updated>2026-09-06T15:23:23Z</updated>
+    <link href="https://arxiv.org/abs/2603.23948v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2603.23948v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We simulate the local thermalization dynamics for minimally truncated SU(2) pure gauge theory on linear plaquette chains with up to 151 plaquettes using IBM quantum computers. We study the time dependence of the entanglement spectrum, Rényi-2 entropy and anti-flatness on small subsystems. The quantum hardware results obtained after error mitigation agree with extrapolated classical simulator results for chains consisting of up to 101 plaquettes. Our results demonstrate the feasibility of local thermalization studies for chaotic quantum systems, such as nonabelian lattice gauge theories, on current noisy quantum computing platforms.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-03-25T05:09:36Z</published>
+    <arxiv:comment>16 pages, 18 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>JHEP10(2026)137</arxiv:journal_ref>
+    <author>
+      <name>Jiunn-Wei Chen</name>
+    </author>
+    <author>
+      <name>Yu-Ting Chen</name>
+    </author>
+    <author>
+      <name>Ghanashyam Meher</name>
+    </author>
+    <author>
+      <name>Berndt Müller</name>
+    </author>
+    <author>
+      <name>Andreas Schäfer</name>
+    </author>
+    <author>
+      <name>Xiaojun Yao</name>
+    </author>
+    <arxiv:doi>10.1007/JHEP10(2026)137</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1007/JHEP10(2026)137" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2602.18080v3</id>
+    <title>Observation of Robust and Coherent Non-Abelian Hadron Dynamics on Noisy Quantum Processors</title>
+    <updated>2026-05-29T15:49:53Z</updated>
+    <link href="https://arxiv.org/abs/2602.18080v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2602.18080v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The real-time evolution of strongly interacting matter remains a frontier of fundamental physics, as classical simulations are hampered by exponential Hilbert space growth and rapid, unmanageable growth of quantum entanglement. This study reports the quantum simulation of hadron dynamics within a $(1+1)$-dimensional SU(2) lattice gauge theory using a 156-qubit IBM superconducting processor. Leveraging a hardware-efficient Loop-String-Hadron (LSH) encoding, we simulate the dynamics of the physical degrees of freedom on a $60$-site lattice in the weak-coupling regime, as a crucial step toward the continuum limit. The hardware data reveal confined meson propagation and early-time oscillations of the mesonic profile, from which we extract a breathing-mode frequency as a spectroscopic observable. Benchmarking against tensor-network simulations of the full LSH Hamiltonian and Pauli-propagation simulations of the noiseless circuit supports the validity of the physical approximation, the quantum algorithm and the observed dynamics within the accessible time window. These results show that physics-native encodings can enable scalable access to coherent non-Abelian real-time dynamics on noisy quantum hardware.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-02-20T09:09:55Z</published>
+    <arxiv:comment>v3 contains additional results and a few changes in figures. The main conclusion remains unchanged</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Fran Ilčić</name>
+    </author>
+    <author>
+      <name>Ritajit Majumdar</name>
+    </author>
+    <author>
+      <name>Emil Mathew</name>
+    </author>
+    <author>
+      <name>Md. Osama Ali</name>
+    </author>
+    <author>
+      <name>Nathan Earnest-Noble</name>
+    </author>
+    <author>
+      <name>Indrakshi Raychowdhury</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2602.06089v2</id>
+    <title>High-Level Fault-Tolerant Abstractions for Quantum-Gate Circuit Design and Synthesis: PQC and Topological Anyon Architectures (TQC) for Categorical Computations in SU(2)_3 TQFT and D-brane Stability</title>
+    <updated>2026-02-09T04:13:23Z</updated>
+    <link href="https://arxiv.org/abs/2602.06089v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2602.06089v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We propose a dual-architecture quantum simulation framework for modeling morphisms and stability conditions in the bounded derived category $\mathbf{D}^b(\mathrm{Coh}(X))$, with applications to D-brane physics on Kähler and non-Kähler manifolds. Two physically executable quantum realizations are constructed: parameterized quantum circuits (PQCs) implemented on conventional gate-based qubit platforms, and a topological quantum computing (TQC) realization using braiding and fusion of Fibonacci anyons modeled via SU(2)$_3$ modular tensor categories. In the PQC model, we encode slope functionals S(F) and stability constraints as variational observables, mapping derived morphisms to unitaries that evolve over parameterized angles. The output expectation values simulate quantum-corrected Chern class inequalities with deformation terms $δ$, capturing quantum corrections to classical geometric stability. In the TQC model, we engineer braid group representations to implement functorial transformations such as spherical twists and autoequivalences as sequences of fault-tolerant braid operations. This bifurcated approach provides a robust engineering pipeline for simulating categorical stability and homological algebra on quantum hardware, bridging abstract derived category theory with executable quantum architectures.</summary>
+    <category term="physics.gen-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-02-05T05:48:51Z</published>
+    <arxiv:primary_category term="physics.gen-ph"/>
+    <author>
+      <name>Vaidik A Sharma</name>
+    </author>
+    <author>
+      <name>Sainath Bitragunta</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2509.05468v2</id>
+    <title>Cartan-Khaneja-Glaser decomposition of $SU(2^n)$ via involutive automorphisms</title>
+    <updated>2026-02-22T00:27:54Z</updated>
+    <link href="https://arxiv.org/abs/2509.05468v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2509.05468v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a novel algorithm for performing the Cartan-Khaneja-Glaser decomposition of unitary matrices in $SU(2^n)$, a critical task for efficient quantum circuit design. Building upon the approach introduced by Sá Earp and Pachos (2005), we overcome key limitations of their method, such as reliance on ill-defined matrix logarithms and the convergence issues of truncated Baker-Campbell-Hausdorff(BCH) series. Our reformulation leverages the algebraic structure of involutive automorphisms and symmetric Lie algebra decompositions to yield a stable and recursive factorization process. We provide a full Python implementation of the algorithm, available in an open-source repository, and validate its performance on matrices in $SU(8)$ and $SU(16)$ using random unitary benchmarks. The algorithm produces decompositions that are directly suited to practical quantum hardware, with factors that can be implemented near-optimally using standard gate sets.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-09-05T19:46:50Z</published>
+    <arxiv:comment>17 pages, 7 figures To appear in Pure and Applied Mathematics Quarterly (2025)</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>John A. Mora Rodríguez</name>
+    </author>
+    <author>
+      <name>Arthur C. R. Dutra</name>
+    </author>
+    <author>
+      <name>Henrique N. Sá Earp</name>
+    </author>
+    <author>
+      <name>Marcelo Terra Cunha</name>
+    </author>
+    <arxiv:doi>10.4310/PAMQ.260224235303</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.4310/PAMQ.260224235303" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2503.14371v3</id>
+    <title>Superdiffusion resilience in Heisenberg Chains with 2D interactions on a quantum processor</title>
+    <updated>2025-10-22T16:05:00Z</updated>
+    <link href="https://arxiv.org/abs/2503.14371v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2503.14371v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Observing superdiffusive scaling in the spin transport of the integrable 1D Heisenberg model is one of the key discoveries in non-equilibrium quantum many-body physics. Despite this remarkable theoretical development and the subsequent experimental observation of the phenomena in KCuF$_3$, real materials are often imperfect and contain integrability breaking interactions. Understanding the effect of such terms on the superdiffusion is crucial in identifying connections to such materials. Current quantum hardware has already ascertained its utility in studying such non-equilibrium phenomena by simulating the superdiffusion of the 1D Heisenberg model. In this work, we perform a quantum simulation of the superdiffusion breakdown by generalizing the superdiffusive Floquet-type 1D Heisenberg model to a general 2D model. We comprehensively study the effect of different 2D interactions on the superdiffusion breakdown by tuning up their strength from zero, corresponding to the 1D Heisenberg chain, to finite nonzero values. We observe that certain 2D interactions are more resilient against superdiffusion breakdown than others and that the $SU(2)$ preserving 2D interaction has the highest resilience among all the 2D interactions we study. Importantly, this observed resilience has direct implications for sustaining superdiffusive spin transport in two-dimensional lattices. We reason out the relative resilience against the superdiffusion breakdown through an analysis of the scattering coefficients off the 2D interaction in otherwise 1D chains. The relative resilience of different interaction types against superdiffusion breakdown was also captured in quantum hardware with remarkable accuracy, further establishing the current quantum hardware's applicability in simulating interesting non-equilibrium quantum many-body phenomena.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-03-18T16:02:33Z</published>
+    <arxiv:comment>Updated the calibration details. 15 pages. Comments are welcome</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. B 113, 174408 (2026)</arxiv:journal_ref>
+    <author>
+      <name>Keerthi Kumaran</name>
+    </author>
+    <author>
+      <name>Manas Sajjan</name>
+    </author>
+    <author>
+      <name>Bibek Pokharel</name>
+    </author>
+    <author>
+      <name>Kevin Wang</name>
+    </author>
+    <author>
+      <name>Joe Gibbs</name>
+    </author>
+    <author>
+      <name>Jeffrey Cohn</name>
+    </author>
+    <author>
+      <name>Barbara Jones</name>
+    </author>
+    <author>
+      <name>Sarah Mostame</name>
+    </author>
+    <author>
+      <name>Sabre Kais</name>
+    </author>
+    <author>
+      <name>Arnab Banerjee</name>
+    </author>
+    <arxiv:doi>10.1103/j971-h796</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/j971-h796" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2411.18869v3</id>
+    <title>Quantum computing of chirality imbalance in SU(2) gauge theory</title>
+    <updated>2025-04-01T08:08:58Z</updated>
+    <link href="https://arxiv.org/abs/2411.18869v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.18869v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We implement a variational quantum algorithm to investigate the chiral condensate in a 1+1 dimensional SU(2) non-Abelian gauge theory. The algorithm is evaluated using a proposed Monte Carlo sampling method, which allows the extension to large qubit systems. The obtained results through quantum simulations on classical and actual quantum hardware are in good agreement with exact diagonalization of the lattice Hamiltonian, revealing the phenomena of chiral symmetry breaking and restoration as functions of both temperature and chemical potential. Our findings underscore the potential of near-term quantum computing for exploring QCD systems at finite temperature and density in non-Abelian gauge theories.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-28T02:27:35Z</published>
+    <arxiv:comment>9 pages, 6 figures, published version</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <arxiv:journal_ref>Phys.Rev.D 111 (2025) 5, 056031</arxiv:journal_ref>
+    <author>
+      <name>Guofeng Zhang</name>
+      <arxiv:affiliation>QuNu Collaboration</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Xingyu Guo</name>
+      <arxiv:affiliation>QuNu Collaboration</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Enke Wang</name>
+      <arxiv:affiliation>QuNu Collaboration</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Hongxi Xing</name>
+      <arxiv:affiliation>QuNu Collaboration</arxiv:affiliation>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.111.056031</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.111.056031" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2411.05915v2</id>
+    <title>String Breaking in the Heavy Quark Limit with Scalable Circuits</title>
+    <updated>2025-02-10T22:00:56Z</updated>
+    <link href="https://arxiv.org/abs/2411.05915v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.05915v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of non-Abelian gauge theories require efficient mappings onto quantum computers and practical state preparation and measurement procedures. A truncation of the Hilbert space of non-Abelian lattice gauge theories with matter in the heavy quark limit is developed. This truncation is applied to $SU(2)$ lattice gauge theory in $1+1D$ to map the theory efficiently onto a quantum computer. Scalable variational circuits are found to prepare the vacuum and single meson states. It is also shown how these state preparation circuits can be used to perform measurements of the number of mesons produced during the system's time evolution. A state with a single $q\overline{q}$ pair is prepared on quantum hardware and the inelastic production of $q\overline{q}$ pairs is observed using $104$ qubits on IBM's Heron quantum computer ibm_torino.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-08T19:00:27Z</published>
+    <arxiv:comment>28 pages, 16 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2408.14684v1</id>
+    <title>Preparing angular momentum eigenstates using engineered quantum walks</title>
+    <updated>2024-08-26T23:20:00Z</updated>
+    <link href="https://arxiv.org/abs/2408.14684v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2408.14684v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Coupled angular momentum eigenstates are widely used in atomic and nuclear physics calculations, and are building blocks for spin networks and the Schur transform. To combine two angular momenta $\mathbf{J}_1$ and $\mathbf{J}_2$, forming eigenstates of their total angular momentum $\mathbf{J}=\mathbf{J}_1+\mathbf{J}_2$, we develop a quantum-walk scheme that does not require inputting $O(j^3)$ nonzero Clebsch-Gordan (CG) coefficients classically. In fact, our scheme may be regarded as a unitary method for computing CG coefficients on quantum computers with a typical complexity of $O(j)$ and a worst-case complexity of $O(j^3)$. Equivalently, our scheme provides decompositions of the dense CG unitary into sparser unitary operations. Our scheme prepares angular momentum eigenstates using a sequence of Hamiltonians to move an initial state deterministically to desired final states, which are usually highly entangled states in the computational basis. In contrast to usual quantum walks, whose Hamiltonians are prescribed, we engineer the Hamiltonians in $\mathfrak{su}(2)\times \mathfrak{su}(2)$, which are inspired by, but different from, Hamiltonians that govern magnetic resonances and dipole interactions. To achieve a deterministic preparation of both ket and bra states, we use projection and destructive interference to double pinch the quantum walks, such that each step is a unit-probability population transfer within a two-level system. We test our state preparation scheme on classical computers, reproducing CG coefficients. We also implement small test problems on current quantum hardware.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="math-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-08-26T23:20:00Z</published>
+    <arxiv:comment>26 pages total, 17 pages main text, 8 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Yuan Shi</name>
+    </author>
+    <author>
+      <name>Kristin M. Beck</name>
+    </author>
+    <author>
+      <name>Veronika Anneliese Kruse</name>
+    </author>
+    <author>
+      <name>Stephen B. Libby</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2310.20416v2</id>
+    <title>Linear-nonlinear duality for circuit design on quantum computing platforms</title>
+    <updated>2026-03-11T11:36:29Z</updated>
+    <link href="https://arxiv.org/abs/2310.20416v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2310.20416v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Beam splitters (BSs) and optical parametric amplifiers (OPAs) can be described using Lie groups $SU(2)$ and $SU(1,1)$. Here, we show that the dynamical trajectories of these devices are connected via a Wick rotation on their respective group manifolds. This yields an exact amplitude-level duality between BSs of transmittance $η$ and OPAs of gain $g=1/η$. This geometric correspondence admits a compact tensor-network formulation, which we use to construct a circuit-model protocol that reproduces PDC transition amplitudes. This construction naturally leads to finite-dimensional, truncated PDC unitaries that exactly reproduce the first $q$ amplitudes of an ideal parametric amplifier. Our results demonstrate that key amplitude-level features of nonlinear optical processes can be simulated using only native single-qubit unitaries and measurement-based primitives on existing digital quantum hardware. This extends PDC-inspired entanglement-generation mechanisms beyond photonic architectures.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-10-31T12:45:22Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>William E. Salazar</name>
+    </author>
+    <author>
+      <name>Omar Calderón-Losada</name>
+    </author>
+    <author>
+      <name>John H. Reina</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2309.07250v2</id>
+    <title>All you need is spin: SU(2) equivariant variational quantum circuits based on spin networks</title>
+    <updated>2026-03-24T02:02:08Z</updated>
+    <link href="https://arxiv.org/abs/2309.07250v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2309.07250v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Variational algorithms require architectures that naturally constrain the optimization space to run efficiently. Geometric quantum machine learning achieves this goal by encoding group structure into parameterized quantum circuits to include the symmetries of a problem as an inductive bias. However, constructing such circuits is challenging as a concrete guiding principle has yet to emerge. In this paper, we propose the use of spin networks, a form of directed tensor network invariant under a group transformation, to devise SU(2) equivariant quantum circuit ansätze $\unicode{x2013}$ circuits possessing spin-rotation symmetry. By changing to the basis that block diagonalizes the SU(2) group action, these networks provide a natural building block for constructing parameterized equivariant quantum circuits. We prove that our construction is mathematically equivalent to other known constructions, such as those based on twirling and generalized permutations, but more direct to implement on quantum hardware. The efficacy of our constructed circuits is tested by solving the ground state problem of SU(2) symmetric Heisenberg models on the one-dimensional triangular lattice and the Kagome lattice. Our results highlight that our equivariant circuits boost the performance of quantum variational algorithms, indicating broader applicability to other real-world problems.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.stat-mech" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-09-13T18:38:41Z</published>
+    <arxiv:comment>19 + 7 pages, close to a version accepted to Quantum Science and Technology</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Quantum Sci. Technol. 11 025025 (2026)</arxiv:journal_ref>
+    <author>
+      <name>Richard D. P. East</name>
+    </author>
+    <author>
+      <name>Guillermo Alonso-Linaje</name>
+    </author>
+    <author>
+      <name>Chae-Yeun Park</name>
+    </author>
+    <arxiv:doi>10.1088/2058-9565/ae4cff</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1088/2058-9565/ae4cff" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2308.15421v1</id>
+    <title>Investigating how to simulate lattice gauge theories on a quantum computer</title>
+    <updated>2023-08-29T16:24:44Z</updated>
+    <link href="https://arxiv.org/abs/2308.15421v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2308.15421v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum computers have the potential to expand the utility of lattice gauge theory to investigate non-perturbative particle physics phenomena that cannot be accessed using a standard Monte Carlo method due to the sign problem. Thanks to the qubit, quantum computers can store Hilbert space in a more efficient way compared to classical computers. This allows the Hamiltonian approach to be computationally feasible, leading to absolute freedom from the sign-problem. But what the current noisy intermediate scale quantum hardware can achieve is under investigation, and therefore we chose to study the energy spectrum and the time evolution of an SU(2) theory using two kinds of quantum hardware: the D-Wave quantum annealer and the IBM gate-based quantum hardware.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-08-29T16:24:44Z</published>
+    <arxiv:comment>Phd thesis</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Emanuele Mendicelli</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2203.15541v2</id>
+    <title>Hardware efficient quantum simulation of non-abelian gauge theories with qudits on Rydberg platforms</title>
+    <updated>2023-01-10T10:41:54Z</updated>
+    <link href="https://arxiv.org/abs/2203.15541v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2203.15541v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Non-abelian gauge theories underlie our understanding of fundamental forces in nature, and developing tailored quantum hardware and algorithms to simulate them is an outstanding challenge in the rapidly evolving field of quantum simulation. Here we take an approach where gauge fields, discretized in spacetime, are represented by qudits and are time-evolved in Trotter steps with multiqudit quantum gates. This maps naturally and hardware-efficiently to an architecture based on Rydberg tweezer arrays, where long-lived internal atomic states represent qudits, and the required quantum gates are performed as holonomic operations supported by a Rydberg blockade mechanism. We illustrate our proposal for a minimal digitization of SU(2) gauge fields, demonstrating a significant reduction in circuit depth and gate errors in comparison to a traditional qubit-based approach, which puts simulations of non-abelian gauge theories within reach of NISQ devices.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-03-29T13:26:37Z</published>
+    <arxiv:comment>5+6 pages, 3+5 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. Lett. 129, 160501 (2022)</arxiv:journal_ref>
+    <author>
+      <name>Daniel González-Cuadra</name>
+    </author>
+    <author>
+      <name>Torsten V. Zache</name>
+    </author>
+    <author>
+      <name>Jose Carrasco</name>
+    </author>
+    <author>
+      <name>Barbara Kraus</name>
+    </author>
+    <author>
+      <name>Peter Zoller</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevLett.129.160501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevLett.129.160501" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2102.08920v3</id>
+    <title>SU(2) hadrons on a quantum computer</title>
+    <updated>2021-03-02T18:42:51Z</updated>
+    <link href="https://arxiv.org/abs/2102.08920v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2102.08920v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We realize, for the first time, a non-Abelian gauge theory with both gauge and matter fields on a quantum computer. This enables the observation of hadrons and the calculation of their associated masses. The SU(2) gauge group considered here represents an important first step towards ultimately studying quantum chromodynamics, the theory that describes the properties of protons, neutrons and other hadrons. Quantum computers are able to create important new opportunities for ongoing essential research on gauge theories by providing simulations that are unattainable on classical computers. Our calculations on an IBM superconducting platform utilize a variational quantum eigensolver to study both meson and baryon states, hadrons which have never been seen in a non-Abelian simulation on a quantum computer. We develop a resource-efficient approach that not only allows the implementation of a full SU(2) gauge theory on present-day quantum hardware, but further lays out the premises for future quantum simulations that will address currently unanswered questions in particle and nuclear physics.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-02-17T18:23:34Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Nature Communications 12, 6499 (2021)</arxiv:journal_ref>
+    <author>
+      <name>Yasar Atas</name>
+    </author>
+    <author>
+      <name>Jinglei Zhang</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Amin Jahanpour</name>
+    </author>
+    <author>
+      <name>Jan F. Haase</name>
+    </author>
+    <author>
+      <name>Christine A. Muschik</name>
+    </author>
+    <arxiv:doi>10.1038/s41467-021-26825-4</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s41467-021-26825-4" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1908.06935v1</id>
+    <title>SU(2) non-Abelian gauge field theory in one dimension on digital quantum computers</title>
+    <updated>2019-08-19T17:18:26Z</updated>
+    <link href="https://arxiv.org/abs/1908.06935v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1908.06935v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>An improved mapping of one-dimensional SU(2) non-Abelian gauge theory onto qubit degrees of freedom is presented. This new mapping allows for a reduced unphysical Hilbert space. Insensitivity to interactions within this unphysical space is exploited to design more efficient quantum circuits. Local gauge symmetry is used to analytically incorporate the angular momentum alignment, leading to qubit registers encoding the total angular momentum on each link. The results of a multi-plaquette calculation on IBM's quantum hardware are presented.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-08-19T17:18:26Z</published>
+    <arxiv:comment>8 pages, 4 figures, 3 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 101, 074512 (2020)</arxiv:journal_ref>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+    <author>
+      <name>Jesse R. Stryker</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.101.074512</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.101.074512" title="doi"/>
+  </entry>
+</feed>

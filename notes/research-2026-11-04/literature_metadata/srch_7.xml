@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/86vFn2OA9ohQdp7IqmfF6A5fmT4</id>
+  <title>arXiv Query: search_query=ti:"quantum annealer" AND au:Rahman&amp;id_list=&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-04T15:20:25Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:%22quantum+annealer%22+AND+au:Rahman&amp;start=0&amp;max_results=10&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2103.08661v2</id>
+    <title>SU(2) lattice gauge theory on a quantum annealer</title>
+    <updated>2021-08-06T16:03:05Z</updated>
+    <link href="https://arxiv.org/abs/2103.08661v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2103.08661v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lattice gauge theory is an essential tool for strongly interacting non-Abelian fields, such as those in quantum chromodynamics where lattice results have been of central importance for several decades. Recent studies suggest that quantum computers could extend the reach of lattice gauge theory in dramatic ways, but the usefulness of quantum annealing hardware for lattice gauge theory has not yet been explored. In this work, we implement SU(2) pure gauge theory on a quantum annealer for lattices comprising a few plaquettes in a row with a periodic boundary condition. These plaquettes are in two spatial dimensions and calculations use the Hamiltonian formulation where time is not discretized. Numerical results are obtained from calculations on D-Wave Advantage hardware for eigenvalues, eigenvectors, vacuum expectation values, and time evolution. The success of this initial exploration indicates that the quantum annealer might become a useful hardware platform for some aspects of lattice gauge theories.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-03-15T19:14:33Z</published>
+    <arxiv:comment>19 pages, 10 figures, updated to match the Physical Review D version</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Phys. Rev. D 104, 034501 (2021)</arxiv:journal_ref>
+    <author>
+      <name>Sarmed A Rahman</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Emanuele Mendicelli</name>
+    </author>
+    <author>
+      <name>Sarah Powell</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.104.034501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.104.034501" title="doi"/>
+  </entry>
+</feed>

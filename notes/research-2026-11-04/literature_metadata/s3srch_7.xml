@@ -1,0 +1,153 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/7npPyjtZbgCP0HiwuDuM7HqCYzk</id>
+  <title>arXiv Query: search_query=abs:"gauge theory" AND abs:"156 qubits"&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:34:19Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22gauge+theory%22+AND+abs:%22156+qubits%22&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>5</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2608.28752v1</id>
+    <title>Quantum Simulations of Two-Dimensional Non-Abelian Adjoint String Breaking</title>
+    <updated>2026-08-28T18:00:11Z</updated>
+    <link href="https://arxiv.org/abs/2608.28752v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.28752v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum computers offer the potential to directly probe the dynamics of strongly coupled quantum field theories. As a step towards reaching this potential, local Krylov-based truncations of a pure SU(2) lattice gauge theory on a triangular lattice are constructed. Adjoint strings connected to dynamical gluons are constructed in this truncated theory, and the resonances dominating the long-term dynamics at a large value of the gauge coupling are determined. Local operators are constructed to identify string oscillations and breakings. This is used to perform a quantum simulation of adjoint string breaking on an $8\times8$ and $16\times8$-site lattice with ibm_boston using all 156 qubits. Quantitative agreement with tensor network simulations is obtained for circuits with 7,634 CZ gates with a two-qubit gate depth of 218. In this simulation, the rates of oscillations and glueball production are identified with a distinctly non-Abelian signature of the underlying gauge group.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-28T18:00:11Z</published>
+    <arxiv:comment>26 pages, 16 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+    <author>
+      <name>Roland de Putter</name>
+    </author>
+    <author>
+      <name>Ed Younis</name>
+    </author>
+    <author>
+      <name>Ermal Rrapaj</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.02756v1</id>
+    <title>Dynamic Induction of Lattice Gauge Theories on a Quantum Computer</title>
+    <updated>2026-08-03T18:02:42Z</updated>
+    <link href="https://arxiv.org/abs/2608.02756v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.02756v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Gauge invariance is central to modern physics and underpins quantum simulations of lattice gauge theories (LGTs). Existing quantum simulation approaches employ Gauss's law either to energetically suppress gauge-violating processes in analog platforms or to detect and discard gauge-violating outcomes in digital devices. Here we introduce a third paradigm, in which Gauss's law is used to dynamically generate the gauge theory itself from a substantially simpler Hamiltonian. Starting from a readily programmable three-body XXX model, we employ experimentally efficient single-qubit U(1) gauge symmetry-generator terms that induce the dynamics of a U(1) LGT. We implement this approach using 101 qubits on a 156-qubit IBM quantum processor and observe real-time dynamics in quantitative agreement with the target LGT while reducing the entangling-gate depth per Trotter step by a factor of five compared with a direct implementation. Our results establish gauge protection as a resource for Hamiltonian engineering rather than merely symmetry preservation, opening a scalable resource-efficient route towards digital quantum simulations of increasingly complex gauge theories in higher spatial dimensions.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-03T18:02:42Z</published>
+    <arxiv:comment>6+3 pages, 4 figures, 2 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Barbara Andrade</name>
+    </author>
+    <author>
+      <name>Declan Millar</name>
+    </author>
+    <author>
+      <name>Lewis Anderson</name>
+    </author>
+    <author>
+      <name>Vincent R. Pascuzzi</name>
+    </author>
+    <author>
+      <name>Maciej Lewenstein</name>
+    </author>
+    <author>
+      <name>Ivano Tavernelli</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+    <author>
+      <name>Tobias Grass</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2602.18080v3</id>
+    <title>Observation of Robust and Coherent Non-Abelian Hadron Dynamics on Noisy Quantum Processors</title>
+    <updated>2026-05-29T15:49:53Z</updated>
+    <link href="https://arxiv.org/abs/2602.18080v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2602.18080v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The real-time evolution of strongly interacting matter remains a frontier of fundamental physics, as classical simulations are hampered by exponential Hilbert space growth and rapid, unmanageable growth of quantum entanglement. This study reports the quantum simulation of hadron dynamics within a $(1+1)$-dimensional SU(2) lattice gauge theory using a 156-qubit IBM superconducting processor. Leveraging a hardware-efficient Loop-String-Hadron (LSH) encoding, we simulate the dynamics of the physical degrees of freedom on a $60$-site lattice in the weak-coupling regime, as a crucial step toward the continuum limit. The hardware data reveal confined meson propagation and early-time oscillations of the mesonic profile, from which we extract a breathing-mode frequency as a spectroscopic observable. Benchmarking against tensor-network simulations of the full LSH Hamiltonian and Pauli-propagation simulations of the noiseless circuit supports the validity of the physical approximation, the quantum algorithm and the observed dynamics within the accessible time window. These results show that physics-native encodings can enable scalable access to coherent non-Abelian real-time dynamics on noisy quantum hardware.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-02-20T09:09:55Z</published>
+    <arxiv:comment>v3 contains additional results and a few changes in figures. The main conclusion remains unchanged</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Fran Ilčić</name>
+    </author>
+    <author>
+      <name>Ritajit Majumdar</name>
+    </author>
+    <author>
+      <name>Emil Mathew</name>
+    </author>
+    <author>
+      <name>Md. Osama Ali</name>
+    </author>
+    <author>
+      <name>Nathan Earnest-Noble</name>
+    </author>
+    <author>
+      <name>Indrakshi Raychowdhury</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2409.20263v1</id>
+    <title>Floquet evolution of the q-deformed \texorpdfstring{SU(3)${}_1$}{SU(3)1} Yang-Mills theory on a two-leg ladder</title>
+    <updated>2024-09-30T13:02:53Z</updated>
+    <link href="https://arxiv.org/abs/2409.20263v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2409.20263v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We simulate Floquet time-evolution of a truncated SU(3) lattice Yang-Mills theory on a two-leg ladder geometry under open boundary conditions using IBM's superconducting 156-qubit device ibm\_fez. To this end, we derive the quantum spin representation of the lattice Yang-Mills theory, and compose a quantum circuit carefully tailored to hard wares, reducing the use of CZ gates. Since it is still challenging to simulate Hamiltonian evolution in present noisy quantum processors, we make the step size in the Suzuki-Trotter decomposition very large, and simulate thermalization dynamics in Floquet circuit composed of the Suzuki-Trotter evolution. We demonstrate that IBM's Heron quantum processor can simulate, by error mitigation, Floqeut thermalization dynamics in a large system consisting of $62$ qubits. Our work would be a benchmark for further quantum simulations of lattice gauge theories using real devices.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-09-30T13:02:53Z</published>
+    <arxiv:comment>10 pages, 6 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Tomoya Hayata</name>
+    </author>
+    <author>
+      <name>Yoshimasa Hidaka</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2408.10079v1</id>
+    <title>Floquet prethermalization of ${\bf Z}_2$ lattice gauge theory on superconducting qubits</title>
+    <updated>2024-08-19T15:22:17Z</updated>
+    <link href="https://arxiv.org/abs/2408.10079v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2408.10079v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Simulating nonequilibirum dynamics of a quantum many-body system is one of the promising applications of quantum computing. We simulate the time evolution of one-dimensional ${\bf Z}_2$ lattice gauge theory on IBM's superconducting 156-qubit device ibm\_fez. We consider the Floquet circuit made of the Trotter decomposition of Hamiltonian evolution and focus on its dynamics toward thermalization. Quantum simulation with the help of error mitigation is successful in running the Floquet circuit made of $38$ and $116$ qubits up to $10$ Trotter steps in the best case. This is enough to reach the early stage of prethermalization. Our work would be a benchmark for the potential power of quantum computing for high-energy physics problems.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-08-19T15:22:17Z</published>
+    <arxiv:comment>11 pages, 8 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Tomoya Hayata</name>
+    </author>
+    <author>
+      <name>Kazuhiro Seki</name>
+    </author>
+    <author>
+      <name>Arata Yamamoto</name>
+    </author>
+  </entry>
+</feed>

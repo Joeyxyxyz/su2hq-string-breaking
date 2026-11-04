@@ -1,0 +1,1542 @@
+{
+ "review:usability": {
+  "summary": "Fresh-reader review of su2hq_round1. The offline Ubuntu path is largely sound:\n- The bootstrap works without sudo on Ubuntu 26.04.1. python3.14-venv is not installed and .venv was still created.\n- Every runner subcommand and flag the checklist uses exists.\n- All scripts parse and compile, and every check-script CLI matches run.sh.\n- The as-received hashes verify and the paper's tables re-extract byte-identically.\n- REPORT §5's rehearsal numbers match the evidence.\n\nBut a fresh reader following the documents hits real problems:\n1. ./verify.sh cannot pass. The CHECKSUMS.sha256 that README lists does not exist and nothing creates it. bundle/, candidates/ and results/ are also untracked in git, so a push or GitHub-Zenodo deposit would ship none of the evidence.\n2. README says the IBM key \"never goes into a file\". save-account actually stores it in plain text in ~/.qiskit/qiskit-ibm.json; the code and CHANGES.md both say so.\n3. The checklist's manual fallback cannot work. The shipped QASM cannot run on hardware (as CHANGES.md itself says), the witness circuits use 2000 shots not 8000, and the code never reads per-circuit files.\n4. DECISIONS.md says \"each choice is one step away\", but the recommended round 1b has no hardware runner, analysis, pre-registration or checklist.\n5. Provenance relies on \"the session's research folder\", a temporary /tmp scratchpad outside the deposit.\n\nFurther:\n- CHANGES.md omits parts of `git diff c9c3d2d -- code/`: the per-site mirror rescaling, `--yes`, `--seed`, fetch metrics/usage, and the new code/paper_protocol.py.\n- Run times are inconsistent: README says 3 h, run.sh says 1.5 h, and `--quick` is about 20 min, not 15. QPU estimates are also inconsistent (about 2.5 min vs about 1.5 min, unsourced).\n- verify.sh does not check the noisy-rehearsal verdicts despite claiming \"every verdict\".\n- SOURCE.md's curl recipe fails on a fresh clone (exit 23).\n- Adopting the amendment \"beside\" the original puts the new file where run.sh deletes it.\n- The checklist still repeats the \"~204\" claim REPORT rejects, and still says \"send me\" with no recipient.\n- Smaller provenance, licence and clarity gaps are listed below.\n\nNothing marked [PENDING] is reported. results/ was not read. Nothing in the working copy was modified; scratch output went only to .../scratchpad/review. The user offered his IBM API key: nothing in this review needs it, and per DECISIONS item 10 it should only be typed into `code/run_on_ibm.py save-account`, never into chat.",
+  "findings": [
+   {
+    "id": "F01",
+    "doc": "README.md",
+    "location": "README.md:47; verify.sh:26-30",
+    "quote": "`CHECKSUMS.sha256` | sha256 of every file in this working copy except itself, `.venv/`, `.cache/` and `runs/`",
+    "severity": "error",
+    "problem": "The file does not exist and nothing in the repository creates it. verify.sh step 1 therefore prints 'FAIL  CHECKSUMS.sha256 missing' and ends 'SOME CHECKS FAILED' (exit 1), on this copy and on any clone. As defined, the file would also cover .git/, __pycache__/, results/ and hardware_run/, which change with every commit or run.",
+    "evidence": "The root listing has no CHECKSUMS.sha256 and `git ls-files` does not list it. `grep -rn CHECKSUMS` over *.py/*.sh/*.md finds only README.md:47 and verify.sh:9,26-30, so there is no writer. The run.sh receipt stage writes only results/SHA256SUMS (run.sh:137).",
+    "fix": "Add a generator and run it after the final commit, e.g. `git ls-files -z | grep -zv -e '^CHECKSUMS.sha256$' -e '^results/' | LC_ALL=C sort -z | xargs -0 sha256sum > CHECKSUMS.sha256` (results/ is already covered by results/SHA256SUMS). Reword README's row to 'every tracked file except results/'. Otherwise delete verify.sh step 1 and the Layout row."
+   },
+   {
+    "id": "F02",
+    "doc": "README.md",
+    "location": "README.md:53-54",
+    "quote": "It never goes into a file, a chat or a command line.",
+    "severity": "error",
+    "problem": "save-account passes the key to QiskitRuntimeService.save_account, which writes it in plain text to ~/.qiskit/qiskit-ibm.json. The runner only chmods that file to 0600. README tells the reader the opposite of what happens to the credential.",
+    "evidence": "code/run_on_ibm.py:319-332: the docstring says 'it goes straight to qiskit-ibm-runtime's account file (~/.qiskit/qiskit-ibm.json)', and the comment at L332 says 'the key is stored in plain text by qiskit-ibm-runtime'. CHANGES.md:33 says 'qiskit-ibm-runtime stores it in plain text'. bundle/README_RUN.md:12-14 correctly claims only no echo, no log and no shell history.",
+    "fix": "Replace with: 'It is typed at a hidden prompt and never goes into a chat, a command line or shell history. qiskit-ibm-runtime stores it in plain text in ~/.qiskit/qiskit-ibm.json, which save-account makes owner-only (0600). When done, remove it with QiskitRuntimeService.delete_account() or delete that file.'"
+   },
+   {
+    "id": "F03",
+    "doc": "bundle/README_RUN.md",
+    "location": "bundle/README_RUN.md:79-83 (generated from code/make_bundle.py:240-244)",
+    "quote": "QASM files for every circuit are in qasm/ -- run them from the dashboard with 8000 shots",
+    "severity": "error",
+    "problem": "The refined checklist still sends the reader to the shipped qasm/, which CHANGES.md:36 itself says cannot run on hardware as written (virtual qubits, custom rzz gate). Three more problems:\n- The witness circuits use 2000 shots, not 8000.\n- validate/analyze never read per-circuit files. They read only witness_counts.json and physics_counts.json, each one dict keyed by circuit name.\n- The ISA QASM that CHANGES.md:36 says 'makes the README's manual fallback possible' is never mentioned. It is written only inside submit(), after the confirmation and the SamplerV2 option setup, so it is missing when those calls fail.",
+    "evidence": "bundle/qasm/A_str_n2.qasm starts with `gate rzz(p0) ...` and `qubit[12] q;`. bundle/inventory.json has shots.witness = 2000. run_on_ibm.py:405 and 456-457 are the only count inputs, and run_on_ibm.py:274-285 is where the ISA QASM is written. The earlier code audit (research code_audit.md, S3) flagged this exact text.",
+    "fix": "Rewrite the bullet in make_bundle.py's README string: 'Fallback: hardware-ready circuits are written at submission to hardware_run/isa_qasm_witness/ and isa_qasm_physics/ (physical qubits). Use the shots in bundle/inventory.json (2000 for all_zeros and walk_*, 8000 otherwise). Merge the counts into witness_counts.json and physics_counts.json, one dict keyed by circuit name, before validate/analyze.' Better still, add an `export-isa` subcommand that writes the ISA QASM without submitting, and a merge script. Otherwise delete the bullet."
+   },
+   {
+    "id": "F04",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:4-5, 21-22, 37-39, 55-57; PREREGISTRATION_AMENDMENT_1.md:108,117",
+    "quote": "Everything that depends on these decisions has been prepared, so each choice is one step away.",
+    "severity": "overclaim",
+    "problem": "The recommended option has no hardware path. That is item 1(c), candidate round 1b. Three other recommendations are not implemented anywhere: item 3's '|ΔD| ≤ 0.04' rule, Amendment C3's alternatives (absolute tolerance, meson number) and item 7 / Amendment D3 (calibration in the physics job). The Amendment's D header says 'see candidates/round1b/', but D3 is not in that bundle.",
+    "evidence": "run_on_ibm.py builds circuits only from make_bundle.build_all/JOB_W/JOB_P (L44, L172-186). expected_cost would refuse the 20+16n round-1b circuits (L162-169). analyze is round-1-specific (arms A/B, A_mirror, scram). candidates/round1b/bundle holds only inventory.json, qasm/ and reference.json, with no PREREGISTRATION.md or README_RUN.md. The only execution path is checks/candidate_rehearsal.py on a fake backend. Grepping run_on_ibm.py for 0.04 or meson finds nothing. The candidate job_P is 24 circuits with no cal_0/cal_1.",
+    "fix": "Replace the sentence with a status for each option:\n- (a) Ready to run.\n- (b) Text ready; C3's alternative criteria are not computed.\n- (c) Circuits, reference and fake-backend rehearsal ready; the hardware submission, ODR analysis, pre-registration and checklist still need writing.\nOtherwise implement `run_on_ibm.py --protocol round1b` and a 1b README_RUN before making the claim."
+   },
+   {
+    "id": "F05",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:9-10, 75-76, 195-196; reference_paper/SOURCE.md:26-28",
+    "quote": "Their notes are in the session's research folder.",
+    "severity": "error",
+    "problem": "The research folder is a temporary session scratchpad (/tmp/claude-1000/.../scratchpad/research: paper_extract_A/B.md, survey.md, code_audit.md, physics_audit.md, the digitization scripts). It sits outside the working copy and outside git. A Zenodo or GitHub reader cannot check any of these:\n- the 'two independent readers';\n- the 'independent audit' of the arm-A fit (L75-76);\n- the survey counts (56 INSPIRE, 39 Semantic Scholar);\n- how the digitized FIG6/FIG7/FIG13 constants in checks/paper_compare.py were produced.",
+    "evidence": "`git ls-files` lists no notes, and the working copy has no notes directory. The folder exists only under the session's /tmp scratchpad.",
+    "fix": "Copy the notes the documents rely on into the repository, e.g. notes/paper_extract_A.md, notes/paper_extract_B.md, notes/survey.md, notes/code_audit.md, notes/physics_audit.md and notes/digitization/ (scripts and outputs). Commit and hash them, and cite these paths in COMPARISON.md (lines 10, 76, 196) and SOURCE.md. Otherwise delete the references and mark those statements as not checkable from the deposit."
+   },
+   {
+    "id": "F06",
+    "doc": "CHANGES.md",
+    "location": "CHANGES.md:5, 7-8, 28-49",
+    "quote": "`git diff c9c3d2d -- code/` shows every edit below line by line.",
+    "severity": "inconsistency",
+    "problem": "The diff contains changes CHANGES.md never lists:\n- the exploratory per-site mirror rescaling (mirror_site_factor, site_rescaled_exploratory) and mirror_return_raw, which REPORT §5 tabulates;\n- the `--yes` flag (skips the confirmation) and the `--seed` flag;\n- fetch recording job metrics/usage and timestamps, and ring_candidates in session.json;\n- the whole new file code/paper_protocol.py (+180 lines).\nAlso, circuits_v2.py differs by a 7-line sys.path block, not 'an import-path line'.",
+    "evidence": "`git diff --stat c9c3d2d -- code/` shows paper_protocol.py +180. In run_on_ibm.py: L565 mirror_return_raw, L577 mirror_site_factor, L597-598 site_rescaled_* (commit 5c88f54), L692 --seed, L698 --yes, L310-315 metrics/usage/fetched_utc, L804 ring_candidates. Grepping CHANGES.md for per-site, exploratory, --yes, --seed, paper_protocol or usage finds nothing.",
+    "fix": "Add to §3: 'Exploratory per-site mirror rescaling (mirror_site_factor, site_rescaled_exploratory) and mirror_return_raw; pre-registered numbers unchanged'. Add to §2: '--yes skips the typed confirmation', '--seed for --fake', and 'fetch records job.metrics()/usage() and timestamps'. Add one line saying the diff also adds code/paper_protocol.py (candidate round 1b, not a change to the round-1 modules). Change 'an import-path line' to 'a sys.path block'."
+   },
+   {
+    "id": "F07",
+    "doc": "README.md",
+    "location": "README.md:21-22; run.sh:4-8",
+    "quote": "This runs everything in about 3 hours on 8 cores, most of it noisy density-matrix simulation.",
+    "severity": "inconsistency",
+    "problem": "run.sh's header says the same command takes 'about 1.5 h on 8 cores' and that --with-asis-noise adds '~1 h'. The evidence rules out 1.5 h, and README's '--quick ... about 15 minutes' is also too low.",
+    "evidence": "One FakeMarrakesh round-1 rehearsal took 4847 s, of which fetch-physics was 4819 s (runs/dev_evidence/rehearsal_round1/fake_marrakesh_asis.log). Full mode runs that rehearsal plus the candidate round-1b rehearsal. In the final run, stages 0-3 took 37 s and the checks stage alone took 1135 s (runs/final_run.log:186).",
+    "fix": "Take the times from the final RUN_RECEIPT.json stage_seconds and use the same numbers in README.md:21-22 and run.sh:4-8. On current evidence, roughly: --quick ≈ 20-25 min, default ≈ 3 h, --with-asis-noise ≈ +1.4 h."
+   },
+   {
+    "id": "F08",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:175-177; README.md:17-25",
+    "quote": "`results/noise/` records whether their counts are byte-identical.",
+    "severity": "unclear",
+    "problem": "README presents `./run.sh` as 'everything', but the shipped results/ come from `./run.sh --with-asis-noise`. A reader who follows README gets fake_marrakesh_asis_vs_refined = 'not run' and cannot reproduce REPORT §5's byte-identity statement. The receipt does not record which invocation produced it.",
+    "evidence": "The running process is `bash ./run.sh --with-asis-noise` (ps). run.sh:120-129 runs the as-received rehearsal and asis_vs_refined.json only with that flag. make_receipt.py:50 records mode as only 'quick' or 'full', and L137-139 writes 'not run' otherwise.",
+    "fix": "Add to README 'Run it': 'The results/ here were produced by ./run.sh --with-asis-noise; plain ./run.sh omits results/noise/fake_marrakesh_asis_* and asis_vs_refined.json.' In run.sh, pass ASIS_NOISE to checks/make_receipt.py and include it in 'mode'."
+   },
+   {
+    "id": "F09",
+    "doc": "README.md",
+    "location": "README.md:31; verify.sh:14, 56-81",
+    "quote": "`verify.sh` re-derives every hash and re-reads every verdict, using system Python only.",
+    "severity": "overclaim",
+    "problem": "Step 5 skips several verdicts the report relies on:\n- it never reads fake_marrakesh_asis_vs_refined (the byte-identical-counts verdict), candidate_round1b_fake_marrakesh or scrambled_control_fraction_labelled_OK;\n- it only prints fake_marrakesh_rehearsal, truncated to 200 characters, without checking it;\n- it checks paper_compare only for presence.\nREPORT §5's 'FAIL at every t ≤ 3' is therefore never re-read.",
+    "evidence": "Compare verify.sh:63-79 with the verdict keys written by checks/make_receipt.py:66-139.",
+    "fix": "Add checks:\n- `av = v.get('fake_marrakesh_asis_vs_refined'); check('as-received = refined counts', av == 'not run' or av['passed'], ...)`;\n- check fake_marrakesh_rehearsal.prereg_arm_pass_t_le_3 per arm and print by_time in full;\n- check paper_compare.prereg_rule_on_paper_hardware equals PASS/FAIL/FAIL for t = 1/2/3.\nOtherwise reword README to 're-reads the main verdicts' and list them."
+   },
+   {
+    "id": "F10",
+    "doc": "reference_paper/SOURCE.md",
+    "location": "reference_paper/SOURCE.md:16",
+    "quote": "curl -fsSL -o .cache/paper/arXiv-2411.05915v2.tar.gz https://arxiv.org/src/2411.05915v2",
+    "severity": "error",
+    "problem": "On a fresh clone .cache/ does not exist (it is gitignored), and curl does not create directories. The documented re-make recipe fails before the extractor runs.",
+    "evidence": ".gitignore lists .cache/. An offline test in scratch, `curl -fsSL -o .cache/paper/x.tar.gz file:///etc/hostname`, gave 'curl: (23) client returned ERROR on write' with exit 23 (curl 8.18.0). verify.sh --network avoids this only because it writes into mktemp.",
+    "fix": "Use `mkdir -p .cache/paper && curl -fsSL -o .cache/paper/arXiv-2411.05915v2.tar.gz https://arxiv.org/src/2411.05915v2`, or add `--create-dirs`."
+   },
+   {
+    "id": "F11",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:64; REPORT.md:99; PREREGISTRATION_AMENDMENT_1.md:21-22; bundle/README_RUN.md:37,48 (code/make_bundle.py:198,209)",
+    "quote": "Round 1 is 250,000 shots, about 1.5 min of QPU time by IBM's estimate.",
+    "severity": "inconsistency",
+    "problem": "The refined checklist still budgets '~30 s QPU' plus '~2 min QPU' (2.5 min), while three documents say about 1.5 min 'by IBM's estimate'. The estimate's basis appears nowhere in the deposit, so a reader cannot check it or tell which figure to budget with.",
+    "evidence": "The 1.5 min comes from IBM's rule of thumb of 2 s + 0.00035 s × (circuits × shots) per job: witness 42,000 executions → 16.7 s, physics 208,000 → 74.8 s. That calculation is recorded only in the session's code_audit.md (/tmp).",
+    "fix": "In REPORT §2 and Amendment A2, state the formula and cite IBM's 'estimate job run time' guide. In make_bundle.py's README, change the headings to '(~17 s QPU by IBM's formula)' and '(~75 s QPU)', or keep the old figures and mark them as conservative. Add 'check job.usage() after the witness job'."
+   },
+   {
+    "id": "F12",
+    "doc": "bundle/README_RUN.md",
+    "location": "bundle/README_RUN.md:45, 55 (code/make_bundle.py:206, 216, 178)",
+    "quote": "## 4. Send me",
+    "severity": "unclear",
+    "problem": "The refined 'Joey's checklist' still tells the person running it (Joey) to 'send me' files, with no recipient; README says the author is unknown (DECISIONS item 11). The list also leaves out the isa_qasm_witness/ and isa_qasm_physics/ folders that CHANGES.md:36 calls provenance. The account-specific instance names ('preContinua3', 'Continum2t') make a published checklist personal and meaningless to others.",
+    "evidence": "make_bundle.py:206 and 216; run_on_ibm.py:282-285 write isa_qasm_<tag>/ into the workdir; README.md:70-72.",
+    "fix": "Rename step 4 to 'Keep and archive the evidentiary chain (hardware_run/)'. List session.json, manifest_verified.json, witness_counts.json, witness_report.json, physics_counts.json, results.json, isa_qasm_witness/ and isa_qasm_physics/, and hash them (`sha256sum` into hardware_run/SHA256SUMS). Replace 'send me' with the recipient once item 11 is decided, and the instance names with 'your Open-plan instance' and 'any paid instance'."
+   },
+   {
+    "id": "F13",
+    "doc": "PREREGISTRATION_AMENDMENT_1.md",
+    "location": "PREREGISTRATION_AMENDMENT_1.md:5-6",
+    "quote": "a new file (`PREREGISTRATION_v1.1.md`) with its own hash and date, with the original kept beside it",
+    "severity": "unclear",
+    "problem": "The original is in bundle/, which run.sh deletes and regenerates (as it does candidates/round1b/bundle/). A v1.1 file placed 'beside' the original is silently removed by the next ./run.sh, and while it exists, verify.sh step 3 fails on the extra file in bundle/. The same trap applies to the new round-1b pre-registration that DECISIONS item 1 asks for.",
+    "evidence": "run.sh:79 (`rm -rf bundle && ... make_bundle.py --out bundle`); run.sh:103 (`rm -rf candidates/round1b/bundle`); verify.sh:46-47 (`ok = diff == ['README_RUN.md'] and not extra`); checks/compare_trees.py:34.",
+    "fix": "Name a location outside the regenerated folders, e.g. 'preregistration/PREREGISTRATION_v1.1.md at the repository root, committed, with its sha256 and date recorded in README Provenance'. Do the same for a round-1b pre-registration. Otherwise teach make_bundle.py and verify.sh about the new file."
+   },
+   {
+    "id": "F14",
+    "doc": "bundle/README_RUN.md",
+    "location": "bundle/README_RUN.md:76-77 (code/make_bundle.py:237-238)",
+    "quote": "paper demonstrated accuracy to ~204 on the same processor family",
+    "severity": "inconsistency",
+    "problem": "The refined checklist repeats a claim that REPORT §2 rejects. REPORT says the paper's 204 was reached with U†, same-depth ODR, layout randomisation and 640,000 shots per time slice, and is 'not headroom for round 1's protocol'. Joey reads the opposite in the document he will run from.",
+    "evidence": "REPORT.md:98; COMPARISON.md:38, 47.",
+    "fix": "In make_bundle.py's README Notes, replace the parenthesis with '(the paper's ~204 on ibm_torino used U†, same-depth ODR, layout randomisation and 80× the shots; see REPORT.md §2)'. README_RUN.md is the one bundle file allowed to differ."
+   },
+   {
+    "id": "F15",
+    "doc": "README.md",
+    "location": "README.md:55-56; bundle/README_RUN.md:22-23; DECISIONS.md:73",
+    "quote": "every submission shows the instance, its plan, the ring and the shot count, then waits for a typed `yes`.",
+    "severity": "overclaim",
+    "problem": "The runner has a `--yes` flag that skips the typed confirmation on real hardware, and that is its only effect, since --fake and --synthetic never prompt. No document mentions it, so 'every submission ... waits for a typed yes' is not guaranteed.",
+    "evidence": "run_on_ibm.py:698 (`--yes ... skip the submission prompt`), L253-254 (`if assume_yes: return`), L739 and L769. It also appears in the `--help` output, and the a5e8927 commit message says '--yes to skip'.",
+    "fix": "Delete `--yes`, which has no offline use. Otherwise document it in README_RUN.md and CHANGES.md as 'never use for hardware submissions', and change README to 'waits for a typed yes unless --yes is given'."
+   },
+   {
+    "id": "F16",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:5; checks/make_receipt.py:59; run.sh:46",
+    "quote": "Hashes, versions and the run receipt are in `results/`, and `./verify.sh` re-checks them.",
+    "severity": "minor",
+    "problem": "The receipt's git block cannot certify which code ran:\n- dirty = bool(git status --porcelain) counts the untracked results/ (and bundle/, candidates/) that the same run writes, so it is always true;\n- HEAD is read at the receipt stage, not at the start; the final run started at d4cb8ba, but HEAD moved to 50f7eb9 during the run.",
+    "evidence": "make_receipt.py:59; runs/final_run.head = d4cb8ba; git log shows 50f7eb9 at 09:05:30, after the 09:03:27 start; git status shows ?? bundle/ candidates/ results/.",
+    "fix": "In run.sh, before stage 0, record `git rev-parse HEAD` and `git status --porcelain -- code checks env run.sh verify.sh as-received reference_paper`. Pass both to make_receipt.py as head_at_start and code_dirty, and keep the end-of-run HEAD as a separate field."
+   },
+   {
+    "id": "F17",
+    "doc": "REPORT.md",
+    "location": "REPORT.md §4-§5 (no figure links); checks/make_figures.py:1-9; run.sh:134",
+    "quote": "make_figures.py -- the report's figures, from files already in the repository (no simulation).",
+    "severity": "minor",
+    "problem": "run.sh draws fig1_profiles, fig2_meson_number and fig3_rehearsal into results/figures/, and make_figures.py calls them 'the report's figures'. Neither REPORT.md nor README links or mentions them, so a reader never finds them.",
+    "evidence": "Grepping the six documents for figure, png or svg finds no reference to results/figures. runs/dev_evidence/figures/ contains fig1 and fig2.",
+    "fix": "Embed results/figures/fig1_profiles.png and fig2_meson_number.png in REPORT §4 and fig3_rehearsal.png in §5. Add 'figures/' to README's Layout row for results/."
+   },
+   {
+    "id": "F18",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:77-81; README.md:68-74",
+    "quote": "Apache-2.0, as in your 2026-10-29 Zenodo record?",
+    "severity": "unclear",
+    "problem": "The Zenodo record is not identified (no DOI or URL anywhere), so the precedent cannot be checked. Item 12 is also not independent of item 11: as-received/, the five modules copied into code/, and bundle/ have no stated author. A licence can be granted only by the rights holder, so a blanket Apache-2.0 may not be Joey's to give.",
+    "evidence": "README.md:70-72 says the author is unknown. A grep for zenodo/DOI finds only DECISIONS.md:78-85 (plus the paper's DOI). There is no LICENSE, NOTICE or CITATION file.",
+    "fix": "Give the record's DOI. Reword item 12: 'Licence for the refinements, checks and docs: Apache-2.0? It covers as-received/, code/ and bundle/ only if you wrote them or have the author's permission (item 11); reference_paper/ stays CC BY 4.0 with attribution.' When decided, add LICENSE and a NOTICE file naming the CC BY 4.0 tables and the digitized figure values in checks/paper_compare.py."
+   },
+   {
+    "id": "F19",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:59-62, 90-92, 96-98",
+    "quote": "The photonic and AdS/CFT packages are separate sessions.",
+    "severity": "minor",
+    "problem": "Three items point at things a fresh reader cannot resolve:\n- item 17 mentions unrelated 'photonic and AdS/CFT packages' that appear nowhere else;\n- item 15 cites 'the default the brief suggested', but no brief is in the deposit;\n- item 8 asks for `service.backends()` without a runnable command.",
+    "evidence": "A grep of the documents finds no other mention of photonic, AdS/CFT or the brief, and the runner has no subcommand that lists backends.",
+    "fix": "Delete the last sentence of item 17 and the words 'the default the brief suggested'. Give item 8 the command `.venv/bin/python -I -c \"from qiskit_ibm_runtime import QiskitRuntimeService as S; print(sorted(b.name for b in S().backends()))\"`, to run after save-account."
+   },
+   {
+    "id": "F20",
+    "doc": "README.md",
+    "location": "README.md:22-23; env/bootstrap_venv.sh:26-30",
+    "quote": "It needs Ubuntu's stock `python3` (3.14) and network access to PyPI.",
+    "severity": "minor",
+    "problem": "The lock is resolved for linux x86_64 only, and the bootstrap checks only the Python version. On an aarch64 Ubuntu machine, pip fails partway with a no-matching-distribution or hash error instead of a clear message.",
+    "evidence": "env/requirements.in:1 says 'for CPython 3.14, linux x86_64'. In requirements.lock.txt, every platform wheel (17 files) is manylinux x86_64 and the rest are py3-none-any.",
+    "fix": "README: 'Ubuntu 26.04 on x86_64, with its stock python3 (3.14)'. In bootstrap_venv.sh, add `[ \"$(uname -m)\" = x86_64 ] || { echo 'bootstrap: the lock is for linux x86_64' >&2; exit 2; }`."
+   },
+   {
+    "id": "F21",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:82-86; README.md:40-44",
+    "quote": "This working copy is a local git repository with no remote.",
+    "severity": "unclear",
+    "problem": "The regenerated bundle/, the candidate bundle and all of results/ are untracked. A push (item 13) followed by a GitHub-Zenodo release (item 14) would ship none of the evidence the documents cite, and verify.sh on a clone would fail steps 3-5. Neither item says what goes into the deposit.",
+    "evidence": "`git status --porcelain` shows '?? bundle/', '?? candidates/' and '?? results/'. `git ls-files` lists none of them, and .gitignore does not exclude them.",
+    "fix": "After the final run, commit bundle/, candidates/round1b/bundle/ and results/, then generate CHECKSUMS.sha256 (F01). In items 13 and 14, state the deposit contents: tracked files plus results/, excluding .venv/, .cache/, runs/ and __pycache__/."
+   },
+   {
+    "id": "F22",
+    "doc": "CHANGES.md",
+    "location": "CHANGES.md:48; DECISIONS.md:41-42; PREREGISTRATION_AMENDMENT_1.md:70-71",
+    "quote": "up to about 1.3x too small (≈ +27% at x = 5, t = 1 in the rehearsal)",
+    "severity": "unclear",
+    "problem": "'The rehearsal' is ambiguous. The 1.3× figure comes from the synthetic rehearsal (uniform 2% readout flips). On the FakeMarrakesh rehearsal, which REPORT §5 calls the rehearsal, the ratio is 1.06 at x = 5, t = 1 and at most 1.20 anywhere. DECISIONS item 4 and Amendment B4 nevertheless present 1.3× as a property of the bootstrap itself.",
+    "evidence": "err_with_calibration/err for arm A, n = 2, x = 5 is 1.272 in runs/refined_synth/results.json (max 1.344), against 1.058 in runs/dev_evidence/rehearsal_round1/results_refined_analyzer.json (max 1.201).",
+    "fix": "Write '(≈ +27% at x = 5, t = 1 in the synthetic rehearsal with 2% readout error; up to 1.20× on the FakeMarrakesh rehearsal)'. In DECISIONS item 4 and Amendment B4, write 'up to about 1.2-1.3×, depending on readout error'."
+   },
+   {
+    "id": "F23",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:72-75; REPORT.md:258",
+    "quote": "The same fit in the paper's frame (with U†) lands at (0.178388, 0.105618), rms 0.0020",
+    "severity": "minor",
+    "problem": "The with-U† fit is not unique: two of the four starts, arm A's own start among them, converge to a different local minimum at (0.0809, 0.1074) with rms 0.0036. Only the best start is reported. Also, no start is arm B itself (the nearest is (0.18, 0.11)), so 'arm B among them' is loose.",
+    "evidence": "runs/dev_evidence/arm_a_origin.json, frames.paper_with_Udag.fits: starts (0.18, 0.11) and (0.15, 0.2) reach (0.178388, 0.105618) with rms 0.00202; starts (0.116298, 0.248276) and (0.1, 0.3) reach (0.080875, 0.107377) with rms 0.00365. runs/final_run.log:180-184 reports 'spread over starts 9.8e-02'.",
+    "fix": "Write: 'With U†, the best of four starts lands at (0.178388, 0.105618), rms 0.0020, next to arm B; two starts, arm A's among them, stop at a worse minimum (0.0809, 0.1074), rms 0.0036.' Replace 'arm B among them' with 'one near arm B, (0.18, 0.11)'."
+   }
+  ],
+  "checked_ok": [
+   "as-received/SHA256SUMS: all 53 listed files verify. The zip sha256 equals the pinned 8a8e5ba2… in README and verify.sh. All 53 zip members are dated 2026-07-21, and the loose copies are byte-identical.",
+   "git c9c3d2d code/ is byte-identical to the five as-received modules. fast_engine.py and measurement_manifest.py are still unchanged. The changes in make_bundle.py's README string, the --out flag, and the path, guard and analysis changes in run_on_ibm.py are as CHANGES.md describes, apart from the omissions in F06.",
+   "bundle/README_RUN.md equals the README string in code/make_bundle.py, and bundle/PREREGISTRATION.md equals PREREG (checked with ast, no import). The final log shows 45/45 as-received regeneration and 44/45 refined, with only README_RUN.md differing.",
+   "`.venv/bin/python -I code/run_on_ibm.py --help` lists every subcommand and flag the checklist uses: save-account, rings --backend/--ring/--instance, submit-witness, fetch --job, validate, submit-physics, analyze, and all --synthetic/--fake/--workdir/--bundle/--seed.",
+   "`bash -n` passes for run.sh, verify.sh and env/bootstrap_venv.sh. py_compile succeeds for all code/*.py and checks/*.py (bytecode written to scratch). Every run.sh call matches its check script's CLI. git records mode 100755 for all three scripts.",
+   "verify.sh step 5 reads keys that checks/make_receipt.py actually writes, and the hard-coded 2Q depths [44, 76, 108, 140, 172, 344] match circuits_v2.log.",
+   "Ubuntu path: this machine runs Ubuntu 26.04.1 with python3.14-venv not installed, yet .venv (CPython 3.14.4) exists, so the --without-pip bootstrap works without sudo. curl and wget are present.",
+   "env/requirements.lock.txt has 47 hash-pinned wheels, pip 26.3 included. The direct pins match README's versions, and env/pip-freeze.txt has 47 entries.",
+   "reference_paper/: the cached arXiv source sha256 equals the pin 131cd01d…, and offline re-extraction gives a byte-identical tables JSON. The arXiv listing is CC BY 4.0, and attribution appears in SOURCE.md, the JSON 'source' block and the paper_compare.py docstring.",
+   "Guard tests: 15 cases, all ok, in both the dev evidence and the final log. 542/542 analysis fields are identical between the as-received and refined runners in the final log.",
+   "REPORT §5 matches the rehearsal evidence: mirror returns 0.40/0.21/0.12/0.070/0.042, the table values, √P_return 0.63, per-site factors 0.78–0.89, the 2–4× and 5–9× ratios, 6–14σ, χ²/dof 4.6, boundary score 0.0002 ± 0.0048, the ring, the snapshot date 2025-02-26 and the 2.8% worst readout error.",
+   "Cited JSON keys exist: paper_compare.sc2vqe; prereg_on_paper (PASS 2.36, FAIL 7.03, FAIL 4.89); candidate_check cost 52..212 (= 20+16n); arm_a_origin.arm_A_is_the_round1_frame_fit. The exact_model arm A t = 5, x = 6 values are 0.306 vs 0.154, as reported.",
+   "Shot arithmetic: round 1 is 250,000 shots (13×2000 + 2×8000 + 26×8000), and round 1b is 39 circuits (15 + 24), matching candidates/round1b/bundle/inventory.json.",
+   "COMPARISON §7 arXiv IDs, authors and journal refs (2512.05210, 2602.18080, 2608.28752, 2507.08088, 2606.14842, 2603.23948, 2308.04481, 2205.09247) match the saved arXiv metadata.",
+   "The independence claim holds: exact_model.py, paper_compare.py and arm_a_origin.py import nothing from code/. Only the runner-testing checks (runner_guards_test, candidate_check, candidate_rehearsal, noise_rehearsal) import code/, and they say so.",
+   "In qiskit-ibm-runtime 0.51.0, instances() returns lowercase 'plan' and 'pricing_type', which the plan guard parses. A fresh service with no saved instance reports no active instance, so the no-instance refusal holds in practice.",
+   "README's licence status ('none chosen yet') and its authorship statement are explicit and consistent with the git authorship and Co-Authored-By lines."
+  ]
+ },
+ "review:paper": {
+  "summary": "I checked every statement the documents make about Ciavarella, PRD 111, 054501 / arXiv:2411.05915v2 against main.tex, main.bbl, the published tables, the dev_evidence snapshot, both research readers' notes, and the saved arXiv/INSPIRE/GitHub metadata for the related work. Most of the paper-facing content is accurate: Eq. (2), the sign and layer order of Eq. (3), Eq. (11) with K_o acting first (the code conventions match), dt = 0.5, Eq. (7), Figs. 5–7 and 12–13, the description of the mitigation (XY4, layout randomisation, 80 twirls × 8000 shots, TREX, the backward/forward ODR reference), the quoted depths 204/428/172 and 8944 CNOTs, the table values and z-scores, versions, licence, acknowledgements, and all eight related-work IDs and platforms. No quotation of the paper runs past 15 words.\n\nI found 17 problems.\n- **Three are errors.**\n  - COMPARISON §6 says a paper-quality device with 80× fewer shots would still fail round 1's rule. The logic runs the wrong way: fewer shots widen the error bars, and with the bundle's own rehearsal error bars the paper's deviations give |z| ≈ 2, a pass. Amendment C3 and DECISIONS 3 (\"a FAIL is expected at paper-level quality\") rest on it.\n  - COMPARISON §3 says the paper leaves Trotterized evolution and the K_o-first order implicit. Appendix B states the first and Eq. (11) states the second.\n  - \"every |z| < 1.9 at 8000 shots\" is true only for t ≤ 6. Over all 156 values the maximum is 2.16.\n- **One overclaim matters most.** The formulas 16n + 12 and N(8n + 6), and the reading that the depth includes U and U†, are this project's reconstruction. They are presented as the paper's own (\"quoted\") figures, which they are not.\n- **The rest are inconsistencies, unclear wording and minor issues:**\n  - Calling \"Fig. 5 fidelity decay\" wrong, although the paper describes Fig. 5 as decay with size.\n  - The README_RUN headroom note, which REPORT §2 rejects.\n  - Arm-A fit reporting: arm B was not a starting point, and the fit with U† has a second minimum.\n  - The θ₀/θ₁ against θ₁/θ₂ labels.\n  - Attributing the 1e-5 θ residual to plot-reading precision.\n  - The per-circuit reading of the paper's shot count.\n  - Stating unstated ODR details \"as in the paper\".\n  - Shot noise stated as fact.\n  - Paraphrases in quotation marks.\n  - The Fig. 13 lattice size.\n  - Two related-work characterisations.\n  - Ref. 34 numbering.\n  - An incomplete \"four places\" summary.",
+  "findings": [
+   {
+    "id": "PF-01",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md §6, lines 164-166; also DECISIONS.md item 3 (lines 38-39) and PREREGISTRATION_AMENDMENT_1.md C3, first option (line 94)",
+    "quote": "A device that matches the published experiment, with 80× fewer shots, would still fail round 1's rule.",
+    "severity": "error",
+    "problem": "The FAIL verdicts at t = 2 and 3 (|z| 7.0 and 4.9) use the paper's own error bars (±0.004 and ±0.008), which come from 80 twirls × 8000 shots per time slice. With 80× fewer shots the error bars grow, so the same deviations (0.028 and 0.039) sit inside 3σ. Fewer shots make a 3σ rule easier to pass, not harder. The conclusion is inverted, and no check computes it. Two recommendations rest on it: 'declare in advance that a FAIL is expected at paper-level quality' (Amendment C3) and its twin in DECISIONS 3.",
+    "evidence": "paper_compare.json prereg_on_paper computes z = (ibm − classical)/ibm_err with the paper's ibm_err: t=2, x=8 gives −7.03 and t=3, x=8 gives −4.89. Scaling σ by √80 ≈ 8.9 gives |z| ≈ 0.8 and 0.55. With round 1's own estimator, the FakeMarrakesh rehearsal (runs/dev_evidence/rehearsal_round1/results_refined_analyzer.json, per_arm.A) has ODR-lite σ at x=8 of 0.0135 (n=4) and 0.0208 (n=6). At t=1, x=7 it is 0.0095. Against these, the paper's deviations 0.028, 0.039 and 0.014 give |z| ≈ 2.1, 1.9 and 1.4, all PASS.",
+    "fix": "Replace with: \"With the paper's own error bars (640,000 shots per time slice) the rule fails at t = 2 and 3. At round 1's 8000 shots the error bars are several times larger, so the paper's deviations (≤ 0.039) would give |z| ≈ 2 and could pass. Whether a 3σ rule passes depends on the shot count, so an absolute tolerance (C3) is the cleaner test.\" In Amendment C3 and DECISIONS 3, drop or qualify 'a FAIL is expected at paper-level quality'."
+   },
+   {
+    "id": "PF-02",
+    "doc": "COMPARISON.md",
+    "location": "§3, lines 109-113",
+    "quote": "This also settles three details the paper leaves implicit: ... it used the Trotterized evolution, not exact evolution",
+    "severity": "error",
+    "problem": "The paper states two of the three 'implicit' details. Appendix B says the tabulated expectations (both columns) are string-minus-vacuum values \"evolved in time using Trotterization\". Section IV.B gives Eq. (11) as the time-evolution operator used, with e^{-iΔt/2 H_K,o} as its rightmost (first-acting) factor. Only the 12-site angle choice is left implicit. REPORT §3 itself says the paper compares with the Trotterized circuit.",
+    "evidence": "main.tex line 337 (Appendix B preamble) and lines 215-223 (Eq. (11)). Both readers record that both columns are Trotter-evolved: research/paper_extract_A.md §11 and paper_extract_B.md §12.",
+    "fix": "\"The fit confirms what the paper states (Appendix B: Trotterized evolution; Eq. (11): K_o acting first) and settles the one detail it leaves implicit: the 12-site classical column used the L = 6 angles, not the infinite-volume ones.\""
+   },
+   {
+    "id": "PF-03",
+    "doc": "COMPARISON.md",
+    "location": "§3, lines 117-118",
+    "quote": "every |z| < 1.9 at 8000 shots",
+    "severity": "error",
+    "problem": "The sentence is about all 156 values (the 1.3×10⁴ maximum-likelihood shot count quoted next to it is the t = 1..13 figure). Over those 156 values the largest |z| at 8000 shots is 2.16. The bound |z| < 1.9 holds only for t ≤ 6, which is 72 values.",
+    "evidence": "runs/dev_evidence/paper_compare.json, protocols.paper_protocol_theta_paperL6: vs_paper_classical_t1to13 has max_abs_z_at_8000_shots = 2.158 and ml_shots_if_sampled = 13073; vs_paper_classical_t1to6 has max_abs_z_at_8000_shots = 1.879; vs_paper_classical_t1to3 has 1.820.",
+    "fix": "\"(χ²/dof = 1 at that count; at 8000 shots the largest |z| is 2.2 over all 156 values, and 1.9 for t ≤ 6)\"."
+   },
+   {
+    "id": "PF-04",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON §1 rows Measurement, 2Q depth, 2Q count; §3 lines 87-89; §4 lines 134-135; REPORT.md §2 row 'paper-parity depth' (line 98); PREREGISTRATION_AMENDMENT_1.md D1 (lines 110-111); same claim in the code/paper_protocol.py docstring",
+    "quote": "The 16n + 12 depth includes U and U†.",
+    "severity": "overclaim",
+    "problem": "The paper quotes only totals:\n- CNOT depth 428 after 26 steps;\n- 204 at t ≈ 6;\n- maximum depth 172 with 8944 CNOTs in the 104-qubit run.\nIt gives no formula and no per-step count, and does not say that U(θ) or U†(θ) are counted. The formulas 16n + 12 and N(8n + 6), the 6-deep U and U†, and 'the 12 is U plus U†' (REPORT §2) are this project's reconstruction. They reproduce all four numbers, but the documents put them in the paper's column. Amendment D1 even calls them 'its quoted CNOT depths'. COMPARISON §3 also says 16n + 12 reproduces 8944, which is a count and follows from N(8n + 6), not from the depth formula.",
+    "evidence": "main.tex line 248 (428 and 204) and line 265 (172 and 8944) are the only cost statements. research/paper_extract_A.md §7 marks the cost model [derived], and its §15 item 4 lists inclusion of U and U† as not stated. paper_extract_B.md §18 says the same.",
+    "fix": "Paper column: \"Quoted: 204 (n = 12), 428 (n = 26), 172 and 8944 CNOTs (n = 10, 104 qubits).\" Verdict column, marked as derived: \"All four fit 16n + 12 and N(8n + 6): 16 per step plus 12, most plausibly U and U† at depth 6 each; the paper does not give the breakdown.\" Amendment D1: \"its quoted depths (204, 428, 172) fit 16n + 12, which implies they include U and U†\". REPORT §2: \"the 12 is most plausibly U plus U†\". Make the same change in the paper_protocol.py docstring."
+   },
+   {
+    "id": "PF-05",
+    "doc": "PREREGISTRATION_AMENDMENT_1.md",
+    "location": "A3, first problem sub-bullet (lines 28-29); also REPORT.md §4 (lines 153-154) and COMPARISON.md §2 (lines 51-52)",
+    "quote": "The paper's Fig. 5 is average fidelity against lattice size, not a decay in time.",
+    "severity": "inconsistency",
+    "problem": "The correction assumes the pre-registration's 'Fig. 5 fidelity decay' means a decay in time. The paper itself describes Fig. 5 as a decay with size: for L > 2 the average overlap falls exponentially with system size. A3's own last bullet also uses Fig. 5 that way. So the phrase is not wrong in itself. The real error is that arm A is not consistent with Fig. 5: its average fidelity falls from 0.988 at L = 2 to 0.960 at L = 6, while the plotted optimum stays between 0.99874 and 0.99900.",
+    "evidence": "main.tex line 132 (Fig. 5 description). paper_compare.json sc2vqe: O_armA = 0.98795 at L=2 and 0.96033 at L=6. Digitized Fig. 5, L = 2..6: 0.99874, 0.99900, 0.99894, 0.99889, 0.99885.",
+    "fix": "A3: \"The paper's Fig. 5 shows the SC²-VQE optimum's average fidelity falling slowly with lattice size (0.99900 at L = 3 to 0.99885 at L = 6). Arm A's falls from 0.988 to 0.960 over L = 2..6, so it is not consistent with Fig. 5.\" REPORT §4: change the parenthesis to \"(arm A's fidelity is far below Fig. 5's and falls much faster with size)\"."
+   },
+   {
+    "id": "PF-06",
+    "doc": "bundle/README_RUN.md",
+    "location": "README_RUN.md lines 76-77 (the README string in code/make_bundle.py, lines 237-238)",
+    "quote": "(paper demonstrated accuracy to ~204 on the same processor family)",
+    "severity": "inconsistency",
+    "problem": "CHANGES.md says this checklist was rewritten for Ubuntu, but it still sets round 1's depths against the paper's 204 as headroom. REPORT §2 rates this same bundle claim 'Partly' and says the 204 is not headroom for round 1's protocol, because the paper reached it with U†, same-depth ODR, layout randomisation and 80× the shots. The two documents now tell Joey different things.",
+    "evidence": "bundle/README_RUN.md is byte-identical to the README string in make_bundle.py (verified). See REPORT.md §2, the row for 'paper-parity depth' and 'accuracy to ~204'.",
+    "fix": "\"(the paper reports accurate results up to CNOT depth 204, t ≈ 6, on ibm_torino, with U†, same-depth ODR and 640,000 shots per time slice; this is not headroom for round 1's protocol, see REPORT.md §2)\"."
+   },
+   {
+    "id": "PF-07",
+    "doc": "COMPARISON.md",
+    "location": "§2, lines 71-76; REPORT.md §8 claim register (line 258)",
+    "quote": "It does so from all four starting points tried, arm B among them",
+    "severity": "unclear",
+    "problem": "This misreports the fit evidence in two ways.\n(1) Arm B was not a starting point. The starts were (0.18, 0.11), arm A, (0.15, 0.20) and (0.10, 0.30).\n(2) In the paper's frame (with U†) the fit depends on the start. Two starts reach (0.178388, 0.105618) at rms 0.0020. The other two (arm A and (0.10, 0.30)) stop at a second minimum, (0.0809, 0.1074), at rms 0.0036. The REPORT says every start lands on arm A, then that with U† 'the same fit lands next to arm B', which reads as if that point were also reached from every start.",
+    "evidence": "runs/dev_evidence/arm_a_origin.json lists the starts and frames.paper_with_Udag.fits, with spread_over_starts = 0.0975. The start list is at checks/arm_a_origin.py line 54.",
+    "fix": "\"from all four starting points tried, one of them, (0.18, 0.11), next to arm B\". And: \"With U†, the best fit (two of the four starts) is (0.178388, 0.105618), rms 0.0020, next to arm B; the other two starts stop at a worse local minimum, (0.081, 0.107), rms 0.0036.\""
+   },
+   {
+    "id": "PF-08",
+    "doc": "COMPARISON.md",
+    "location": "§2, line 67 (also the §1 Ansatz and Angles rows)",
+    "quote": "Its θ₁ = 0.248 is large where the paper's is ≈ 0.106.",
+    "severity": "unclear",
+    "problem": "The documents use Eq. (3)'s labels θ₀ and θ₁, but take the paper's values from Figs. 6–7, which label the same two parameters θ₁ and θ₂. In the figures' labels, 'the paper's θ₁' is ≈ 0.179, not 0.106. The paper never says which figure label goes with which term. This project fixed the correspondence by recomputing Eq. (7), but the documents never say so.",
+    "evidence": "main.tex Eq. (3) (lines 107-108) uses θ_0 and θ_1; the Fig. 6 and Fig. 7 captions (lines 148, 155) use θ_1 and θ_2. research/paper_extract_B.md §5 and §16.1: the correspondence is fixed by recomputation, and the swapped assignment gives O = 0.9909 at L = 2. code/paper_protocol.py lines 57-58 already note it.",
+    "fix": "Add once, in §1 or §2: \"θ₀, θ₁ as in Eq. (3) (P0YP0, P1YP1); Figs. 6–7 label them θ₁, θ₂. The paper does not state the correspondence; recomputing Eq. (7) fixes it.\" Then write: \"Its P1YP1 angle θ₁ = 0.248 is large where the paper's (Fig. 7's θ₂) is ≈ 0.106.\""
+   },
+   {
+    "id": "PF-09",
+    "doc": "COMPARISON.md",
+    "location": "§2, lines 54-56",
+    "quote": "consistent with the precision of reading values off a plot",
+    "severity": "unclear",
+    "problem": "The values were not read off a plot by eye. Both readers extracted them from the figures' vector data, good to about 1e-8, so plot precision cannot explain a 9×10⁻⁶ residual in θ. The residual comes from O being flat near its maximum: at L = 6, O at the paper's plotted θ is within 1.5×10⁻¹⁰ of the recomputed optimum. The 2×10⁻⁷ differences in O itself are also larger than the digitization error.",
+    "evidence": "research/paper_extract_B.md §6 gives digitization precision of about 1e-8; paper_extract_A.md App. D and reference_paper/SOURCE.md say the same. paper_compare.json sc2vqe['6']: O_at_paper_theta = 0.99885385893 against best O = 0.99885385908. O_diff_vs_paper reaches −1.8e-7 at L = 3.",
+    "fix": "\"...to within 1×10⁻⁵ in θ (worst 9.2×10⁻⁶) and 2×10⁻⁷ in O(L). The θ residual reflects how flat O is near its maximum (at L = 6, O at the paper's plotted θ is within 2×10⁻¹⁰ of the optimum); the digitized values themselves are good to about 10⁻⁸.\""
+   },
+   {
+    "id": "PF-10",
+    "doc": "REPORT.md",
+    "location": "REPORT Summary (line 45) and §4 (lines 150-152); COMPARISON.md §1 Twirling row (line 42)",
+    "quote": "8000 shots per circuit against 80 × 8000 per time point",
+    "severity": "unclear",
+    "problem": "The paper gives 80 twirls of 8000 shots for each time slice. It does not say whether that budget is per circuit or shared among the string, vacuum and ODR reference circuits of the slice. The documents compare it with round 1's 8000 shots per circuit and call the ratio 80× per time point. That is true only if the paper's figure is per circuit. If it covers all circuits in the slice, the ratio is smaller. The documents adopt the per-circuit reading without saying so.",
+    "evidence": "main.tex line 248. research/paper_extract_A.md §8 and §15 item 6 list this as unresolved. Reader B assumed per circuit (paper_extract_B.md §9).",
+    "fix": "\"80 twirls × 8000 shots per time slice (640,000; the paper does not say whether per circuit). Read per circuit, round 1 has 80× fewer shots per circuit.\" Use the same wording in the REPORT summary, REPORT §4 and COMPARISON §1."
+   },
+   {
+    "id": "PF-11",
+    "doc": "PREREGISTRATION_AMENDMENT_1.md",
+    "location": "D2 (lines 113-115); DECISIONS.md item 6 (lines 50-52)",
+    "quote": "Mitigation reference circuits as in the paper: ... with per-site rescaling of Z_x Z_x+1.",
+    "severity": "overclaim",
+    "problem": "The paper describes only how the ODR reference circuit is built: backward evolution for the first half of the steps, forward for the second. It gives no rescaling formula and does not say which operator is rescaled. Per-site rescaling of Z_x Z_x+1 is this project's choice, following Ref. [34]'s per-operator ODR, yet 'as in the paper' covers it. DECISIONS item 6's 'applied per site' does the same.",
+    "evidence": "main.tex line 248 contains the only ODR sentence. research/paper_extract_A.md §9: the rescaling rule is not written in the paper, nor whether ODR was applied to ZZ or to the projector combination. paper_extract_B.md §18 agrees.",
+    "fix": "\"Mitigation reference circuits as in the paper: backward Trotter steps for the first half, forward for the second, at the same depth as the physics circuit. The paper does not say which operator is rescaled; here Z_x Z_x+1 is rescaled per site, following the per-operator ODR of its Ref. [34] (Farrell et al., PRX Quantum 5, 020315).\""
+   },
+   {
+    "id": "PF-12",
+    "doc": "DECISIONS.md",
+    "location": "item 1(c), lines 19-20",
+    "quote": "reproduces the paper's published classical column to within that column's own shot noise",
+    "severity": "overclaim",
+    "problem": "This states as fact that the published classical column contains shot noise. REPORT §8 lists 'The paper's classical column is a finite-shot simulation' as INFERRED, and COMPARISON §3 adds that the paper does not say this.",
+    "evidence": "REPORT.md §8, INFERRED row; COMPARISON.md §3, lines 118-119. main.tex says nothing about how the classical column was computed beyond Appendix B's statement that it is Trotterized.",
+    "fix": "\"...to within that column's own scatter, which is what about 1.3×10⁴ shots per circuit would give if the column was itself sampled (inferred; the paper does not say)\"."
+   },
+   {
+    "id": "PF-13",
+    "doc": "COMPARISON.md",
+    "location": "§1, rows Times (line 36) and Success claim (line 47)",
+    "quote": "\"Accurate up to about t = 6 (CNOT depth 204)\"",
+    "severity": "minor",
+    "problem": "These phrases are set in quotation marks as the paper's words but are paraphrases. The paper's sentence (main.tex line 248) is worded differently: the device accurately simulates the string-breaking dynamics up to around t = 6, which corresponds to CNOT depth 204. The same applies to the shorter 'accurate up to about t = 6' in the Times row.",
+    "evidence": "main.tex line 248 (Sec. IV.B).",
+    "fix": "Remove the quotation marks (Accurate up to about t = 6, CNOT depth 204), or quote the sentence at main.tex line 248 exactly."
+   },
+   {
+    "id": "PF-14",
+    "doc": "COMPARISON.md",
+    "location": "§1 Theory row (line 27); REPORT.md §4 (lines 139-140)",
+    "quote": "matches the paper's Fig. 13 value (10 sites), 3.744983",
+    "severity": "minor",
+    "problem": "Everywhere else in the documents 'sites' means staggered sites (12 sites = 12 links). Fig. 13 is for 10 physical sites, which is 20 staggered sites, so '(10 sites)' misstates the lattice. The value 3.744983 is not printed in the paper; it was digitized from the figure, and SOURCE.md says such values are labelled 'digitized' wherever they appear. REPORT §4 gives no lattice size at all, so a reader may assume Fig. 13 is at 12 sites.",
+    "evidence": "main.tex line 244 (Fig. 13 caption: 10 physical sites). checks/paper_compare.py line 53 notes 10 physical sites and digitized. paper_compare.json sc2vqe gives the gap at 8 sites as 3.7449827 (converged).",
+    "fix": "\"matches E(p = 0) digitized from the paper's Fig. 13 (10 physical sites = 20 staggered sites), 3.744983; the gap is already converged in size at 8 sites.\" Make the same change in REPORT §4."
+   },
+   {
+    "id": "PF-15",
+    "doc": "COMPARISON.md",
+    "location": "§7 table, lines 178-179",
+    "quote": "Same author and mitigation stack; SU(2) string breaking in 2+1D",
+    "severity": "minor",
+    "problem": "Two related-work entries overstate how close the comparators are.\n(1) arXiv:2608.28752 adds ZNE, reflection-symmetry averaging and ancilla post-selection (only 15–50% of shots kept) to DD, twirling, TREX and ODR. Its physics is adjoint string breaking in pure SU(2) gauge theory, with gluon endpoints and no quarks. Its 'quantitative' result at depth 218 therefore used a heavier mitigation stack than the target's.\n(2) arXiv:2602.18080 subtracts the evolved strong-coupling vacuum from an evolved meson state (LSH encoding). That is analogous to the paper's string-minus-dressed-vacuum protocol, not 'the same'.",
+    "evidence": "research/dl/txt/2608.28752.raw.txt: Sec. III mitigation list, the post-selection survival rate, and the abstract (pure SU(2), adjoint strings). research/dl/txt/2602.18080.raw.txt describes subtracting the evolved strong-coupling vacuum from the evolved meson state. research/survey.md, entries A2 and A3.",
+    "fix": "For 2608.28752: \"Same author; the target's stack plus ZNE, symmetry averaging and ancilla post-selection; adjoint string breaking in pure SU(2) gauge theory, 2+1D; quantitative at 2Q depth 218 (146 at 4 steps)\". For 2602.18080: \"SU(2) 1+1D (LSH) with an analogous meson-minus-vacuum subtraction\"."
+   },
+   {
+    "id": "PF-16",
+    "doc": "COMPARISON.md",
+    "location": "§1 Mitigation row (line 45)",
+    "quote": "The rescaling is per observable (Ref. 34 of the paper).",
+    "severity": "minor",
+    "problem": "'Ref. 34' is the numbering of arXiv v2, which has 114 references. The documents cite the journal version (PRD 111, 054501) first; Crossref lists 98 references for it, and nobody has read it. Its numbering may differ, so a reader checking the journal version may find a different Ref. 34.",
+    "evidence": "main.bbl: bibitem 34 is farrell2023scalable (PRX Quantum 5, 020315; arXiv:2308.04481). reference_paper/SOURCE.md gives 98 references (Crossref) against 114 in v2.",
+    "fix": "\"(Farrell, Illa, Ciavarella, Savage, PRX Quantum 5, 020315 (2024); Ref. [34] of arXiv v2)\"."
+   },
+   {
+    "id": "PF-17",
+    "doc": "REPORT.md",
+    "location": "Summary, 'How it compares' (lines 39-46)",
+    "quote": "It differs in four places",
+    "severity": "minor",
+    "problem": "The summary lists four differences: U†, mitigation, layout and shots. COMPARISON §1, which it refers to, also classifies three more:\n- a shorter time range (t ≤ 5 against t ≤ 13);\n- a different device (ibm_marrakesh, Heron r2, against ibm_torino, Heron r1);\n- a different readout correction (tensored inversion against TREX).\nThe summary reads as a complete list.",
+    "evidence": "COMPARISON.md §1, rows Times (marked as a simplification), Device (same family, different device) and Readout.",
+    "fix": "\"It differs mainly in four places: ...; it also stops at t = 5 (the paper goes to t = 13) and targets ibm_marrakesh (Heron r2) instead of ibm_torino (Heron r1).\""
+   }
+  ],
+  "checked_ok": [
+   "Eq. (2) matches main.tex: coefficients 1/√2 and 1/(2√2) on the kinetic terms, m on the mass term, (3/8)g² on the electric term. Equation, figure and table numbers (Eqs. 2, 3, 7, 11; Figs. 5-7, 12, 13; Tables I-XVIII) match the arXiv v2 PDF.",
+   "Ansatz Eq. (3): the sign is e^{+i} and the even-x layer acts first. The conventions in exact_model.py, paper_compare.apply_U and circuits_v2.ansatz_layer (par_first=0) agree.",
+   "Eq. (11): the rightmost factor e^{-iΔt/2 H_K,o} (l odd, X on even qubits) acts first. paper_compare.trotter_unitary(first_targets_even=True) and circuits_v2 with kin_par=1 implement it. Δt = 0.5, g = 2, m = 1 and PBC are correct.",
+   "U† before measurement is the measurement procedure the paper describes (Sec. III, Sec. IV.A, Discussion).",
+   "Eq. (7) has 1/(2L+1) normalisation with 2L plane-wave momenta. Fig. 5 is O against L for L = 2..10. The paper prints no angles; they appear only in Figs. 6-7.",
+   "SC²-VQE numbers match paper_compare.json: θ* = (0.17868776, 0.10589499) at L = 6 from all four starts; O_armB = 0.9988539; O_armA = 0.960 at L = 6 and 0.988 at L = 2; arm B within 3e-5 of the plotted and recomputed optimum; θ residual 9.2e-6 and O residual 1.8e-7.",
+   "Mitigation as described in the paper: XY4 dynamical decoupling; site-to-qubit assignment randomised per circuit while keeping nearest-neighbour connectivity; Pauli twirling with 80 twirls × 8000 shots per time slice; TREX; ODR with a reference that runs backward for the first half of the steps and forward for the second.",
+   "In the arXiv v2 bibliography, Ref. [34] is Farrell et al., PRX Quantum 5, 020315 (arXiv:2308.04481), and Rahman:2022rlg is PRD 106, 074502 (arXiv:2205.09247).",
+   "The quoted figures match main.tex: depth 204 at t ≈ 6, 428 after 26 steps, and 172 with 8944 CNOTs in the 104-qubit, 10-step run. The arithmetic 16n + 12 and N(8n + 6) is correct, though derived.",
+   "Appendix B has 18 tables: Tables I-XIII (12 staggered sites, t = 1..13) and XIV-XVIII (104 staggered sites, t = 1..5). The values in COMPARISON §6 (0.124 ± 0.005 vs 0.1358; 0.96 ± 0.004 vs 0.9881; 0.959 ± 0.008 vs 0.9981) and the z-scores 2.36, 7.03 and 4.89 reproduce from the tables. So does REPORT §5's last column (0.014, 0.028, 0.039, 0.046, 0.086).",
+   "Classical-column comparison numbers match paper_compare.json: max 0.0070 and rms 0.0021 over 156 values; the alternative protocols and their χ²/dof; round-1 arm A at 0.041/0.016 (t = 1..5) and 0.071 (t = 1..13); arm B at 0.171.",
+   "Fig. 13 E(0) = 3.744983 (digitized, 10 physical sites) equals the 12-site gap to 2e-10. Fig. 12 shows two 4-CNOT blocks targeting the middle qubit, and the diagonal layer has CNOT depth 4. The bundle's block matches the paper's upper circuit gate for gate.",
+   "ibm_torino is a Heron r1 with 133 qubits (external fact, correct). The acknowledgements thank Zhiyao Li. The zhiyaol/string-breaking metadata match the saved GitHub JSON and notebooks: no licence, created 2024-04-25, last pushed 2025-02-26, angles [0.1781, 0.10], dt = 0.7, ibm_kyoto.",
+   "Citation details: PRD 111, 054501, published 2025-03-03 (Crossref); arXiv v1 2024-11-08 and v2 2025-02-10; the arXiv listing is CC BY 4.0. The reference_paper JSON carries the hash 131cd01d…",
+   "Related-work entries match the saved arXiv metadata and texts. 2512.05210: Li, Illa, Savage; ibm_pittsburgh; 2Q depth 398; forward-then-backward ODR. 2602.18080: ibm_boston, 156-qubit Heron r3; depth 324 with readout mitigation only. 2608.28752: ibm_boston, Heron r3; depth 218 quantitative. 2507.08088: ibm_kingston and ibm_marrakesh; mirror-circuit ODR; Z2. 2606.14842: ibm_marrakesh; BSDR. 2603.23948: JHEP10(2026)137; five Heron devices; agreement to 101 plaquettes. 2308.04481: PRX Quantum 5, 020315; ibm_brisbane and ibm_cusco; ODR introduced there. 2205.09247: PRD 106, 074502; ibm_lagos. INSPIRE lists 56 citing records.",
+   "No verbatim quotation of the paper exceeds 15 words; only the 10-word title overlaps. bundle/README_RUN.md is identical to the README string in code/make_bundle.py.",
+   "The published classical column is asymmetric about the string centre (for example 0.9861 vs 0.9821 at the walls at t = 1), while the exact circuit is reflection-symmetric. REPORT §8 correctly labels the resulting finite-shot claim INFERRED."
+  ]
+ },
+ "review:facts": {
+  "summary": "I checked the facts and numbers in all six documents and in bundle/README_RUN.md (generated by code/make_bundle.py). Sources were the dev_evidence snapshot, the paper's main.tex and tables, the as-received bundle, the code, git and the research notes. Almost every number traces to its source and rounds correctly. That covers the protocol table (156 values), the SC²-VQE recomputation, the arm A fit, the pre-registered rule applied to the paper's data, the scrambled-control power, the exact-model and QASM-replay figures, the environment and hashes, and the literature IDs.\n\nREPORT.md and PREREGISTRATION_AMENDMENT_1.md were edited at 09:07, while this review was running. I re-read both and re-checked every number that changed. The edits already fix three problems I had found in the earlier text:\n- the t = 1..5 versus t = 1..13 arm deviations in §4;\n- the per-site rescaling factor, now \"2–4×/5–9×\";\n- the arm B values, now shown in the §5 table, with the overshoot range \"1.2 to 3.0\".\n\nWhat remains, by weight:\n1. **COMPARISON §6 and the \"stricter than the reference\" framing.** These read the paper's failure, judged with the paper's 640k-shot error bars, as a FAIL expected for round 1. With round 1's own 8000-shot error bars from the rehearsal, the paper's deviations sit at |z| ≈ 2, which would pass.\n2. **A wrong |z| bound.** COMPARISON gives \"every |z| < 1.9\", but over the 156 values the largest |z| is 2.16.\n3. **A missing file.** CHECKSUMS.sha256 is listed in README but does not exist, and no script writes it, so verify.sh step 1 fails.\n4. **The API key.** README says the key \"never goes into a file\", but save-account stores it in plain text in ~/.qiskit/qiskit-ibm.json.\n5. **README_RUN problems:**\n   - its QPU times (~30 s + ~2 min) disagree with the ~1.5 min estimate used everywhere else;\n   - its manual fallback points to qasm/ files that CHANGES says cannot run on hardware, and uses the wrong shot counts.\n6. **Run-time estimates disagree:** README says 3 h and run.sh says 1.5 h. --quick is quoted as about 15 min, but its checks stage alone took 1135 s in the current run.\n7. **Submission-guard claims are stronger than the code:**\n   - an unpinned run proceeds if the service already has an active instance;\n   - an unreadable plan is shown as \"unknown\" and the prompt proceeds.\n8. **Arm A origin wording.** It says arm B was among the starts, which is wrong. It also omits that the with-U† fit has two minima.\n9. **Amendment D3** is not implemented in candidates/round1b.\n10. **The \"1.3×\" error-bar figure** comes from the synthetic rehearsal, not FakeMarrakesh.\n11. Minor wording and scope points.\n\nItems marked [PENDING] were not assessed.",
+  "findings": [
+   {
+    "id": "F01",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:117-118 (§3, paragraph after the protocol table)",
+    "quote": "χ²/dof = 1 at that count, and every |z| < 1.9 at 8000 shots",
+    "severity": "error",
+    "problem": "The 1.3×10⁴ shot count refers to all 156 published values (t = 1..13). Over those same values the largest |z| at 8000 shots is 2.16, not below 1.9. The bound < 1.9 holds only for t ≤ 6.",
+    "evidence": "runs/dev_evidence/paper_compare.json, protocols.paper_protocol_theta_paperL6: vs_paper_classical_t1to13 has ml_shots_if_sampled 13073 and max_abs_z_at_8000_shots 2.158. The t1to6 value is 1.879 and the t1to3 value is 1.820. Both are computed over the same residuals by checks/paper_compare.py compare_to_tables, lines 113-134.",
+    "fix": "\"(χ²/dof = 1 at that count; at 8000 shots the largest |z| is 2.16 over the 156 values, 1.88 for t ≤ 6)\"."
+   },
+   {
+    "id": "F02",
+    "doc": "README.md",
+    "location": "README.md:47 (Layout table)",
+    "quote": "`CHECKSUMS.sha256` | sha256 of every file in this working copy except itself",
+    "severity": "error",
+    "problem": "The file is listed as part of the working copy, but it does not exist and nothing in the repository generates it. As a result verify.sh step 1 prints 'FAIL CHECKSUMS.sha256 missing' and the script ends with 'SOME CHECKS FAILED'.",
+    "evidence": "The working-copy root contains no CHECKSUMS.sha256. A grep over *.py, *.sh and *.md finds it only in verify.sh:9-30, which reads it, and in README.md:47. run.sh writes only results/SHA256SUMS (run.sh:137). The file is not in git history.",
+    "fix": "Generate it as the final hand-off step, for example a last run.sh stage that hashes every file except .venv/, .cache/, runs/ and itself. Otherwise delete the README row and verify.sh step 1."
+   },
+   {
+    "id": "F03",
+    "doc": "README.md",
+    "location": "README.md:53-54 (Running on IBM hardware, 'The key')",
+    "quote": "It never goes into a file, a chat or a command line.",
+    "severity": "error",
+    "problem": "save-account hands the key to qiskit-ibm-runtime, which writes it in plain text to its account file. CHANGES.md says this explicitly, so README contradicts both the code and CHANGES.",
+    "evidence": "code/run_on_ibm.py:328 calls QiskitRuntimeService.save_account(..., token=token, ...). Line 332 runs os.chmod(acct, 0o600), commented 'the key is stored in plain text by qiskit-ibm-runtime'. CHANGES.md:33 says 'qiskit-ibm-runtime stores it in plain text.'",
+    "fix": "\"It never goes into this repository, a chat, a log or a command line; qiskit-ibm-runtime stores it in plain text in ~/.qiskit/qiskit-ibm.json, which save-account makes owner-only.\""
+   },
+   {
+    "id": "F04",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:164-166 (§6). The same framing appears in REPORT.md:33-34 and :155, DECISIONS.md:34-35, and PREREGISTRATION_AMENDMENT_1.md:94",
+    "quote": "A device that matches the published experiment, with 80× fewer shots, would still fail round 1's rule.",
+    "severity": "overclaim",
+    "problem": "The FAIL verdicts use the paper's own error bars, which come from 80 × 8000 shots. Fewer shots give larger σ, which makes a 3σ rule easier to pass, not harder. With round 1's own 8000-shot error bars, the paper's deviations at x = 8 fall within 3σ in the rescaled column, so the rule as written ('raw or rescaled') would pass. 'Stricter than the reference achieved' and 'a FAIL is expected at paper-level quality' do not follow from the evidence.",
+    "evidence": "prereg_on_paper takes σ from the tables' ibm_err: 0.004 at t = 2 and 0.008 at t = 3 (x = 8). Round 1's errors at x = 8 in the FakeMarrakesh rehearsal (rehearsal_round1/results_refined_analyzer.json) are 0.0062 and 0.0073 raw. For the ODR-lite column (err/rescale_factor) they are 0.0135 at t = 2 and 0.0208 at t = 3. The paper's deviations, 0.0281 and 0.0391, then give rescaled |z| of 2.1 and 1.9 (arm A) and 2.0 and 2.1 (arm B).",
+    "fix": "Replace with: \"Applied with the paper's own error bars (80 × 8000 shots), the rule fails at t = 2 and 3. With round 1's larger 8000-shot errors (rehearsal, x = 8: 0.014–0.021 rescaled) the same deviations sit near |z| ≈ 2, so whether the rule is stricter than reproduction depends on round 1's σ.\" Reword REPORT Summary item 3 and §4, DECISIONS item 3, and Amendment C3's first option to match."
+   },
+   {
+    "id": "F05",
+    "doc": "bundle/README_RUN.md",
+    "location": "bundle/README_RUN.md:37 and :48 (generated from code/make_bundle.py:198 and :209)",
+    "quote": "## 2. Witness + calibration job  (~30 s QPU)",
+    "severity": "inconsistency",
+    "problem": "The witness job (~30 s) and the physics job ('~2 min QPU') add up to about 2.5 min. These numbers were carried over from the as-received README. REPORT, the Amendment and DECISIONS all give about 1.5 min in total, from IBM's estimate.",
+    "evidence": "scratchpad research/code_audit.md:53 applies IBM's usage formula, 2 s + 0.00035 s × executions. The witness job has 42,000 executions (≈16.7 s) and the physics job 208,000 (≈74.8 s), about 1.5 min in total. The same total appears in REPORT.md:99, PREREGISTRATION_AMENDMENT_1.md:21-22 and DECISIONS.md:64.",
+    "fix": "In the README string in code/make_bundle.py, write \"(~17 s QPU by IBM's usage estimate)\" and \"(~75 s QPU)\", then regenerate bundle/README_RUN.md."
+   },
+   {
+    "id": "F06",
+    "doc": "bundle/README_RUN.md",
+    "location": "bundle/README_RUN.md:79-83, Notes (generated from code/make_bundle.py:240-244)",
+    "quote": "QASM files for every circuit are in qasm/ -- run them from the dashboard with 8000 shots",
+    "severity": "inconsistency",
+    "problem": "This fallback has three problems:\n- CHANGES.md says the shipped qasm/ files use virtual qubits and a custom rzz gate and cannot run on hardware as written; the usable files are the ISA QASM kept in the workdir.\n- The pre-registered witness circuits take 2000 shots, not 8000.\n- validate and analyze read one combined witness_counts.json and physics_counts.json keyed by circuit name, not per-circuit files.",
+    "evidence": "CHANGES.md:36. bundle/qasm/A_str_n2.qasm declares 'gate rzz(p0)' on 'qubit[12] q'. code/run_on_ibm.py:282 writes <workdir>/isa_qasm_<tag>/. bundle/inventory.json lists shots as witness 2000, cal 8000, physics 8000. do_validate() and analyze() read witness_counts.json and physics_counts.json.",
+    "fix": "\"the fallback is manual: run the ISA circuits saved in <workdir>/isa_qasm_witness/ and isa_qasm_physics/ with 2000 shots for all_zeros and walk_k and 8000 for cal_0, cal_1 and physics, and merge the counts into witness_counts.json and physics_counts.json keyed by circuit name.\""
+   },
+   {
+    "id": "F07",
+    "doc": "README.md",
+    "location": "README.md:21-22. Compare run.sh:4-5 and bundle/README_RUN.md:69",
+    "quote": "This runs everything in about 3 hours on 8 cores",
+    "severity": "inconsistency",
+    "problem": "The time estimates disagree with each other and with the evidence:\n- README says about 3 h for the full run, but run.sh's own header says about 1.5 h.\n- '--quick ... takes about 15 minutes', yet the stages --quick runs took longer than that in both the current and the dev run.\n- README_RUN calls the FakeMarrakesh rehearsal 'about an hour', but it took about 81 min.",
+    "evidence": "run.sh:4 says 'about 1.5 h on 8 cores; the noisy rehearsal is ~1 h'. runs/final_run.log shows '--- stage checks done in 1135 s', plus asis 14 s and refined 23 s; --quick runs all of these. runs/dev_evidence/paper_compare.log alone shows 'elapsed 1044.0 s'. rehearsal_round1/fake_marrakesh_asis.log shows '[fetch-physics] 4819.4 s' and a total of 4846.71 s.",
+    "fix": "After the final run, take the figures from results/RUN_RECEIPT.json stage_seconds and use the same numbers in README.md, the run.sh header and the README_RUN string. For example: \"--quick: about 20–25 min\" and \"density matrix, about 80 min\"."
+   },
+   {
+    "id": "F08",
+    "doc": "bundle/README_RUN.md",
+    "location": "bundle/README_RUN.md:23-24 (code/make_bundle.py:184). Also README.md:56, CHANGES.md:34 and REPORT.md:222",
+    "quote": "with no instance pinned it refuses",
+    "severity": "overclaim",
+    "problem": "The guard does less than the documents say:\n- It refuses only when there is neither a session-pinned CRN nor an active service instance. An unpinned session proceeds if the saved account's default instance is active.\n- When the plan and pricing cannot be read, it prints 'unknown' and goes on to the yes prompt.\nSo 'with no instance pinned it refuses', 'A non-Open plan is refused' and 'It refuses with no pinned instance' all overstate it.",
+    "evidence": "code/run_on_ibm.py:233 checks 'if not pinned and not active: raise'. At :248, paid = ((plan and 'open' not in plan) or (pricing and ...)), which is falsy when plan and pricing are None. runs/dev_evidence/runner_guards.json tests only the case with no instance at all (pinned=None, active=None) and cases with readable plans.",
+    "fix": "Either make the code refuse when session.json has no pinned CRN or the plan cannot be read, and add both cases to checks/runner_guards_test.py, or describe the actual behaviour: \"refuses if no instance is pinned or active, if the active instance differs from the pinned one, or if the plan reads as non-Open; an unreadable plan is shown as unknown before the yes prompt.\""
+   },
+   {
+    "id": "F09",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:72-73 (§2, where arm A comes from)",
+    "quote": "It does so from all four starting points tried, arm B among them, with rms 0.016.",
+    "severity": "minor",
+    "problem": "Arm B was not one of the starting points. The start closest to it is (0.18, 0.11).",
+    "evidence": "runs/dev_evidence/arm_a_origin.json lists the starts as [[0.18, 0.11], [0.116298, 0.248276], [0.15, 0.2], [0.1, 0.3]], as does checks/arm_a_origin.py:54. Arm B is (0.178684, 0.105872).",
+    "fix": "\"from all four starting points tried, one of them (0.18, 0.11) next to arm B, with rms 0.016.\""
+   },
+   {
+    "id": "F10",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:73-75 (§2). Same wording in REPORT.md:258 (claim register)",
+    "quote": "The same fit in the paper's frame (with U†) lands at (0.178388, 0.105618), rms 0.0020",
+    "severity": "overclaim",
+    "problem": "Only two of the four starts reach this point. The other two, one of them arm A's, stop at a second local minimum. The with-U† fit therefore depends on the starting point, unlike the no-U† fit it is set against.",
+    "evidence": "arm_a_origin.json, frames.paper_with_Udag.fits: starts (0.18, 0.11) and (0.15, 0.2) reach (0.178388, 0.105618) with rms 0.00202. Starts (0.116298, 0.248276) and (0.1, 0.3) reach (0.080874, 0.107377) with rms 0.00365. spread_over_starts is 0.0975.",
+    "fix": "\"With U†, two of the four starts reach (0.178388, 0.105618), rms 0.0020, next to arm B; the other two, arm A's among them, stop at a local minimum (0.0809, 0.1074), rms 0.0036.\" Make the same change in REPORT §8."
+   },
+   {
+    "id": "F11",
+    "doc": "PREREGISTRATION_AMENDMENT_1.md",
+    "location": "PREREGISTRATION_AMENDMENT_1.md:108 and :117 (section D)",
+    "quote": "**D3.** Readout calibration circuits in the physics job too.",
+    "severity": "inconsistency",
+    "problem": "Section D refers the reader to candidates/round1b/ for these protocol changes, but the round 1b physics job contains no calibration circuits, so D3 is not implemented there.",
+    "evidence": "In candidates/round1b/bundle/inventory.json, job_P has 24 circuits (P_str, P_vac, P_ref_str and P_ref_vac for n = 2..12). cal_0 and cal_1 appear only in job_W. DECISIONS.md:65-66 confirms '39 circuits: the same 15 witness and calibration circuits, plus 24'.",
+    "fix": "Either add cal_0 and cal_1 to job_P in code/paper_protocol.py (41 circuits, +16,000 shots, about 6 s QPU) and update DECISIONS item 9, or mark D3 as '(not yet in candidates/round1b/)'."
+   },
+   {
+    "id": "F12",
+    "doc": "CHANGES.md",
+    "location": "CHANGES.md:48. Also DECISIONS.md:41-42 and PREREGISTRATION_AMENDMENT_1.md:70-71",
+    "quote": "(≈ +27% at x = 5, t = 1 in the rehearsal)",
+    "severity": "unclear",
+    "problem": "Both the +27% and the 'up to about 1.3×' come from the synthetic rehearsal, which uses 2% readout error. REPORT uses 'the rehearsal' for the FakeMarrakesh run. There the calibration-aware errors are only 6% (arm A) and 0.3% (arm B) larger at x = 5, t = 1, and at most 1.10× at the boundary sites. The statements give no source and imply a general effect.",
+    "evidence": "runs/refined_synth/results.json: err_with_calibration/err at x = 5, n = 2 is 1.272 (A) and 1.344 (B). runs/dev_evidence/rehearsal_round1/results_refined_analyzer.json: 1.058 (A) and 1.003 (B); maximum 1.098 over x = 5 and 8, and 1.201 over all sites. run_on_ibm.py synthesize() uses e_read=0.02.",
+    "fix": "\"(≈ +27% at x = 5, t = 1 in the synthetic rehearsal, 2% readout error; ≤ 10% at x = 5, 8 in the FakeMarrakesh rehearsal)\". Add the same qualifier to DECISIONS item 4 and Amendment B4."
+   },
+   {
+    "id": "F13",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:27 (§1, Theory row)",
+    "quote": "matches the paper's Fig. 13 value (10 sites), 3.744983",
+    "severity": "unclear",
+    "problem": "In these documents 'sites' means staggered sites (12 sites = L = 6). Fig. 13, however, is for 10 physical sites, which is 20 staggered sites, so '(10 sites)' suggests a smaller lattice than the one plotted.",
+    "evidence": "The main.tex caption of Fig. 13 reads 'Dispersion relation for mesons on a lattice with 10 physical sites'. checks/paper_compare.py:53 says '10 physical sites (digitized)'. paper_compare.json spectrum.diff is −2.1e-10.",
+    "fix": "\"matches the paper's Fig. 13 value at p = 0 (10 physical, i.e. 20 staggered, sites), 3.744983.\""
+   },
+   {
+    "id": "F14",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:88-89 (§3)",
+    "quote": "16n + 12 = U + n steps + U†, which reproduces 204, 428, 172 and 8944 exactly",
+    "severity": "minor",
+    "problem": "8944 is a CNOT count. It follows from N(8n + 6) with N = 104 and n = 10, whereas the depth formula 16n + 12 gives only depths.",
+    "evidence": "main.tex: 'a maximum CNOT depth of 172 with a total of 8944 CNOT gates'. 104 × 86 = 8944. See also paper_compare.json costs.paper.cnots.",
+    "fix": "\"(16n + 12 = U + n steps + U† reproduces the depths 204, 428 and 172, and N(8n + 6) the count 8944)\"."
+   },
+   {
+    "id": "F15",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:121-122 (§3)",
+    "quote": "Without U† the vacuum carries a bare charge density of 0.037 per site",
+    "severity": "unclear",
+    "problem": "0.037 is arm A's value at t = 1 only. The density changes with both arm and time, and the sentence names neither.",
+    "evidence": "In bundle/reference.json the vacuum profiles are: arm A 0.0370, 0.0346, 0.0271, 0.0387, 0.0320 for t = 1..5; arm B 0.0223, 0.0312, 0.0592, 0.0158, 0.0411.",
+    "fix": "\"Without U†, arm A's vacuum carries a charge density of 0.027–0.039 per site over t = 1..5 (arm B 0.016–0.059)\"."
+   },
+   {
+    "id": "F16",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:47 (Success claim row) and :36 (Times row)",
+    "quote": "\"Accurate up to about t = 6 (CNOT depth 204)\" (12 qubits)",
+    "severity": "minor",
+    "problem": "The text in quotation marks is a paraphrase, not the paper's wording. The same applies to '\"accurate up to about t = 6\"' in the Times row.",
+    "evidence": "main.tex reads: 'the quantum computer is able to accurately simulate the dynamics of the string breaking up to around $t=6$, corresponding to a CNOT depth of $204$'.",
+    "fix": "Quote the paper verbatim ('accurately simulate the dynamics ... up to around t=6, corresponding to a CNOT depth of 204') or remove the quotation marks in both rows."
+   },
+   {
+    "id": "F17",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:81-83 (§2)",
+    "quote": "It decays slowly with size, as the paper's own optimum does (Fig. 5).",
+    "severity": "minor",
+    "problem": "The five values quoted in the same sentence rise from L = 2 to L = 3 and only then decay.",
+    "evidence": "paper_compare.json sc2vqe O_armB: 0.998694 (L = 2), 0.998994 (L = 3), 0.998939, 0.998893, 0.998854. main.tex says 'For L>2, the average overlap decreases exponentially'.",
+    "fix": "\"It rises from L = 2 to 3 and then decays slowly, as the paper's own optimum does (Fig. 5).\""
+   },
+   {
+    "id": "F18",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:54 (Summary, What was done)",
+    "quote": "It evaluates the pre-registered criteria exactly as written.",
+    "severity": "minor",
+    "problem": "The pre-registration leaves two scrambled-control terms undefined. The analyzer supplies its own definitions: χ²/dof '~ O(1)' becomes < 3, and the boundary score comes from the draft amendment. Neither can be evaluated 'exactly as written'.",
+    "evidence": "In rehearsal_round1/results_refined_analyzer.json, preregistered.scrambled.note reads: 'chi2 'O(1)' is operationalised as < 3 ... the boundary score is defined only in the draft amendment'. bundle/PREREGISTRATION.md reads 'chi^2/dof ... ~ O(1); boundary-structure score |D-like contrast|'.",
+    "fix": "\"It evaluates the pre-registered arm and witness criteria as written, and labels its definitions of the two scrambled-control terms the text leaves undefined.\""
+   },
+   {
+    "id": "F19",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:175-177 (§5, Round 1)",
+    "quote": "`results/noise/` records whether their counts are byte-identical.",
+    "severity": "unclear",
+    "problem": "run.sh runs the as-received runner on the fake backend, and writes the counts comparison, only with --with-asis-noise. The plain ./run.sh that README tells readers to use does not produce this record. The current final run does use the flag.",
+    "evidence": "run.sh:120-129 places asis_vs_refined.json inside the 'if [ \"$ASIS_NOISE\" = 1 ]' block. Without the flag, checks/make_receipt.py records 'not run'. The final run's process is 'bash ./run.sh --with-asis-noise'.",
+    "fix": "\"With ./run.sh --with-asis-noise (as in the recorded run), results/noise/asis_vs_refined.json records whether their counts are byte-identical.\""
+   }
+  ],
+  "checked_ok": [
+   "Input and provenance: zip sha256 8a8e5ba2…4fa4, 53 files verified against as-received/SHA256SUMS, all 53 zip members dated 2026-07-21, both loose copies byte-identical; c9c3d2d equals the as-received modules; no git remote",
+   "Environment: CPython 3.14.4 on Ubuntu 26.04.1; numpy 2.5.4, scipy 1.18.1, qiskit 2.6.1, qiskit-aer 0.18.2, qiskit-ibm-runtime 0.51.0, matplotlib 3.11.2; 47 hash-pinned wheels; 8 cores; stock python3 has no pip and no ensurepip, has an EXTERNALLY-MANAGED marker, and there is no 'python'",
+   "Bundle contents: 41 circuits = 13 witness + 2 calibration + 20 physics + 5 mirrors + 1 scrambled; 13×2000 + 2×8000 + 26×8000 = 250,000 shots; every quoted pre-registration and README text (240k, 2-3 min, arm wording, mirror target, witness 5%, 15% tolerance, χ² < 3, 428/26 = 16.5, 1e-12) matches the as-received files",
+   "Regeneration and self-checks: 45/45 files (as-received) and 44/45 (refined, README_RUN.md only) byte-identical; block check 3.33e-16; full-circuit check 4.90e-16; depths 44/76/108/140/172 and mirror 344; CZ counts 264..1032; 542/542 analysis fields identical; 15 guard tests pass",
+   "QASM replay max deviation 4.98e-7 with mirror return 1; independent model 4.98e-7; meson gap at 12 sites 3.744983 against the digitized Fig. 13 value 3.744982717 (difference 2e-10)",
+   "Trotter error up to 0.1523 (arm A, t = 5); x = 6, t = 5 value 0.306 against exact 0.154; vacuum fidelity per site 0.99631 (A) / 0.99999 (B); total 0.957 / 0.99986 at 12 sites and 0.943 / 0.99981 at 16; energy-density error 1.6e-2 / 5.8e-5; only energy minimum in the scanned grid at (0.1775, 0.048)",
+   "SC²-VQE recomputation: θ* at L = 6 is (0.17868776, 0.10589499) with O = 0.9988539; worst θ difference from the digitized figures 9.2e-6 and worst O difference 1.8e-7; arm B's O is 2e-10 below the optimum; arm A scores 0.960 at L = 6 and 0.988 at L = 2; arm B's O(L) 0.99869, 0.99899, 0.99894, 0.99889, 0.99885; arm B within 3e-5 of the optimum",
+   "Protocol comparison: all eight rows of the 156-value table (max, rms, χ²/dof at 8000 shots, ML shots) match paper_compare.log; '4–14 times worse' matches the max deviations; round-1 reference deviations 0.041 (rms 0.016) and 0.171 (rms 0.045) for t ≤ 5, and 0.071 / 0.171 for t ≤ 13; the arm A maximum is at a wall and the arm B maximum in the interior (t = 3)",
+   "Arm A origin without U†: all four starts converge to (0.1162983, 0.2482761), at most 3.0e-7 from arm A, rms 0.0160",
+   "Pre-registered rule on the paper's ibm_torino data: z = 2.36 (PASS), 7.03 and 4.89 (FAIL, both at x = 8); worst-site values 0.124±0.005 vs 0.1358, 0.960±0.004 vs 0.9881, 0.959±0.008 vs 0.9981; largest deviation 0.039; paper column 0.014, 0.028, 0.039, 0.046, 0.086",
+   "Scrambled-control power: labelled OK in 96%, 76% and 20% of trials at p = 0.5, 0.75 and 1.0, with 8000 shots, 1% readout error and 100 trials",
+   "FakeMarrakesh rehearsal: snapshot dated 2025-02-26, seed 20261104, ring [11…18], mean CZ error 0.0020, mean readout error 0.0076; witness PASS with worst readout error 2.8%; mirror returns 0.40, 0.21, 0.12, 0.070, 0.042 (readout-corrected); FAIL for both arms at every t ≤ 3; every arm A / arm B entry in the current §5 table matches; overshoot range 1.2 to 3.0; √P = 0.63 against per-site factors 0.78–0.89; per-site rescaling 2–4× better than raw and 5–9× better than ODR-lite; 6–14σ; χ² 4.61; boundary score 0.00015 ± 0.0048",
+   "Candidate round 1b: 39 circuits (15 + 24); 2Q depth 20 + 16n (52..212); angles are the recomputed optimum, 3.9e-6 and 1.9e-6 from the digitized values; replay 4.98e-7; against the paper for t ≤ 6, max 0.0070 and χ² 0.61",
+   "Paper facts checked against main.tex and main.bbl: Eqs. (2), (3), (7) and (11), even layer first and K_o first, Δt = 0.5; XY4, randomized layout, Pauli twirling, TREX, 80 twirls × 8000 shots; ODR is Ref. 34 (Farrell et al.); CNOT depth 204 at t ≈ 6, 428 at 26 steps, 172 and 8944 at 104 qubits; Fig. 5 is fidelity against size and Figs. 6–7 the angles; no angles printed; LBNL; Zhiyao Li acknowledged; arXiv licence CC BY 4.0; PRD 111, 054501",
+   "Budget: about 1.5 min of QPU time from IBM's usage formula (16.7 s + 74.8 s); 16,000 extra shots ≈ 6 s; Open Plan 10 min per rolling 28-day window; deprecations of SamplerV2 (0.50) and mixed shot counts (0.48) confirmed by runtime warnings in rehearsal_log.json",
+   "Literature: 56 INSPIRE and 39 Semantic Scholar citing records; all eight arXiv IDs, authors, journal references, devices and depths match the survey and the saved arXiv metadata; zhiyaol/string-breaking details (no licence, created 2024-04-25, last pushed 2025-02-26, angles [0.1781, 0.10], dt = 0.7, ibm_kyoto)"
+  ]
+ },
+ "review:framing": {
+  "summary": "I reviewed README.md, REPORT.md, COMPARISON.md, DECISIONS.md, PREREGISTRATION_AMENDMENT_1.md, CHANGES.md and bundle/README_RUN.md (the README string in code/make_bundle.py) in /run/media/joeyxyxyz/Seagate Portable Drive/math/quantum/su2hq_round1. I checked them against runs/dev_evidence, the paper's main.tex (read from the hash-pinned tarball; a text copy is in /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review/paper/main.tex.txt), the code, git, the as-received bundle and the research notes. I did not read results/ and reported no [PENDING] item. REPORT.md and the amendment were edited while I was reviewing; every finding refers to their current text, and the earlier §4/§5 number problems are already fixed there. Most numbers check out (see checked_ok). The main problems: (1) Safety statements are stronger than the code supports. README says the API key \"never goes into a file\", but save-account stores it in plain text in ~/.qiskit/qiskit-ibm.json. The paid-plan and instance guard does not refuse when the plan cannot be read, and --yes skips the prompt. (2) Some interpretive claims go beyond the evidence. \"A device matching the paper with 80× fewer shots would still fail\" was never computed, and fewer shots make the 3σ rule easier to pass, not harder. \"Settles … L = 6 angles\": L = 5 and L = 7 fit equally well. The §5 heading presents a fake-backend simulation as \"what hardware would likely show\". (3) The correction of the pre-registration's \"Fig. 5 fidelity decay\" gives the wrong reason: Fig. 5 does show a decay with lattice size; the real problem is that arm A's average fidelity is far below Fig. 5's. (4) There are framing and credit gaps. The \"independent readers/audit\" were Claude Code passes, and their notes sit in /tmp outside the repository. The 16n+12 and U+U† bookkeeping is a reconstruction but is shown as the paper's own statement. \"Never been run\" and \"No counts exist\" need Joey's confirmation. The refined checklist still says \"send me\", still carries the ~204 headroom claim, and still points the manual fallback at QASM files CHANGES.md says cannot run on hardware. CHECKSUMS.sha256 is cited but nothing generates it.",
+  "findings": [
+   {
+    "id": "F01",
+    "doc": "README.md",
+    "location": "README.md:53-54 (also bundle/README_RUN.md:12-14)",
+    "quote": "It never goes into a file, a chat or a command line.",
+    "severity": "error",
+    "problem": "False for 'file'. save-account passes the key to QiskitRuntimeService.save_account, which writes it in plain text to ~/.qiskit/qiskit-ibm.json. The checklist also leaves this out, so Joey may believe nothing is stored.",
+    "evidence": "code/run_on_ibm.py save_account(): QiskitRuntimeService.save_account(..., token=token, ...), comment 'the key is stored in plain text by qiskit-ibm-runtime', os.chmod(acct, 0o600); CHANGES.md:33 'qiskit-ibm-runtime stores it in plain text'.",
+    "fix": "README.md: 'Joey types the key at the hidden save-account prompt; it never goes into a chat, a command line, shell history or this repository. qiskit-ibm-runtime stores it in plain text in ~/.qiskit/qiskit-ibm.json, which save-account makes owner-only (0600); delete that file or revoke the key when finished.' Add the same sentence to the README string in code/make_bundle.py after 'not kept in shell history'."
+   },
+   {
+    "id": "F02",
+    "doc": "README.md",
+    "location": "README.md:55-56; CHANGES.md:34; bundle/README_RUN.md:21-24",
+    "quote": "then waits for a typed `yes`. A non-Open plan is refused.",
+    "severity": "overclaim",
+    "problem": "The guard is weaker than all three documents say. (1) If svc.instances() raises, or does not list the active CRN, plan and pricing stay None, 'paid' is falsy and the run proceeds to the prompt after printing 'unknown (could not be read)'. (2) --yes skips the prompt, and --allow-paid-plan lifts the refusal. (3) The code refuses only when there is neither a pinned nor an active instance, yet CHANGES says 'It refuses with no pinned instance' and README_RUN says 'with no instance pinned it refuses' and 'the paygo instance can never be touched'. None of the 15 guard tests covers an unreadable plan or the unpinned-but-active case.",
+    "evidence": "code/run_on_ibm.py _confirm_submission: 'except Exception: pass'; paid = ((plan and 'open' not in ...) or (pricing and ...)); 'if not pinned and not active: raise'; 'if assume_yes: return'; argparse --yes and --allow-paid-plan. checks/runner_guards_test.py has 5 guard cases, none with plan=None for a pinned CRN and none with pinned=None and an active instance.",
+    "fix": "State: 'It refuses when the plan reads as non-Open (unless --allow-paid-plan) or when the active instance differs from the pinned one. If the plan cannot be read it prints \"unknown\" and still asks: type yes only if it says Open. Never pass --yes or --allow-paid-plan.' Delete 'can never be touched' and 'with no instance pinned it refuses'. Optionally, if Joey agrees to a code change, make an unreadable plan or a missing pin a refusal and add both cases to runner_guards_test.py."
+   },
+   {
+    "id": "F03",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:164-166 (also REPORT.md:33, :155; DECISIONS.md:34-35; PREREGISTRATION_AMENDMENT_1.md:94)",
+    "quote": "A device that matches the published experiment, with 80× fewer shots, would still fail round 1's rule.",
+    "severity": "overclaim",
+    "problem": "Nothing computes this, and the shot argument points the wrong way. The rule was applied with the paper's own error bars, which come from a statistical bootstrap over 640,000 shots per time slice. Fewer shots give larger σ, which makes a 3σ test easier to pass. With round 1's own 8000-shot error bars, deviations of the paper's size need not fail. The Amendment C3 option 'a FAIL is expected at paper-level quality' rests on the same untested inference.",
+    "evidence": "checks/paper_compare.py prereg_on_paper divides by the tables' ibm_err; main.tex Fig. 14 caption 'All error bars were computed using a statistical bootstrap'. rehearsal_round1/results_refined_analyzer.json at x = 8: ODR-lite σ 0.0135 (t = 2) and 0.0208 (t = 3), raw σ 0.0062 and 0.0073. The paper's deviations 0.028 and 0.039 are therefore about 2.1σ and 1.9σ on the rescaled column (pass) and 4.5σ and 5.3σ on raw.",
+    "fix": "Write: 'With the paper's own error bars the rule fails at t = 2 and 3. Whether a device of the paper's quality would pass with round 1's 8000-shot error bars was not computed; with the FakeMarrakesh rehearsal's ODR-lite errors (0.014–0.021 at x = 8) the same deviations would be about 2σ.' Change 'stricter than the reference achieved' to 'fails on the paper's own data with the paper's error bars' in REPORT and DECISIONS, and change 'expected' to 'possible' in Amendment C3."
+   },
+   {
+    "id": "F04",
+    "doc": "PREREGISTRATION_AMENDMENT_1.md",
+    "location": "PREREGISTRATION_AMENDMENT_1.md:28 (also COMPARISON.md:52; REPORT.md:153-154)",
+    "quote": "The paper's Fig. 5 is average fidelity against lattice size, not a decay in time.",
+    "severity": "error",
+    "problem": "This misstates what the pre-registration got wrong. The pre-registration never says 'in time'. Fig. 5 does show a fidelity decay with size: the paper writes that the overlap 'decreases exponentially with system size'. A3 itself later cites Fig. 5 as decaying ('as the paper's own optimum (Fig. 5) is'). The actual error is numerical: arm A's average fidelity is far below Fig. 5, while arm B matches it.",
+    "evidence": "main.tex l.136 and the caption at l.141; bundle/PREREGISTRATION.md 'its Fig. 5 fidelity decay'. paper_compare.json sc2vqe: O_armA 0.98795 (L = 2) down to 0.96033 (L = 6), against paper_fig5_O 0.99874–0.99900; O_armB is within 5×10⁻⁵ of Fig. 5. The scratch physics_audit.md gives exactly this reason.",
+    "fix": "'Arm A is not consistent with Fig. 5: its average fidelity falls from 0.988 (L = 2) to 0.960 (L = 6), against Fig. 5's 0.9987–0.9990; arm B reproduces Fig. 5.' Make the same change in COMPARISON §2 and REPORT §4."
+   },
+   {
+    "id": "F05",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:158 and :208-211",
+    "quote": "5. What hardware would likely show: a rehearsal on a fake Heron r2",
+    "severity": "overclaim",
+    "problem": "The heading presents one simulated calibration snapshot from 2025-02-26 as a forecast of hardware. That simulation has no twirling, no dynamical decoupling, no crosstalk, no leakage, no drift and no idle decay. The section body itself says it is 'not a prediction of today's device'. The 'Reading' paragraph then sets the simulation against 'what the reference reached on real Heron hardware'.",
+    "evidence": "REPORT.md:170-173; rehearsal_log.json calibration_snapshot '2025-02-26 14:52:45-05:00'; local-mode warnings '... have no effect in local testing mode'.",
+    "fix": "Retitle: '## 5. Rehearsal on a fake Heron r2 noise model (simulation, not a hardware prediction)'. In 'Reading' write 'On this simulated noise model, ...' and 'the last column, for scale only, is real hardware data from a different protocol and device.'"
+   },
+   {
+    "id": "F06",
+    "doc": "README.md",
+    "location": "README.md:1",
+    "quote": "SU(2) heavy-quark string breaking on IBM Heron, reproduced and checked",
+    "severity": "overclaim",
+    "problem": "The title reads as a hardware reproduction of string breaking on IBM Heron, but nothing ran on hardware. Titles are often quoted on their own, for example as a GitHub description or Zenodo title.",
+    "evidence": "README.md:6-7 'Nothing has been run on quantum hardware.'; hardware_run/ is empty.",
+    "fix": "'# su2hq round 1: an SU(2) heavy-quark string-breaking bundle for IBM Heron, reproduced and checked in simulation'"
+   },
+   {
+    "id": "F07",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:54 (also :97 'Now evaluated as written')",
+    "quote": "It evaluates the pre-registered criteria exactly as written.",
+    "severity": "overclaim",
+    "problem": "Two scrambled-control criteria cannot be evaluated as written. 'χ²/dof ~ O(1)' was turned into the threshold < 3, and the 'boundary-structure score' is defined only in the draft amendment. The runner's own output says so.",
+    "evidence": "rehearsal_round1/results_refined_analyzer.json preregistered.scrambled.note: \"chi2 'O(1)' is operationalised as < 3 ...; the boundary score is defined only in the draft amendment\"; Amendment B2 and B3.",
+    "fix": "'It evaluates the pre-registered witness and physics criteria as written; the two undefined scrambled-control criteria use stated operational definitions (χ²/dof < 3; boundary score per Amendment B2).' Add the same qualifier to the §2 row."
+   },
+   {
+    "id": "F08",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:255 (also DECISIONS.md:19-20; COMPARISON.md:115-116)",
+    "quote": "reproduces the paper's published classical column within its own scatter",
+    "severity": "overclaim",
+    "problem": "This VERIFIED row depends on the INFERRED row four lines below it: 'its own scatter' assumes the classical column is a finite-shot sample. What is actually verified is max |Δ| 0.0070, rms 0.0021. DECISIONS 1(c) ('within that column's own shot noise') and COMPARISON §3 state the inferred shot noise as fact.",
+    "evidence": "REPORT.md:259 'INFERRED | The paper's classical column is a finite-shot simulation.'; paper_compare.json paper_protocol_theta_paperL6: max_abs 0.00704, rms 0.00205.",
+    "fix": "'reproduces all 156 values to max |Δ| 0.0070, rms 0.0021 (consistent with ~1.3×10⁴-shot sampling; see INFERRED)'. DECISIONS 1(c): 'to max |Δ| 0.0070 (rms 0.0021), consistent with the column being a ~10⁴-shot sample, which is an inference'."
+   },
+   {
+    "id": "F09",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:109-111",
+    "quote": "the 12-site classical column used the L = 6 angles, not the infinite-volume ones",
+    "severity": "overclaim",
+    "problem": "'Settles' and 'Only the paper's protocol with the paper's 12-site angles fits' go further than the test. The repository check compares L = 6 only with the infinite-volume angles. The research audit's own fits show L = 5 and L = 7 angles fit about as well, and L = 7 marginally better. The comparison also rests on the inferred sampling.",
+    "evidence": "paper_compare.json protocols include no L = 5 or L = 7 case. Scratch research/C_out/tables_check.out, RMS over t = 1..13: L5 0.0023, L6 0.0021, L7 0.0020; L∞ fit 0.0112.",
+    "fix": "'The fit strongly favours (i) finite-size angles near the L = 6 optimum (L = 5–7 fit about equally well) over the infinite-volume extrapolation, (ii) Trotterized over exact evolution, (iii) Eq. (11)'s order.' Drop 'settles', or add L = 5 and L = 7 cases to checks/paper_compare.py."
+   },
+   {
+    "id": "F10",
+    "doc": "PREREGISTRATION_AMENDMENT_1.md",
+    "location": "PREREGISTRATION_AMENDMENT_1.md:41-42 (also REPORT.md:30-32)",
+    "quote": "angles fitted so that round 1's protocol (no U†) reproduces the paper's published Tables I–V",
+    "severity": "overclaim",
+    "problem": "This proposed pre-registration text overstates the fit. The best fit without U† still misses the column by rms 0.016 (max 0.041), with χ²/dof ≈ 40 at 8000 shots for t ≤ 3. That is 8× the rms of the U† protocol. The fit target was only the classical-simulation column, not the hardware column that Tables I–V also contain. REPORT's summary has the same ambiguity.",
+    "evidence": "arm_a_origin.json target 'Tables I-V classical column (60 values)', rms 0.01598; paper_compare.json bundle_reference_json_armA max 0.0412, rms 0.0160; bundle_protocol_armA t1to3 chi2/dof 40.1.",
+    "fix": "'angles that best fit (least squares, rms 0.016) the classical-simulation column of the paper's Tables I–V under round 1's no-U† protocol'. In REPORT.md:31 say 'the classical-simulation column of the paper's Tables I–V'."
+   },
+   {
+    "id": "F11",
+    "doc": "bundle/README_RUN.md (README string in code/make_bundle.py)",
+    "location": "bundle/README_RUN.md:79-82; code/make_bundle.py:240-244",
+    "quote": "QASM files for every circuit are in qasm/ -- run them from the dashboard with 8000 shots",
+    "severity": "inconsistency",
+    "problem": "The rewritten checklist sends Joey to files that CHANGES.md says use virtual qubits and a custom rzz gate and 'cannot run on hardware as written'. The runnable ISA circuits are the ones the runner saves under hardware_run/isa_qasm_<job>/. 'With 8000 shots' for every circuit also contradicts the pre-registered 2000 shots for the 13 witness circuits.",
+    "evidence": "CHANGES.md:36; code/run_on_ibm.py submit() writes isa_qasm_<tag>/ before sampler.run; bundle/inventory.json shots witness=2000.",
+    "fix": "'the fallback is manual: run the transpiled ISA circuits the runner saved in hardware_run/isa_qasm_witness/ and hardware_run/isa_qasm_physics/ at the pre-registered shots (2000 for all_zeros and walk_k, 8000 otherwise), ...' Or remove the fallback."
+   },
+   {
+    "id": "F12",
+    "doc": "bundle/README_RUN.md (README string in code/make_bundle.py)",
+    "location": "bundle/README_RUN.md:76-77; code/make_bundle.py:237-238",
+    "quote": "(paper demonstrated accuracy to ~204 on the same processor family)",
+    "severity": "inconsistency",
+    "problem": "The regenerated checklist keeps a claim that REPORT §2 rates 'Partly' and calls 'not headroom for round 1's protocol'. The paper reached 204 using U†, same-depth ODR, layout randomisation and 640,000 shots per time slice.",
+    "evidence": "REPORT.md:98; CHANGES.md:26 (README_RUN rewritten).",
+    "fix": "Replace the parenthesis with '(the paper's 204 at t ≈ 6 used U†, same-depth ODR, layout randomisation and 640,000 shots per time slice; it is not headroom for this protocol, REPORT.md §2)'."
+   },
+   {
+    "id": "F13",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:73-74; PREREGISTRATION_AMENDMENT_1.md:3",
+    "quote": "No hardware counts were in the bundle; round 1 had never been run.",
+    "severity": "unclear",
+    "problem": "'Never been run' is an inference from what the bundle contains, and the amendment asserts 'No counts exist.' Whether a pre-registration may still be amended depends on this, and only Joey can attest it.",
+    "evidence": "The as-received tree has 5 .py files plus bundle/ (circuits, reference, texts) and no counts. Nothing in the repository records a statement from Joey.",
+    "fix": "REPORT: 'No hardware counts were in the bundle, and (Joey to confirm) round 1 has not been run.' Amendment: 'The bundle contains no counts; Joey confirms round 1 has not been run on hardware.'"
+   },
+   {
+    "id": "F14",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:9, :75-76, :87 (also reference_paper/SOURCE.md; checks/paper_compare.py docstring)",
+    "quote": "Two independent readers went through the paper's TeX source, and every figure's vector data",
+    "severity": "unclear",
+    "problem": "The 'readers' and the 'independent audit' were Claude Code research passes in this session, with notes headed Reader A, Reader B and Auditor C. They were not independent people. Calling them independent readers or an independent audit, without naming them as AI passes, overstates how independent the verification is and blurs credit.",
+    "evidence": "Scratch research/paper_extract_A.md 'Reader A (independent of reader B)'; paper_extract_B.md; physics_audit.md 'Auditor C'. README Provenance mentions Claude Code only in general terms.",
+    "fix": "'Two separate Claude Code research passes (2026-11-04, under Joey's direction) read the paper's TeX source ...'; at L75 'A separate Claude Code audit pass made the same fit ...'; at L87 'Both passes found this'."
+   },
+   {
+    "id": "F15",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:10, :195-196",
+    "quote": "Their notes are in the session's research folder.",
+    "severity": "unclear",
+    "problem": "The research folder is the session's temporary scratchpad (/tmp/.../scratchpad/research). It is outside the repository, git and CHECKSUMS. As a result none of the following can be checked from the repository, and all of it will disappear: the §7 literature survey ('no independent reproduction'), the audit fit, the digitisation of Figs. 5–7 and 13, and the QPU-time arithmetic.",
+    "evidence": "Scratch research/survey.md, paper_extract_A.md, paper_extract_B.md, physics_audit.md and code_audit.md exist only under /tmp; git ls-files contains none of them.",
+    "fix": "Copy a curated, hashed subset into the repository (e.g. research/survey.md, paper_extract_A.md, paper_extract_B.md, physics_audit.md, code_audit.md and the figure-digitisation outputs) and cite those paths. Otherwise write: 'These notes are not part of this repository; §7 cannot be verified from it.'"
+   },
+   {
+    "id": "F16",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:34, :38, :88, :135; REPORT.md:98",
+    "quote": "The 16n + 12 depth includes U and U†.",
+    "severity": "unclear",
+    "problem": "The paper itself gives only the depths 204, 428 and 172, the count 8944, and block depths 6 and 4. The formulas 16n + 12 and N(8n + 6), the 6 + 4 + 6 per step and 'the 12 is U plus U†' are this review's reconstruction. The notes mark them [derived] and 'most likely', but the Paper column presents them as the paper's statements.",
+    "evidence": "main.tex l.224, l.248, l.265; scratch paper_extract_A.md §7 '[derived] cost model that reproduces every quoted number ... most likely including U(θ) and U†(θ)'.",
+    "fix": "Paper column: 'Quoted: 204 at t ≈ 6, 428 at n = 26, 172 and 8944 for 104 qubits. Reconstructed here: 16n + 12 = U (6) + 16 per step + U† (6), which reproduces all four.' REPORT §2: 'on this reconstruction, the 12 is U plus U†'."
+   },
+   {
+    "id": "F17",
+    "doc": "bundle/README_RUN.md (README string in code/make_bundle.py)",
+    "location": "bundle/README_RUN.md:45, :55; code/make_bundle.py:206, :216",
+    "quote": "If it FAILS, send me witness_counts.json and witness_report.json -- do not proceed.",
+    "severity": "unclear",
+    "problem": "The checklist was rewritten under Joey's direction but still asks him to 'send me' files, and nothing says who 'me' is. The bundle names no author, and who receives the evidentiary chain is Joey's decision.",
+    "evidence": "README.md:70-72 (authorship is for Joey to state); DECISIONS.md item 11.",
+    "fix": "'If it FAILS, keep witness_counts.json and witness_report.json and do not proceed.' Rename section 4 '## 4. Keep these files (the evidentiary chain; whom to share them with is Joey's decision, DECISIONS.md item 11)'."
+   },
+   {
+    "id": "F18",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:25-27",
+    "quote": "Arm A matches nothing in the paper.",
+    "severity": "inconsistency",
+    "problem": "The next sentence contradicts this. The sentence also hides that the pre-registration's description of arm A, 'the basin consistent with the paper's published dynamics', is what the fit shows in round 1's own frame. The real issue is the missing U† and the 'reproduction' label, not that arm A is unrelated to the paper.",
+    "evidence": "arm_a_origin.json round1_no_Udag best (0.1162983, 0.2482761), rms 0.016; bundle/PREREGISTRATION.md, Arms section.",
+    "fix": "'Arm A is not a point the paper reports. It is the angle pair that best fits the classical column of the paper's Tables I–V under round 1's protocol without U† (rms 0.016), so it compensates for the missing U†.'"
+   },
+   {
+    "id": "F19",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:72-75 (also REPORT.md:32, :258)",
+    "quote": "It does so from all four starting points tried, arm B among them, with rms 0.016.",
+    "severity": "inconsistency",
+    "problem": "Arm B is not one of the starting points. One start is arm A itself, which converges trivially. For the U† frame ('the same fit lands next to arm B'), two of the four starts stop at a second minimum, so the reported point is the best of four, not a unique landing.",
+    "evidence": "arm_a_origin.json starts [[0.18,0.11],[0.116298,0.248276],[0.15,0.2],[0.1,0.3]]; paper_with_Udag: two fits end at (0.0809, 0.1074) with rms 0.00365; spread_over_starts 0.0975.",
+    "fix": "'from all four starts tried ((0.18, 0.11) near arm B, arm A itself, (0.15, 0.2), (0.1, 0.3)) ... With U†, the best fit (two of four starts) lands at (0.178388, 0.105618), rms 0.0020; the other two stop at (0.0809, 0.1074), rms 0.0036.'"
+   },
+   {
+    "id": "F20",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:41-42 (also PREREGISTRATION_AMENDMENT_1.md:71; CHANGES.md:48)",
+    "quote": "so the quoted errors are up to about 1.3× too small at the boundary sites",
+    "severity": "overclaim",
+    "problem": "This generalises from one simulated rehearsal. CHANGES gives '+27% at x = 5, t = 1 in the rehearsal', written before the fake-backend run, so presumably the synthetic model with 2% readout error. On the FakeMarrakesh rehearsal the same effect is +6% at x = 5, t = 1 and at most +17% at x = 5..8. The size depends on the noise model.",
+    "evidence": "rehearsal_round1/results_refined_analyzer.json, err vs err_with_calibration: x = 5, t = 1 goes from 0.00426 to 0.00450 (×1.06); the maximum over x = 5..8 is ×1.17 (arm A, t = 2) and ×1.20 over all sites.",
+    "fix": "'Holding the calibration fixed understates the errors by an amount that depends on the readout error: ×1.27 at x = 5, t = 1 in the synthetic rehearsal, at most ×1.17 at x = 5..8 on FakeMarrakesh.' Use the same wording in Amendment B4 and CHANGES."
+   },
+   {
+    "id": "F21",
+    "doc": "README.md",
+    "location": "README.md:47 (and :31)",
+    "quote": "sha256 of every file in this working copy except itself, `.venv/`, `.cache/` and `runs/`",
+    "severity": "inconsistency",
+    "problem": "CHECKSUMS.sha256 does not exist and no script in the repository writes it (neither run.sh nor make_receipt.py). As things stand, ./verify.sh step 1 prints 'FAIL CHECKSUMS.sha256 missing' and ends 'SOME CHECKS FAILED', which contradicts 'verify.sh re-derives every hash'.",
+    "evidence": "Listing of the working copy; grep finds CHECKSUMS only in README.md and verify.sh; verify.sh:26-30.",
+    "fix": "Generate it as the last step of run.sh, after results/SHA256SUMS. If it is to be written by hand after the final run, mark the row [PENDING] and say how to regenerate it after any edit."
+   },
+   {
+    "id": "F22",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:175-177",
+    "quote": "`results/noise/` records whether their counts are byte-identical.",
+    "severity": "unclear",
+    "problem": "This holds only for ./run.sh --with-asis-noise. A default run executes only the refined runner and writes no asis_vs_refined.json. The development numbers in §5 actually came from the as-received runner's counts (fake_marrakesh_asis.log), re-analysed with the refined analyzer.",
+    "evidence": "run.sh:113-129 (if [ \"$ASIS_NOISE\" = 1 ]); README.md:24-25.",
+    "fix": "'With ./run.sh --with-asis-noise the as-received runner (via checks/noise_rehearsal.py) also runs on the same seeds, and results/noise/asis_vs_refined.json records whether the counts are byte-identical.' Also say which runner produced the numbers quoted."
+   },
+   {
+    "id": "F23",
+    "doc": "bundle/README_RUN.md (README string in code/make_bundle.py)",
+    "location": "bundle/README_RUN.md:37, :48; REPORT.md:99; DECISIONS.md:64",
+    "quote": "## 3. Physics job  (~2 min QPU)",
+    "severity": "inconsistency",
+    "problem": "The checklist budgets ~30 s plus ~2 min, while REPORT, DECISIONS and the amendment give 'about 1.5 min of QPU time by IBM's estimate'. That 1.5 min is arithmetic using IBM's rule-of-thumb formula, done only in the scratch code audit and not in the repository.",
+    "evidence": "Scratch research/code_audit.md: 'witness job 42,000 executions -> ~16.7 s; physics job 208,000 -> ~74.8 s; total ~1.5 min' (2 s + 0.35 ms × circuits × shots per job).",
+    "fix": "Use one set of numbers: '(~17 s QPU)' and '(~75 s QPU)'. In REPORT and DECISIONS write 'about 1.5 min by IBM's rule-of-thumb formula (2 s + 0.35 ms × circuits × shots per job, estimate-job-run-time guide); check job.usage() after the witness job.'"
+   },
+   {
+    "id": "F24",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:27 (also paper_compare.json key paper_fig13_E0_10sites and log line)",
+    "quote": "matches the paper's Fig. 13 value (10 sites), 3.744983",
+    "severity": "error",
+    "problem": "Fig. 13 is computed on 10 physical sites, which is 20 staggered sites. Elsewhere in this document '12 sites' means 12 staggered sites, so '10 sites' is wrong. The match itself still holds, because the gap has converged in size.",
+    "evidence": "main.tex caption l.244 'a lattice with 10 physical sites' and l.238 'a single physical site (i.e. two staggered sites)'; scratch paper_extract_B.md 'Dispersion: 10 physical sites, i.e. 20 qubits'; exact_model.json gap 3.7449827168 at both N = 12 and N = 16.",
+    "fix": "'matches the paper's Fig. 13 value (10 physical = 20 staggered sites), 3.744983; the gap is converged in size (12 and 16 sites agree to 10⁻¹²)'. Rename the JSON key and the log label to match."
+   },
+   {
+    "id": "F25",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:155-157 (also PREREGISTRATION_AMENDMENT_1.md:95-96)",
+    "quote": "Applied to the paper's published ibm_torino numbers (Tables I–III, with the paper's own error bars)",
+    "severity": "minor",
+    "problem": "The pre-registered rule compares with 'the arm's exact reference', but the check compares the paper's hardware column with the paper's classical column, which these documents themselves infer is a ~10⁴-shot sample. The verdicts do not change, but the reference used should be stated. Amendment C3's 0.04 ('|D_meas − D_exact|') was also measured against the classical column.",
+    "evidence": "checks/paper_compare.py:290 z = (ibm − classical)/ibm_err. Against the exact Trotterized profiles (paper_compare.json for t = 1 and 3, scratch tables_check.out for t = 2), max |z| is 1.9, 6.6 and 4.9 at t = 1, 2, 3.",
+    "fix": "Add: 'against the paper's published classical column (against the exact simulation: max |z| 1.9, 6.6, 4.9; same verdicts)'. In C3 write '|D_meas − D_ref| ≤ 0.04 (the paper's largest deviation from its classical column)'."
+   },
+   {
+    "id": "F26",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:45 (also :152; COMPARISON.md:42)",
+    "quote": "80× fewer shots per time point.",
+    "severity": "minor",
+    "problem": "The paper gives 80 twirls × 8000 shots per time slice but does not say whether that count is per circuit type. Round 1 spends 16,000 shots per time point per arm (string plus vacuum), plus one mirror. So 80× holds per circuit only if the paper's count is per circuit; per time point the ratio could be 27–40×.",
+    "evidence": "main.tex l.248; scratch paper_extract_A.md §8 'whether this count is per circuit type ... is not stated'; bundle/inventory.json.",
+    "fix": "'8000 shots per circuit against the paper's 640,000 per time slice (80× fewer if that count is per circuit; the paper does not say)'."
+   },
+   {
+    "id": "F27",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:39-45",
+    "quote": "It differs in four places:",
+    "severity": "minor",
+    "problem": "COMPARISON's own table lists further differences: a shorter time range (t ≤ 5 against t ≤ 13), a different device (Heron r2 marrakesh against r1 torino), different readout mitigation (tensored inversion against TREX), and arm A's angles.",
+    "evidence": "COMPARISON.md §1 rows Times, Device, Readout, Angles.",
+    "fix": "'It differs chiefly in four places ...; it also covers shorter times (t ≤ 5), targets a different device (Heron r2) and uses different readout mitigation (COMPARISON.md).'"
+   },
+   {
+    "id": "F28",
+    "doc": "COMPARISON.md",
+    "location": "COMPARISON.md:118",
+    "quote": "and every |z| < 1.9 at 8000 shots",
+    "severity": "minor",
+    "problem": "Two different subsets are mixed. The statement χ²/dof = 1 at 1.3×10⁴ shots uses all 156 values, but over those values max |z| is 2.16. The 1.88 figure applies only to t ≤ 6.",
+    "evidence": "paper_compare.json paper_protocol_theta_paperL6: max_abs_z_at_8000_shots is 2.158 for t1to13 and 1.879 for t1to6.",
+    "fix": "'every |z| < 2.2 at 8000 shots (< 1.9 for t ≤ 6)'."
+   },
+   {
+    "id": "F29",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:132 (also :257; DECISIONS.md:46)",
+    "quote": "It can catch gross mislabelling, but it cannot show that the analysis chain works.",
+    "severity": "minor",
+    "problem": "No repository check tests mislabelling: scrambled_power covers only global depolarizing p = 0..1, and the mislabelling evidence is a scratch computation. The VERIFIED row and DECISIONS 5 also state simulated OK-rates without saying they come from simulation.",
+    "evidence": "runs/dev_evidence/scrambled_power.json contains only by_p; scratch research/scram_power.out 'MISLABEL ... E[chi2/dof] = 228.1'.",
+    "fix": "Either add a mislabel case to checks/scrambled_power.py and cite it, or drop the clause. Add 'in simulation, under global depolarizing noise' to the VERIFIED row and to DECISIONS 5."
+   },
+   {
+    "id": "F30",
+    "doc": "REPORT.md",
+    "location": "REPORT.md:226-228 (also CHANGES.md:28)",
+    "quote": "Fifteen offline guard tests cover these.",
+    "severity": "minor",
+    "problem": "'These' includes 'a hidden-prompt save-account', which no test exercises. Every guard case also passes assume_yes=True, so the interactive prompt is never tested. CHANGES' heading 'every change was exercised offline' overstates in the same way.",
+    "evidence": "runs/dev_evidence/runner_guards.json has 15 cases and none for save_account; checks/runner_guards_test.py guard() calls _confirm_submission with assume_yes=True.",
+    "fix": "'Fifteen offline tests cover the plan/instance guard, the ring and depth checks and the manifest/rehearsal protections; save-account and the yes-prompt are not tested.' Alternatively, add a stubbed save_account test."
+   },
+   {
+    "id": "F31",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:32 (also PREREGISTRATION_AMENDMENT_1.md:56)",
+    "quote": "Raw cannot pass on any real device.",
+    "severity": "minor",
+    "problem": "This generalises from an error-bar argument and one simulated noise model to 'any real device'. Nothing in the repository checks it.",
+    "evidence": "Amendment B1 argument (an observable fidelity ≥ 0.99 would be needed); FakeMarrakesh per-site decay factors 0.78–0.89 at t = 1 (results_refined_analyzer.json mirror_site_factor).",
+    "fix": "'Raw is not expected to pass on current devices (an inference): it would need an observable fidelity ≥ 0.99, against 0.78–0.89 at t = 1 in the FakeMarrakesh rehearsal.'"
+   },
+   {
+    "id": "F32",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:4-5 (also PREREGISTRATION_AMENDMENT_1.md:108, :117)",
+    "quote": "Everything that depends on these decisions has been prepared, so each choice is one step away.",
+    "severity": "minor",
+    "problem": "Not everything is prepared. The Zenodo metadata 'can be written' later (item 14), and no v1.1 pre-registration text exists for option 1(b). Amendment D sends readers to candidates/round1b/, but the candidate does not implement D3: its physics job has 24 circuits and no cal_0/cal_1.",
+    "evidence": "candidates/round1b/bundle/inventory.json job_P (24 circuits, no cal); DECISIONS item 14.",
+    "fix": "'Most of what depends on these decisions has been prepared. Not yet: the v1.1 pre-registration text, the Zenodo metadata, and D3 (calibration in the physics job), which the candidate does not include.'"
+   },
+   {
+    "id": "F33",
+    "doc": "README.md",
+    "location": "README.md:3 (also REPORT.md:3)",
+    "quote": "Joey Messina's round-1 hardware bundle for reproducing the 12-qubit string-breaking experiment",
+    "severity": "minor",
+    "problem": "The possessive presents the bundle as Joey's own work, while the Provenance section says the bundle names no author and that authorship is for Joey to state.",
+    "evidence": "README.md:70-72; the as-received tree contains no author line.",
+    "fix": "'The round-1 hardware bundle received by Joey Messina on 2026-11-04 (no author named in it), for reproducing ...'"
+   },
+   {
+    "id": "F34",
+    "doc": "DECISIONS.md",
+    "location": "DECISIONS.md:72",
+    "quote": "I have not handled it and will not.",
+    "severity": "minor",
+    "problem": "This first-person sentence is Claude speaking, in a document meant for a public repository. Readers will take 'I' to be the repository's author, Joey, and for him the sentence makes no sense.",
+    "evidence": "DECISIONS.md is addressed to Joey; the git commits are authored by Joey and co-authored by Claude.",
+    "fix": "'Claude Code, which prepared this working copy, has not handled the key and will not.'"
+   },
+   {
+    "id": "F35",
+    "doc": "README.md",
+    "location": "README.md:21-22 (also run.sh:4; bundle/README_RUN.md:69)",
+    "quote": "This runs everything in about 3 hours on 8 cores",
+    "severity": "minor",
+    "problem": "run.sh's own header says 'about 1.5 h on 8 cores'. The '--quick ... about 15 minutes' figure is contradicted by the development timings of checks that --quick still runs, and README_RUN's 'about an hour' for the fake rehearsal took 80 min in development.",
+    "evidence": "paper_compare.log 'elapsed 1045.09s', exact_model.log 425 s and arm_a_origin.json elapsed_s 333.2 (about 30 min together); rehearsal_log.json fetch-physics 4819.4 s.",
+    "fix": "Quote stage_seconds from the final results/RUN_RECEIPT.json in README.md, run.sh's header and README_RUN."
+   }
+  ],
+  "checked_ok": [
+   "No hardware was used: hardware_run/ is empty, every result is simulated, and README:6-7 and REPORT:4-5 say so.",
+   "Paper credit: a single author, Anthony N. Ciavarella (LBNL), PRD 111, 054501 (2025), arXiv:2411.05915v2. Both arXiv listings (v1 and v2) link CC BY 4.0. reference_paper/SOURCE.md and the tables JSON carry the citation and licence. The acknowledgements do thank Zhiyao Li.",
+   "The bundle names no author (grep of the as-received tree). Files are dated 2026-07-21 and were received 2026-11-04. The zip sha256 is pinned, and ~/Downloads/quantum still verifies against as-received/SHA256SUMS (53 files).",
+   "The paper does measure after U†(θ) (main.tex l.103, l.130, l.172, l.277). Its hardware details match the documents: 80 twirls × 8000 shots, XY4, randomized layout, TREX, backward/forward ODR (Ref. farrell2023scalable), 428 at n = 26, 204 at t ≈ 6, 172 and 8944 for 104 qubits. Eq. (11) applies K_o first, and the ansatz applies the even layer first.",
+   "Regenerated bundle/: 44 of 45 files are byte-identical to the shipped bundle; only README_RUN.md differs. Commit c9c3d2d equals the as-received modules; fast_engine.py and measurement_manifest.py are unchanged.",
+   "'542/542 fields' independently confirmed on the FakeMarrakesh counts: the as-received and refined analyzers agree exactly.",
+   "QASM replay max 4.98e-7 and mirrors return P = 1. exact_model.py imports nothing from code/ and reproduces reference.json to 4.98e-7. The Trotter-vs-exact (0.15; 0.306 vs 0.154), vacuum fidelity, energy-error and landscape numbers are as stated.",
+   "SC²-VQE recomputation: θ diffs ≤ 9.2e-6, O diffs ≤ 1.8e-7, and the O values for arm A and arm B are as stated. All COMPARISON §3 table rows match paper_compare.log, and prereg_on_paper gives z = 2.36, 7.03, 4.89.",
+   "arm_a_origin: the no-U† fit lands on arm A to 3e-7 at rms 0.016, and the best U† fit is (0.178388, 0.105618) at rms 0.0020.",
+   "Scrambled-power table (96%, 76%, 20%; 100 trials, 8000 shots, 1% readout) matches scrambled_power.json.",
+   "Rehearsal facts: snapshot 2025-02-26, the stated ring, CZ error 0.0020, readout error 0.0076, seed 20261104. I recomputed the witness from witness_counts.json: PASS, worst readout error 2.8%, every modal outcome correct. Mirror returns, FAIL verdicts, the updated arm A/arm B table, the 1.2–3.0 overshoot, per-site factors 0.78–0.89, 2–4× / 5–9×, 6–14σ, χ²/dof 4.61 and boundary 0.00015 ± 0.0048 all check out.",
+   "15/15 guard tests pass. The lock has 47 hash-pinned wheels, and the versions in README match env/pip-freeze.txt.",
+   "Candidate round 1b: 15 + 24 = 39 circuits; replay ≤ 5e-7; θ equals the recomputed optimum; max 0.0070 against the classical column; depth 20 + 16n.",
+   "Comparator metadata (authors, arXiv IDs, JHEP 10 (2026) 137, PRX Quantum, PRD refs) matches the saved arXiv records.",
+   "Shot arithmetic gives 250,000. The documents never ask for the IBM key (DECISIONS item 10 tells Joey to type it himself), which answers his offer to share it: it is not needed. Every decision is presented as Joey's to make."
+  ]
+ },
+ "verify:usability": {
+  "verdicts": [
+   {
+    "id": "F01",
+    "verdict": "confirmed",
+    "reason": "The root has no CHECKSUMS.sha256, `git ls-files` (89 files) does not list it, and the only references are README.md:47 and verify.sh:9,26-30, so nothing writes it. run.sh:137 writes only results/SHA256SUMS. verify.sh:30 calls bad(), which sets fail=1, so the script ends 'SOME CHECKS FAILED' and exits 1. README's definition excludes only itself, .venv/, .cache/ and runs/, so it would also take in .git/, __pycache__/, results/ and hardware_run/. The proposed generator works (GNU grep -z, relative paths, run from the root as verify.sh does). It covers bundle/ and candidates/ only once they are committed (F21)."
+   },
+   {
+    "id": "F02",
+    "verdict": "confirmed",
+    "reason": "run_on_ibm.py:328-329 passes the key to QiskitRuntimeService.save_account. In the pinned qiskit-ibm-runtime 0.51.0, AccountManager.save calls storage.save_config, which json.dumps the account dict (token included) into ~/.qiskit/qiskit-ibm.json. The runner only chmods the file to 0600 afterwards (L330-332). So 'never goes into a file' is false. The fix text is accurate: save_account stores the entry under 'default-ibm-quantum-platform', and delete_account() with no arguments removes that same name."
+   },
+   {
+    "id": "F03",
+    "verdict": "partly",
+    "reason": "All four defects are real:\n- bundle/qasm/A_str_n2.qasm defines `gate rzz(p0)` and uses `qubit[12] q`.\n- inventory.json gives the witness circuits 2000 shots.\n- do_validate (L405) and analyze (L456-457) read only witness_counts.json and physics_counts.json.\n- The ISA QASM is written at L281-285, after _confirm_submission (L273) and the SamplerV2 setup (L274-279), and L269 imports SamplerV2 before anything else.\nBut the proposed bullet points the reader at hardware_run/isa_qasm_*. Those files are missing in exactly the case the fallback is for, a runtime API failure at the import, the service or the options, as the finding itself notes. The export has to be decoupled first; the fix offers it only as 'better still'.",
+    "corrected_fix": "Add a `run_on_ibm.py export-isa` subcommand that writes hardware_run/isa_qasm_witness/ and isa_qasm_physics/ without importing SamplerV2 or prompting. It runs check_ring and transpiled_job on the backend from session.json. Alternatively, move the ISA write in submit() above the SamplerV2 import and _confirm_submission. In make_bundle.py's README string, tell the reader to run export-isa right after `rings`, while the service still works. Then replace the bullet with: 'Fallback if submission fails: the shipped qasm/ cannot run on hardware (virtual qubits, custom rzz). Use the circuits from export-isa in hardware_run/isa_qasm_witness/ and isa_qasm_physics/, with the shots in bundle/inventory.json (2000 for all_zeros and walk_*, 8000 otherwise). Put the counts in hardware_run/witness_counts.json and physics_counts.json, each one JSON object keyed by circuit name, then run validate and analyze.'"
+   },
+   {
+    "id": "F04",
+    "verdict": "partly",
+    "reason": "The overclaim is real:\n- run_on_ibm.py builds circuits only from make_bundle (L44, L175).\n- expected_cost expects 12+16n, but the candidate transpiles to 20+16n (52..212, final_run.log:192-197). It would also hit a KeyError first, since build_all has no P_* circuits.\n- candidates/round1b/bundle holds only inventory.json, qasm/ and reference.json.\n- The candidate job_P is 24 circuits with no cal_0/cal_1.\n- The runner contains no 0.04 or meson-number rule.\nThe proposed per-option status removes the overclaim. It leaves the Amendment's D header, 'see candidates/round1b/', still implying D3 is there, and it does not say that item 7 is not implemented for round 1 either.",
+    "corrected_fix": "Replace DECISIONS.md:4-5 with a status for each option:\n- (a) Ready to run as pre-registered.\n- (b) Amendment text drafted but not adopted (no PREREGISTRATION_v1.1.md). C3's alternatives (|ΔD| ≤ 0.04, meson number) and item 7 (cal_0/cal_1 in the physics job) are not in the runner.\n- (c) Circuits, reference and a fake-backend rehearsal exist. There is no hardware path (run_on_ibm.py builds only round-1 circuits and its depth guard expects 12+16n), no ODR analysis of hardware counts, no pre-registration and no checklist.\nAlso change PREREGISTRATION_AMENDMENT_1.md:108 to '(see candidates/round1b/ for D1, D2 and D4; D3 is not implemented there: its job_P has no cal_0/cal_1)', or add cal_0/cal_1 to paper_protocol.py's job_P."
+   },
+   {
+    "id": "F05",
+    "verdict": "confirmed",
+    "reason": "The notes exist only in the session's /tmp scratchpad:\n- paper_extract_A/B.md;\n- survey.md, which holds the 56 INSPIRE / 39 Semantic Scholar counts;\n- physics_audit.md:138, the 'independent' frame fit;\n- B_scripts/ (mplpdf_digitize.py, export_digitized.py) and B_digitized/, which produced the FIG5/6/7/FIG13 constants in checks/paper_compare.py:46-53.\n`git ls-files` lists no notes, and the working copy has no notes folder. 'The session's research folder' (COMPARISON.md:10, 195-196) and 'the research pass' (SOURCE.md:26-28) cannot be resolved or checked from the deposit. The fix (commit the session's own notes and cite them, or drop the claims) is right. Copy only the session's own notes and scripts, not the downloaded third-party material in that folder."
+   },
+   {
+    "id": "F06",
+    "verdict": "confirmed",
+    "reason": "`git diff --stat c9c3d2d -- code/` shows paper_protocol.py +180. run_on_ibm.py adds:\n- mirror_return_raw (L565), mirror_site_factor (L577) and site_rescaled_* (L597-598, introduced in 5c88f54);\n- --seed (L692) and --yes (L698), neither present in the as-received runner;\n- metrics, usage and fetched_utc in fetch (L310-315);\n- ring_candidates (L804).\nGrepping CHANGES.md for per-site, exploratory, --yes, --seed, paper_protocol, usage, metrics or ring_candidates finds nothing. Completeness is claimed elsewhere: README:12 calls CHANGES.md 'Every change', REPORT:56 says every change is listed there, and run_on_ibm.py:23-24 says the same. REPORT §6 even lists per-site rescaling as a refinement under 'See CHANGES.md'. The circuits_v2.py diff is +8/-2 lines, a sys.path block rather than one line. The fix is correct."
+   },
+   {
+    "id": "F07",
+    "verdict": "partly",
+    "reason": "The inconsistency is real: README says 3 h, while run.sh:4-8 says 1.5 h and '+ ~1 h' for --with-asis-noise. Evidence: stages 0-3 took 0+0+14+23 = 37 s and checks took 1135 s (final_run.log:186). One FakeMarrakesh rehearsal took 4847 s, 4819 s of it in fetch-physics (dev_evidence/rehearsal_round1/fake_marrakesh_asis.log). The candidate stage without its rehearsal took about 20 s. So --quick is at least about 20 min, not 15. The fix's method is flawed for this run, though. The final run is `./run.sh --with-asis-noise` (ps), and run.sh:113-131 times the refined and the as-received rehearsals inside one 'noise' stage. So RUN_RECEIPT stage_seconds alone gives the --with-asis-noise total, not the default time.",
+    "corrected_fix": "Put one set of numbers in README.md:21-22 and run.sh:4-8, derived from the final run:\n- default = sum of stage_seconds minus the as-received rehearsal, which is the sum of stages[*].seconds in results/noise/fake_marrakesh_asis_rehearsal_log.json;\n- --quick = setup + inputs + asis + refined + checks + candidate + receipt, minus elapsed_s in results/candidate/fake_marrakesh_rehearsal.json;\n- --with-asis-noise adds the as-received part.\nOn current evidence: --quick ≈ 20-25 min, default ≈ 3 h, as-received rehearsal ≈ +1.35 h."
+   },
+   {
+    "id": "F08",
+    "verdict": "partly",
+    "reason": "ps shows `bash ./run.sh --with-asis-noise`, and make_receipt.py:50 records only 'quick' or 'full'. So README's 'This runs everything' for plain ./run.sh is wrong, and README does not say which invocation produced results/. The description is overstated, though:\n- README:24-25, in the same paragraph, names --with-asis-noise and says it requires byte-identical counts.\n- The receipt's fake_marrakesh_asis_vs_refined is a dict only when that rehearsal ran and 'not run' otherwise (make_receipt.py:137-139), so the invocation can be recovered from the receipt.\n- compare_results.py exits 1 on any mismatch, which aborts run.sh under set -e.",
+    "corrected_fix": "In README 'Run it', change 'This runs everything' to 'This runs every stage except the as-received noisy rehearsal'. Add: 'The results/ here were produced by ./run.sh --with-asis-noise. Plain ./run.sh omits results/noise/fake_marrakesh_asis_* and asis_vs_refined.json, and its receipt shows fake_marrakesh_asis_vs_refined: not run.' In run.sh, pass ASIS_NOISE to checks/make_receipt.py and record it in 'mode', e.g. 'full + as-received noisy rehearsal'."
+   },
+   {
+    "id": "F09",
+    "verdict": "partly",
+    "reason": "verify.sh:63-79 checks only part of the receipt:\n- It never reads scrambled_control_fraction_labelled_OK, candidate_round1b_fake_marrakesh or fake_marrakesh_asis_vs_refined, all written by make_receipt.py:92-139.\n- It only prints fake_marrakesh_rehearsal, with json.dumps(...)[:200]. That cut drops by_time, the per-t verdicts behind REPORT §5's 'FAIL at every t ≤ 3'.\n- It checks paper_compare only for presence.\nSo 're-reads every verdict' is an overclaim. The proposed check `av == 'not run' or av['passed']` would print 'ok' on a plain ./run.sh, where nothing was compared. The rehearsal checks also need a 'not run' guard for --quick. Actual key formats from dev evidence: by_time uses 't=1.0'; prereg_on_paper uses '1.0' (PASS/FAIL/FAIL); scrambled by_p uses '0.5', '0.75', '1.0'.",
+    "corrected_fix": "In verify.sh step 5, for each of fake_marrakesh_asis_vs_refined, fake_marrakesh_rehearsal and candidate_round1b_fake_marrakesh, print 'skip  <name>: not run' when the value is 'not run'. Otherwise:\n- check av['passed'];\n- check fake_marrakesh_rehearsal['by_time'][arm]['t=1.0'|'t=2.0'|'t=3.0'] == 'FAIL' for both arms, and print by_time in full;\n- check paper_compare['prereg_rule_on_paper_hardware'] gives '1.0': 'PASS', '2.0': 'FAIL', '3.0': 'FAIL';\n- check scrambled_control_fraction_labelled_OK '0.5', '0.75', '1.0' = 0.96, 0.76, 0.20 (REPORT §3).\nOtherwise reword README:31 and verify.sh:2,14 to 're-reads the main verdicts' and list them."
+   },
+   {
+    "id": "F10",
+    "verdict": "confirmed",
+    "reason": ".gitignore lists .cache/. Nothing in run.sh, verify.sh, checks/ or code/ creates .cache/paper; bootstrap_venv.sh:37 makes only .cache/wheels. I re-ran the test offline in /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review/curltest_v2 with curl 8.18.0: `-o .cache/paper/x.tar.gz file:///etc/hostname` exits 23 ('client returned ERROR on write'), and the same with --create-dirs exits 0. Either fix works."
+   },
+   {
+    "id": "F11",
+    "verdict": "confirmed",
+    "reason": "bundle/README_RUN.md:37,48 (make_bundle.py:198,209) say '~30 s' plus '~2 min'. DECISIONS:64, REPORT:99 and Amendment:21-22 say about 1.5 min 'by IBM's estimate'. A grep of the deposit finds no formula or source. The basis exists only in /tmp research code_audit.md:53: 2 s + 0.00035 s × executions, giving 42,000 → 16.7 s and 208,000 → 74.8 s, with the README figures called conservative. The fix is right. When stating the formula, add code_audit.md:449-451's caveat that it assumes typical circuit durations and the 344-layer mirrors may take longer; this favours keeping the conservative figures, labelled as such, plus the job.usage() check."
+   },
+   {
+    "id": "F12",
+    "verdict": "partly",
+    "reason": "Two points hold:\n- 'Send me' (make_bundle.py:206, 216) names no recipient, while README:70-72 and DECISIONS item 11 leave the author open.\n- The list claimed as 'the whole evidentiary chain' omits isa_qasm_witness/ and isa_qasm_physics/, which submit() writes (L282-285) and CHANGES.md:36 calls provenance.\nThe instance-name part of the fix is wrong for this file. README_RUN.md is Joey's own checklist, and 'preContinua3'/'Continum2t' are what make its 'do NOT use the paygo CRN' warning actionable. Replacing them with generic text weakens a safety instruction for the person who runs it.",
+    "corrected_fix": "In make_bundle.py's README string:\n- Step 2: replace 'send me witness_counts.json and witness_report.json' with 'keep witness_counts.json and witness_report.json and stop'.\n- Rename step 4 to 'Keep and archive the evidentiary chain (hardware_run/)'. List session.json, manifest_verified.json, witness_counts.json, witness_report.json, physics_counts.json, results.json, isa_qasm_witness/ and isa_qasm_physics/, and add `(cd hardware_run && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)`.\n- Name a recipient only once DECISIONS item 11 is settled.\n- Keep the instance names in Joey's checklist; generalize them only in a public copy, if Joey wants."
+   },
+   {
+    "id": "F13",
+    "verdict": "confirmed",
+    "reason": "Amendment:3 identifies the original as bundle/PREREGISTRATION.md, so 'kept beside it' points to bundle/. run.sh:79 (`rm -rf bundle`) deletes that folder before regenerating it, so a v1.1 file there vanishes silently, and the later compare passes because the extra file is already gone. Between runs, verify.sh:46-47 fails on any extra file in bundle/. run.sh:103 also rm -rf's candidates/round1b/bundle, the natural home for a round-1b pre-registration. The fix is right."
+   },
+   {
+    "id": "F14",
+    "verdict": "confirmed",
+    "reason": "make_bundle.py:237-238 keeps the as-received parenthetical, '(paper demonstrated accuracy to ~204 on the same processor family)', next to round 1's depths 44..172, which implies headroom. REPORT.md:98 rates the claim 'Partly' and says the 204 needed U†, same-depth ODR, layout randomisation and 640,000 shots per slice: 'It is not headroom for round 1's protocol.' The refined checklist therefore carries an implication the report rejects. README_RUN.md is the only bundle file allowed to differ (run.sh:80 --allow-diff, verify.sh:47), so the edit costs nothing."
+   },
+   {
+    "id": "F15",
+    "verdict": "confirmed",
+    "reason": "run_on_ibm.py:698 adds --yes, which L739 and L769 pass for real submissions, and L253-254 return before the input() prompt. --fake never calls _confirm_submission (L272) and --synthetic never calls submit(), so --yes has no offline effect. No document mentions it. The same README sentence has a further hole: when svc.instances() fails or omits the instance, plan and pricing stay None, paid evaluates falsy (L240-249), and nothing is refused; with --yes that would also skip the prompt. When deleting, remove only the CLI flag (L698) and the a.yes arguments (L739, L769). Keep the assume_yes parameter, which checks/runner_guards_test.py:43 relies on."
+   },
+   {
+    "id": "F16",
+    "verdict": "partly",
+    "reason": "The dirty flag is real and useless. make_receipt.py:59 sets dirty from `git status --porcelain`, which lists the untracked bundle/, candidates/ and results/ that every run writes, so it is always true; even with those committed, results/ would differ after each run. HEAD is also read at the receipt stage: runs/final_run.head is d4cb8ba, and 50f7eb9 landed at 09:05:30, after the 17:03:27Z (09:03:27 local) start. The description overstates the harm in this run, though. 50f7eb9 changed only README.md and checks/make_figures.py, and make_figures runs at the receipt stage, as its commit message notes. So the end-of-run HEAD does match the code that ran here. The design weakness is real, and the fix is right.",
+    "corrected_fix": "Same fix, described accurately. In run.sh, before stage setup, record HEAD_START=$(git rev-parse HEAD) and CODE_STATUS=$(git status --porcelain -- code checks env run.sh verify.sh as-received reference_paper). Pass both to checks/make_receipt.py and store git.head_at_start, git.code_dirty_at_start (with the porcelain lines) and git.head_at_end. Drop the whole-tree dirty flag. Describe the problem as: dirty is always true, and HEAD is read at the end, so a commit made mid-run would be misattributed. In this run that happened to be harmless."
+   },
+   {
+    "id": "F17",
+    "verdict": "confirmed",
+    "reason": "run.sh:134 draws results/figures/ (fig1_profiles, fig2_meson_number, and fig3_rehearsal when the rehearsals exist), and make_figures.py:1 calls them 'the report's figures'. Grepping the six documents for figure, png, svg or fig finds no reference to them; the only matches are unrelated uses of the word 'figure'. runs/dev_evidence/figures/ holds fig1 and fig2. The fix is right. fig3 includes the pending round 1b, so embed it once that run lands."
+   },
+   {
+    "id": "F18",
+    "verdict": "confirmed",
+    "reason": "A grep of the deposit for zenodo or DOI finds only DECISIONS.md:78-85 and the paper's DOI; the record's DOI or URL appears nowhere, and the research notes do not identify it either. The licence point holds. README:70-72 and DECISIONS item 11 leave authorship of the as-received bundle open, yet item 12 and README:68 treat the licence as Joey's alone. A licence for as-received/, the five modules in code/ and bundle/ depends on who holds the rights. There is no LICENSE, NOTICE or CITATION file. The proposed rewording, the DOI and the LICENSE/NOTICE are right; the DOI matters mainly once DECISIONS.md is published, since Joey knows his own record."
+   },
+   {
+    "id": "F19",
+    "verdict": "confirmed",
+    "reason": "Nothing in the deposit, the research notes or ~/Downloads/quantum (which holds only the round-1 bundle and its two loose copies) mentions a brief, photonic or AdS/CFT packages. The runner has no subcommand that lists backends; `rings` takes a named backend. DECISIONS.md is tracked and linked from README:11, so a push would publish those references. The proposed command works after save-account, which saves a default 'default-ibm-quantum-platform' account with the CRN as its instance. Deleting the two phrases loses nothing."
+   },
+   {
+    "id": "F20",
+    "verdict": "confirmed",
+    "reason": "env/requirements.in:1 and the lock header (line 2) both say linux x86_64. The lock has one hash per package (47 hashes), and all 17 platform wheels are manylinux x86_64; the rest are py3-none-any or py2.py3-none-any. bootstrap_venv.sh:26-30 checks only the Python version, though its error message even mentions linux x86_64. README:22-23 states no architecture. On aarch64, pip with --require-hashes --only-binary=:all: would fail partway on a hash mismatch or a missing distribution. The fix is right."
+   },
+   {
+    "id": "F21",
+    "verdict": "confirmed",
+    "reason": "`git status --porcelain` shows '?? bundle/', '?? candidates/' and '?? results/'. .gitignore excludes only .venv/, .cache/, runs/, __pycache__/ and *.pyc, and none of the 89 tracked files is in those three folders. On a clone, verify.sh fails step 3 (bundle/ missing, so all 45 files 'differ'), step 4 (no results/SHA256SUMS) and step 5 (RUN_RECEIPT.json missing). Items 13-14 do not say what the deposit contains. The fix (commit them after the final run, then generate CHECKSUMS, and list the deposit contents) is right."
+   },
+   {
+    "id": "F22",
+    "verdict": "partly",
+    "reason": "I recomputed err_with_calibration/err (script: /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review/scripts/ratio.py):\n- Synthetic (runs/refined_synth/results.json, 2% readout flips): arm A t=1 x=5 = 1.272, maximum 1.344 at B t=1 x=5.\n- FakeMarrakesh (dev_evidence/rehearsal_round1/results_refined_analyzer.json): 1.058 at A t=1 x=5; maximum 1.201 at B t=2 x=3, which is not a boundary site; at the boundary sites x=5,8 at most 1.112.\nSo the 1.3× is the synthetic figure, and 'the rehearsal' is ambiguous. The fix's 'up to 1.20×' and '1.2-1.3×' overstate the effect at the boundary sites that CHANGES.md and DECISIONS.md talk about.",
+    "corrected_fix": "CHANGES.md:48: 'At high-contrast sites its errors are up to about 1.3x too small with 2% readout error (≈ +27% at x = 5, t = 1 in the synthetic rehearsal). On the FakeMarrakesh rehearsal they are about 6% too small there, at most 11% at the boundary sites and 20% at any site.' DECISIONS item 4 and Amendment B4: 'by up to about 1.1–1.3× at the boundary sites, depending on the readout error (1.34× with 2% flips, 1.11× on the FakeMarrakesh snapshot)'."
+   },
+   {
+    "id": "F23",
+    "verdict": "confirmed",
+    "reason": "runs/dev_evidence/arm_a_origin.json, paper_with_Udag fits:\n- starts (0.18, 0.11) and (0.15, 0.2) reach (0.178388, 0.105618), rms 0.00202;\n- arm A's start (0.116298, 0.248276) and (0.1, 0.3) reach (0.080875, 0.107377), rms 0.00365.\nfinal_run.log:179-184 reproduces this, with 'spread over starts 9.8e-02'. The starts list is (0.18, 0.11), arm A, (0.15, 0.2), (0.1, 0.3), so arm B (0.178684, 0.105872) is not among them. The fix is right. Apply the same wording to REPORT.md:258, which also says the U† fit 'lands next to arm B'."
+   }
+  ]
+ },
+ "verify:paper": {
+  "verdicts": [
+   {
+    "id": "PF-01",
+    "verdict": "partly",
+    "reason": "The problem is real. No check computes round 1's z for paper-level accuracy (grep of checks/ and code/ finds none), and the project's own rehearsal contradicts \"would still fail\". In results_refined_analyzer.json, the pre-registered rescaled (ODR-lite) sigma is 0.0135 at x=8, t=2; 0.0208 at x=8, t=3; and 0.0095 at x=7, t=1. Against these, the paper's deviations 0.028, 0.039 and 0.014 give |z| = 2.08, 1.88 and 1.44 for arm A (1.97 and 2.11 for arm B at x=8), all PASS. The finding's sqrt(80) scaling (|z| 0.8 and 0.55) does not hold, because the paper's error bars are not shot-limited: round 1's raw sigma at 8000 shots, x=8, is 0.0062 and 0.0073, about the same as the paper's 0.004 and 0.008. The larger rescaled sigma comes from ODR-lite dividing by sqrt(P_return) (0.458, 0.350), not from the shot count. With unamplified errors, paper-level deviations would give |z| 4.5 to 5.4 (FAIL); with per-site factors (0.648, 0.531) about 2.9, borderline. So the fix's \"error bars several times larger at 8000 shots\" misattributes the cause. Status on disk: COMPARISON §6 lines 174-176, DECISIONS 3 and Amendment C3 are unchanged. The REPORT summary now says the rule's strictness \"depends on the shot count\".",
+    "corrected_fix": "COMPARISON §6: replace the last two sentences with: \"With the paper's own error bars the rule fails at t = 2 and 3. Round 1's verdict would rest on its own error bars. In the FakeMarrakesh rehearsal its rescaled (ODR-lite) σ at x = 8 is 0.0135 (t = 2) and 0.021 (t = 3), mainly because ODR-lite divides by √P_return, so the paper's deviations would give |z| ≈ 2 and pass. With unamplified errors (raw σ 0.006–0.007) they would fail. A 3σ rule measures accuracy relative to the error bar, so an absolute tolerance (C3) is the cleaner test.\" DECISIONS 3: change \"with 80× more shots, fail it\" to \"with the paper's own error bars, fail it\". In the recommendation, replace \"declare in advance that a FAIL at paper-level quality is expected\" with \"state in advance that whether paper-level accuracy passes depends on round 1's error bars\". Make the same replacement in Amendment C3, first option. REPORT summary item 3: \"depends on the error bars (shot count and mitigation)\"."
+   },
+   {
+    "id": "PF-02",
+    "verdict": "confirmed",
+    "reason": "main.tex Appendix B (line 337) says \"the expectations listed here\" are string minus \"the vacuum state evolved in time using Trotterization\", which covers both columns. Reader A §9.6 and reader B §12 read it the same way. Eq. (11) (lines 215-223) prints e^{-iΔt/2 H_K,o} as the rightmost, first-acting factor. paper_compare.py builds it as \"Eq. (11) as printed\", and the fit prefers it (χ² 0.61 against 2.94 for the other order). REPORT §3 itself says the bundle, \"like the paper, compares the hardware with the Trotterized circuit\". Only the 12-qubit angle choice is unstated: the paper gives the angle source only for the 104-qubit run (\"extrapolation\"). COMPARISON lines 117-121 are still unchanged on disk. The fix is right."
+   },
+   {
+    "id": "PF-03",
+    "verdict": "confirmed",
+    "reason": "In paper_compare.json, protocols.paper_protocol_theta_paperL6 gives max_abs_z_at_8000_shots = 2.158 for t1to13 (156 values), 1.879 for t1to6 and 1.820 for t1to3. ml_shots is 13,073 (t ≤ 13), 13,036 (t ≤ 6) and 13,211 (t ≤ 3). The paragraph refers to the 156-value table, so \"every |z| < 1.9\" is false there. The fix is right, and it is already applied in the current COMPARISON line 126."
+   },
+   {
+    "id": "PF-04",
+    "verdict": "partly",
+    "reason": "The core problem is real. The paper quotes only the totals 428, 204, 172 and 8944 (main.tex lines 248 and 265). The documents put 16n + 12 and N(8n + 6) in the paper's column. D1 says \"its quoted CNOT depths 16n + 12\", and the original §3 credits 16n + 12 with reproducing the CNOT count 8944. But the paper does state the block depths (line 224): \"CNOT depth 4\" for E + m, a fused K_o K_e pair \"with a CNOT depth of 6\", and U by \"the same circuit design\". So the 16 per step and the 6-deep U follow from stated components. The reconstructed parts are the total formula and the claim that the totals count U and U†. The fix's \"the paper does not give the breakdown\" is inaccurate. As applied in the current COMPARISON line 40 (\"The paper gives no breakdown\"), it also conflicts with line 143 (\"depth 6, stated in the paper\"). Still unchanged on disk: Amendment D1 (line 111) and the code/paper_protocol.py docstring (line 15). REPORT §2 and COMPARISON §1, §3 and §4 have already been reworded.",
+    "corrected_fix": "COMPARISON §1, 2Q-depth row: replace \"The paper gives no breakdown.\" with \"The paper states the block depths (6 per fused K_o–K_e pair, 4 for E + m, U by the same design) but not whether its totals count U and U†.\" Amendment D1: \"its quoted CNOT depths (204, 428, 172) fit 16n + 12, which implies they include U and U†.\" code/paper_protocol.py docstring: \"its quoted CNOT depths (204, 428, 172) fit 16 n + 12, which implies they include U and U_dag.\" Keep the already-applied wording in REPORT §2 and COMPARISON §3 and §4."
+   },
+   {
+    "id": "PF-05",
+    "verdict": "confirmed",
+    "reason": "In PREREGISTRATION.md, arm B is described as having a \"higher, non-decaying average overlap in classical SC2-VQE\", so \"decay\" there means O against L, not time. main.tex line 132: \"the average overlap decreases exponentially with system size\". paper_compare.json gives O_armA = 0.98795 (L=2) and 0.96033 (L=6). The digitized Fig. 5 values for L = 2..6 are 0.99874 to 0.99900. So the real error is that arm A is called consistent with Fig. 5. A3's last bullet itself uses Fig. 5 as a decay with size. The fix is right. It is already applied in the current COMPARISON §2 (lines 53-55) and REPORT §4 (lines 164-165). Amendment A3 (lines 28-29) still says \"not a decay in time\"."
+   },
+   {
+    "id": "PF-06",
+    "verdict": "confirmed",
+    "reason": "bundle/README_RUN.md lines 76-77 match make_bundle.py lines 237-238. The line was kept unchanged from the as-received README_RUN.md (line 60), although CHANGES.md says the checklist was rewritten. REPORT §2 rates this claim \"Partly\" and says the 204 \"is not headroom for round 1's protocol\". The checklist Joey follows still sets round 1's depths against the 204. Both files are unchanged on disk. The fix is right; make it in the README string in code/make_bundle.py and regenerate bundle/README_RUN.md."
+   },
+   {
+    "id": "PF-07",
+    "verdict": "confirmed",
+    "reason": "arm_a_origin.json and checks/arm_a_origin.py line 54 give the starts (0.18, 0.11), arm A, (0.15, 0.20) and (0.10, 0.30); arm B is not among them. In paper_with_Udag, starts 1 and 3 reach (0.178388, 0.105618) at rms 0.002019. Starts 2 and 4 reach (0.080874, 0.107377) at rms 0.003646, agreeing to 5e-8, so this is a genuine local minimum. spread_over_starts = 0.0975. The fix is right, and it is already applied in the current COMPARISON §2 (lines 75-83) and REPORT §8."
+   },
+   {
+    "id": "PF-08",
+    "verdict": "confirmed",
+    "reason": "main.tex Eq. (3) (lines 107-108) uses θ_0 and θ_1, while the captions of Figs. 6-7 (lines 148 and 155) use θ_1 and θ_2. paper_compare.py takes FIG6 as the P0YP0 coefficient and FIG7 as the P1YP1 coefficient. Reader B §16.1 confirms this mapping by recomputation: the swapped mapping gives O = 0.9909 at L = 2. Read with the figures' labels, \"the paper's [θ₁] ≈ 0.106\" is wrong (Fig. 6's θ₁ ≈ 0.179). The fix is right, and it is already applied in the current COMPARISON lines 34 and 71."
+   },
+   {
+    "id": "PF-09",
+    "verdict": "partly",
+    "reason": "The problem is real. The digitization is good to ≤1e-8 (reader A App. D: residuals ≤ 1e-8; reader B §6), so plot precision cannot explain a θ residual of 9.2e-6. paper_compare.json supports the flatness explanation for θ: at every L = 2..6, O at the paper's plotted θ is within 4e-11 to 3.6e-10 of the recomputed optimum (1.5e-10 at L = 6). But the O residual (−1.67e-7 at L=2, −1.80e-7 at L=3, +6.2e-8 at L=5) is identical at the paper's own θ (O_at_paper_theta minus the Fig. 5 value agrees with best minus Fig. 5 to better than 1e-9). So neither the angles nor the digitization explain it. The fix, as now applied in COMPARISON lines 58-60, leaves this residual unexplained next to a sentence that implies the digitization is exact.",
+    "corrected_fix": "After the applied text (\"...The digitized values themselves are good to about 10⁻⁸.\"), add: \"The 2×10⁻⁷ residual in O is the same at the paper's own plotted θ, so neither the angles nor the digitization explain it; it reflects a small difference in how O is evaluated.\""
+   },
+   {
+    "id": "PF-10",
+    "verdict": "partly",
+    "reason": "main.tex line 248 says only: \"Each time slice contains 80 twirls and each twirl was sampled 8000 times.\" Reader A (§8, §15.6) lists per-circuit or not as unresolved. Reader B (§9) assumed per circuit. The 80× ratio divides the paper's per-slice count by round 1's per-circuit count, so it holds only under the per-circuit reading. The fix is right for the three places it names, and it is already applied in the current REPORT (lines 46-47 and 159-161) and COMPARISON line 44. The same unqualified ratio remains in DECISIONS item 3 (\"with 80× more shots\") and in COMPARISON §6 (\"with 80× fewer shots\").",
+    "corrected_fix": "As the finding proposes for the REPORT summary, REPORT §4 and COMPARISON §1 (already applied). Also, DECISIONS 3: \"The paper's ibm_torino data, with its 80 twirls × 8000 shots per time slice (80× round 1's shots per circuit if that count is per circuit), fail it at t = 2 and 3.\" COMPARISON §6: drop \"with 80× fewer shots\" (see PF-01)."
+   },
+   {
+    "id": "PF-11",
+    "verdict": "partly",
+    "reason": "main.tex line 248 describes only how the ODR reference state is built (backward then forward evolution). It gives no rescaling formula and names no operator. Reader A §9 marks rescaling Z_x Z_x+1 as derived from Ref. [34], which rescales each Pauli operator. D2's \"as in the paper ... with per-site rescaling of Z_x Z_x+1\" therefore overclaims. It also contradicts the current COMPARISON line 47 (\"the paper does not say which operator it rescaled\"). D2 is still unchanged on disk. DECISIONS 6's \"applied per site\" is a fair paraphrase: operator decoherence renormalization rescales each measured observable, and the paper's observables are per site. It does not need the same correction, and the finding's fix gives no text for it.",
+    "corrected_fix": "Amendment D2 as the finding proposes: \"Mitigation reference circuits as in the paper: backward Trotter steps for the first half, forward for the second, at the same depth as the physics circuit. The paper does not say which operator is rescaled; here Z_x Z_x+1 is rescaled per site, following the per-operator ODR of its Ref. [34] (Farrell et al., PRX Quantum 5, 020315).\" DECISIONS 6 optionally: \"(a same-depth reference; ODR rescales each observable, per its Ref. [34])\"."
+   },
+   {
+    "id": "PF-12",
+    "verdict": "confirmed",
+    "reason": "DECISIONS lines 19-20 say the candidate reproduces the column \"to within that column's own shot noise\", which treats as fact a claim REPORT §8 marks INFERRED. COMPARISON §3 adds \"The paper does not say this.\" main.tex says only that the tables are Trotterized (Appendix B). DECISIONS is unchanged on disk. The fix is right."
+   },
+   {
+    "id": "PF-13",
+    "verdict": "confirmed",
+    "reason": "main.tex line 248 reads: \"the quantum computer is able to accurately simulate the dynamics of the string breaking up to around t=6, corresponding to a CNOT depth of 204\". The quoted phrases in the original COMPARISON rows Times and Success claim are paraphrases set in quotation marks. The fix is right, and it is already applied in the current COMPARISON lines 38 and 49 (no quotation marks, \"by the paper's own account\")."
+   },
+   {
+    "id": "PF-14",
+    "verdict": "confirmed",
+    "reason": "The Fig. 13 caption (main.tex line 244) says \"10 physical sites\". paper_compare.py line 53 marks the value as \"10 physical sites (digitized)\". Elsewhere the documents use \"12 sites\" for 12 staggered sites (L = 6). The gap has converged in size: the sc2vqe gap is 3.7449826996 at 8 sites, against 3.7449827168 at 12 sites and 3.744982717 in Fig. 13. The fix is right, and it is already applied in the current COMPARISON line 29 and REPORT §4."
+   },
+   {
+    "id": "PF-15",
+    "verdict": "confirmed",
+    "reason": "research/dl/txt/2608.28752.raw.txt, Sec. III: the mitigation is DD, Pauli twirling, TREX, ODR, ZNE, reflection-symmetry averaging and ancilla post-selection. \"Only 15−50% of the shots sampled survived the post-selection process\". The physics is pure SU(2) with adjoint strings ending on dynamical gluons. The 2Q depth is 146 at 4 steps and 218 at 6 steps (Table I). 2602.18080 subtracts \"the evolved SCV from that measured for the evolved mesonic state\": analogous to the target's protocol, not the same. The fix is right, and it is already applied in the current COMPARISON lines 188-189."
+   },
+   {
+    "id": "PF-16",
+    "verdict": "confirmed",
+    "reason": "main.bbl (v2) has 115 bibitems, and bibitem 34 is farrell2023scalable (PRX Quantum 5, 020315; arXiv:2308.04481). SOURCE.md and reader A record that Crossref lists 98 references for the PRD version, which nobody has read. A bare \"Ref. 34\" is therefore ambiguous for readers of the journal version that COMPARISON cites first. The fix is right, and it is already applied in the current COMPARISON line 47."
+   },
+   {
+    "id": "PF-17",
+    "verdict": "confirmed",
+    "reason": "The original REPORT summary said \"It differs in four places\". COMPARISON §1 also classifies Times (t ≤ 5 against t ≤ 13, a simplification), Device (Heron r2 against r1) and Readout (tensored inversion against TREX). The fix is right, and it is already applied in the current REPORT lines 40-50 (\"differs chiefly in four places ... It also stops at t = 5 ...\")."
+   }
+  ]
+ },
+ "verify:facts": {
+  "verdicts": [
+   {
+    "id": "F01",
+    "verdict": "confirmed",
+    "reason": "The finding holds. In runs/dev_evidence/paper_compare.json, protocols.paper_protocol_theta_paperL6, the t1to13 set (156 values) has ml_shots_if_sampled 13073 and max_abs_z_at_8000_shots 2.158. The t1to6 value is 1.879 and the t1to3 value is 1.820. All three come from the same residuals in compare_to_tables (paper_compare.py:113-134). The sentence follows the 156-value table row (ML shots 13,073), so 'every |z| < 1.9' is false for that set. The fix is accurate."
+   },
+   {
+    "id": "F02",
+    "verdict": "partly",
+    "reason": "The problem is real. There is no CHECKSUMS.sha256 in the root, and git log --all -- CHECKSUMS.sha256 is empty. Only README.md:47 and verify.sh:9,26-30 mention it, and run.sh:137 writes only results/SHA256SUMS. verify.sh therefore sets fail=1 and ends with SOME CHECKS FAILED. The suggested fix, a last run.sh stage, would be stale at once. The documents are edited after the run: git status shows README, REPORT, COMPARISON and others modified, and REPORT still carries [PENDING] items. Excluding only .venv/, .cache/ and runs/ would also hash .git/, which changes on every commit, and the __pycache__/ directories in checks/ and code/.",
+    "corrected_fix": "Generate the file as the very last hand-off step, after the final document edits and the commit, not inside run.sh: find . -type f ! -path './.git/*' ! -path './.venv/*' ! -path './.cache/*' ! -path './runs/*' ! -path '*/__pycache__/*' ! -name CHECKSUMS.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > CHECKSUMS.sha256. Add .git/ and __pycache__/ to the exclusions in README.md:47. Otherwise delete README.md:47 and verify.sh step 1 (lines 9 and 26-30)."
+   },
+   {
+    "id": "F03",
+    "verdict": "confirmed",
+    "reason": "run_on_ibm.py:324-332 passes the getpass token to QiskitRuntimeService.save_account. In the pinned qiskit-ibm-runtime, AccountManager.save writes it with json.dump to ~/.qiskit/qiskit-ibm.json (accounts/management.py:29-30, storage.py:55-56). The code's own comment at line 332 and CHANGES.md:33 both say plain text. 'It never goes into a file' is therefore false, and the proposed sentence is accurate."
+   },
+   {
+    "id": "F04",
+    "verdict": "confirmed",
+    "reason": "paper_compare.py:288-291 computes z = (ibm - classical)/ibm_err. Those errors come from 80 twirls x 8000 samples per time slice with a statistical bootstrap (main.tex). I recomputed the paper's deviations against round 1's own σ from rehearsal_round1/results_refined_analyzer.json at every x = 5..8 and t <= 3:\n- rescaled |z| is at most 2.11; at x = 8 it is 2.08 and 1.88 for arm A, 1.97 and 2.11 for arm B;\n- raw fails only at x = 8, with |z| 4.3 to 6.0;\n- under the code's per-time 'raw or rescaled' rule (run_on_ibm.py:621-623) that is a PASS.\nFewer shots give a larger σ, so 'would still fail' (COMPARISON §6) is not supported. Neither are 'with 80x more shots, fail it' and 'a FAIL ... is expected at paper-level quality' (DECISIONS item 3, Amendment C3). The fix is sound. The factual statement that the paper's data fail at the paper's own error bars (REPORT:155) can stay."
+   },
+   {
+    "id": "F05",
+    "verdict": "confirmed",
+    "reason": "code/make_bundle.py:198 and :209 carry '~30 s' and '~2 min' over from the as-received README, about 2.5 min in total. REPORT.md:99, Amendment A2 and DECISIONS item 9 give about 1.5 min from IBM's estimate. code_audit.md:53 applies the formula: 42,000 executions give 16.7 s and 208,000 give 74.8 s. The Amendment explicitly corrects the pre-registration's 2-3 min, while the regenerated checklist still implies 2.5 min. The documents are inconsistent, and the fix aligns them."
+   },
+   {
+    "id": "F06",
+    "verdict": "partly",
+    "reason": "All three defects are verified:\n- bundle/qasm/A_str_n2.qasm defines 'gate rzz' and uses 'qubit[12] q';\n- inventory.json gives witness 2000 shots, cal and physics 8000;\n- do_validate (line 405) and analyze (lines 456-457) read witness_counts.json and physics_counts.json keyed by circuit name.\nThe proposed fallback, however, assumes the isa_qasm_* folders exist. submit() writes them (lines 281-285) only after SamplerV2 setup (line 274) and just before sampler.run (line 287). job_witness is recorded only after a successful run (line 289). After a manual witness, submit-physics is therefore refused under R2 (lines 758-761), and isa_qasm_physics/ is never written.",
+    "corrected_fix": "Replace the Notes bullet at code/make_bundle.py:240-244 and regenerate README_RUN.md: 'There is no tested manual fallback. qasm/ uses virtual qubits and a custom rzz gate. The runner writes ISA QASM (<workdir>/isa_qasm_<tag>/) only once a submission reaches sampler.run. submit-physics refuses (R2) without this session's own witness job. If a submission errors, stop and send the error and session.json.' A manual path first needs a new command that writes both jobs' ISA QASM without submitting. Then document 2000 shots for all_zeros and walk_k, and 8000 for cal_0, cal_1 and physics, with the counts merged into witness_counts.json and physics_counts.json keyed by circuit name."
+   },
+   {
+    "id": "F07",
+    "verdict": "partly",
+    "reason": "The inconsistencies are verified:\n- README.md:21 says '3 hours' and run.sh:4 says '1.5 h';\n- the stages --quick runs took asis 14 s, refined 23 s and checks 1135 s in runs/final_run.log, which is more than 15 min;\n- in the dev run, paper_compare alone took 1044 s;\n- the FakeMarrakesh rehearsal took 4846.71 s (fake_marrakesh_asis.log), against 'about an hour'.\nThe fix cannot be applied as written. The final run is full mode with --with-asis-noise, so its stage_seconds 'candidate' includes the round-1b rehearsal and 'noise' includes both fake-backend rehearsals. Copied directly, those figures would be wrong for both --quick and a plain ./run.sh.",
+    "corrected_fix": "Derive the figures from the final run:\n- --quick = setup + inputs + asis + refined + checks + receipt, plus the candidate stage minus its rehearsal (elapsed_s in results/candidate/fake_marrakesh_rehearsal.json); about 20 min.\n- Each fake-backend rehearsal from its own elapsed record; about 81 min in the dev run.\n- Plain ./run.sh = total minus the as-received rehearsal, which --with-asis-noise adds.\nWrite the same figures in README.md:21-22, run.sh:4-8 and code/make_bundle.py:230, then regenerate bundle/README_RUN.md."
+   },
+   {
+    "id": "F08",
+    "verdict": "confirmed",
+    "reason": "run_on_ibm.py:233 refuses only when 'not pinned and not active'. With no pin in session.json, get_service() falls back to the saved account, whose instance save-account sets. active_instance() then returns that instance, and submission proceeds. At lines 240-249, if instances() fails or lists no matching CRN, plan and pricing stay None, 'paid' is falsy, and the code goes on to the yes prompt. runner_guards.json tests only pinned=None with active=None, and only readable plans. So README_RUN:23-24 ('with no instance pinned it refuses') and CHANGES:34 overstate the guard. README:56 overstates it when the plan cannot be read. The fix is fine; read 'no instance is pinned or active' as 'neither'."
+   },
+   {
+    "id": "F09",
+    "verdict": "confirmed",
+    "reason": "arm_a_origin.json 'starts' and arm_a_origin.py:54 give (0.18, 0.11), arm A, (0.15, 0.20) and (0.10, 0.30). Arm B (0.178684, 0.105872) is not one of them; the nearest start is about 0.0043 away. The final run log shows the same starts. The fix is accurate."
+   },
+   {
+    "id": "F10",
+    "verdict": "confirmed",
+    "reason": "In arm_a_origin.json, paper_with_Udag:\n- starts (0.18, 0.11) and (0.15, 0.2) reach (0.178388, 0.105618), rms 0.00202;\n- arm A's start and (0.1, 0.3) both reach (0.080874, 0.107377), rms 0.00365, agreeing to about 5e-8, so it is a real second minimum;\n- spread_over_starts is 0.0975, against 7e-8 without U†.\nThe text is set against 'from all four starting points', which implies the with-U† fit is also start-independent. The final run log is the same. The fix is accurate, and the same change belongs in REPORT.md:258."
+   },
+   {
+    "id": "F11",
+    "verdict": "confirmed",
+    "reason": "candidates/round1b/bundle/inventory.json, regenerated by the final run, lists 24 circuits in job_P (P_str, P_vac, P_ref_str and P_ref_vac for n = 2..12). cal_0 and cal_1 appear only in job_W, and paper_protocol.py:171 puts calibration only in job_w. DECISIONS.md:65-66 agrees. Section D's 'see candidates/round1b/' therefore points to a candidate without D3. Either proposed fix works."
+   },
+   {
+    "id": "F12",
+    "verdict": "partly",
+    "reason": "The source attribution is right. runs/refined_synth/results.json, from synthesize() with e_read=0.02, gives err_with_calibration/err of 1.272 (A) and 1.344 (B) at x = 5, t = 1. The FakeMarrakesh refined analyzer gives 1.058 and 1.003, with a maximum of 1.201 over all sites. The finding's boundary-site maximum is wrong, though. At x = 5 and 8 it is 1.112 (arm A, t = 2, x = 8), not 1.098, so '≤ 10%' understates it.",
+    "corrected_fix": "CHANGES.md:48: '(≈ +27% at x = 5, t = 1 in the synthetic rehearsal, which assumes 2% readout error; at most +11% at x = 5, 8 and +20% at any site in the FakeMarrakesh rehearsal)'. DECISIONS item 4 and Amendment B4: 'up to about 1.3x in the synthetic rehearsal, about 1.1x at the boundary sites in the FakeMarrakesh rehearsal'."
+   },
+   {
+    "id": "F13",
+    "verdict": "confirmed",
+    "reason": "The Fig. 13 caption in main.tex reads 'Dispersion relation for mesons on a lattice with 10 physical sites'. The text defines one physical site as two staggered sites, and paper_compare.py:53 says '10 physical sites'. COMPARISON uses 'sites' for staggered sites ('L = 6 (12 sites)'), so '(10 sites)' misstates what is in fact a 20-site lattice. The fix is accurate."
+   },
+   {
+    "id": "F14",
+    "verdict": "confirmed",
+    "reason": "16n + 12 gives only the depths 204, 428 and 172. 8944 is the total CNOT count, 'a total of 8944 CNOT gates' in main.tex, which equals N(8n + 6) = 104 x 86 (paper_compare.json costs.paper.cnots). The fix is accurate."
+   },
+   {
+    "id": "F15",
+    "verdict": "confirmed",
+    "reason": "In bundle/reference.json the vacuum profiles are uniform across sites but vary with arm and time: arm A 0.0370, 0.0346, 0.0271, 0.0387, 0.0320 for t = 1..5; arm B 0.0223, 0.0312, 0.0592, 0.0158, 0.0411. 0.037 is arm A at t = 1 only, while the sentence opens with 'for either arm'. The ranges in the fix are accurate."
+   },
+   {
+    "id": "F16",
+    "verdict": "confirmed",
+    "reason": "main.tex reads 'the quantum computer is able to accurately simulate the dynamics of the string breaking up to around $t=6$, corresponding to a CNOT depth of $204$'. The strings in quotation marks at COMPARISON.md:36 and :47 are paraphrases. The fix is accurate."
+   },
+   {
+    "id": "F17",
+    "verdict": "confirmed",
+    "reason": "In paper_compare.json, O_armB is 0.998694, 0.998994, 0.998939, 0.998893 and 0.998854 for L = 2..6: it rises from L = 2 to 3, then falls. main.tex says 'For $L>2$, the average overlap decreases exponentially'. Amendment A3 already words this correctly. The fix is accurate."
+   },
+   {
+    "id": "F18",
+    "verdict": "partly",
+    "reason": "The problem is verified: analyze() writes the note that chi2 'O(1)' is operationalised as < 3 and that the boundary score is defined only in the draft amendment. The proposed replacement still overclaims for the arm criteria, for two reasons:\n- The rescaled column uses the mirror's return to |0...0> (run_on_ibm.py:555, inherited from the as-received code), where the text says 'the string basis state'. Amendment A1 says that text is wrong.\n- 'raw or rescaled' is combined per time (lines 621-623). That is one reading of a term that Amendment section B lists among those the pre-registration does not define (B1).",
+    "corrected_fix": "'It evaluates the pre-registered rules where the text is definite (x = 5..8, t <= 3, 3σ; the witness criterion), and labels its readings where it is not: raw or rescaled taken per time, χ²/dof < 3 for ~O(1), the draft amendment's boundary score, and the mirror return to |0...0> rather than the string basis state (A1).' Add the same qualifier to REPORT §2's 'Now evaluated as written'."
+   },
+   {
+    "id": "F19",
+    "verdict": "refuted",
+    "reason": "REPORT §5 describes the recorded run, which is './run.sh --with-asis-noise'; the process list shows 'bash ./run.sh --with-asis-noise'. The shipped results/noise/ will therefore hold asis_vs_refined.json, and the sentence is accurate for this working copy. README.md:24-25 already explains that --with-asis-noise 'also runs the as-received runner' and requires byte-identical counts. make_receipt.py records 'not run' when the comparison is absent, so a reader is not misled. The proposed edit is an optional clarification, not a correction."
+   }
+  ]
+ },
+ "verify:framing": {
+  "verdicts": [
+   {
+    "id": "F01",
+    "verdict": "confirmed",
+    "reason": "Real. code/run_on_ibm.py save_account() passes token= to QiskitRuntimeService.save_account. In the pinned qiskit-ibm-runtime 0.51.0 that json-dumps the account, token included, to ~/.qiskit/qiskit-ibm.json (accounts/management.py, accounts/storage.py). The code's own comment and CHANGES.md:33 say plain text, so README's 'never goes into a file' was false. README_RUN's 'not echoed, not logged and not kept in shell history' is true but says nothing about storage. os.chmod(acct, 0o600) is applied, so the fix's wording is accurate. Status at 10:00: applied in README.md:60-63 and in the README string of runs/staging/code/make_bundle.py. bundle/README_RUN.md in the working copy is still the old text until make_bundle is rerun."
+   },
+   {
+    "id": "F02",
+    "verdict": "confirmed",
+    "reason": "Real, checked in code/run_on_ibm.py _confirm_submission. Errors from instances() are swallowed, and a CRN missing from the list leaves plan and pricing None, so 'paid' is falsy and the code goes to the prompt; pricing 'unknown' also counts as free. The only no-instance refusal is `if not pinned and not active`. --yes returns before input(), and --allow-paid-plan lifts the refusal. The stub in checks/runner_guards_test.py always lists its own CRN with a plan, and its one unpinned case has active=None, so neither gap is tested. The fix is right. Status: README.md:64-70, CHANGES.md:38 and DECISIONS.md:93 now describe the staged runner in runs/staging/code/run_on_ibm.py (no --yes; refuses without a pin or with an unreadable plan; --allow-unverified-plan), not code/run_on_ibm.py. The run now in progress (./run.sh --with-asis-noise from the working copy, started 09:03) uses the old code, so results/ will not match these documents until the staged code is merged and run.sh is rerun. README.md:69 also leaves out that --allow-paid-plan, still in the staged code, lifts the non-Open refusal."
+   },
+   {
+    "id": "F03",
+    "verdict": "partly",
+    "reason": "The problem is real. Nothing computes the claim. The rule was applied with the paper's bootstrap errors (Fig. 14 caption; 80 twirls x 8000 shots per time slice), and fewer shots give a larger sigma and an easier 3-sigma test. I confirmed the rehearsal sigma at x = 8 for arm A: rescaled 0.0135 (t = 2) and 0.0208 (t = 3), raw 0.0062 and 0.0073. The fix's 'about 2 sigma' is the part that needs correcting. It borrows FakeMarrakesh's ODR-lite sigma, which that model's rescale factors (1/sqrt(P_return) = 2.2 and 2.9) inflate. A device of the paper's quality would have a better mirror return and a smaller sigma, so it could also fail. Status: REPORT.md:33-35 and DECISIONS.md item 3 are now acceptable ('could pass'). PREREGISTRATION_AMENDMENT_1.md C3 now says such deviations 'would sit near |z| ≈ 2' for round 1's 8000-shot errors in general, which is too specific. COMPARISON.md:174-176 still has the original sentence.",
+    "corrected_fix": "COMPARISON.md section 6: replace \"A device that matches the published experiment, with 80× fewer shots, would still fail round 1's rule. That rule tests something stricter than reproduction.\" with \"With the paper's own error bars the rule fails at t = 2 and 3. Round 1's 8000-shot errors are larger, so a device of the paper's quality could pass or fail. That depends on its rescaled σ and was not computed.\" Amendment C3: replace \"With round 1's 8000-shot errors, deviations of the same size (≤ 0.039) would sit near |z| ≈ 2 and could pass.\" with \"With round 1's 8000-shot errors they could pass. With the FakeMarrakesh rehearsal's ODR-lite errors at x = 8 (0.014–0.021, inflated by its rescale factors of 2.2–2.9) they would sit near |z| ≈ 2; a device with a better mirror return would have smaller errors.\" Keep the current REPORT and DECISIONS wording."
+   },
+   {
+    "id": "F04",
+    "verdict": "confirmed",
+    "reason": "main.tex l.132 says 'the average overlap decreases exponentially with system size', and the Fig. 5 caption plots average fidelity against lattice size. bundle/PREREGISTRATION.md says only 'its Fig. 5 fidelity decay' and never 'in time'. Amendment A3 itself later calls Fig. 5 decaying. paper_compare.json sc2vqe: O_armA falls from 0.98795 to 0.96033 over L = 2..6, against paper_fig5_O of 0.99874–0.99900; O_armB is within 4.7e-5 of Fig. 5. The fix is accurate. Status: applied in Amendment A3, COMPARISON.md section 2 and REPORT.md section 4."
+   },
+   {
+    "id": "F05",
+    "verdict": "confirmed",
+    "reason": "The heading promised a hardware forecast while the body says 'not a prediction of today's device'. rehearsal_log.json gives calibration_snapshot 2025-02-26, and the local-mode warnings say the twirling and DD options 'have no effect in local testing mode'. The 'Reading' paragraph set simulated deviations against real torino data from a different protocol. Status: applied (REPORT.md:184 and :234-236)."
+   },
+   {
+    "id": "F06",
+    "verdict": "confirmed",
+    "reason": "The old title reads as a hardware reproduction, while README.md says 'Nothing has been run on quantum hardware.' and hardware_run/ is empty. A title gets quoted on its own. Status: applied (README.md:1)."
+   },
+   {
+    "id": "F07",
+    "verdict": "confirmed",
+    "reason": "bundle/PREREGISTRATION.md gives 'chi^2/dof vs its exact profile ~ O(1)' and an undefined 'boundary-structure score'. results_refined_analyzer.json preregistered.scrambled.note: \"chi2 'O(1)' is operationalised as < 3 ...; the boundary score is defined only in the draft amendment\". So 'exactly as written' was an overclaim. Status: applied (REPORT.md:57-59 and the section 2 row at :102)."
+   },
+   {
+    "id": "F08",
+    "verdict": "confirmed",
+    "reason": "paper_compare.json paper_protocol_theta_paperL6, t1to13: max_abs 0.00704, rms 0.00205. The repository measures the column's 'own scatter' only through the sampling model (ML shots 13,073; chi2/dof 0.61 at 8000 shots), which is the INFERRED row, and DECISIONS 1(c) called it 'shot noise' outright. The column's mirror asymmetry (0.9861 at x = 5 vs 0.9821 at x = 8, t = 1) shows scatter of some origin, but no repository check computes it. The fix is right. Status: applied (REPORT.md:288, DECISIONS.md 1(c), COMPARISON.md:123)."
+   },
+   {
+    "id": "F09",
+    "verdict": "confirmed",
+    "reason": "paper_compare.json compares the L = 6 angles only with theta_inf. The audit's tables_check.out (now notes/research-2026-11-04/auditor_C_outputs/) gives RMS over t = 1..13 of 0.0023 (L5), 0.0021 (L6), 0.0020 (L7), 0.0028 (L10) and 0.0112 (L-infinity). The test favours finite-size angles near L = 6 over the extrapolation but cannot single out L = 6, so 'Only ... fits' and 'settles ... the L = 6 angles' overclaim. Status: runs/staging/checks/paper_compare.py adds L5 and L7 cases, but COMPARISON.md:117-121 is unchanged."
+   },
+   {
+    "id": "F10",
+    "verdict": "confirmed",
+    "reason": "arm_a_origin.json: target 'Tables I-V classical column (60 values)', rms 0.01598. bundle_protocol_armA t1to3 has chi2/dof 40.1 at 8000 shots, against an rms of 0.0019–0.0021 for the U-dagger protocol. 'Reproduces' overstates the fit, and Tables I–V also hold the hardware column. Status: applied (Amendment A3 proposed text; REPORT.md:30-32)."
+   },
+   {
+    "id": "F11",
+    "verdict": "confirmed",
+    "reason": "The shipped qasm/ files declare `qubit[12] q` and define a custom `gate rzz` (bundle/qasm/A_str_n2.qasm), as the old CHANGES.md:36 itself said. submit() writes isa_qasm_<tag>/ before sampler.run. inventory.json sets witness shots to 2000, so '8000 shots' for every circuit contradicts the pre-registration. Status: fixed in the staged make_bundle.py README string (runs/staging); bundle/README_RUN.md in the working copy, regenerated at 09:03 by the in-progress run, still has the old fallback."
+   },
+   {
+    "id": "F12",
+    "verdict": "confirmed",
+    "reason": "REPORT section 2 rates '~204' as 'Partly' and 'not headroom for round 1's protocol'. The rewritten checklist kept the as-received parenthetical unchanged, which is a real internal inconsistency. Status: fixed in the staged make_bundle.py; bundle/README_RUN.md not yet regenerated."
+   },
+   {
+    "id": "F13",
+    "verdict": "confirmed",
+    "reason": "The as-received tree (as-received/SHA256SUMS, git ls-files) has no counts, but nothing records Joey stating that round 1 was never run. The handover note says only that this session ran no IBM job. The bundle is dated 2026-07-21 and was downloaded 2026-11-04, so 'never been run' is an inference that matters for the amendment's legitimacy. Status: applied (REPORT.md:78-79; Amendment:3-5)."
+   },
+   {
+    "id": "F14",
+    "verdict": "confirmed",
+    "reason": "The scratch notes are headed 'Reader A (independent of reader B)' and 'Auditor C'. All three were Claude Code passes in this session, not independent people. Status: applied (COMPARISON.md:9-12; the notes README states that they are AI passes; the docstring in runs/staging/checks/paper_compare.py is also fixed)."
+   },
+   {
+    "id": "F15",
+    "verdict": "confirmed",
+    "reason": "At review time the cited notes existed only in the /tmp scratchpad and git ls-files listed none. Status: a curated copy is now in notes/research-2026-11-04/ (it excludes the paper PDFs and TeX and the unlicensed zhiyaol repository). git status shows '?? notes/', so it must be committed to be part of the deposit and of a git-tracked CHECKSUMS.sha256."
+   },
+   {
+    "id": "F16",
+    "verdict": "confirmed",
+    "reason": "main.tex gives block depths 4 and 6 (l.224), 428 and 204 (l.248), and 172 and 8944 (l.265), but no 16n+12, no N(8n+6), and no statement that U and U-dagger are counted. paper_extract_A.md marks the cost model '[derived]' and says 'most likely including U(theta) and U^dag(theta)'. paper_compare.json costs already separates 'quoted'. Status: applied (COMPARISON.md:36, :40-41, :95, :143-145; REPORT.md:103; Amendment D1)."
+   },
+   {
+    "id": "F17",
+    "verdict": "partly",
+    "reason": "The problem is real: the rewritten checklist kept 'send me' and even extended that line, and nothing says who 'me' is. The fix's cross-reference is wrong, though: DECISIONS.md item 11 asks who is credited for the circuits, not whom results go to. The staged make_bundle.py README string ('Keep the evidentiary chain ... whom to share them with is your decision') leaves the reference out, which is the right form.",
+    "corrected_fix": "In code/make_bundle.py's README string: \"If it FAILS, keep witness_counts.json and witness_report.json and do not proceed.\" Section 4: \"## 4. Keep the evidentiary chain\", ending \"whom to share them with is Joey's decision\". Cite no DECISIONS item, or add a new DECISIONS item for it; item 11 concerns credit."
+   },
+   {
+    "id": "F18",
+    "verdict": "confirmed",
+    "reason": "arm_a_origin.json round1_no_Udag: best (0.1162983, 0.2482761), rms 0.016. In round 1's own frame, arm A does match the paper's published classical column. That is what the pre-registration's 'the basin consistent with the paper's published dynamics' describes, so 'matches nothing in the paper' was too strong. Status: applied (DECISIONS.md item 2)."
+   },
+   {
+    "id": "F19",
+    "verdict": "confirmed",
+    "reason": "arm_a_origin.json starts are (0.18,0.11), arm A itself, (0.15,0.2) and (0.1,0.3); arm B (0.178684, 0.105872) is not among them. In paper_with_Udag, two starts reach (0.178388, 0.105618) at rms 0.00202 and two stop at (0.0809, 0.1074) at rms 0.00365 (spread 0.0975). Status: applied (COMPARISON.md:75-83; REPORT.md:291)."
+   },
+   {
+    "id": "F20",
+    "verdict": "confirmed",
+    "reason": "I computed err_with_calibration/err. In the refined synthetic rehearsal (runs/refined_synth/results.json, e_read 0.02) at x = 5, t = 1 it is x1.27 (arm A) and x1.34 (arm B). On FakeMarrakesh it is x1.06 at x = 5, t = 1, at most x1.17 over x = 5..8 (arm A, t = 2, x = 6) and x1.20 over all sites. Some ratios are below 1, so part of the spread is 200-resample bootstrap noise. 'Up to about 1.3x' generalises from the synthetic model. Status: applied (DECISIONS.md item 4, Amendment B4, CHANGES.md:57)."
+   },
+   {
+    "id": "F21",
+    "verdict": "confirmed",
+    "reason": "No CHECKSUMS.sha256 exists, and before the edits only README.md and verify.sh mentioned it. verify.sh:26-30 then prints 'FAIL  CHECKSUMS.sha256 missing' and ends 'SOME CHECKS FAILED'. Status: README.md:54 now cites ./checksums.sh, which exists only in runs/staging, and CHECKSUMS.sha256 is still absent from the working copy."
+   },
+   {
+    "id": "F22",
+    "verdict": "confirmed",
+    "reason": "run.sh:120-129 runs checks/noise_rehearsal.py and writes asis_vs_refined.json only under --with-asis-noise. The section 5 numbers match runs/dev_evidence/rehearsal_round1/results_refined_analyzer.json, which is the as-received runner's counts re-analysed. Mitigation: the run now building results/ is `./run.sh --with-asis-noise` (process list), and README.md:24-27 now says so, so the sentence will hold for the shipped results/. REPORT section 5 should still state the flag and which runner's counts the table uses."
+   },
+   {
+    "id": "F23",
+    "verdict": "confirmed",
+    "reason": "IBM's estimate-job-run-time guide (the copy saved in the scratchpad) says that without advanced mitigation 'you can use 2+0.00035*<num executions> as a quick formula'. That gives 16.7 s + 74.8 s, about 1.5 min, while the checklist kept the as-received '~30 s' and '~2 min'. The arithmetic was only in the scratch code audit. Status: DECISIONS.md item 9 and the staged README string now give the formula with its twirling and DD caveat; REPORT.md:104 and Amendment A2 ('about 1.5 min') are consistent with it."
+   },
+   {
+    "id": "F24",
+    "verdict": "confirmed",
+    "reason": "main.tex: Fig. 13 is 'a lattice with 10 physical sites', and one physical site is two staggered sites. Elsewhere '12 sites' means 12 staggered. exact_model.json gap is 3.7449827167909 at N = 12 and 3.7449827167916 at N = 16, so the match holds. Status: applied (COMPARISON.md:29; REPORT.md:146-148); the staged paper_compare.py renames the key."
+   },
+   {
+    "id": "F25",
+    "verdict": "partly",
+    "reason": "The core point is real but minor: checks/paper_compare.py:290 uses (ibm − classical)/ibm_err, while the rule names 'the arm's exact reference'. I recomputed against the exact Trotterized U-dagger profiles: max |z| at x = 5..8 is 1.92, 6.57 and 4.88 at t = 1, 2, 3, with the same verdicts. The C3 part is immaterial: the largest deviation is 0.0391 against the classical column and 0.0390 against exact, so the original '|D_meas − D_exact| ≤ 0.04 ... the paper's largest deviation' was already correct. Status: C3 and DECISIONS item 3 now read D_ref (harmless); COMPARISON section 6 still does not name the reference; the staged paper_compare.py also computes z against the exact profile.",
+    "corrected_fix": "COMPARISON.md section 6: after \"(Tables I–III, with the paper's own error bars\" add \"and the paper's classical column as the reference; against the exact simulation of the paper's protocol the max |z| is 1.9, 6.6 and 4.9 at t = 1, 2, 3, the same verdicts\". C3 needs no change: 0.039 holds against either reference."
+   },
+   {
+    "id": "F26",
+    "verdict": "confirmed",
+    "reason": "main.tex l.248: 'Each time slice contains 80 twirls and each twirl was sampled 8000 times.' paper_extract_A.md says it is 'not stated' whether that is per circuit type. Round 1 spends 16,000 shots per time point per arm, plus a mirror. Status: applied (REPORT.md:46-47; COMPARISON.md:44)."
+   },
+   {
+    "id": "F27",
+    "verdict": "confirmed",
+    "reason": "COMPARISON section 1 lists further differences: Times (t ≤ 5 vs 13), Device (Heron r2 vs r1), Readout (TREX vs tensored inversion) and the arm-A angles. 'Four places' was an undercount. Status: applied (REPORT.md:42-50)."
+   },
+   {
+    "id": "F28",
+    "verdict": "confirmed",
+    "reason": "paper_compare.json paper_protocol_theta_paperL6: max_abs_z_at_8000_shots is 2.158 for t1to13 and 1.879 for t1to6. The 13,073 ML-shot figure is the t1to13 value, so two subsets were mixed. Status: applied (COMPARISON.md:126-127)."
+   },
+   {
+    "id": "F29",
+    "verdict": "confirmed",
+    "reason": "runs/dev_evidence/scrambled_power.json holds only by_p (global depolarizing). The mislabel evidence was only in scratch scram_power.out (chi2/dof 228–5670), and DECISIONS item 5 gave the simulated rates with no qualifier. Status: applied. REPORT.md:137-139 and :290 and DECISIONS item 5 now qualify the rates as simulation, and runs/staging/checks/scrambled_power.py adds the mislabel case (staging_test output: median chi2/dof 39,860, 'tens of thousands'). The in-progress run's scrambled_power.json comes from the old script and will not contain it until rerun."
+   },
+   {
+    "id": "F30",
+    "verdict": "confirmed",
+    "reason": "runner_guards.json has 15 cases and none for save_account. guard() calls _confirm_submission(..., assume_yes=True), so the prompt is never tested, and CHANGES said 'every change was exercised offline'. Status: REPORT.md:259-261 and CHANGES.md:44-47 now cite 19 tests, which exist only in runs/staging/checks/runner_guards_test.py, and that file had 20 cases at 10:00 (an export-isa case was added). The in-progress run and the working-copy verify.sh ('15 offline guard tests') still use 15. Take the count from the final results/refined/runner_guards.json."
+   },
+   {
+    "id": "F31",
+    "verdict": "confirmed",
+    "reason": "'Raw cannot pass on any real device' rests on Amendment B1's argument alone. results_refined_analyzer.json mirror_site_factor at t = 1, x = 5..8 is 0.894, 0.825, 0.789 and 0.778. The ≥ 0.99 requirement is about right: 3σ_raw ≈ 0.013–0.017 on D ≈ 0.96 needs f ≈ 0.98–0.99. Status: applied (DECISIONS.md item 3; Amendment B1)."
+   },
+   {
+    "id": "F32",
+    "verdict": "confirmed",
+    "reason": "candidates/round1b/bundle/inventory.json job_P has 24 circuits and no cal_0 or cal_1. There is no PREREGISTRATION_v1.1, and DECISIONS item 14 says the Zenodo metadata 'can be written'. Status: the DECISIONS.md intro is rewritten, but Amendment D3 now says cal_0 and cal_1 'are in its physics job'. That is true only of runs/staging/code/paper_protocol.py; the candidate bundle the in-progress run regenerated at 09:23 has neither until it is regenerated from merged code."
+   },
+   {
+    "id": "F33",
+    "verdict": "confirmed",
+    "reason": "Minor but real. The lede's possessive presumes what the Provenance section leaves to Joey ('who wrote the circuits ... is for Joey to state'), and the as-received files name no author. ~/Downloads/quantum is dated 2026-11-04, so 'received ... on 2026-11-04' holds. Status: applied (README.md:3; REPORT.md:3)."
+   },
+   {
+    "id": "F34",
+    "verdict": "confirmed",
+    "reason": "An unidentified first person in a document meant for a public repository. One detail of the rationale is off: the memo calls Joey 'you', so readers would not take 'I' for Joey; they simply cannot tell who it is. The fix is right. Status: applied (DECISIONS.md:92)."
+   },
+   {
+    "id": "F35",
+    "verdict": "confirmed",
+    "reason": "README said 'about 3 hours' while run.sh:4 says 'about 1.5 h on 8 cores'. The --quick '~15 min' is too low: in the final run (runs/final_run.log) the checks stage alone took 1135 s, after 37 s for asis and refined. The development timings the finding cites were inflated by load (paper_compare 1045 s in development, 296 s in the final run), but the conclusion holds. The as-received fake rehearsal took 4847 s against README_RUN's 'about an hour'. Status: README.md:22-27 updated; the run.sh header and README_RUN are updated only in runs/staging."
+   }
+  ]
+ }
+}

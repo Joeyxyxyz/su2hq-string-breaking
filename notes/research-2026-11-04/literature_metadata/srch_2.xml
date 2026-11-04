@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/EYNSDN7/5xQg/bGqMdeeZGB5gso</id>
+  <title>arXiv Query: search_query=ti:"Preparations for Quantum Simulations of Quantum Chromodynamics"&amp;id_list=&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-04T15:20:08Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:%22Preparations+for+Quantum+Simulations+of+Quantum+Chromodynamics%22&amp;start=0&amp;max_results=10&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>2</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2207.01731v3</id>
+    <title>Preparations for Quantum Simulations of Quantum Chromodynamics in 1+1 Dimensions: (I) Axial Gauge</title>
+    <updated>2023-04-10T22:54:27Z</updated>
+    <link href="https://arxiv.org/abs/2207.01731v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2207.01731v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Tools necessary for quantum simulations of $1+1$ dimensional quantum chromodynamics are developed. When formulated in axial gauge and with two flavors of quarks, this system requires 12 qubits per spatial site with the gauge fields included via non-local interactions. Classical computations and D-Wave's quantum annealer Advantage are used to determine the hadronic spectrum, enabling a decomposition of the masses and a study of quark entanglement. Color edge states confined within a screening length of the end of the lattice are found. IBM's 7-qubit quantum computers, ibmq_jakarta and ibm_perth, are used to compute dynamics from the trivial vacuum in one-flavor QCD with one spatial site. More generally, the Hamiltonian and quantum circuits for time evolution of $1+1$ dimensional $SU(N_c)$ gauge theory with $N_f$ flavors of quarks are developed, and the resource requirements for large-scale quantum simulations are estimated.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-07-04T21:47:36Z</published>
+    <arxiv:comment>53 pages, 29 figures. Typo fixed in v3</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 107, 054512 (2023)</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Ivan A. Chernyshev</name>
+    </author>
+    <author>
+      <name>Sarah J. M. Powell</name>
+    </author>
+    <author>
+      <name>Nikita A. Zemlevskiy</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.107.054512</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.107.054512" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2209.10781v3</id>
+    <title>Preparations for Quantum Simulations of Quantum Chromodynamics in 1+1 Dimensions: (II) Single-Baryon $β$-Decay in Real Time</title>
+    <updated>2023-04-10T22:49:43Z</updated>
+    <link href="https://arxiv.org/abs/2209.10781v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2209.10781v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A framework for quantum simulations of real-time weak decays of hadrons and nuclei in a 2-flavor lattice theory in one spatial dimension is presented. A single generation of the Standard Model is found to require 16 qubits per spatial lattice site after mapping to spin operators via the Jordan-Wigner transformation. Both quantum chromodynamics and flavor-changing weak interactions are included in the dynamics, the latter through four-Fermi effective operators. Quantum circuits which implement time evolution in this lattice theory are developed and run on Quantinuum's H1-1 20-qubit trapped ion system to simulate the $β$-decay of a single baryon on one lattice site. These simulations include the initial state preparation and are performed for both one and two Trotter time steps. The potential intrinsic error-correction properties of this type of lattice theory are discussed and the leading lattice Hamiltonian required to simulate $0νββ$-decay of nuclei induced by a neutrino Majorana mass term is provided.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-09-22T04:58:54Z</published>
+    <arxiv:comment>27 pages, 11 figures. Typo fixed in v3</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 107, 054513 (2023)</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Ivan A. Chernyshev</name>
+    </author>
+    <author>
+      <name>Sarah J. M. Powell</name>
+    </author>
+    <author>
+      <name>Nikita A. Zemlevskiy</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.107.054513</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.107.054513" title="doi"/>
+  </entry>
+</feed>

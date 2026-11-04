@@ -1,0 +1,479 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/UfkUyZLZYfnmIdMWoiyJuGtNJbE</id>
+  <title>arXiv Query: search_query=abs:"SU(2)" AND abs:IBM AND abs:gauge&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:33:04Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22SU(2)%22+AND+(abs:IBM+AND+abs:gauge)&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>19</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2610.28993v1</id>
+    <title>Digital Quantum Simulation of Dynamics in Interacting Fields</title>
+    <updated>2026-10-20T23:47:40Z</updated>
+    <link href="https://arxiv.org/abs/2610.28993v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2610.28993v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Matter under extreme conditions behaves as a non-equilibrium, strongly-interacting quantum system. Such systems are in the non-perturbative regime of quantum chromodynamics (QCD), where their time evolution is classically intractable. Quantum computing offers a promising alternative, but present-day devices are limited in qubit count and circuit depth, so efficient formulations and algorithms are key to scaling toward experimentally relevant QCD simulations. A scalable framework is established for simulating energy loss and hadronization in 1+1-dimensional SU(2) lattice gauge theory, in which a heavy quark traverses a lattice of light quarks. Classical lattice QCD methods are translated into physics-informed circuits to prepare the interacting ground state. The evolution is run on IBM's quantum processor ibm_pittsburgh, where the charge distribution and energy loss are measured. A further study develops the quantum simulation of the fully gauge-fixed SU(2) Hamiltonian in a mixed basis, a formulation that is expected to remain efficient at all gauge couplings. Digitizing the continuous gauge fields with as few as three qubits per plaquette reproduces low-energy observables with $10^{-3}$ precision. Scaling to larger systems is limited by resource overhead, which motivates truncations that preserve the relevant observables. Sequency Hierarchy Truncation (SeqHT) exploits the hierarchy in basis-operator contributions. Demonstrated on the adiabatic preparation of the $λφ^4$ ground state on ibm_sherbrooke, SeqHT reduces circuit depth by ~30%, suppressing hardware noise in the extracted observables. All simulations in this dissertation are validated on quantum hardware against classical benchmarks. These studies advance quantum simulations of real-time QCD dynamics.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-20T23:47:40Z</published>
+    <arxiv:comment>PhD Thesis. 265 pages, 58 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Zhiyao Li</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2603.23948v4</id>
+    <title>Local Thermalization of SU(2) Lattice Gauge Fields on Quantum Computers</title>
+    <updated>2026-09-06T15:23:23Z</updated>
+    <link href="https://arxiv.org/abs/2603.23948v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2603.23948v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We simulate the local thermalization dynamics for minimally truncated SU(2) pure gauge theory on linear plaquette chains with up to 151 plaquettes using IBM quantum computers. We study the time dependence of the entanglement spectrum, Rényi-2 entropy and anti-flatness on small subsystems. The quantum hardware results obtained after error mitigation agree with extrapolated classical simulator results for chains consisting of up to 101 plaquettes. Our results demonstrate the feasibility of local thermalization studies for chaotic quantum systems, such as nonabelian lattice gauge theories, on current noisy quantum computing platforms.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-03-25T05:09:36Z</published>
+    <arxiv:comment>16 pages, 18 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>JHEP10(2026)137</arxiv:journal_ref>
+    <author>
+      <name>Jiunn-Wei Chen</name>
+    </author>
+    <author>
+      <name>Yu-Ting Chen</name>
+    </author>
+    <author>
+      <name>Ghanashyam Meher</name>
+    </author>
+    <author>
+      <name>Berndt Müller</name>
+    </author>
+    <author>
+      <name>Andreas Schäfer</name>
+    </author>
+    <author>
+      <name>Xiaojun Yao</name>
+    </author>
+    <arxiv:doi>10.1007/JHEP10(2026)137</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1007/JHEP10(2026)137" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2602.18080v3</id>
+    <title>Observation of Robust and Coherent Non-Abelian Hadron Dynamics on Noisy Quantum Processors</title>
+    <updated>2026-05-29T15:49:53Z</updated>
+    <link href="https://arxiv.org/abs/2602.18080v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2602.18080v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The real-time evolution of strongly interacting matter remains a frontier of fundamental physics, as classical simulations are hampered by exponential Hilbert space growth and rapid, unmanageable growth of quantum entanglement. This study reports the quantum simulation of hadron dynamics within a $(1+1)$-dimensional SU(2) lattice gauge theory using a 156-qubit IBM superconducting processor. Leveraging a hardware-efficient Loop-String-Hadron (LSH) encoding, we simulate the dynamics of the physical degrees of freedom on a $60$-site lattice in the weak-coupling regime, as a crucial step toward the continuum limit. The hardware data reveal confined meson propagation and early-time oscillations of the mesonic profile, from which we extract a breathing-mode frequency as a spectroscopic observable. Benchmarking against tensor-network simulations of the full LSH Hamiltonian and Pauli-propagation simulations of the noiseless circuit supports the validity of the physical approximation, the quantum algorithm and the observed dynamics within the accessible time window. These results show that physics-native encodings can enable scalable access to coherent non-Abelian real-time dynamics on noisy quantum hardware.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-02-20T09:09:55Z</published>
+    <arxiv:comment>v3 contains additional results and a few changes in figures. The main conclusion remains unchanged</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Fran Ilčić</name>
+    </author>
+    <author>
+      <name>Ritajit Majumdar</name>
+    </author>
+    <author>
+      <name>Emil Mathew</name>
+    </author>
+    <author>
+      <name>Md. Osama Ali</name>
+    </author>
+    <author>
+      <name>Nathan Earnest-Noble</name>
+    </author>
+    <author>
+      <name>Indrakshi Raychowdhury</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2512.22782v1</id>
+    <title>Simulating Fully Gauge-Fixed SU(2) Hamiltonian Dynamics on Digital Quantum Computers</title>
+    <updated>2025-12-28T04:56:25Z</updated>
+    <link href="https://arxiv.org/abs/2512.22782v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2512.22782v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of many-body systems offer novel methods for probing the dynamics of the Standard Model and its constituent gauge theories. Extracting low-energy predictions from such simulations rely on formulating systematically-improvable representations of lattice gauge theory Hamiltonians that are efficient at all values of the gauge coupling. One such candidate representation for SU(2) is the fully gauge-fixed Hamiltonian defined in the mixed basis. This work focuses on the quantum simulation of the smallest non-trivial system: two plaquettes with open boundary conditions. A mapping of the continuous gauge field degrees of freedom to qubit-based representations is developed. It is found that as few as three qubits per plaquette is sufficient to reach per-mille level precision on predictions for observables. Two distinct algorithms for implementing time evolution in the mixed basis are developed and analyzed in terms of quantum resource estimates. One algorithm has favorable scaling in circuit depth for large numbers of qubits, while the other is more practical when qubit count is limited. The latter algorithm is used in the measurement of a real-time observable on IBM's Heron superconducting quantum processor, ibm_fez. The quantum results match classical predictions at the percent-level. This work lays out a path forward for two- and three-dimensional simulations of larger systems, as well as demonstrating the viability of mixed-basis formulations for studying the properties of SU(2) gauge theories at all values of the gauge coupling.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-12-28T04:56:25Z</published>
+    <arxiv:comment>27 pages, 7 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Henry Froland</name>
+    </author>
+    <author>
+      <name>Dorota M. Grabowska</name>
+    </author>
+    <author>
+      <name>Zhiyao Li</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2502.17551v2</id>
+    <title>Emergent Hydrodynamic Mode on SU(2) Plaquette Chains and Quantum Simulation</title>
+    <updated>2025-05-05T17:04:56Z</updated>
+    <link href="https://arxiv.org/abs/2502.17551v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2502.17551v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We search for emergent hydrodynamic modes in real-time Hamiltonian dynamics of $2+1$-dimensional SU(2) lattice gauge theory on a quasi one dimensional plaquette chain, by numerically computing symmetric correlation functions of energy densities on lattice sizes of about $20$ with the local Hilbert space truncated at $j_{\rm max}=\frac{1}{2}$. Because of the Umklapp processes, we only find a mode for energy diffusion. The symmetric correlator exhibits transport peak near zero frequency with a width approximately proportional to momentum squared at small momentum, when the system is fully quantum ergodic, as indicated by the eigenenergy level statistics. This transport peak leads to a power-law $t^{-\frac{1}{2}}$ decay of the symmetric correlator at late time, also known as the long-time tail, as well as diffusion-like spreading in position space. We also introduce a quantum algorithm for computing the symmetric correlator on a quantum computer and find it gives results consistent with exact diagonalization when tested on the IBM emulator. Finally we discuss the future prospect of searching for the sound modes.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.stat-mech" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-02-24T19:00:00Z</published>
+    <arxiv:comment>15 pages, 7 figures; v2: corrected some typos</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 111, 094502 (2025)</arxiv:journal_ref>
+    <author>
+      <name>Francesco Turro</name>
+    </author>
+    <author>
+      <name>Xiaojun Yao</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.111.094502</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.111.094502" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2411.05915v2</id>
+    <title>String Breaking in the Heavy Quark Limit with Scalable Circuits</title>
+    <updated>2025-02-10T22:00:56Z</updated>
+    <link href="https://arxiv.org/abs/2411.05915v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.05915v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of non-Abelian gauge theories require efficient mappings onto quantum computers and practical state preparation and measurement procedures. A truncation of the Hilbert space of non-Abelian lattice gauge theories with matter in the heavy quark limit is developed. This truncation is applied to $SU(2)$ lattice gauge theory in $1+1D$ to map the theory efficiently onto a quantum computer. Scalable variational circuits are found to prepare the vacuum and single meson states. It is also shown how these state preparation circuits can be used to perform measurements of the number of mesons produced during the system's time evolution. A state with a single $q\overline{q}$ pair is prepared on quantum hardware and the inelastic production of $q\overline{q}$ pairs is observed using $104$ qubits on IBM's Heron quantum computer ibm_torino.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-08T19:00:27Z</published>
+    <arxiv:comment>28 pages, 16 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2409.13830v2</id>
+    <title>Quantum Computing for Energy Correlators</title>
+    <updated>2025-03-28T14:47:07Z</updated>
+    <link href="https://arxiv.org/abs/2409.13830v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2409.13830v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In recent years, energy correlators have emerged as powerful observables for probing the fragmentation dynamics of high-energy collisions. We introduce the first numerical strategy for calculating energy correlators using the Hamiltonian lattice approach, providing access to the intriguing nonperturbative dynamics of these observables. Furthermore, motivated by rapid advances in quantum computing hardware and algorithms, we propose a quantum algorithm for calculating energy correlators in quantum field theories. This algorithm includes ground state preparation, the application of source, sink, energy flux and real-time evolution operators, and the Hadamard test. We validate our approach by applying it to the SU(2) pure gauge theory in $2+1$ dimensions on $3\times 3$ and $5\times 5$ honeycomb lattices with $j_{\rm max} = \frac{1}{2}$ at various couplings, utilizing both classical methods and the quantum algorithm, the latter tested using the IBM emulator for specific configurations. The results are consistent with the expected behavior of the strong coupling regime and motivate a more comprehensive study to probe the confinement dynamics across the weak and strong coupling regimes.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ex" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-09-20T18:14:53Z</published>
+    <arxiv:comment>21 pages, 16 figures; v2: minor changes</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 111, 054514 (2025)</arxiv:journal_ref>
+    <author>
+      <name>Kyle Lee</name>
+    </author>
+    <author>
+      <name>Francesco Turro</name>
+    </author>
+    <author>
+      <name>Xiaojun Yao</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.111.054514</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.111.054514" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.04221v3</id>
+    <title>Classical and Quantum Computing of Shear Viscosity for $2+1D$ SU(2) Gauge Theory</title>
+    <updated>2024-06-14T04:12:51Z</updated>
+    <link href="https://arxiv.org/abs/2402.04221v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.04221v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We perform a nonperturbative calculation of the shear viscosity for $(2+1)$-dimensional SU(2) gauge theory by using the lattice Hamiltonian formulation. The retarded Green's function of the stress-energy tensor is calculated from real time evolution via exact diagonalization of the lattice Hamiltonian with a local Hilbert space truncation, and the shear viscosity is obtained via the Kubo formula. When taking the continuum limit, we account for the renormalization group flow of the coupling but no additional operator renormalization. We find the ratio of the shear viscosity and the entropy density $\fracη{s}$ is consistent with a well-known holographic result $\frac{1}{4π}$ at several temperatures on a $4\times4$ honeycomb lattice with the local electric representation truncated at $j_{\rm max}=\frac{1}{2}$. We also find the ratio of the spectral function and frequency $\frac{ρ^{xy}(ω)}ω$ exhibits a peak structure when the frequency is small.
+  Both the exact diagonalization method and simple matrix product state classical simulation method beyond $j_{\rm max}=\frac{1}{2}$ on bigger lattices require exponentially growing resources. So we develop a quantum computing method to calculate the retarded Green's function and analyze various systematics of the calculation including $j_{\rm max}$ truncation and finite size effects, Trotter errors and the thermal state preparation efficiency. Our thermal state preparation method still requires resources that grow exponentially with the lattice size, but with a very small prefactor at high temperature. We test our quantum circuit on both the Quantinuum emulator and the IBM simulator for a small lattice and obtain results consistent with the classical computing ones.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-06T18:25:41Z</published>
+    <arxiv:comment>21 pages, 19 figures; v2: added a discussion on matching; v3: added a subsection on thermal state preparation, published version</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Phys. Rev. D 109, 114511 (2024)</arxiv:journal_ref>
+    <author>
+      <name>Francesco Turro</name>
+    </author>
+    <author>
+      <name>Anthony Ciavarella</name>
+    </author>
+    <author>
+      <name>Xiaojun Yao</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.109.114511</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.109.114511" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.14570v2</id>
+    <title>From square plaquettes to triamond lattices for SU(2) gauge theory</title>
+    <updated>2024-06-28T14:03:46Z</updated>
+    <link href="https://arxiv.org/abs/2401.14570v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.14570v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lattice gauge theory should be able to address significant new scientific questions when implemented on quantum computers. In practice, error-mitigation techniques have already allowed encouraging progress on small lattices. In this work we focus on a truncated version of SU(2) gauge theory, which is a familiar non-Abelian step toward quantum chromodynamics. First, we demonstrate effective error mitigation for imaginary time evolution on a lattice having two square plaquettes, obtaining the ground state using an IBM quantum computer and observing that this would have been impossible without error mitigation. Then we propose the triamond lattice as an expedient approach to lattice gauge theories in three spatial dimensions and we derive the Hamiltonian. Finally, error-mitigated imaginary time evolution is applied to the three-dimensional triamond unit cell, and its ground state is obtained from an IBM quantum computer. Future work will want to relax the truncation on the gauge fields, and the triamond lattice is increasingly valuable for such studies.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-25T23:59:12Z</published>
+    <arxiv:comment>14 pages, 8 figures, v2 has additional results and matches the published version</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Commun Phys 7, 208 (2024)</arxiv:journal_ref>
+    <author>
+      <name>Ali H. Z. Kavaki</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <arxiv:doi>10.1038/s42005-024-01697-4</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s42005-024-01697-4" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2308.15421v1</id>
+    <title>Investigating how to simulate lattice gauge theories on a quantum computer</title>
+    <updated>2023-08-29T16:24:44Z</updated>
+    <link href="https://arxiv.org/abs/2308.15421v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2308.15421v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum computers have the potential to expand the utility of lattice gauge theory to investigate non-perturbative particle physics phenomena that cannot be accessed using a standard Monte Carlo method due to the sign problem. Thanks to the qubit, quantum computers can store Hilbert space in a more efficient way compared to classical computers. This allows the Hamiltonian approach to be computationally feasible, leading to absolute freedom from the sign-problem. But what the current noisy intermediate scale quantum hardware can achieve is under investigation, and therefore we chose to study the energy spectrum and the time evolution of an SU(2) theory using two kinds of quantum hardware: the D-Wave quantum annealer and the IBM gate-based quantum hardware.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-08-29T16:24:44Z</published>
+    <arxiv:comment>Phd thesis</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Emanuele Mendicelli</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2210.11606v1</id>
+    <title>Real time evolution and a traveling excitation in SU(2) pure gauge theory on a quantum computer</title>
+    <updated>2022-10-20T21:43:46Z</updated>
+    <link href="https://arxiv.org/abs/2210.11606v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2210.11606v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The Hamiltonian approach can be used successfully to study the real-time evolution of a non-Abelian lattice gauge theory on the available noisy quantum computers. In this work, results from the real-time evolution of SU(2) pure gauge theory on IBM hardware are presented. The long real-time evolution spanning dozens of Trotter steps with hundreds of CNOT gates and the observation of a traveling excitation on the lattice were made possible by using a collection of error mitigation techniques. Self-mitigation is our novel tool, which consists of using the same physics circuit as a noise-mitigation circuit.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-10-20T21:43:46Z</published>
+    <arxiv:comment>10 pages, 14 figures, Proceedings of the 39th International Symposium on Lattice Field Theory, LATTICE2022, 8th-13th August, 2022, Rheinische Friedrich-Wilhelms-Universität Bonn, Bonn, Germany</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Sarmed A Rahman</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Emanuele Mendicelli</name>
+    </author>
+    <author>
+      <name>Sarah Powell</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2208.12309v2</id>
+    <title>Primitive Quantum Gates for an SU(2) Discrete Subgroup: BT</title>
+    <updated>2022-09-01T14:51:53Z</updated>
+    <link href="https://arxiv.org/abs/2208.12309v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2208.12309v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We construct a primitive gate set for the digital quantum simulation of the binary tetrahedral ($\mathbb{BT}$) group on two quantum architectures. This nonabelian discrete group serves as a crude approximation to $SU(2)$ lattice gauge theory while requiring five qubits or one quicosotetrit per gauge link. The necessary basic primitives are the inversion gate, the group multiplication gate, the trace gate, and the $\mathbb{BT}$ Fourier transform over $\mathbb{BT}$. We experimentally benchmark the inversion and trace gates on ibm nairobi, with estimated fidelities between $14-55\%$, depending on the input state.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-08-25T19:13:43Z</published>
+    <arxiv:comment>14 Pages, 5 Tables, 13 Figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Erik J. Gustafson</name>
+    </author>
+    <author>
+      <name>Henry Lamm</name>
+    </author>
+    <author>
+      <name>Felicity Lovelace</name>
+    </author>
+    <author>
+      <name>Damian Musk</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.106.114501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.106.114501" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2106.02196v1</id>
+    <title>Effective Matrix Model for Gauge Theories at Finite Temperature and Density using Quantum Computing</title>
+    <updated>2021-06-04T00:55:19Z</updated>
+    <link href="https://arxiv.org/abs/2106.02196v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2106.02196v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study the effective matrix model for for gauge fields and fermions on a quantum computer. We use the Variational Quantum Eigensolver (VQE) using IBM QISKit for the effective matrix model for SU(2) and SU(3) including fermions in the fundamental representation. For SU(2) we study the effects of finite temperature and nonzero chemical potential. In all cases we find excellent agreement with the classical computation.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-06-04T00:55:19Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Yuan Feng</name>
+    </author>
+    <author>
+      <name>Michael McGuigan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2102.08920v3</id>
+    <title>SU(2) hadrons on a quantum computer</title>
+    <updated>2021-03-02T18:42:51Z</updated>
+    <link href="https://arxiv.org/abs/2102.08920v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2102.08920v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We realize, for the first time, a non-Abelian gauge theory with both gauge and matter fields on a quantum computer. This enables the observation of hadrons and the calculation of their associated masses. The SU(2) gauge group considered here represents an important first step towards ultimately studying quantum chromodynamics, the theory that describes the properties of protons, neutrons and other hadrons. Quantum computers are able to create important new opportunities for ongoing essential research on gauge theories by providing simulations that are unattainable on classical computers. Our calculations on an IBM superconducting platform utilize a variational quantum eigensolver to study both meson and baryon states, hadrons which have never been seen in a non-Abelian simulation on a quantum computer. We develop a resource-efficient approach that not only allows the implementation of a full SU(2) gauge theory on present-day quantum hardware, but further lays out the premises for future quantum simulations that will address currently unanswered questions in particle and nuclear physics.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-02-17T18:23:34Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Nature Communications 12, 6499 (2021)</arxiv:journal_ref>
+    <author>
+      <name>Yasar Atas</name>
+    </author>
+    <author>
+      <name>Jinglei Zhang</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Amin Jahanpour</name>
+    </author>
+    <author>
+      <name>Jan F. Haase</name>
+    </author>
+    <author>
+      <name>Christine A. Muschik</name>
+    </author>
+    <arxiv:doi>10.1038/s41467-021-26825-4</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s41467-021-26825-4" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1908.06935v1</id>
+    <title>SU(2) non-Abelian gauge field theory in one dimension on digital quantum computers</title>
+    <updated>2019-08-19T17:18:26Z</updated>
+    <link href="https://arxiv.org/abs/1908.06935v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1908.06935v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>An improved mapping of one-dimensional SU(2) non-Abelian gauge theory onto qubit degrees of freedom is presented. This new mapping allows for a reduced unphysical Hilbert space. Insensitivity to interactions within this unphysical space is exploited to design more efficient quantum circuits. Local gauge symmetry is used to analytically incorporate the angular momentum alignment, leading to qubit registers encoding the total angular momentum on each link. The results of a multi-plaquette calculation on IBM's quantum hardware are presented.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-08-19T17:18:26Z</published>
+    <arxiv:comment>8 pages, 4 figures, 3 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 101, 074512 (2020)</arxiv:journal_ref>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+    <author>
+      <name>Jesse R. Stryker</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.101.074512</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.101.074512" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1308.1283v2</id>
+    <title>Ghost sector and geometry in minimal Landau gauge: further constraining the infinite-volume limit</title>
+    <updated>2013-11-19T11:44:14Z</updated>
+    <link href="https://arxiv.org/abs/1308.1283v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1308.1283v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present improved upper and lower bounds for the momentum-space ghost propagator of Yang-Mills theories in terms of the two smallest nonzero eigenvalues (and their corresponding eigenvectors) of the Faddeev-Popov matrix. These results are verified using data from four-dimensional numerical simulations of SU(2) lattice gauge theory in minimal Landau gauge at beta = 2.2, for lattice sides N = 16, 32, 48 and 64. Gribov-copy effects are discussed by considering four different sets of numerical minima. We then present a lower bound for the smallest nonzero eigenvalue of the Faddeev-Popov matrix in terms of the smallest nonzero momentum on the lattice and of a parameter characterizing the geometry of the first Gribov region $Ω$. This allows a simple and intuitive description of the infinite-volume limit in the ghost sector. In particular, we show how nonperturbative effects may be quantified by the rate at which typical thermalized and gauge-fixed configurations approach the boundary of Omega, known as the first Gribov horizon. As a result, a simple and concrete explanation emerges for why lattice studies do not observe an enhanced ghost propagator in the deep infrared limit. Most of the simulations have been performed on the Blue Gene/P--IBM supercomputer shared by Rice University and São Paulo University.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2013-08-06T14:26:19Z</published>
+    <arxiv:comment>30 pages, 16 figures (40 plots), 2 tables; minor modifications; final version to appear in Physical Review D</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Phys. Rev. D 88, 114501 (2013)</arxiv:journal_ref>
+    <author>
+      <name>Attilio Cucchieri</name>
+    </author>
+    <author>
+      <name>Tereza Mendes</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.88.114501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.88.114501" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/0804.2371v3</id>
+    <title>Constraints on the IR behavior of the ghost propagator in Yang-Mills theories</title>
+    <updated>2008-08-11T16:40:06Z</updated>
+    <link href="https://arxiv.org/abs/0804.2371v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/0804.2371v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>  We present rigorous upper and lower bounds for the momentum-space ghost propagator G(p) of Yang-Mills theories in terms of the smallest nonzero eigenvalue (and of the corresponding eigenvector) of the Faddeev-Popov matrix. We apply our analysis to data from simulations of SU(2) lattice gauge theory in Landau gauge, using the largest lattice sizes to date. Our results suggest that, in three and in four space-time dimensions, the Landau-gauge ghost propagator is not enhanced as compared to its tree-level behavior. This is also seen in plots and fits of the ghost dressing function. In the two dimensional case, on the other hand, we find that G(p) diverges as p^{-2-2 kappa} with kappa \approx 0.15, in agreement with Ref. [1]. We note that our discussion is general, although we make an application only to pure gauge theory in Landau gauge. Most of our simulations have been performed on the IBM supercomputer at the University of Sao Paulo.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="astro-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2008-04-15T12:34:13Z</published>
+    <arxiv:comment>6 pages, 5 tables, 2 figures (6 plots); added plots and fits of the ghost dressing function</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Phys.Rev.D78:094503,2008</arxiv:journal_ref>
+    <author>
+      <name>Attilio Cucchieri</name>
+    </author>
+    <author>
+      <name>Tereza Mendes</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.78.094503</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.78.094503" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/0712.3517v1</id>
+    <title>Constraints on the IR behavior of the gluon propagator in Yang-Mills theories</title>
+    <updated>2007-12-20T18:18:49Z</updated>
+    <link href="https://arxiv.org/abs/0712.3517v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/0712.3517v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>  We present rigorous upper and lower bounds for the zero-momentum gluon propagator D(0) of Yang-Mills theories in terms of the average value of the gluon field. This allows us to perform a controlled extrapolation of lattice data to infinite volume, showing that the infrared limit of the Landau-gauge gluon propagator in SU(2) gauge theory is finite and nonzero in three and in four space-time dimensions. In the two-dimensional case we find D(0) = 0, in agreement with Ref. [1]. We suggest an explanation for these results. We note that our discussion is general, although we only apply our analysis to pure gauge theory in Landau gauge. Simulations have been performed on the IBM supercomputer at the University of Sao Paulo.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2007-12-20T18:18:49Z</published>
+    <arxiv:comment>4 pages, 3 figures, 1 table</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Phys.Rev.Lett.100:241601,2008</arxiv:journal_ref>
+    <author>
+      <name>A. Cucchieri</name>
+    </author>
+    <author>
+      <name>T. Mendes</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevLett.100.241601</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevLett.100.241601" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/hep-th/0606109v3</id>
+    <title>The landscape of intersecting brane models</title>
+    <updated>2006-12-07T01:54:48Z</updated>
+    <link href="https://arxiv.org/abs/hep-th/0606109v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/hep-th/0606109v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>  We develop tools for analyzing the space of intersecting brane models. We apply these tools to a particular T^6/Z_2^2 orientifold which has been used for model building. We prove that there are a finite number of intersecting brane models on this orientifold which satisfy the Diophantine equations coming from supersymmetry. We give estimates for numbers of models with specific gauge groups, which we confirm numerically. We analyze the distributions and correlations of intersection numbers which characterize the numbers of generations of chiral fermions, and show that intersection numbers are roughly independent, with a characteristic distribution which is peaked around 0 and in which integers with fewer divisors are mildly suppressed. As an application, the number of models containing a gauge group SU(3) x SU(2) x U(1) or SU(4) x SU(2) x SU(2) and 3 generations of appropriate types of chiral matter is estimated to be order O (10), in accord with previous explicit constructions. As another application of the methods developed in the paper, we construct a new pair of 3-generation SU(4) x SU(2) x SU(2) Pati-Salam models using intersecting branes. We conclude with a description of how this analysis can be generalized to a broader class of Calabi-Yau orientifolds, and a discussion of how the numbers of IBM's are related to numbers of stabilized vacua.</summary>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2006-06-12T19:47:21Z</published>
+    <arxiv:comment>59 pages, 8 figures; v2, v3: references added, minor corrections</arxiv:comment>
+    <arxiv:primary_category term="hep-th"/>
+    <arxiv:journal_ref>JHEP 0701:031,2007</arxiv:journal_ref>
+    <author>
+      <name>Michael R. Douglas</name>
+      <arxiv:affiliation>Rutgers and IHES</arxiv:affiliation>
+    </author>
+    <author>
+      <name>Washington Taylor</name>
+      <arxiv:affiliation>MIT and Stanford</arxiv:affiliation>
+    </author>
+    <arxiv:doi>10.1088/1126-6708/2007/01/031</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1088/1126-6708/2007/01/031" title="doi"/>
+  </entry>
+</feed>

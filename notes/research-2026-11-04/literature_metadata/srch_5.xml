@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/oKiwMwQYVA5ZVJKwbEtkPmZEOJA</id>
+  <title>arXiv Query: search_query=ti:"SU(3) lattice Yang-Mills vacuum" AND au:Chernyshev&amp;id_list=&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-04T15:20:19Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:%22SU(3)+lattice+Yang-Mills+vacuum%22+AND+au:Chernyshev&amp;start=0&amp;max_results=10&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2112.09083v3</id>
+    <title>Preparation of the SU(3) Lattice Yang-Mills Vacuum with Variational Quantum Methods</title>
+    <updated>2022-04-21T18:35:28Z</updated>
+    <link href="https://arxiv.org/abs/2112.09083v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2112.09083v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Studying QCD and other gauge theories on quantum hardware requires the preparation of physically interesting states. The Variational Quantum Eigensolver (VQE) provides a way of performing vacuum state preparation on quantum hardware. In this work, VQE is applied to pure SU(3) lattice Yang-Mills on a single plaquette and one dimensional plaquette chains. Bayesian optimization and gradient descent were investigated for performing the classical optimization. Ansatz states for plaquette chains are constructed in a scalable manner from smaller systems using domain decomposition and a stitching procedure analogous to the Density Matrix Renormalization Group (DMRG). Small examples are performed on IBM's superconducting Manila processor.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-12-16T18:08:22Z</published>
+    <arxiv:comment>23 pages, 16 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony N Ciavarella</name>
+    </author>
+    <author>
+      <name>Ivan A Chernyshev</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.105.074504</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.105.074504" title="doi"/>
+  </entry>
+</feed>

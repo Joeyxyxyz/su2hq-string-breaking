@@ -1,0 +1,164 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/+0wYBMRbPcrV8m56Itu10iDDJ4M</id>
+  <title>arXiv Query: search_query=abs:"string breaking" AND abs:"quantum hardware"&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:33:17Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22string+breaking%22+AND+abs:%22quantum+hardware%22&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>5</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2510.16101v2</id>
+    <title>Out-of-Equilibrium Dynamics in a U(1) Lattice Gauge Theory via Local Information Flows: Scattering and String Breaking</title>
+    <updated>2025-12-19T21:10:17Z</updated>
+    <link href="https://arxiv.org/abs/2510.16101v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2510.16101v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce local information flows as a diagnostic tool for characterizing out-of-equilibrium quantum dynamics in lattice gauge theories. We employ the information lattice framework, a local decomposition of total information into spatial- and scale-resolved contributions, to characterize the propagation and buildup of quantum correlations in real-time processes. Focusing on the Schwinger model, a canonical $(1+1)$-dimensional U(1) lattice gauge theory, we apply this framework to two scenarios. First, in the near-threshold scattering of two vector mesons, we demonstrate that the emergence of correlations at a longer length scale in the information lattice marks the production of heavier scalar mesons. Second, in the dynamics of electric field strings, we clearly distinguish between the confining regime, which evolves towards a steady state with a static correlation profile, and the string-breaking sector. The latter is characterized by dynamic correlation patterns that reflect the sequential formation and annihilation of strings. This information-centric approach provides a direct, quantitative, and interpretable visualization of complex many-body phenomena, offering a promising tool for analyzing dynamics in higher-dimensional gauge theories and experiments on quantum hardware.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-10-17T18:00:01Z</published>
+    <arxiv:comment>32 pages, 17 figures, v2: updated references</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Claudia Artiaco</name>
+    </author>
+    <author>
+      <name>João Barata</name>
+    </author>
+    <author>
+      <name>Enrique Rico</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2509.03586v1</id>
+    <title>Quantum simulation of out-of-equilibrium dynamics in gauge theories</title>
+    <updated>2025-09-03T18:00:29Z</updated>
+    <link href="https://arxiv.org/abs/2509.03586v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2509.03586v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent advances in quantum technologies have enabled quantum simulation of gauge theories -- some of the most fundamental frameworks of nature -- in regimes far from equilibrium, where classical computation is severely limited. These simulators, primarily based on neutral atoms, trapped ions, and superconducting circuits, hold the potential to address long-standing questions in nuclear, high-energy, and condensed-matter physics, and may ultimately allow first-principles studies of matter evolution in settings ranging from the early universe to high-energy collisions. Research in this rapidly growing field is also driving the convergence of concepts across disciplines and uncovering new phenomena. In this Review, we highlight recent experimental and theoretical developments, focusing on phenomena accessible in current and near-term quantum simulators, including particle production and string breaking, collision dynamics, thermalization, ergodicity breaking, and dynamical quantum phase transitions. We conclude by outlining promising directions for future research and opportunities enabled by available quantum hardware.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.stat-mech" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-09-03T18:00:29Z</published>
+    <arxiv:comment>Review article, $94$ pages, $20$ figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+    <author>
+      <name>Niklas Mueller</name>
+    </author>
+    <author>
+      <name>Johannes Knolle</name>
+    </author>
+    <author>
+      <name>Zlatko Papić</name>
+    </author>
+    <author>
+      <name>Zohreh Davoudi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2508.05736v1</id>
+    <title>Role of Plaquette Term in Genuine $2+1$D String Dynamics on Quantum Simulators</title>
+    <updated>2025-08-07T18:00:00Z</updated>
+    <link href="https://arxiv.org/abs/2508.05736v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2508.05736v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>With the advent of quantum simulators of $2+1$D lattice gauge theories (LGTs), a fundamental open question is under what circumstances the observed physics is genuinely $2+1$D rather than effectively $1+1$D. Here, we address this question in the ongoing strong effort to quantum-simulate string dynamics in $2+1$D LGTs on state-of-the-art quantum hardware. Through tensor network simulations and analytic derivations, we show that the plaquette term, which represents a magnetic field and only emerges in $d&gt;1$ spatial dimensions, plays a crucial role in \textit{genuine} $2+1$D string dynamics deep in the confined regime. In its absence and for minimal-length (Manhattan-distance) strings, we demonstrate how string breaking, although on a lattice in $d=2$ spatial dimensions, can be effectively mapped to a $1+1$D dynamical process independently of lattice geometry. Our findings not only answer the question of what qualifies as genuine $2+1$D string dynamics, but also serve as a clear guide for future quantum simulation experiments of $2+1$D LGTs.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-08-07T18:00:00Z</published>
+    <arxiv:comment>$10+9$ pages, $4+12$ figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Yizhuo Tian</name>
+    </author>
+    <author>
+      <name>N. S. Srivatsa</name>
+    </author>
+    <author>
+      <name>Kaidi Xu</name>
+    </author>
+    <author>
+      <name>Jesse J. Osborne</name>
+    </author>
+    <author>
+      <name>Umberto Borla</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2504.13760v1</id>
+    <title>Realizing string breaking dynamics in a $Z_2$ lattice gauge theory on quantum hardware</title>
+    <updated>2025-04-18T15:52:31Z</updated>
+    <link href="https://arxiv.org/abs/2504.13760v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2504.13760v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We investigate static and dynamical aspects of string breaking in a $Z_2$ lattice gauge theory coupled to Kogut-Susskind staggered fermions. Using Tensor Network simulations, we demonstrate that the static potential as well as the site-resolved configuration of the matter sites and gauge links allows us to identify the regimes in which string breaking occurs. Furthermore, we develop a variational quantum eigensolver that allows for reliably preparing the ground state of the theory in both the absence and presence of static charges and to capture the static aspects of the phenomenon. Carrying out state preparation on real quantum hardware for up to 19 qubits, we demonstrate its suitability for current quantum devices. In addition, we study the real-time dynamics of a flux tube between two static charges using both Tensor Networks and quantum hardware. Using a trotterization for the time-evolution operator, we are able to show that the breaking process starts with the creation of charges inside the string. These eventually redistribute towards the static charges and screen them, which leads to the breaking of the flux tube.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-04-18T15:52:31Z</published>
+    <arxiv:comment>17 pages, 19 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Constantia Alexandrou</name>
+    </author>
+    <author>
+      <name>Andreas Athenodorou</name>
+    </author>
+    <author>
+      <name>Kostas Blekos</name>
+    </author>
+    <author>
+      <name>Georgios Polykratis</name>
+    </author>
+    <author>
+      <name>Stefan Kühn</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1912.11488v2</id>
+    <title>Framework for simulating gauge theories with dipolar spin systems</title>
+    <updated>2020-09-22T18:00:00Z</updated>
+    <link href="https://arxiv.org/abs/1912.11488v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1912.11488v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Gauge theories appear broadly in physics, ranging from the standard model of particle physics to long-wavelength descriptions of topological systems in condensed matter. However, systems with sign problems are largely inaccessible to classical computations and also beyond the current limitations of digital quantum hardware. In this work, we develop an analog approach to simulating gauge theories with an experimental setup that employs dipolar spins (molecules or Rydberg atoms). We consider molecules fixed in space and interacting through dipole-dipole interactions, avoiding the need for itinerant degrees of freedom. Each molecule represents either a site or gauge degree of freedom, and Gauss law is preserved by a direct and programmatic tuning of positions and internal state energies. This approach can be regarded as a form of analog systems programming and charts a path forward for near-term quantum simulation. As a first step, we numerically validate this scheme in a small-system study of U(1) quantum link models in (1+1) dimensions with link spin S = 1/2 and S = 1 and illustrate how dynamical phenomena such as string inversion and string breaking could be observed in near-term experiments. Our work brings together methods from atomic and molecular physics, condensed matter physics, high-energy physics, and quantum information science for the study of nonperturbative processes in gauge theories.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-12-24T19:00:00Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. A 102, 032617 (2020)</arxiv:journal_ref>
+    <author>
+      <name>Di Luo</name>
+    </author>
+    <author>
+      <name>Jiayu Shen</name>
+    </author>
+    <author>
+      <name>Michael Highman</name>
+    </author>
+    <author>
+      <name>Bryan K. Clark</name>
+    </author>
+    <author>
+      <name>Brian DeMarco</name>
+    </author>
+    <author>
+      <name>Aida X. El-Khadra</name>
+    </author>
+    <author>
+      <name>Bryce Gadway</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevA.102.032617</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevA.102.032617" title="doi"/>
+  </entry>
+</feed>

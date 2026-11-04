@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/+bAOMQXd+jb/KvfutIueuNylFpQ</id>
+  <title>arXiv Query: search_query=ti:tetra AND ti:pentaquarks&amp;id_list=&amp;start=0&amp;max_results=10</title>
+  <updated>2026-11-04T15:20:12Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=ti:tetra+AND+ti:pentaquarks&amp;start=0&amp;max_results=10&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>10</opensearch:itemsPerPage>
+  <opensearch:totalResults>2</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2001.01067v3</id>
+    <title>Hidden-charm and bottom tetra- and pentaquarks with strangeness in the hadro-quarkonium and compact tetraquark models</title>
+    <updated>2020-04-22T06:36:51Z</updated>
+    <link href="https://arxiv.org/abs/2001.01067v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2001.01067v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In two recent papers, we used the hadro-quarkonium model to study the properties of hidden-charm and bottom tetraquarks and pentaquarks. Here, we extend the previous results and calculate the masses of heavy-quarkonium-kaon/hyperon systems. We also compute the spectrum of hidden-charm and bottom tetraquarks with strangeness in the compact tetraquark (diquark-antidiquark) model. If heavy-light exotic systems with non-null strangeness content were to be observed experimentally, it might be possible to distinguish among the large variety of available theoretical pictures for tetra- and pentaquark states and, possibly, rule out those which are not compatible with the data.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-01-04T11:02:07Z</published>
+    <arxiv:primary_category term="hep-ph"/>
+    <arxiv:journal_ref>JHEP 04 (2020) 119</arxiv:journal_ref>
+    <author>
+      <name>J. Ferretti</name>
+    </author>
+    <author>
+      <name>E. Santopinto</name>
+    </author>
+    <arxiv:doi>10.1007/JHEP04(2020)119</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1007/JHEP04(2020)119" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2207.03473v2</id>
+    <title>Simulating one-dimensional quantum chromodynamics on a quantum computer: Real-time evolutions of tetra- and pentaquarks</title>
+    <updated>2023-02-14T03:51:02Z</updated>
+    <link href="https://arxiv.org/abs/2207.03473v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2207.03473v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum chromodynamics - the theory of quarks and gluons - has been known for decades, but it is yet to be fully understood. A recent example is the prediction and experimental discovery of tetraquarks, that opened a new research field. Crucially, numerous unsolved questions of the standard model can exclusively be addressed by nonperturbative calculations. Quantum computers can solve problems for which well established QCD methods are inapplicable, such as real-time evolution. We take a key step in exploring this possibility by performing a real-time evolution of tetraquark and pentaquark physics in one-dimensional SU(3) gauge theory on a superconducting quantum computer. Our experiment represents a first quantum computation involving quarks with three colour degrees of freedom, i.e. with the gauge group of QCD.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-07-07T17:55:55Z</published>
+    <arxiv:comment>15 pages, 8 figures, 2 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Yasar Y. Atas</name>
+    </author>
+    <author>
+      <name>Jan F. Haase</name>
+    </author>
+    <author>
+      <name>Jinglei Zhang</name>
+    </author>
+    <author>
+      <name>Victor Wei</name>
+    </author>
+    <author>
+      <name>Sieglinde M. -L. Pfaendler</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Christine A. Muschik</name>
+    </author>
+  </entry>
+</feed>

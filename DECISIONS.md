@@ -1,8 +1,11 @@
 # Decisions that need Joey
 
 Each item says what has to be decided, what the evidence is, and what is recommended. Nothing here
-has been decided on Joey's behalf. Everything that depends on these decisions has been prepared,
-so each choice is one step away.
+has been decided on Joey's behalf. What each choice still needs is stated with it:
+* round 1 as pre-registered can be run now;
+* Amendment 1 is drafted text;
+* round 1b has circuits, exact references and a fake-backend rehearsal, but no hardware runner,
+  pre-registration or checklist yet.
 
 ## Before any hardware run
 
@@ -15,41 +18,52 @@ so each choice is one step away.
    * (b) **Round 1 with Amendment 1** (`PREREGISTRATION_AMENDMENT_1.md`). Same circuits, with
      corrected text and defined criteria.
    * (c) **Candidate round 1b** (`candidates/round1b/`). The paper's protocol: U†(θ) before
-     measurement, the paper's own SC²-VQE angles, and same-depth backward/forward mitigation
-     circuits. In exact simulation it reproduces the paper's published classical column to within
-     that column's own shot noise.
+     measurement, the paper's own SC²-VQE angles, same-depth backward/forward mitigation circuits,
+     and the readout calibration inside the physics job.
+     * In exact simulation it reproduces the paper's published classical column to max 0.0070
+       (rms 0.0021). That is consistent with the column being a ~10⁴-shot sample, which is an
+       inference.
+     * Still to write: its hardware path in the runner, its pre-registration and its checklist.
    * **Recommended:** (c), with a new pre-registration written from Amendment 1. Do it before any
      data exists, as the amendment says. Running (a) first is defensible only as a device test.
+     The work for (c) is a self-contained follow-up, which can be started on your word.
 
 2. **Arm labels.** The pre-registration calls arm A the "reproduction" and arm B the "improvement".
-   Arm B matches the paper's own optimum at 12 sites. Arm A matches nothing in the paper. It is
-   the least-squares fit of round 1's protocol without U† to the paper's Tables I–V, reproduced
-   here to 3×10⁻⁷. Its vacuum fidelity is 0.957, against 0.99986 for arm B (REPORT.md §3). **Recommended:** relabel
+   Arm B matches the paper's own optimum at 12 sites. Arm A is not a point the paper reports. It
+   is the angle pair that best fits the classical-simulation column of the paper's Tables I–V under
+   round 1's protocol without U† (rms 0.016, reproduced here to 3×10⁻⁷), so it compensates for
+   the missing U†. Its vacuum fidelity is 0.957, against 0.99986 for arm B (REPORT.md §3). **Recommended:** relabel
    them (Amendment 1, item A3), or drop arm A in round 1b.
 
 3. **The pass rule.** "Raw or rescaled within 3σ at x = 5..8, t ≤ 3" has three problems:
    * It gives two chances to pass.
-   * Raw cannot pass on any real device. Vacuum subtraction removes the depolarizing offset but
-     not the decay itself.
-   * It is stricter than the reference achieved. The paper's ibm_torino data, with 80× more shots,
-     fail it at t = 2 and 3.
+   * Raw is not expected to pass on current devices. This is an inference: vacuum subtraction
+     removes the depolarizing offset but not the decay. Raw agreement would need an observable
+     fidelity ≥ 0.99, against 0.78–0.89 per site at t = 1 in the FakeMarrakesh rehearsal.
+   * Its strictness depends on the shot count, because it measures deviations in units of the
+     run's own error. With the paper's own error bars, the paper's ibm_torino data fail it at t = 2
+     and 3. With round 1's larger 8000-shot errors, deviations of the paper's size (≤ 0.039) could
+     pass.
 
-   **Recommended:** pick one primary statistic (the mitigated one). Set the tolerance from the
-   paper's achieved accuracy, for example |ΔD| ≤ 0.04 at t ≤ 3. Alternatively keep 3σ but declare
-   in advance that a FAIL at paper-level quality is expected. Amendment 1, item C3, gives the options.
+   **Recommended:** pick one primary statistic, the mitigated one. Use an absolute tolerance set
+   from the reference's achieved accuracy, e.g. |D − D_ref| ≤ 0.04 at x = 5..8 for t ≤ 3. That is
+   the paper's largest deviation from its own classical column there. Amendment 1, item C3, gives
+   the options.
 
-4. **The error bars.** The as-received bootstrap holds the readout calibration fixed, so the quoted
-   errors are up to about 1.3× too small at the boundary sites. **Recommended:** resample the
-   calibration too (implemented as a separate, labelled column) and make that the pre-registered
-   error.
+4. **The error bars.** The as-received bootstrap holds the readout calibration fixed, which
+   understates the errors at the boundary sites. How much depends on the readout error:
+   * ×1.27–1.34 at x = 5, t = 1 in the synthetic rehearsal, with 2% readout error;
+   * at most ×1.11 at the boundary sites, and ×1.20 at any site, on the FakeMarrakesh rehearsal. **Recommended:** resample the calibration too (implemented as a
+   separate, labelled column) and make that the pre-registered error.
 
-5. **The scrambled control.** It labels a 50%-depolarized device "OK" 96% of the time, and a fully
-   depolarized one 20% of the time. **Recommended:** keep it only as a null test for spurious
+5. **The scrambled control.** In simulation, under global depolarizing noise, it labels a
+   50%-depolarized device "OK" 96% of the time, and a fully depolarized one 20% of the time. **Recommended:** keep it only as a null test for spurious
    boundary structure (the score is now defined), and drop its χ² verdict.
 
 6. **Mitigation.** ODR-lite (a double-depth mirror, rescaled by the global return probability)
-   versus the paper's operator decoherence renormalization (a same-depth reference, applied per
-   site). Results under realistic simulated noise are in REPORT.md §5. **Recommended:** the
+   versus the paper's operator decoherence renormalization (a same-depth reference circuit). The
+   per-site rescaling of Z_x Z_x+1 used for round 1b is this project's reading of the paper's
+   Ref. [34]; the paper does not say which operator it rescaled. Results under realistic simulated noise are in REPORT.md §5. **Recommended:** the
    paper's form for round 1b.
 
 7. **Calibration in the physics job.** Readout calibration currently runs in the witness job, with
@@ -59,9 +73,14 @@ so each choice is one step away.
 8. **Backend.** `ibm_marrakesh` (Heron r2, 156 qubits) is the bundle's default. The paper used
    `ibm_torino` (Heron r1, 133 qubits). Which devices the Open Plan offers today needs your account
    (`service.backends()`). **Recommended:** marrakesh is fine for a reproduction "on the same
-   processor family". State the device difference in the write-up.
+   processor family". State the device difference in the write-up. To list the devices your
+   instance offers, after save-account:
+   `.venv/bin/python -I -c "from qiskit_ibm_runtime import QiskitRuntimeService as S; print(sorted(b.name for b in S().backends()))"`
 
-9. **Budget.** Round 1 is 250,000 shots, about 1.5 min of QPU time by IBM's estimate. The Open Plan
+9. **Budget.** Round 1 is 250,000 shots: about 17 s for the witness job and 75 s for the physics job,
+   by IBM's quick formula (2 s + 0.35 ms per execution, per job). IBM states that formula for jobs
+   without advanced error mitigation, and the runner enables twirling and dynamical decoupling,
+   so read the witness job's recorded usage before going on. The Open Plan
    allows 10 min per rolling 28-day window. Round 1b with t = 1..6 is 39 circuits: the same 15 witness and calibration circuits, plus
    24 physics and reference circuits (`candidates/round1b/bundle/inventory.json`). Choose shots per circuit, and whether to add
    twirl repetitions as the paper did (80 twirls × 8000 shots per time slice).
@@ -69,30 +88,35 @@ so each choice is one step away.
 ## Account and safety
 
 10. **The IBM key.** You type it yourself into `code/run_on_ibm.py save-account`, at a hidden
-    prompt. Do not paste it into chat, a file or a command. I have not handled it and will not.
-    Approve each hardware submission explicitly; the runner also waits for a typed `yes`.
+    prompt. Do not paste it into chat, a file or a command.
+    Claude Code, which prepared this working copy, has not handled it. Approve each hardware
+    submission explicitly; the runner also waits for a typed `yes`, and no flag skips that.
 
 ## Publication (nothing has been created, pushed or uploaded)
 
 11. **Authorship.** The bundle as received names no author. Its checklist is written to you and
     asks you to send results back. For Zenodo and GitHub, who should be credited for the circuits
     and the pre-registration?
-12. **Licence.** Apache-2.0, as in your 2026-10-29 Zenodo record? The paper's tables included under
-    `reference_paper/` are CC BY 4.0 and must keep their attribution.
+12. **Licence.** For the refinements, checks and documents: Apache-2.0, as in your 2026-10-29 Zenodo
+    record? It can cover `as-received/`, the five modules in `code/` and `bundle/` only if you wrote
+    them or have their author's permission (item 11). The paper's tables in `reference_paper/` and
+    the digitized figure values stay CC BY 4.0, with attribution.
 13. **GitHub repository.** This working copy is a local git repository with no remote. Create a
     public repository and push only on your explicit approval. Name suggestion:
-    `su2hq-string-breaking`.
+    `su2hq-string-breaking`. The deposit would be every tracked file, including `results/`,
+    `bundle/`, `candidates/` and `notes/`. It excludes `.venv/`, `.cache/` and `runs/`, which are
+    git-ignored.
 14. **Zenodo.** A metadata draft can be written when you decide items 1, 11 and 12. Upload only
     on your approval.
 
 ## Housekeeping
 
-15. **Location.** The working copy is at `…/math/quantum/su2hq_round1/`, the default the brief
-    suggested. `~/Downloads/quantum/` is untouched and hash-verified. Keep this location, or move
-    it?
+15. **Location.** The working copy is at `…/math/quantum/su2hq_round1/`, a sibling of your math
+    work on the external drive. `~/Downloads/quantum/` is untouched and hash-verified. Keep this
+    location, or move it?
 16. **The two loose copies** of `README_RUN.md` and `run_on_ibm.py` in `~/Downloads/quantum/` are
     byte-identical to the bundle's own. The loose `run_on_ibm.py` cannot run on its own, because
     its sibling modules are missing. Delete them, or leave them?
 17. **Later rounds.** `SamplerV2` is deprecated in qiskit-ibm-runtime 0.50+, though it still works
-    in the pinned 0.51.0. Migrating to `executor_sampler.Sampler` is a later-round task. The
-    photonic and AdS/CFT packages are separate sessions.
+    in the pinned 0.51.0. Migrating to `executor_sampler.Sampler` is a later-round task. Your
+    photonic and AdS/CFT packages are out of scope here.

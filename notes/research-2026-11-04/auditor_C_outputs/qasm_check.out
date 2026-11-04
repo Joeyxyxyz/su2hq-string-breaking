@@ -1,0 +1,18 @@
+circuit          2Q-depth  CX(+2/rzz)  N(8n+6)  16n+12
+A_str_n2           44       264       264     44   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.9385  max|qasm-ref.json|=5.0e-07
+A_str_n4           76       456       456     76   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.9380  max|qasm-ref.json|=3.3e-07
+A_str_n6          108       648       648    108   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.9174  max|qasm-ref.json|=4.4e-07
+A_str_n8          140       840       840    140   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.9270  max|qasm-ref.json|=4.8e-07
+A_str_n10         172      1032      1032    172   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.9433  max|qasm-ref.json|=4.6e-07
+B_str_n2           44       264       264     44   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.8881  max|qasm-ref.json|=4.6e-07
+B_str_n4           76       456       456     76   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.8819  max|qasm-ref.json|=4.7e-07
+B_str_n6          108       648       648    108   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.8719  max|qasm-ref.json|=3.7e-07
+B_str_n8          140       840       840    140   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.8796  max|qasm-ref.json|=4.3e-07
+B_str_n10         172      1032      1032    172   |<model no Udag|qasm>|=1.000000000000  |<model WITH Udag|qasm>|=0.8910  max|qasm-ref.json|=4.4e-07
+A_mirror_n2         88       528   ideal P(all zeros)=1.000000000000  P(string 6,7,8)=2.358e-33
+A_mirror_n4        152       912   ideal P(all zeros)=1.000000000000  P(string 6,7,8)=7.643e-33
+A_mirror_n6        216      1296   ideal P(all zeros)=1.000000000000  P(string 6,7,8)=1.801e-32
+A_mirror_n8        280      1680   ideal P(all zeros)=1.000000000000  P(string 6,7,8)=1.995e-32
+A_mirror_n10       344      2064   ideal P(all zeros)=1.000000000000  P(string 6,7,8)=4.043e-32
+scram_n10          172      1032   max|profile-ref|=4.7e-07
+witness/cal circuits: X placement and full 12-qubit measurement as named: OK

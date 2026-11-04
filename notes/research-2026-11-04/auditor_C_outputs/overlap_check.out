@@ -1,0 +1,25 @@
+L=2 (N=4): Fig5=0.998740422  O(fig6/7 angles)=0.998740255  diff=-1.7e-07
+      optimum from fig start: th=(0.182553395, 0.125546478) O=0.998740255   [fig: (0.182560268, 0.125548181)]
+      optimum from armA start: th=(0.182553, 0.125546) O=0.998740255
+      O(armA)=0.987950 [vac 0.985317, min meson 0.966432]   O(armB)=0.998693661 [vac 0.999948, min meson 0.995453]
+L=3 (N=6): Fig5=0.999002991  O(fig6/7 angles)=0.999002811  diff=-1.8e-07
+      optimum from fig start: th=(0.180037028, 0.110992400) O=0.999002811   [fig: (0.180046188, 0.110992849)]
+      optimum from armA start: th=(0.180037, 0.110992) O=0.999002811
+      O(armA)=0.981511 [vac 0.978079, min meson 0.947766]   O(armB)=0.998994287 [vac 0.999928, min meson 0.997322]
+L=4 (N=8): Fig5=0.998942165  O(fig6/7 angles)=0.998942062  diff=-1.0e-07
+      optimum from fig start: th=(0.179332438, 0.109169006) O=0.998942062   [fig: (0.179337789, 0.109170742)]
+      optimum from armA start: th=(0.179332, 0.109169) O=0.998942062
+      O(armA)=0.974441 [vac 0.970880, min meson 0.926768]   O(armB)=0.998939155 [vac 0.999903, min meson 0.997326]
+L=5 (N=10): Fig5=0.998893696  O(fig6/7 angles)=0.998893758  diff=+6.2e-08
+      optimum from fig start: th=(0.178939354, 0.107484742) O=0.998893758   [fig: (0.178937002, 0.107484853)]
+      optimum from armA start: th=(0.178939, 0.107485) O=0.998893758
+      O(armA)=0.967373 [vac 0.963733, min meson 0.906090]   O(armB)=0.998893151 [vac 0.999879, min meson 0.997298]
+      meson energies above vacuum (k:E): {0: np.float64(4.242614), 1: np.float64(4.202239), 2: np.float64(4.089713), 3: np.float64(3.936409), 4: np.float64(3.800123), 5: np.float64(3.744983), 6: np.float64(3.800123), 7: np.float64(3.936409), 8: np.float64(4.089713), 9: np.float64(4.202239)}
+L=6 (N=12): Fig5=0.998853936  O(fig6/7 angles)=0.998853859  diff=-7.7e-08
+      optimum from fig start: th=(0.178687762, 0.105894967) O=0.998853859   [fig: (0.178691664, 0.105896916)]
+      optimum from armA start: th=(0.178688, 0.105895) O=0.998853859
+      O(armA)=0.960332 [vac 0.956639, min meson 0.885770]   O(armB)=0.998853859 [vac 0.999855, min meson 0.997270]
+
+L=6 grid local maxima of O over th0,th1 in [-0.6,0.6] (step 0.02):
+   grid (+0.18,+0.10) O=0.998836 -> refined (+0.178688,+0.105895) O=0.998853859
+O at grid point nearest arm A (0.12,0.24): 0.964683; O(armA) exact 0.960332

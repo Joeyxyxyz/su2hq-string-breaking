@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/NZgcguhuUOhY/E1p2CEMuqvAOEc</id>
+  <title>arXiv Query: search_query=abs:"confinement" AND abs:"IBM" AND abs:gauge&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:34:23Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22confinement%22+AND+(abs:%22IBM%22+AND+abs:gauge)&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>5</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2608.19243v2</id>
+    <title>The HALO Engine: $\mathcal{O}(1)$-Step Compilation and Localized String Rupture for Lattice Gauge Theories on Quantum Hardware</title>
+    <updated>2026-09-10T12:05:11Z</updated>
+    <link href="https://arxiv.org/abs/2608.19243v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.19243v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Simulating real-time dynamics in lattice gauge theories (LGTs) is severely constrained by the circuit depth overhead of standard fermion-to-qubit mappings, which scale linearly or quadratically with system size. To overcome this depth-scaling bottleneck, we introduce the Hardware-Aware Lattice Optimization (HALO) compiler, an architecture executing global time-evolution in an immutable $\mathcal{O}(1)$ circuit depth per Trotter step. By natively mapping composite gauge links to hardware topologies, HALO achieves a $91.36\%$ reduction in entangling gate overhead compared to unoptimized Jordan-Wigner baselines, compressing a 16-qubit global step to 56 CNOTs and bypassing extensive $\mathcal{O}(N)$ scaling limits. We validate this compiler on IBM superconducting transmon processors by simulating the mesoscopic Quantum Link Model (QLM) truncation of the Schwinger model. Coupling $\mathcal{O}(1)$ compilation with Zero-Noise Extrapolation (ZNE), we track localized string rupture, extracting the dynamical crossover of pair creation at $t \approx 0.790$ with an $18.3 \pm 2.2\%$ rupture probability. Furthermore, we map the dynamical phase diagram, identifying the confinement phase boundary at $g_c = 1.0$. Finally, we introduce a scalable 2D unit-cell blueprint, paving a direct pathway toward the fault-tolerant simulation of two-dimensional Quantum Chromodynamics (QCD).</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-14T13:07:47Z</published>
+    <arxiv:comment>12 pages, 9 figures, 1 table, 4 appendices</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Abhiroop Gohar</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2606.19601v1</id>
+    <title>String dynamics of a (2+1)D U(1) quantum link model on a digital quantum computer</title>
+    <updated>2026-06-17T21:11:32Z</updated>
+    <link href="https://arxiv.org/abs/2606.19601v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2606.19601v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The (2+1)D U(1) pure gauge theory always exists in the confining phase, with strings of non-zero string tension giving a characteristic linear potential between static charges. This makes it a useful testing ground for quantum computing methods designed to study string dynamics of confining gauge theories. Here we implement a minimal U(1) quantum link model on a quantum computer with qubit degrees of freedom representing the dual height variables of the model. This facilitates an efficient realization of plaquette interactions and enables effective calculations of real-time dynamics that are inaccessible to traditional quantum Monte Carlo. A specifically tailored lattice geometry is chosen to match the heavy-hexagonal geometry of the IBM quantum hardware used here, minimizing non-adjacent qubit interactions. By performing quantum quenches from a simple initial string state, we probe the transverse quantum fluctuations of the string before it thermalizes. Our experimental results from digital quantum simulations, with up to 112 qubits, show good agreement with reference tensor-network calculations at short times and with thermal averages at long times. Near the phase transition, the quench dynamics exhibit large fluctuations of the initial string that extend across both spatial dimensions of the lattice. Nonetheless, our error-mitigated estimators from the quantum hardware also give accurate predictions in that regime, with noise-induced violations of local gauge symmetries comparable to finite-bond-dimension tensor-network results.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-06-17T21:11:32Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony Gandon</name>
+    </author>
+    <author>
+      <name>Alessandro Mariani</name>
+    </author>
+    <author>
+      <name>Debasish Banerjee</name>
+    </author>
+    <author>
+      <name>Emilie Huffman</name>
+    </author>
+    <author>
+      <name>Gurtej Kanwar</name>
+    </author>
+    <author>
+      <name>Francesco Tacchino</name>
+    </author>
+    <author>
+      <name>Uwe-Jens Wiese</name>
+    </author>
+    <author>
+      <name>Ivano Tavernelli</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2602.18080v3</id>
+    <title>Observation of Robust and Coherent Non-Abelian Hadron Dynamics on Noisy Quantum Processors</title>
+    <updated>2026-05-29T15:49:53Z</updated>
+    <link href="https://arxiv.org/abs/2602.18080v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2602.18080v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The real-time evolution of strongly interacting matter remains a frontier of fundamental physics, as classical simulations are hampered by exponential Hilbert space growth and rapid, unmanageable growth of quantum entanglement. This study reports the quantum simulation of hadron dynamics within a $(1+1)$-dimensional SU(2) lattice gauge theory using a 156-qubit IBM superconducting processor. Leveraging a hardware-efficient Loop-String-Hadron (LSH) encoding, we simulate the dynamics of the physical degrees of freedom on a $60$-site lattice in the weak-coupling regime, as a crucial step toward the continuum limit. The hardware data reveal confined meson propagation and early-time oscillations of the mesonic profile, from which we extract a breathing-mode frequency as a spectroscopic observable. Benchmarking against tensor-network simulations of the full LSH Hamiltonian and Pauli-propagation simulations of the noiseless circuit supports the validity of the physical approximation, the quantum algorithm and the observed dynamics within the accessible time window. These results show that physics-native encodings can enable scalable access to coherent non-Abelian real-time dynamics on noisy quantum hardware.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-02-20T09:09:55Z</published>
+    <arxiv:comment>v3 contains additional results and a few changes in figures. The main conclusion remains unchanged</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Fran Ilčić</name>
+    </author>
+    <author>
+      <name>Ritajit Majumdar</name>
+    </author>
+    <author>
+      <name>Emil Mathew</name>
+    </author>
+    <author>
+      <name>Md. Osama Ali</name>
+    </author>
+    <author>
+      <name>Nathan Earnest-Noble</name>
+    </author>
+    <author>
+      <name>Indrakshi Raychowdhury</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2409.13830v2</id>
+    <title>Quantum Computing for Energy Correlators</title>
+    <updated>2025-03-28T14:47:07Z</updated>
+    <link href="https://arxiv.org/abs/2409.13830v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2409.13830v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In recent years, energy correlators have emerged as powerful observables for probing the fragmentation dynamics of high-energy collisions. We introduce the first numerical strategy for calculating energy correlators using the Hamiltonian lattice approach, providing access to the intriguing nonperturbative dynamics of these observables. Furthermore, motivated by rapid advances in quantum computing hardware and algorithms, we propose a quantum algorithm for calculating energy correlators in quantum field theories. This algorithm includes ground state preparation, the application of source, sink, energy flux and real-time evolution operators, and the Hadamard test. We validate our approach by applying it to the SU(2) pure gauge theory in $2+1$ dimensions on $3\times 3$ and $5\times 5$ honeycomb lattices with $j_{\rm max} = \frac{1}{2}$ at various couplings, utilizing both classical methods and the quantum algorithm, the latter tested using the IBM emulator for specific configurations. The results are consistent with the expected behavior of the strong coupling regime and motivate a more comprehensive study to probe the confinement dynamics across the weak and strong coupling regimes.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ex" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-09-20T18:14:53Z</published>
+    <arxiv:comment>21 pages, 16 figures; v2: minor changes</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 111, 054514 (2025)</arxiv:journal_ref>
+    <author>
+      <name>Kyle Lee</name>
+    </author>
+    <author>
+      <name>Francesco Turro</name>
+    </author>
+    <author>
+      <name>Xiaojun Yao</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.111.054514</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.111.054514" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2207.01731v3</id>
+    <title>Preparations for Quantum Simulations of Quantum Chromodynamics in 1+1 Dimensions: (I) Axial Gauge</title>
+    <updated>2023-04-10T22:54:27Z</updated>
+    <link href="https://arxiv.org/abs/2207.01731v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2207.01731v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Tools necessary for quantum simulations of $1+1$ dimensional quantum chromodynamics are developed. When formulated in axial gauge and with two flavors of quarks, this system requires 12 qubits per spatial site with the gauge fields included via non-local interactions. Classical computations and D-Wave's quantum annealer Advantage are used to determine the hadronic spectrum, enabling a decomposition of the masses and a study of quark entanglement. Color edge states confined within a screening length of the end of the lattice are found. IBM's 7-qubit quantum computers, ibmq_jakarta and ibm_perth, are used to compute dynamics from the trivial vacuum in one-flavor QCD with one spatial site. More generally, the Hamiltonian and quantum circuits for time evolution of $1+1$ dimensional $SU(N_c)$ gauge theory with $N_f$ flavors of quarks are developed, and the resource requirements for large-scale quantum simulations are estimated.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-07-04T21:47:36Z</published>
+    <arxiv:comment>53 pages, 29 figures. Typo fixed in v3</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 107, 054512 (2023)</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Ivan A. Chernyshev</name>
+    </author>
+    <author>
+      <name>Sarah J. M. Powell</name>
+    </author>
+    <author>
+      <name>Nikita A. Zemlevskiy</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.107.054512</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.107.054512" title="doi"/>
+  </entry>
+</feed>

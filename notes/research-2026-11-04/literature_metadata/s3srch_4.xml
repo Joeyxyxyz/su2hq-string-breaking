@@ -1,0 +1,219 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/PoxiclLfQFWFkiwAeLYfrG5/XtQ</id>
+  <title>arXiv Query: search_query=abs:"non-Abelian" AND abs:Quantinuum&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:34:09Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22non-Abelian%22+AND+abs:Quantinuum&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>4</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2608.04103v1</id>
+    <title>Reconstructing non-Abelian braiding and fusion without anyon transport</title>
+    <updated>2026-08-04T18:01:02Z</updated>
+    <link href="https://arxiv.org/abs/2608.04103v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.04103v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Non-Abelian anyons offer a route to fault-tolerant and universal quantum computing, but experimental access to their defining braiding and fusion data remains limited by the resource overhead of implementing extended anyonic processes on quantum hardware. Here we introduce and experimentally realise a measurement-only protocol based on temporally ordered ribbon operations that reconstructs the non-Abelian braiding and fusion primitives of the quantum double model $D(S_3)$ without physical anyon transport. We implement a reduced two-qutrit version of the protocol on Quantinuum's H2 trapped-ion processors, realising ancilla-assisted ribbon operations and anyonic charge projections in a qubit encoding. We reconstruct the squared braiding phases and fusion amplitudes using an adapted Hadamard test and post-selected measurements, respectively. The associated braiding and fusion transformations reproduce their ideal actions with average normalised output-state fidelities of $\overline{\mathcal{F}}_{R}=0.9988$ and $\overline{\mathcal{F}}_{F}=0.9987$. Combining these primitives produces a non-Clifford braid and a non-stabilizer resource state, supporting measurement-only anyonic encodings as building blocks for larger topologically encoded quantum processors.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-04T18:01:02Z</published>
+    <arxiv:comment>13+10 pages, 4+4 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Lucy Byles</name>
+    </author>
+    <author>
+      <name>Matthew D. Horner</name>
+    </author>
+    <author>
+      <name>Benjamin T. H. Varcoe</name>
+    </author>
+    <author>
+      <name>Jiannis K. Pachos</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2601.20956v2</id>
+    <title>Universal Gates from Braiding and Fusing Anyons on Quantum Hardware</title>
+    <updated>2026-05-27T19:27:54Z</updated>
+    <link href="https://arxiv.org/abs/2601.20956v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2601.20956v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Topological quantum computation encodes quantum information in the internal fusion space of non-Abelian anyonic quasiparticles, whose braiding implements logical gates. This goes beyond Abelian topological order (TO) such as the toric code, as its anyons lack internal structure. However, the simplest non-Abelian generalizations of the toric code do not support universality via braiding alone. Here we demonstrate that such minimally non-Abelian TOs can be made universal by treating anyon fusion as a computational primitive. We prepare a 54-qubit TO wavefunction associated with the smallest non-Abelian group, $S_3$, on Quantinuum's H2 quantum processor. This phase of matter exhibits cyclic anyon fusion rules, known to underpin universality, which we evidence by trapping a single non-Abelian anyon on the torus. We encode logical qutrits in the nonlocal fusion space of non-Abelian fluxes and, by combining an entangling braiding operation with anyon charge measurements, realize a universal topological gate set and read-out, which we further demonstrate by topologically preparing a magic state. This work establishes $S_3$ TO as simple enough to be prepared efficiently, yet rich enough to enable universal topological quantum computation.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-01-28T19:00:09Z</published>
+    <arxiv:comment>main text: 7+ε pages and 7 figures; total: 50 pages and 25 figures; v2: updated title to be consistent with Nature submission</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Nature 655, 591-597 (2026)</arxiv:journal_ref>
+    <author>
+      <name>Chiu Fan Bowen Lo</name>
+    </author>
+    <author>
+      <name>Anasuya Lyons</name>
+    </author>
+    <author>
+      <name>Dan Gresh</name>
+    </author>
+    <author>
+      <name>Michael Mills</name>
+    </author>
+    <author>
+      <name>Peter E. Siegfried</name>
+    </author>
+    <author>
+      <name>Maxwell D. Urmey</name>
+    </author>
+    <author>
+      <name>Nathanan Tantivasadakarn</name>
+    </author>
+    <author>
+      <name>Henrik Dreyer</name>
+    </author>
+    <author>
+      <name>Ashvin Vishwanath</name>
+    </author>
+    <author>
+      <name>Ruben Verresen</name>
+    </author>
+    <author>
+      <name>Mohsin Iqbal</name>
+    </author>
+    <arxiv:doi>10.1038/s41586-026-10709-y</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s41586-026-10709-y" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2305.03766v2</id>
+    <title>Non-Abelian Topological Order and Anyons on a Trapped-Ion Processor</title>
+    <updated>2024-02-14T17:25:16Z</updated>
+    <link href="https://arxiv.org/abs/2305.03766v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2305.03766v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Non-Abelian topological order (TO) is a coveted state of matter with remarkable properties, including quasiparticles that can remember the sequence in which they are exchanged. These anyonic excitations are promising building blocks of fault-tolerant quantum computers. However, despite extensive efforts, non-Abelian TO and its excitations have remained elusive, unlike the simpler quasiparticles or defects in Abelian TO. In this work, we present the first unambiguous realization of non-Abelian TO and demonstrate control of its anyons. Using an adaptive circuit on Quantinuum's H2 trapped-ion quantum processor, we create the ground state wavefunction of $D_4$ TO on a kagome lattice of 27 qubits, with fidelity per site exceeding $98.4\%$. By creating and moving anyons along Borromean rings in spacetime, anyon interferometry detects an intrinsically non-Abelian braiding process. Furthermore, tunneling non-Abelions around a torus creates all 22 ground states, as well as an excited state with a single anyon -- a peculiar feature of non-Abelian TO. This work illustrates the counterintuitive nature of non-Abelions and enables their study in quantum devices.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-05-05T18:01:05Z</published>
+    <arxiv:comment>6 + 20 pages, 6 + 5 figures, 3 tables v2: Changed title, added a reference</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Nature 626 (2024) 505-511</arxiv:journal_ref>
+    <author>
+      <name>Mohsin Iqbal</name>
+    </author>
+    <author>
+      <name>Nathanan Tantivasadakarn</name>
+    </author>
+    <author>
+      <name>Ruben Verresen</name>
+    </author>
+    <author>
+      <name>Sara L. Campbell</name>
+    </author>
+    <author>
+      <name>Joan M. Dreiling</name>
+    </author>
+    <author>
+      <name>Caroline Figgatt</name>
+    </author>
+    <author>
+      <name>John P. Gaebler</name>
+    </author>
+    <author>
+      <name>Jacob Johansen</name>
+    </author>
+    <author>
+      <name>Michael Mills</name>
+    </author>
+    <author>
+      <name>Steven A. Moses</name>
+    </author>
+    <author>
+      <name>Juan M. Pino</name>
+    </author>
+    <author>
+      <name>Anthony Ransford</name>
+    </author>
+    <author>
+      <name>Mary Rowe</name>
+    </author>
+    <author>
+      <name>Peter Siegfried</name>
+    </author>
+    <author>
+      <name>Russell P. Stutz</name>
+    </author>
+    <author>
+      <name>Michael Foss-Feig</name>
+    </author>
+    <author>
+      <name>Ashvin Vishwanath</name>
+    </author>
+    <author>
+      <name>Henrik Dreyer</name>
+    </author>
+    <arxiv:doi>10.1038/s41586-023-06934-4</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s41586-023-06934-4" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2302.01917v3</id>
+    <title>Topological Order from Measurements and Feed-Forward on a Trapped Ion Quantum Computer</title>
+    <updated>2023-08-30T18:03:25Z</updated>
+    <link href="https://arxiv.org/abs/2302.01917v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2302.01917v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum systems evolve in time in one of two ways: through the Schrödinger equation or wavefunction collapse. So far, deterministic control of quantum many-body systems in the lab has focused on the former, due to the probabilistic nature of measurements. This imposes serious limitations: preparing long-range entangled states, for example, requires extensive circuit depth if restricted to unitary dynamics. In this work, we use mid-circuit measurement and feed-forward to implement deterministic non-unitary dynamics on Quantinuum's H1 programmable ion-trap quantum computer. Enabled by these capabilities, we demonstrate for the first time a constant-depth procedure for creating a toric code ground state in real-time. In addition to reaching high stabilizer fidelities, we create a non-Abelian defect whose presence is confirmed by transmuting anyons via braiding. This work clears the way towards creating complex topological orders in the lab and exploring deterministic non-unitary dynamics via measurement and feed-forward.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-02-03T18:50:57Z</published>
+    <arxiv:comment>5 + 8 pages, 3 + 5 figures, v2: added a reference</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Nature Communications Physics 7, 205 (2024)</arxiv:journal_ref>
+    <author>
+      <name>Mohsin Iqbal</name>
+    </author>
+    <author>
+      <name>Nathanan Tantivasadakarn</name>
+    </author>
+    <author>
+      <name>Thomas M. Gatterman</name>
+    </author>
+    <author>
+      <name>Justin A. Gerber</name>
+    </author>
+    <author>
+      <name>Kevin Gilmore</name>
+    </author>
+    <author>
+      <name>Dan Gresh</name>
+    </author>
+    <author>
+      <name>Aaron Hankin</name>
+    </author>
+    <author>
+      <name>Nathan Hewitt</name>
+    </author>
+    <author>
+      <name>Chandler V. Horst</name>
+    </author>
+    <author>
+      <name>Mitchell Matheny</name>
+    </author>
+    <author>
+      <name>Tanner Mengle</name>
+    </author>
+    <author>
+      <name>Brian Neyenhuis</name>
+    </author>
+    <author>
+      <name>Ashvin Vishwanath</name>
+    </author>
+    <author>
+      <name>Michael Foss-Feig</name>
+    </author>
+    <author>
+      <name>Ruben Verresen</name>
+    </author>
+    <author>
+      <name>Henrik Dreyer</name>
+    </author>
+    <arxiv:doi>10.1038/s42005-024-01698-3</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s42005-024-01698-3" title="doi"/>
+  </entry>
+</feed>

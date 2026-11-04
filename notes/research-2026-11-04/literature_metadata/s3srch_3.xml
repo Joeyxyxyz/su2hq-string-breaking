@@ -1,0 +1,233 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/ESdsf+y6g/NNB42GvaRy/u5qkBQ</id>
+  <title>arXiv Query: search_query=abs:"SU(2)" AND abs:qudit AND abs:gauge&amp;id_list=&amp;start=0&amp;max_results=60</title>
+  <updated>2026-11-04T15:34:05Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:%22SU(2)%22+AND+(abs:qudit+AND+abs:gauge)&amp;start=0&amp;max_results=60&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>60</opensearch:itemsPerPage>
+  <opensearch:totalResults>7</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2605.15076v1</id>
+    <title>Deforming the Trail: Baseline Quantum Circuitry for $\text{SU(2)}_k$ Lattice Gauge Theory</title>
+    <updated>2026-05-14T17:01:35Z</updated>
+    <link href="https://arxiv.org/abs/2605.15076v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2605.15076v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantifying quantum resources for simulating the fundamental forces of Nature is sensitive to the mapping of gauge fields onto finite quantum computational architectures. When locally truncating lattice gauge theories in the irreducible representation basis, it has been proposed to further deform the theory via quantum groups. The purpose of this deformation is (1) to provide an infinite tower of finite-dimensional ($d = k+1$) groups systematically approximating the infinite-dimensional gauge links and (2) to restore the physical unitarity of a plaquette operator diagonalization procedure analytically derived from the field continuum by recontracting vertex pairs. For the SU(2)$_k$ Yang-Mills pure-gauge theory, we provide a constructive strategy of gauge-variant completions to extend this unitarity to the entire computational Hilbert space, leading to well-defined time evolution unitaries as targets for optimized circuit synthesis. Leveraging basic circuit decompositions and symmetries of the diagonalized plaquette operator, we report resource upper-bounds on the generalized-controlled-X two-qudit gates for arbitrary local truncation $d$, reducing estimates and scaling relative to the non-deformed theory by three polynomial powers from $O(d^8)$ to $O(d^5)$. Examining the stronger q-deformed gauge constraint, which softens the total flux at vertices, we show that the physical Hilbert space dimension of the deformed plaquette operator scales equivalently to its non-deformed counterpart with a constant factor $0.2563(5)$. Thus, despite affecting interactions at all scales as exemplified by the observed flux hierarchy inversion symmetry, q-deformation continues to pass scrutiny as a reliable truncation offering advantages in quantum circuit synthesis.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-05-14T17:01:35Z</published>
+    <arxiv:comment>35 pages, 8 figures, 3 appendices</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Zoë Webb-Mack</name>
+    </author>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2605.05841v1</id>
+    <title>Non-Abelian String-Breaking Dynamics on a Qudit Quantum Computer</title>
+    <updated>2026-05-07T08:16:31Z</updated>
+    <link href="https://arxiv.org/abs/2605.05841v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2605.05841v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Gauge theories form the foundation of the Standard Model of particle physics. These theories can exhibit confinement, where charged particles only occur in bound states, connected by flux strings whose energy grows linearly with separation. Simulating the real-time dynamics of such strings, including their breaking, remains a major challenge for classical computations and a promising target for quantum simulations. While recent quantum simulation experiments explored string-breaking dynamics in abelian lattice gauge theories, non-abelian theories are qualitatively distinct because gauge fields themselves carry charge. Here, we report the first quantum simulation of genuine non-abelian string-breaking dynamics in a pure SU($2$) lattice gauge theory, where gauge-field self-interactions drive string breaking even in the absence of dynamical matter. Our results are obtained on a trapped-ion quantum computer, using native qudit Hilbert spaces to encode truncated gauge fields on a ladder geometry and implement digital Trotter dynamics. We experimentally study unbreakable and breakable strings generated by fundamental and adjoint static charges, respectively. We locally resolve string oscillations and coherent string breaking through the creation of gluonic excitations driven by non-abelian plaquette interactions. Our work establishes hardware-efficient, problem-tailored qudit simulations as a promising route for accessing non-perturbative dynamics relevant to high-energy physics.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-05-07T08:16:31Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Manuel John</name>
+    </author>
+    <author>
+      <name>Keshav Pareek</name>
+    </author>
+    <author>
+      <name>Peter Tirler</name>
+    </author>
+    <author>
+      <name>Tim Gollerthan</name>
+    </author>
+    <author>
+      <name>Michael Meth</name>
+    </author>
+    <author>
+      <name>Lukas Gerster</name>
+    </author>
+    <author>
+      <name>Peter Zoller</name>
+    </author>
+    <author>
+      <name>Daniel González-Cuadra</name>
+    </author>
+    <author>
+      <name>Torsten V. Zache</name>
+    </author>
+    <author>
+      <name>Martin Ringbauer</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2506.10945v1</id>
+    <title>Non-Abelian dynamics on a cube: improving quantum compilation through qudit-based simulations</title>
+    <updated>2025-06-12T17:49:08Z</updated>
+    <link href="https://arxiv.org/abs/2506.10945v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2506.10945v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Recent developments in mapping lattice gauge theories relevant to the Standard Model onto digital quantum computers identify scalable paths with well-defined quantum compilation challenges toward the continuum. As an entry point to these challenges, we address the simulation of SU(2) lattice gauge theory. Using qudit registers to encode the digitized gauge field, we provide quantum resource estimates, in terms of elementary qudit gates, for arbitrarily high local gauge field truncations. We then demonstrate an end-to-end simulation of real-time, qutrit-digitized SU(2) dynamics on a cube. Through optimizing the simulation, we improved circuit decompositions for uniformly-controlled qudit rotations, an algorithmic primitive for general applications of quantum computing. The decompositions also apply to mixed-dimensional qudit systems, which we found advantageous for compiling lattice gauge theory simulations. Furthermore, we parallelize the evolution of opposite faces in anticipation of similar opportunities arising in three-dimensional lattice volumes. This work details an ambitious executable for future qudit hardware and attests to the value of codesign strategies between lattice gauge theory simulation and quantum compilation.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-06-12T17:49:08Z</published>
+    <arxiv:comment>22 pages, 22 figures, code available</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Jacky Jiang</name>
+    </author>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+    <author>
+      <name>Olivia Di Matteo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2505.04704v2</id>
+    <title>Disorder-Free Localization and Fragmentation in a Non-Abelian Lattice Gauge Theory</title>
+    <updated>2026-05-21T17:13:44Z</updated>
+    <link href="https://arxiv.org/abs/2505.04704v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2505.04704v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We investigate how isolated quantum many-body systems dynamically equilibrate under non-Abelian gauge-symmetry constraints. By encoding gauge superselection sectors into static $\mathrm{SU}(2)$ background charges, we map out the dynamical phase diagram of a (1+1)D $\mathrm{SU}(2)$ lattice gauge theory with dynamical matter. We uncover three distinct regimes: (i) an ergodic phase, (ii) a fragmented phase that is nonthermal but delocalized, and (iii) a disorder-free many-body localized regime. In the latter, a superposition of gauge superselection sectors preserves spatial matter inhomogeneities in time, as evidenced by distinct temporal scalings of entropy. We highlight the non-Abelian nature of these phases and argue for potential realizations on qudit processors.</summary>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-05-07T18:00:42Z</published>
+    <arxiv:comment>5+7 pages, 4+5 figures</arxiv:comment>
+    <arxiv:primary_category term="cond-mat.quant-gas"/>
+    <arxiv:journal_ref>Phys. Rev. Lett. 136, 170401 (2026)</arxiv:journal_ref>
+    <author>
+      <name>Giovanni Cataldi</name>
+    </author>
+    <author>
+      <name>Giuseppe Calajó</name>
+    </author>
+    <author>
+      <name>Pietro Silvi</name>
+    </author>
+    <author>
+      <name>Simone Montangero</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+    <arxiv:doi>10.1103/fhfy-dh85</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/fhfy-dh85" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2405.13112v4</id>
+    <title>Quantum Many-Body Scarring in a Non-Abelian Lattice Gauge Theory</title>
+    <updated>2025-04-04T12:33:44Z</updated>
+    <link href="https://arxiv.org/abs/2405.13112v4" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2405.13112v4" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum many-body scarring (QMBS) is an intriguing mechanism of weak ergodicity breaking that has recently spurred significant attention. Particularly prominent in Abelian lattice gauge theories (LGTs), an open question is whether QMBS nontrivially arises in non-Abelian LGTs. Here, we present evidence of robust QMBS in a non-Abelian SU(2) LGT with dynamical matter. Starting in product states that require little experimental overhead, we show that prominent QMBS arises for certain quenches, facilitated through meson and baryon-antibaryon excitations, highlighting its non-Abelian nature. The uncovered scarred dynamics manifests as long-lived coherent oscillations in experimentally accessible local observables as well as prominent revivals in the state fidelity. Our findings bring QMBS to the realm of non-Abelian LGTs, highlighting the intimate connection between scarring and gauge symmetry, and are amenable for observation in a recently proposed trapped-ion qudit quantum computer.</summary>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-05-21T18:00:01Z</published>
+    <arxiv:comment>13 pages, 9 figures</arxiv:comment>
+    <arxiv:primary_category term="cond-mat.quant-gas"/>
+    <arxiv:journal_ref>Phys. Rev. Research 7, 013322 (2025)</arxiv:journal_ref>
+    <author>
+      <name>Giuseppe Calajò</name>
+    </author>
+    <author>
+      <name>Giovanni Cataldi</name>
+    </author>
+    <author>
+      <name>Marco Rigobello</name>
+    </author>
+    <author>
+      <name>Darvin Wanisch</name>
+    </author>
+    <author>
+      <name>Giuseppe Magnifico</name>
+    </author>
+    <author>
+      <name>Pietro Silvi</name>
+    </author>
+    <author>
+      <name>Simone Montangero</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevResearch.7.013322</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevResearch.7.013322" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.07987v3</id>
+    <title>Digital quantum simulation of a (1+1)D SU(2) lattice gauge theory with ion qudits</title>
+    <updated>2024-10-21T23:00:35Z</updated>
+    <link href="https://arxiv.org/abs/2402.07987v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.07987v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present a quantum simulation strategy for a (1+1)D SU(2) non-abelian lattice gauge theory with dynamical matter, a hardcore-gluon Hamiltonian Yang-Mills, tailored to a six-level trapped-ion qudit quantum processor, as recently experimentally realized. We employ a qudit encoding fulfilling gauge invariance, an SU(2) Gauss law. We discuss the experimental feasibility of generalized Mölmer-Sörensen gates used to efficiently simulate the dynamics. We illustrate how a shallow circuit with these resources is sufficient to implement scalable digital quantum simulation of the model. We also numerically show that this model, albeit simple, can dynamically manifest physically-relevant properties specific to non-abelian field theories, such as baryon excitations.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-12T19:00:08Z</published>
+    <arxiv:comment>15 pages, 8 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>PRX Quantum 5, 040309 2024</arxiv:journal_ref>
+    <author>
+      <name>Giuseppe Calajò</name>
+    </author>
+    <author>
+      <name>Giuseppe Magnifico</name>
+    </author>
+    <author>
+      <name>Claire Edmunds</name>
+    </author>
+    <author>
+      <name>Martin Ringbauer</name>
+    </author>
+    <author>
+      <name>Simone Montangero</name>
+    </author>
+    <author>
+      <name>Pietro Silvi</name>
+    </author>
+    <arxiv:doi>10.1103/PRXQuantum.5.040309</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PRXQuantum.5.040309" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2203.15541v2</id>
+    <title>Hardware efficient quantum simulation of non-abelian gauge theories with qudits on Rydberg platforms</title>
+    <updated>2023-01-10T10:41:54Z</updated>
+    <link href="https://arxiv.org/abs/2203.15541v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2203.15541v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Non-abelian gauge theories underlie our understanding of fundamental forces in nature, and developing tailored quantum hardware and algorithms to simulate them is an outstanding challenge in the rapidly evolving field of quantum simulation. Here we take an approach where gauge fields, discretized in spacetime, are represented by qudits and are time-evolved in Trotter steps with multiqudit quantum gates. This maps naturally and hardware-efficiently to an architecture based on Rydberg tweezer arrays, where long-lived internal atomic states represent qudits, and the required quantum gates are performed as holonomic operations supported by a Rydberg blockade mechanism. We illustrate our proposal for a minimal digitization of SU(2) gauge fields, demonstrating a significant reduction in circuit depth and gate errors in comparison to a traditional qubit-based approach, which puts simulations of non-abelian gauge theories within reach of NISQ devices.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-03-29T13:26:37Z</published>
+    <arxiv:comment>5+6 pages, 3+5 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. Lett. 129, 160501 (2022)</arxiv:journal_ref>
+    <author>
+      <name>Daniel González-Cuadra</name>
+    </author>
+    <author>
+      <name>Torsten V. Zache</name>
+    </author>
+    <author>
+      <name>Jose Carrasco</name>
+    </author>
+    <author>
+      <name>Barbara Kraus</name>
+    </author>
+    <author>
+      <name>Peter Zoller</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevLett.129.160501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevLett.129.160501" title="doi"/>
+  </entry>
+</feed>

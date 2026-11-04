@@ -1,0 +1,398 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/DGPzz4Xr8qFaJzNnx/qcLSwaohc</id>
+  <title>arXiv Query: search_query=&amp;id_list=2602.18080,2605.05841,2604.07436,2604.07435,2409.20263,2307.05593,2510.16101,2208.12309,2602.02344,2409.13830,2106.02196,2308.15421,2501.17929,2507.18426&amp;start=0&amp;max_results=30</title>
+  <updated>2026-11-04T15:33:41Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=30&amp;id_list=2602.18080,2605.05841,2604.07436,2604.07435,2409.20263,2307.05593,2510.16101,2208.12309,2602.02344,2409.13830,2106.02196,2308.15421,2501.17929,2507.18426" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>30</opensearch:itemsPerPage>
+  <opensearch:totalResults>14</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2308.15421v1</id>
+    <title>Investigating how to simulate lattice gauge theories on a quantum computer</title>
+    <updated>2023-08-29T16:24:44Z</updated>
+    <link href="https://arxiv.org/abs/2308.15421v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2308.15421v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum computers have the potential to expand the utility of lattice gauge theory to investigate non-perturbative particle physics phenomena that cannot be accessed using a standard Monte Carlo method due to the sign problem. Thanks to the qubit, quantum computers can store Hilbert space in a more efficient way compared to classical computers. This allows the Hamiltonian approach to be computationally feasible, leading to absolute freedom from the sign-problem. But what the current noisy intermediate scale quantum hardware can achieve is under investigation, and therefore we chose to study the energy spectrum and the time evolution of an SU(2) theory using two kinds of quantum hardware: the D-Wave quantum annealer and the IBM gate-based quantum hardware.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-08-29T16:24:44Z</published>
+    <arxiv:comment>Phd thesis</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Emanuele Mendicelli</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2208.12309v2</id>
+    <title>Primitive Quantum Gates for an SU(2) Discrete Subgroup: BT</title>
+    <updated>2022-09-01T14:51:53Z</updated>
+    <link href="https://arxiv.org/abs/2208.12309v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2208.12309v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We construct a primitive gate set for the digital quantum simulation of the binary tetrahedral ($\mathbb{BT}$) group on two quantum architectures. This nonabelian discrete group serves as a crude approximation to $SU(2)$ lattice gauge theory while requiring five qubits or one quicosotetrit per gauge link. The necessary basic primitives are the inversion gate, the group multiplication gate, the trace gate, and the $\mathbb{BT}$ Fourier transform over $\mathbb{BT}$. We experimentally benchmark the inversion and trace gates on ibm nairobi, with estimated fidelities between $14-55\%$, depending on the input state.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-08-25T19:13:43Z</published>
+    <arxiv:comment>14 Pages, 5 Tables, 13 Figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Erik J. Gustafson</name>
+    </author>
+    <author>
+      <name>Henry Lamm</name>
+    </author>
+    <author>
+      <name>Felicity Lovelace</name>
+    </author>
+    <author>
+      <name>Damian Musk</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.106.114501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.106.114501" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2602.18080v3</id>
+    <title>Observation of Robust and Coherent Non-Abelian Hadron Dynamics on Noisy Quantum Processors</title>
+    <updated>2026-05-29T15:49:53Z</updated>
+    <link href="https://arxiv.org/abs/2602.18080v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2602.18080v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The real-time evolution of strongly interacting matter remains a frontier of fundamental physics, as classical simulations are hampered by exponential Hilbert space growth and rapid, unmanageable growth of quantum entanglement. This study reports the quantum simulation of hadron dynamics within a $(1+1)$-dimensional SU(2) lattice gauge theory using a 156-qubit IBM superconducting processor. Leveraging a hardware-efficient Loop-String-Hadron (LSH) encoding, we simulate the dynamics of the physical degrees of freedom on a $60$-site lattice in the weak-coupling regime, as a crucial step toward the continuum limit. The hardware data reveal confined meson propagation and early-time oscillations of the mesonic profile, from which we extract a breathing-mode frequency as a spectroscopic observable. Benchmarking against tensor-network simulations of the full LSH Hamiltonian and Pauli-propagation simulations of the noiseless circuit supports the validity of the physical approximation, the quantum algorithm and the observed dynamics within the accessible time window. These results show that physics-native encodings can enable scalable access to coherent non-Abelian real-time dynamics on noisy quantum hardware.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-02-20T09:09:55Z</published>
+    <arxiv:comment>v3 contains additional results and a few changes in figures. The main conclusion remains unchanged</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Fran Ilčić</name>
+    </author>
+    <author>
+      <name>Ritajit Majumdar</name>
+    </author>
+    <author>
+      <name>Emil Mathew</name>
+    </author>
+    <author>
+      <name>Md. Osama Ali</name>
+    </author>
+    <author>
+      <name>Nathan Earnest-Noble</name>
+    </author>
+    <author>
+      <name>Indrakshi Raychowdhury</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2106.02196v1</id>
+    <title>Effective Matrix Model for Gauge Theories at Finite Temperature and Density using Quantum Computing</title>
+    <updated>2021-06-04T00:55:19Z</updated>
+    <link href="https://arxiv.org/abs/2106.02196v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2106.02196v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We study the effective matrix model for for gauge fields and fermions on a quantum computer. We use the Variational Quantum Eigensolver (VQE) using IBM QISKit for the effective matrix model for SU(2) and SU(3) including fermions in the fundamental representation. For SU(2) we study the effects of finite temperature and nonzero chemical potential. In all cases we find excellent agreement with the classical computation.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-06-04T00:55:19Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Yuan Feng</name>
+    </author>
+    <author>
+      <name>Michael McGuigan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2510.16101v2</id>
+    <title>Out-of-Equilibrium Dynamics in a U(1) Lattice Gauge Theory via Local Information Flows: Scattering and String Breaking</title>
+    <updated>2025-12-19T21:10:17Z</updated>
+    <link href="https://arxiv.org/abs/2510.16101v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2510.16101v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce local information flows as a diagnostic tool for characterizing out-of-equilibrium quantum dynamics in lattice gauge theories. We employ the information lattice framework, a local decomposition of total information into spatial- and scale-resolved contributions, to characterize the propagation and buildup of quantum correlations in real-time processes. Focusing on the Schwinger model, a canonical $(1+1)$-dimensional U(1) lattice gauge theory, we apply this framework to two scenarios. First, in the near-threshold scattering of two vector mesons, we demonstrate that the emergence of correlations at a longer length scale in the information lattice marks the production of heavier scalar mesons. Second, in the dynamics of electric field strings, we clearly distinguish between the confining regime, which evolves towards a steady state with a static correlation profile, and the string-breaking sector. The latter is characterized by dynamic correlation patterns that reflect the sequential formation and annihilation of strings. This information-centric approach provides a direct, quantitative, and interpretable visualization of complex many-body phenomena, offering a promising tool for analyzing dynamics in higher-dimensional gauge theories and experiments on quantum hardware.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-10-17T18:00:01Z</published>
+    <arxiv:comment>32 pages, 17 figures, v2: updated references</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Claudia Artiaco</name>
+    </author>
+    <author>
+      <name>João Barata</name>
+    </author>
+    <author>
+      <name>Enrique Rico</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2605.05841v1</id>
+    <title>Non-Abelian String-Breaking Dynamics on a Qudit Quantum Computer</title>
+    <updated>2026-05-07T08:16:31Z</updated>
+    <link href="https://arxiv.org/abs/2605.05841v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2605.05841v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Gauge theories form the foundation of the Standard Model of particle physics. These theories can exhibit confinement, where charged particles only occur in bound states, connected by flux strings whose energy grows linearly with separation. Simulating the real-time dynamics of such strings, including their breaking, remains a major challenge for classical computations and a promising target for quantum simulations. While recent quantum simulation experiments explored string-breaking dynamics in abelian lattice gauge theories, non-abelian theories are qualitatively distinct because gauge fields themselves carry charge. Here, we report the first quantum simulation of genuine non-abelian string-breaking dynamics in a pure SU($2$) lattice gauge theory, where gauge-field self-interactions drive string breaking even in the absence of dynamical matter. Our results are obtained on a trapped-ion quantum computer, using native qudit Hilbert spaces to encode truncated gauge fields on a ladder geometry and implement digital Trotter dynamics. We experimentally study unbreakable and breakable strings generated by fundamental and adjoint static charges, respectively. We locally resolve string oscillations and coherent string breaking through the creation of gluonic excitations driven by non-abelian plaquette interactions. Our work establishes hardware-efficient, problem-tailored qudit simulations as a promising route for accessing non-perturbative dynamics relevant to high-energy physics.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-05-07T08:16:31Z</published>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Manuel John</name>
+    </author>
+    <author>
+      <name>Keshav Pareek</name>
+    </author>
+    <author>
+      <name>Peter Tirler</name>
+    </author>
+    <author>
+      <name>Tim Gollerthan</name>
+    </author>
+    <author>
+      <name>Michael Meth</name>
+    </author>
+    <author>
+      <name>Lukas Gerster</name>
+    </author>
+    <author>
+      <name>Peter Zoller</name>
+    </author>
+    <author>
+      <name>Daniel González-Cuadra</name>
+    </author>
+    <author>
+      <name>Torsten V. Zache</name>
+    </author>
+    <author>
+      <name>Martin Ringbauer</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2501.17929v1</id>
+    <title>String Breaking in a $2+1$D $\mathbb{Z}_2$ Lattice Gauge Theory</title>
+    <updated>2025-01-29T19:00:04Z</updated>
+    <link href="https://arxiv.org/abs/2501.17929v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2501.17929v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>String breaking is an intriguing phenomenon crucial to the understanding of lattice gauge theories (LGTs), with strong relevance to both condensed matter and high-energy physics (HEP). Recent experiments investigating string breaking in $2+1$D (two spatial and one temporal dimensions) LGTs motivate a thorough analysis of its underlying mechanisms. Here, we perform matrix product state (MPS) simulations of string breaking in an experimentally relevant $2+1$D $\mathbb{Z}_2$ LGT in the presence of two external charges. We provide a detailed description of the system in the confined phase, highlight a number of mechanisms which are responsible for string breaking, and argue that magnetic fluctuations have a stabilizing effect on the strings. Moreover, we show that deep in the confined regime the problem is dual to one-dimensional free fermions hopping on an open chain. Our work elucidates the microscopic processes of string breaking in $2+1$D LGTs, and our findings can be probed on current superconducting-qubit quantum computers.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-01-29T19:00:04Z</published>
+    <arxiv:comment>5 pages, 4 figures</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Umberto Borla</name>
+    </author>
+    <author>
+      <name>Jesse J. Osborne</name>
+    </author>
+    <author>
+      <name>Sergej Moroz</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2307.05593v3</id>
+    <title>Quantum Simulation of Lattice QCD with Improved Hamiltonians</title>
+    <updated>2023-11-06T17:38:56Z</updated>
+    <link href="https://arxiv.org/abs/2307.05593v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2307.05593v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of lattice gauge theories are anticipated to directly probe the real time dynamics of QCD, but scale unfavorably with the required truncation of the gauge fields. Improved Hamiltonians are derived to correct for the effects of gauge field truncations on the SU(3) Kogut-Susskind Hamiltonian. It is shown in $1+1D$ that this enables low chromo-electric field truncations to quantitatively reproduce features of the untruncated theory over a range of couplings and quark masses. In $3+1D$, an improved Hamiltonian is derived for lattice QCD with staggered massless fermions. It is shown in the strong coupling limit that the spectrum qualitatively reproduces aspects of two flavor QCD and simulations of a small system are performed on IBM's {\tt Perth} quantum processor.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-07-10T18:09:46Z</published>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2602.02344v2</id>
+    <title>Large Nc Truncations for SU(Nc) Lattice Yang-Mills Theory with Fermions</title>
+    <updated>2026-05-12T17:17:09Z</updated>
+    <link href="https://arxiv.org/abs/2602.02344v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2602.02344v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of quantum chromodynamics (QCD) require a representation of gauge fields and fermions on the finitely many degrees of freedom available on a quantum computer. We introduce a truncation of lattice QCD coupled to staggered fermions that includes (i) a local Krylov truncation that generates allowed basis states; (ii) a maximum allowed electric energy per link; (iii) a limit on the number of fermions per site; and (iv) a truncation in the large N_c scaling of Hamiltonian matrix elements. Explicit truncated Hamiltonians for 1+1D and 2+1D lattices are given, and numerical simulations of string-breaking dynamics are performed.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-02-02T17:04:42Z</published>
+    <arxiv:comment>37 pages, 33 figures, 5 appendices</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Neel S. Modi</name>
+    </author>
+    <author>
+      <name>Anthony N. Ciavarella</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+    <author>
+      <name>Christian W. Bauer</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2409.13830v2</id>
+    <title>Quantum Computing for Energy Correlators</title>
+    <updated>2025-03-28T14:47:07Z</updated>
+    <link href="https://arxiv.org/abs/2409.13830v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2409.13830v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>In recent years, energy correlators have emerged as powerful observables for probing the fragmentation dynamics of high-energy collisions. We introduce the first numerical strategy for calculating energy correlators using the Hamiltonian lattice approach, providing access to the intriguing nonperturbative dynamics of these observables. Furthermore, motivated by rapid advances in quantum computing hardware and algorithms, we propose a quantum algorithm for calculating energy correlators in quantum field theories. This algorithm includes ground state preparation, the application of source, sink, energy flux and real-time evolution operators, and the Hadamard test. We validate our approach by applying it to the SU(2) pure gauge theory in $2+1$ dimensions on $3\times 3$ and $5\times 5$ honeycomb lattices with $j_{\rm max} = \frac{1}{2}$ at various couplings, utilizing both classical methods and the quantum algorithm, the latter tested using the IBM emulator for specific configurations. The results are consistent with the expected behavior of the strong coupling regime and motivate a more comprehensive study to probe the confinement dynamics across the weak and strong coupling regimes.</summary>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ex" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-09-20T18:14:53Z</published>
+    <arxiv:comment>21 pages, 16 figures; v2: minor changes</arxiv:comment>
+    <arxiv:primary_category term="hep-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 111, 054514 (2025)</arxiv:journal_ref>
+    <author>
+      <name>Kyle Lee</name>
+    </author>
+    <author>
+      <name>Francesco Turro</name>
+    </author>
+    <author>
+      <name>Xiaojun Yao</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.111.054514</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.111.054514" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2507.18426v2</id>
+    <title>Three-qubit encoding in ytterbium-171 atoms for simulating 1+1D QCD</title>
+    <updated>2025-07-28T01:32:06Z</updated>
+    <link href="https://arxiv.org/abs/2507.18426v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2507.18426v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Simulating nuclear matter described by quantum chromodynamics using quantum computers is notoriously inefficient because of the assortment of quark degrees of freedom such as matter/antimatter, flavor, color, and spin. Here, we propose to address this resource efficiency challenge by encoding three qubits within individual ytterbium-171 atoms of a neutral atom quantum processor. The three qubits are encoded in three distinct sectors: an electronic "clock" transition, the spin-1/2 nucleus, and the lowest two motional states in one radial direction of the harmonic trapping potential. We develop a family of composite sideband pulses and demonstrate a universal gate set and readout protocol for this three-qubit system. We then apply it to single-flavor quantum chromodynamics in 1+1D axial gauge for which the three qubits directly represent the occupancy of quarks in the three colors. We show that two atoms are sufficient to simulate both vacuum persistence oscillations and string breaking. We consider resource requirements and connections to error detection/correction. Our work is a step towards resource-efficient digital simulation of nuclear matter and opens new opportunities for versatile qubit encoding in neutral atom quantum processors.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="physics.atom-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-07-24T14:04:51Z</published>
+    <arxiv:comment>W.H. and C.C.S. contributed equally to this work</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>PRX Quantum 7, 010327 (2026)</arxiv:journal_ref>
+    <author>
+      <name>William Huie</name>
+    </author>
+    <author>
+      <name>Cianan Conefrey-Shinozaki</name>
+    </author>
+    <author>
+      <name>Zhubing Jia</name>
+    </author>
+    <author>
+      <name>Patrick Draper</name>
+    </author>
+    <author>
+      <name>Jacob P. Covey</name>
+    </author>
+    <arxiv:doi>10.1103/28h7-jl1v</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/28h7-jl1v" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2604.07436v1</id>
+    <title>Observation of genuine $2+1$D string dynamics in a U$(1)$ lattice gauge theory with a tunable plaquette term on a trapped-ion quantum computer</title>
+    <updated>2026-04-08T18:00:00Z</updated>
+    <link href="https://arxiv.org/abs/2604.07436v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2604.07436v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum simulations of high-energy physics in $2+1$D can probe dynamical phenomena nonexistent in one spatial dimension and access regimes that are challenging for existing classical simulation methods. For string dynamics -- relevant to hadronization -- a plaquette term is required to realize genuine $2+1$D behavior, as it endows the gauge field with dynamics and enables the propagation of photon-like excitations. Here, we realize a U$(1)$ quantum link model of quantum electrodynamics in two spatial dimensions with a tunable plaquette term on a \texttt{Quantinuum System Model H2} quantum computer. We implement, to our knowledge, the largest quantum simulation of string-breaking dynamics reported to date, on a $5 \times 4$ matter-site square lattice using $51$ qubits. The simulation uses a shallow circuit design with a two-qubit gate depth of $28$ per Trotter step and up to $1540$ entangling gates. Starting from far-from-equilibrium string configurations, we measure the probability for the string to propagate within the lattice plane and find signatures of genuine $2+1$D dynamics only when the plaquette term is present. In a resonant regime, we observe the annihilation of string segments accompanied by the production of electron--positron pairs that screen them. We further find that, only with a nonzero plaquette term, matter creation extends across the lattice plane rather than remaining confined to the initial string path. These results experimentally realize string breaking and demonstrate the emergence of dynamical gauge fields in two spatial dimensions, establishing a route to photon-like propagation in programmable quantum simulators of gauge theories.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-04-08T18:00:00Z</published>
+    <arxiv:comment>$12+13$ pages, $4+12$ figures, $0+1$ table. See parallel submission by K. Xu et al., "Observation of glueball excitations and string breaking in a $2+1$D $\mathbb{Z}_2$ lattice gauge theory on a trapped-ion quantum computer''</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Rohan Joshi</name>
+    </author>
+    <author>
+      <name>Yizhuo Tian</name>
+    </author>
+    <author>
+      <name>Kevin Hemery</name>
+    </author>
+    <author>
+      <name>N. S. Srivatsa</name>
+    </author>
+    <author>
+      <name>Jesse J. Osborne</name>
+    </author>
+    <author>
+      <name>Henrik Dreyer</name>
+    </author>
+    <author>
+      <name>Enrico Rinaldi</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2604.07435v1</id>
+    <title>Observation of glueball excitations and string breaking in a $2+1$D $\mathbb{Z}_2$ lattice gauge theory on a trapped-ion quantum computer</title>
+    <updated>2026-04-08T18:00:00Z</updated>
+    <link href="https://arxiv.org/abs/2604.07435v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2604.07435v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A major goal of the quantum simulation of high-energy physics (HEP) is to probe real-time nonperturbative far-from-equilibrium quantum processes underlying phenomena such as hadronization in quantum chromodynamics (QCD). The quantum simulation of the dynamics of confining strings and glueballs, both essential aspects of quark confinement, in a controllable first-principles way is an important step towards this goal. Here, we realize a $\mathbb{Z}_2$ lattice gauge theory in $2+1$D with a tunable plaquette term on a \texttt{Quantinuum System Model H2} trapped-ion quantum computer. We implement a shallow depth-6 Trotter circuit on a $6 \times 5$ matter-site square lattice utilizing all $56$ available qubits to execute over $1000$ entangling gates. We prepare far-from-equilibrium initial string configurations that we quench across a range of parameters to observe rich dynamical phenomena, such as the formation of gauge-invariant closed-loop excitations reminiscent of glueballs in QCD and multi-order string breaking accompanied by spontaneous matter creation. We further demonstrate experimentally that the system displays genuine $2+1$D dynamics, as evidenced by string snapshots over time that cannot be trivially mapped to $1+1$D physics. Our results demonstrate digital quantum simulations of nonequilibrium dynamics in a higher-dimensional lattice gauge theory and provide an experimentally accessible setting for phenomena related to confinement physics.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-04-08T18:00:00Z</published>
+    <arxiv:comment>$12+7$ pages, $4+6$ figures, $0+1$ table. See parallel submission by R. Joshi et al., "Observation of genuine $2+1$D string dynamics in a U$(1)$ lattice gauge theory with a tunable plaquette term on a trapped-ion quantum computer''</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Kaidi Xu</name>
+    </author>
+    <author>
+      <name>Umberto Borla</name>
+    </author>
+    <author>
+      <name>Kevin Hemery</name>
+    </author>
+    <author>
+      <name>Rohan Joshi</name>
+    </author>
+    <author>
+      <name>Henrik Dreyer</name>
+    </author>
+    <author>
+      <name>Enrico Rinaldi</name>
+    </author>
+    <author>
+      <name>Jad C. Halimeh</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2409.20263v1</id>
+    <title>Floquet evolution of the q-deformed \texorpdfstring{SU(3)${}_1$}{SU(3)1} Yang-Mills theory on a two-leg ladder</title>
+    <updated>2024-09-30T13:02:53Z</updated>
+    <link href="https://arxiv.org/abs/2409.20263v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2409.20263v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We simulate Floquet time-evolution of a truncated SU(3) lattice Yang-Mills theory on a two-leg ladder geometry under open boundary conditions using IBM's superconducting 156-qubit device ibm\_fez. To this end, we derive the quantum spin representation of the lattice Yang-Mills theory, and compose a quantum circuit carefully tailored to hard wares, reducing the use of CZ gates. Since it is still challenging to simulate Hamiltonian evolution in present noisy quantum processors, we make the step size in the Suzuki-Trotter decomposition very large, and simulate thermalization dynamics in Floquet circuit composed of the Suzuki-Trotter evolution. We demonstrate that IBM's Heron quantum processor can simulate, by error mitigation, Floqeut thermalization dynamics in a large system consisting of $62$ qubits. Our work would be a benchmark for further quantum simulations of lattice gauge theories using real devices.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.quant-gas" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cond-mat.str-el" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-09-30T13:02:53Z</published>
+    <arxiv:comment>10 pages, 6 figures</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Tomoya Hayata</name>
+    </author>
+    <author>
+      <name>Yoshimasa Hidaka</name>
+    </author>
+  </entry>
+</feed>

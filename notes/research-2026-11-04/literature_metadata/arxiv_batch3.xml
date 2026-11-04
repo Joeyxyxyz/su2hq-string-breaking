@@ -1,0 +1,271 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/XDxsAs1Ft5ILMdmUvQb0rmBQsWA</id>
+  <title>arXiv Query: search_query=&amp;id_list=2101.10227,2207.01731,2209.10781,2207.03473,2402.04221,2112.09083,2401.14570,2103.08661,2210.11606&amp;start=0&amp;max_results=20</title>
+  <updated>2026-11-04T15:20:45Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=20&amp;id_list=2101.10227,2207.01731,2209.10781,2207.03473,2402.04221,2112.09083,2401.14570,2103.08661,2210.11606" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>20</opensearch:itemsPerPage>
+  <opensearch:totalResults>9</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2101.10227v2</id>
+    <title>A Trailhead for Quantum Simulation of SU(3) Yang-Mills Lattice Gauge Theory in the Local Multiplet Basis</title>
+    <updated>2021-02-21T18:41:14Z</updated>
+    <link href="https://arxiv.org/abs/2101.10227v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2101.10227v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Maintaining local interactions in the quantum simulation of gauge field theories relegates most states in the Hilbert space to be unphysical -- theoretically benign, but experimentally difficult to avoid. Reformulations of the gauge fields can modify the ratio of physical to gauge-variant states often through classically preprocessing the Hilbert space and modifying the representation of the field on qubit degrees of freedom. This paper considers the implications of representing SU(3) Yang-Mills gauge theory on a lattice of irreducible representations in both a global basis of projected global quantum numbers and a local basis in which controlled-plaquette operators support efficient time evolution. Classically integrating over the internal gauge space at each vertex (e.g., color isospin and color hypercharge) significantly reduces both the qubit requirements and the dimensionality of the unphysical Hilbert space. Initiating tuning procedures that may inform future calculations at scale, the time evolution of one- and two-plaquettes are implemented on one of IBM's superconducting quantum devices, and early benchmark quantities are identified. The potential advantages of qudit environments, with either constrained 2D hexagonal or 1D nearest-neighbor internal state connectivity, are discussed for future large-scale calculations.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-01-25T16:41:56Z</published>
+    <arxiv:comment>51 pages, 17 figures (references added, single qubit results re-analyzed, typos fixed)</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 103, 094501 (2021)</arxiv:journal_ref>
+    <author>
+      <name>Anthony Ciavarella</name>
+    </author>
+    <author>
+      <name>Natalie Klco</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.103.094501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.103.094501" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.14570v2</id>
+    <title>From square plaquettes to triamond lattices for SU(2) gauge theory</title>
+    <updated>2024-06-28T14:03:46Z</updated>
+    <link href="https://arxiv.org/abs/2401.14570v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.14570v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lattice gauge theory should be able to address significant new scientific questions when implemented on quantum computers. In practice, error-mitigation techniques have already allowed encouraging progress on small lattices. In this work we focus on a truncated version of SU(2) gauge theory, which is a familiar non-Abelian step toward quantum chromodynamics. First, we demonstrate effective error mitigation for imaginary time evolution on a lattice having two square plaquettes, obtaining the ground state using an IBM quantum computer and observing that this would have been impossible without error mitigation. Then we propose the triamond lattice as an expedient approach to lattice gauge theories in three spatial dimensions and we derive the Hamiltonian. Finally, error-mitigated imaginary time evolution is applied to the three-dimensional triamond unit cell, and its ground state is obtained from an IBM quantum computer. Future work will want to relax the truncation on the gauge fields, and the triamond lattice is increasingly valuable for such studies.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-25T23:59:12Z</published>
+    <arxiv:comment>14 pages, 8 figures, v2 has additional results and matches the published version</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Commun Phys 7, 208 (2024)</arxiv:journal_ref>
+    <author>
+      <name>Ali H. Z. Kavaki</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <arxiv:doi>10.1038/s42005-024-01697-4</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1038/s42005-024-01697-4" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2112.09083v3</id>
+    <title>Preparation of the SU(3) Lattice Yang-Mills Vacuum with Variational Quantum Methods</title>
+    <updated>2022-04-21T18:35:28Z</updated>
+    <link href="https://arxiv.org/abs/2112.09083v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2112.09083v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Studying QCD and other gauge theories on quantum hardware requires the preparation of physically interesting states. The Variational Quantum Eigensolver (VQE) provides a way of performing vacuum state preparation on quantum hardware. In this work, VQE is applied to pure SU(3) lattice Yang-Mills on a single plaquette and one dimensional plaquette chains. Bayesian optimization and gradient descent were investigated for performing the classical optimization. Ansatz states for plaquette chains are constructed in a scalable manner from smaller systems using domain decomposition and a stitching procedure analogous to the Density Matrix Renormalization Group (DMRG). Small examples are performed on IBM's superconducting Manila processor.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-12-16T18:08:22Z</published>
+    <arxiv:comment>23 pages, 16 figures, 4 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Anthony N Ciavarella</name>
+    </author>
+    <author>
+      <name>Ivan A Chernyshev</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.105.074504</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.105.074504" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2207.01731v3</id>
+    <title>Preparations for Quantum Simulations of Quantum Chromodynamics in 1+1 Dimensions: (I) Axial Gauge</title>
+    <updated>2023-04-10T22:54:27Z</updated>
+    <link href="https://arxiv.org/abs/2207.01731v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2207.01731v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Tools necessary for quantum simulations of $1+1$ dimensional quantum chromodynamics are developed. When formulated in axial gauge and with two flavors of quarks, this system requires 12 qubits per spatial site with the gauge fields included via non-local interactions. Classical computations and D-Wave's quantum annealer Advantage are used to determine the hadronic spectrum, enabling a decomposition of the masses and a study of quark entanglement. Color edge states confined within a screening length of the end of the lattice are found. IBM's 7-qubit quantum computers, ibmq_jakarta and ibm_perth, are used to compute dynamics from the trivial vacuum in one-flavor QCD with one spatial site. More generally, the Hamiltonian and quantum circuits for time evolution of $1+1$ dimensional $SU(N_c)$ gauge theory with $N_f$ flavors of quarks are developed, and the resource requirements for large-scale quantum simulations are estimated.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-07-04T21:47:36Z</published>
+    <arxiv:comment>53 pages, 29 figures. Typo fixed in v3</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 107, 054512 (2023)</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Ivan A. Chernyshev</name>
+    </author>
+    <author>
+      <name>Sarah J. M. Powell</name>
+    </author>
+    <author>
+      <name>Nikita A. Zemlevskiy</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.107.054512</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.107.054512" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2207.03473v2</id>
+    <title>Simulating one-dimensional quantum chromodynamics on a quantum computer: Real-time evolutions of tetra- and pentaquarks</title>
+    <updated>2023-02-14T03:51:02Z</updated>
+    <link href="https://arxiv.org/abs/2207.03473v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2207.03473v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Quantum chromodynamics - the theory of quarks and gluons - has been known for decades, but it is yet to be fully understood. A recent example is the prediction and experimental discovery of tetraquarks, that opened a new research field. Crucially, numerous unsolved questions of the standard model can exclusively be addressed by nonperturbative calculations. Quantum computers can solve problems for which well established QCD methods are inapplicable, such as real-time evolution. We take a key step in exploring this possibility by performing a real-time evolution of tetraquark and pentaquark physics in one-dimensional SU(3) gauge theory on a superconducting quantum computer. Our experiment represents a first quantum computation involving quarks with three colour degrees of freedom, i.e. with the gauge group of QCD.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-07-07T17:55:55Z</published>
+    <arxiv:comment>15 pages, 8 figures, 2 tables</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <author>
+      <name>Yasar Y. Atas</name>
+    </author>
+    <author>
+      <name>Jan F. Haase</name>
+    </author>
+    <author>
+      <name>Jinglei Zhang</name>
+    </author>
+    <author>
+      <name>Victor Wei</name>
+    </author>
+    <author>
+      <name>Sieglinde M. -L. Pfaendler</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Christine A. Muschik</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2210.11606v1</id>
+    <title>Real time evolution and a traveling excitation in SU(2) pure gauge theory on a quantum computer</title>
+    <updated>2022-10-20T21:43:46Z</updated>
+    <link href="https://arxiv.org/abs/2210.11606v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2210.11606v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The Hamiltonian approach can be used successfully to study the real-time evolution of a non-Abelian lattice gauge theory on the available noisy quantum computers. In this work, results from the real-time evolution of SU(2) pure gauge theory on IBM hardware are presented. The long real-time evolution spanning dozens of Trotter steps with hundreds of CNOT gates and the observation of a traveling excitation on the lattice were made possible by using a collection of error mitigation techniques. Self-mitigation is our novel tool, which consists of using the same physics circuit as a noise-mitigation circuit.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-10-20T21:43:46Z</published>
+    <arxiv:comment>10 pages, 14 figures, Proceedings of the 39th International Symposium on Lattice Field Theory, LATTICE2022, 8th-13th August, 2022, Rheinische Friedrich-Wilhelms-Universität Bonn, Bonn, Germany</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <author>
+      <name>Sarmed A Rahman</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Emanuele Mendicelli</name>
+    </author>
+    <author>
+      <name>Sarah Powell</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2103.08661v2</id>
+    <title>SU(2) lattice gauge theory on a quantum annealer</title>
+    <updated>2021-08-06T16:03:05Z</updated>
+    <link href="https://arxiv.org/abs/2103.08661v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2103.08661v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lattice gauge theory is an essential tool for strongly interacting non-Abelian fields, such as those in quantum chromodynamics where lattice results have been of central importance for several decades. Recent studies suggest that quantum computers could extend the reach of lattice gauge theory in dramatic ways, but the usefulness of quantum annealing hardware for lattice gauge theory has not yet been explored. In this work, we implement SU(2) pure gauge theory on a quantum annealer for lattices comprising a few plaquettes in a row with a periodic boundary condition. These plaquettes are in two spatial dimensions and calculations use the Hamiltonian formulation where time is not discretized. Numerical results are obtained from calculations on D-Wave Advantage hardware for eigenvalues, eigenvectors, vacuum expectation values, and time evolution. The success of this initial exploration indicates that the quantum annealer might become a useful hardware platform for some aspects of lattice gauge theories.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-03-15T19:14:33Z</published>
+    <arxiv:comment>19 pages, 10 figures, updated to match the Physical Review D version</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Phys. Rev. D 104, 034501 (2021)</arxiv:journal_ref>
+    <author>
+      <name>Sarmed A Rahman</name>
+    </author>
+    <author>
+      <name>Randy Lewis</name>
+    </author>
+    <author>
+      <name>Emanuele Mendicelli</name>
+    </author>
+    <author>
+      <name>Sarah Powell</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.104.034501</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.104.034501" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2402.04221v3</id>
+    <title>Classical and Quantum Computing of Shear Viscosity for $2+1D$ SU(2) Gauge Theory</title>
+    <updated>2024-06-14T04:12:51Z</updated>
+    <link href="https://arxiv.org/abs/2402.04221v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2402.04221v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We perform a nonperturbative calculation of the shear viscosity for $(2+1)$-dimensional SU(2) gauge theory by using the lattice Hamiltonian formulation. The retarded Green's function of the stress-energy tensor is calculated from real time evolution via exact diagonalization of the lattice Hamiltonian with a local Hilbert space truncation, and the shear viscosity is obtained via the Kubo formula. When taking the continuum limit, we account for the renormalization group flow of the coupling but no additional operator renormalization. We find the ratio of the shear viscosity and the entropy density $\fracη{s}$ is consistent with a well-known holographic result $\frac{1}{4π}$ at several temperatures on a $4\times4$ honeycomb lattice with the local electric representation truncated at $j_{\rm max}=\frac{1}{2}$. We also find the ratio of the spectral function and frequency $\frac{ρ^{xy}(ω)}ω$ exhibits a peak structure when the frequency is small.
+  Both the exact diagonalization method and simple matrix product state classical simulation method beyond $j_{\rm max}=\frac{1}{2}$ on bigger lattices require exponentially growing resources. So we develop a quantum computing method to calculate the retarded Green's function and analyze various systematics of the calculation including $j_{\rm max}$ truncation and finite size effects, Trotter errors and the thermal state preparation efficiency. Our thermal state preparation method still requires resources that grow exponentially with the lattice size, but with a very small prefactor at high temperature. We test our quantum circuit on both the Quantinuum emulator and the IBM simulator for a small lattice and obtain results consistent with the classical computing ones.</summary>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-02-06T18:25:41Z</published>
+    <arxiv:comment>21 pages, 19 figures; v2: added a discussion on matching; v3: added a subsection on thermal state preparation, published version</arxiv:comment>
+    <arxiv:primary_category term="hep-lat"/>
+    <arxiv:journal_ref>Phys. Rev. D 109, 114511 (2024)</arxiv:journal_ref>
+    <author>
+      <name>Francesco Turro</name>
+    </author>
+    <author>
+      <name>Anthony Ciavarella</name>
+    </author>
+    <author>
+      <name>Xiaojun Yao</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.109.114511</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.109.114511" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2209.10781v3</id>
+    <title>Preparations for Quantum Simulations of Quantum Chromodynamics in 1+1 Dimensions: (II) Single-Baryon $β$-Decay in Real Time</title>
+    <updated>2023-04-10T22:49:43Z</updated>
+    <link href="https://arxiv.org/abs/2209.10781v3" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2209.10781v3" rel="related" type="application/pdf" title="pdf"/>
+    <summary>A framework for quantum simulations of real-time weak decays of hadrons and nuclei in a 2-flavor lattice theory in one spatial dimension is presented. A single generation of the Standard Model is found to require 16 qubits per spatial lattice site after mapping to spin operators via the Jordan-Wigner transformation. Both quantum chromodynamics and flavor-changing weak interactions are included in the dynamics, the latter through four-Fermi effective operators. Quantum circuits which implement time evolution in this lattice theory are developed and run on Quantinuum's H1-1 20-qubit trapped ion system to simulate the $β$-decay of a single baryon on one lattice site. These simulations include the initial state preparation and are performed for both one and two Trotter time steps. The potential intrinsic error-correction properties of this type of lattice theory are discussed and the leading lattice Hamiltonian required to simulate $0νββ$-decay of nuclei induced by a neutrino Majorana mass term is provided.</summary>
+    <category term="quant-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-lat" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="hep-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="nucl-th" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2022-09-22T04:58:54Z</published>
+    <arxiv:comment>27 pages, 11 figures. Typo fixed in v3</arxiv:comment>
+    <arxiv:primary_category term="quant-ph"/>
+    <arxiv:journal_ref>Phys. Rev. D 107, 054513 (2023)</arxiv:journal_ref>
+    <author>
+      <name>Roland C. Farrell</name>
+    </author>
+    <author>
+      <name>Ivan A. Chernyshev</name>
+    </author>
+    <author>
+      <name>Sarah J. M. Powell</name>
+    </author>
+    <author>
+      <name>Nikita A. Zemlevskiy</name>
+    </author>
+    <author>
+      <name>Marc Illa</name>
+    </author>
+    <author>
+      <name>Martin J. Savage</name>
+    </author>
+    <arxiv:doi>10.1103/PhysRevD.107.054513</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1103/PhysRevD.107.054513" title="doi"/>
+  </entry>
+</feed>

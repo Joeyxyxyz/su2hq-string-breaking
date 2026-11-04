@@ -1,10 +1,11 @@
-# su2hq round 1: SU(2) heavy-quark string breaking on IBM Heron, reproduced and checked
+# su2hq round 1: an SU(2) heavy-quark string-breaking bundle for IBM Heron, reproduced and checked in simulation
 
-Joey Messina's round-1 hardware bundle for reproducing the 12-qubit string-breaking experiment of
-A. N. Ciavarella, *String breaking in the heavy quark limit with scalable circuits*, Phys. Rev. D
-111, 054501 (2025), arXiv:2411.05915. Here it is reproduced, checked against that paper, refined
-for Ubuntu, and made to run from one command. **Nothing has been run on quantum hardware.** Every
-result here comes from exact or noisy *simulation* on a laptop.
+This is the round-1 hardware bundle received by Joey Messina; the bundle names no author. It is
+designed to reproduce the 12-qubit string-breaking experiment of A. N. Ciavarella, *String breaking
+in the heavy quark limit with scalable circuits*, Phys. Rev. D 111, 054501 (2025),
+arXiv:2411.05915. Here it is reproduced, checked against that paper, refined for Ubuntu, and made
+to run from one command. **Nothing has been run on quantum hardware.** Every result here comes from
+exact or noisy *simulation* on a laptop.
 
 * **What was found, and what is open:** [REPORT.md](REPORT.md)
 * **Side by side with the paper's circuits:** [COMPARISON.md](COMPARISON.md)
@@ -18,18 +19,23 @@ result here comes from exact or noisy *simulation* on a laptop.
 ./run.sh
 ```
 
-This runs everything in about 3 hours on 8 cores, most of it noisy density-matrix simulation.
-`./run.sh --quick` skips the noisy rehearsals and takes about 15 minutes. It needs Ubuntu's stock
-`python3` (3.14) and network access to PyPI. It needs no sudo and no IBM account, and it sends
-nothing to IBM. `./run.sh --with-asis-noise` also runs the as-received runner through the same
-fake-backend rehearsal and requires byte-identical counts.
+This runs every stage except the as-received runner's noisy rehearsal, in about 2.5–3 hours on
+8 cores, most of it noisy density-matrix simulation. `./run.sh --quick` skips the noisy rehearsals and takes about 20–25 minutes.
+`./run.sh --with-asis-noise` adds about 1.3 hours: it also runs the as-received runner through the
+same fake-backend rehearsal, and requires byte-identical counts. The `results/` in this copy come
+from `./run.sh --with-asis-noise`, and `results/RUN_RECEIPT.json` records the command, the commit
+and each stage's time.
+
+It needs Ubuntu 26.04 on x86_64 with its stock `python3` (3.14), and network access to PyPI. It
+needs no sudo and no IBM account, and it sends nothing to IBM.
 
 ```bash
 ./verify.sh
 ```
 
-`verify.sh` re-derives every hash and re-reads every verdict, using system Python only.
-`./verify.sh --network` also re-downloads the paper's arXiv source and re-extracts its tables.
+`verify.sh` re-derives every listed hash and re-reads the verdicts that REPORT.md states, using
+system Python only. `./verify.sh --network` also re-downloads the paper's arXiv source and
+re-extracts its tables.
 
 ## Layout
 
@@ -41,19 +47,27 @@ fake-backend rehearsal and requires byte-identical counts.
 | `candidates/round1b/bundle/` | **Candidate, not pre-registered:** the same experiment with the paper's measurement protocol, its angles and its mitigation circuits |
 | `checks/` | Independent checks; none shares code with the physics modules except where noted |
 | `reference_paper/` | The paper's published tables (CC BY 4.0), extracted from its hash-pinned arXiv source |
-| `results/` | Everything `run.sh` produced, with logs, `RUN_RECEIPT.json` and `SHA256SUMS` |
+| `results/` | Everything `run.sh` produced: logs, JSON, `figures/`, `RUN_RECEIPT.json` and `SHA256SUMS` |
+| `notes/research-2026-11-04/` | The working notes, scripts and outputs of the research passes (paper readings, audits, survey, digitized figure values) that the documents cite |
 | `env/` | The hash-pinned lock (47 wheels), the bootstrap that needs no sudo, and the installed set |
 | `hardware_run/` | Created by the runner when Joey runs on IBM hardware: the evidentiary chain |
-| `CHECKSUMS.sha256` | sha256 of every file in this working copy except itself, `.venv/`, `.cache/` and `runs/` |
+| `CHECKSUMS.sha256` | sha256 of every git-tracked file except itself and `results/`, which `results/SHA256SUMS` covers. `./checksums.sh` rewrites it after a commit. |
 
 ## Running on IBM hardware (Joey, when he decides to)
 
 Follow `bundle/README_RUN.md`. Joey runs these steps himself:
 
-* **The key:** Joey types the IBM API key into the `save-account` prompt himself. It never goes
-  into a file, a chat or a command line.
-* **The instance:** every submission shows the instance, its plan, the ring and the shot count,
-  then waits for a typed `yes`. A non-Open plan is refused.
+* **The key:** Joey types the IBM API key into the hidden `save-account` prompt himself. It never
+  goes into a chat, a command line, shell history or this repository. qiskit-ibm-runtime keeps it
+  in plain text in `~/.qiskit/qiskit-ibm.json`, which `save-account` makes owner-only. Delete that
+  file, or revoke the key, when finished.
+* **The instance:**
+  * Every hardware submission shows the backend, ring, pinned and active instance and the plan,
+    then waits for a typed `yes`. No flag skips the prompt.
+  * It refuses if no CRN is pinned in `session.json`, if the service would use another instance,
+    if the plan reads as anything but Open, or if the plan cannot be read.
+  * `--allow-unverified-plan` overrides only the last refusal, and only after checking the plan by
+    hand.
 * **Which experiment:** DECISIONS.md says what must be decided first, including which experiment
   to run.
 
