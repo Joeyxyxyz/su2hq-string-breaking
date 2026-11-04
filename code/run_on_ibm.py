@@ -558,6 +558,18 @@ def analyze(synthetic=False):
         mret[n] = min(1.0, raw / max(1e-6, ro_zero))  # readout-corrected
     results["mirror_return"] = {str(k): v for k, v in mret.items()}
     results["mirror_return_raw"] = {str(k): v for k, v in mraw.items()}
+    # Exploratory, not pre-registered: per-site decay from the mirror's own readout-corrected
+    # profile. The ideal mirror output is |0...0>, so <Z_x Z_x+1> = 1 at every site, and
+    # f_x = sqrt(<Z_x Z_x+1>_measured) is the per-site analogue of ODR-lite's global
+    # sqrt(P_return). No bootstrap here (the shared RNG of the pre-registered numbers is untouched).
+    e0v = np.array([e0[l] for l in links])
+    e1v = np.array([e1[l] for l in links])
+    msite = {}
+    for n in STEPS:
+        d = decode_counts(pc[f"A_mirror_n{n}"], man)
+        cm = prof_with(np.array(list(d.keys())), np.array(list(d.values()), float), e0v, e1v)
+        msite[n] = np.sqrt(np.clip(1.0 - 2.0 * cm, 1e-6, None))
+    results["mirror_site_factor"] = {str(n): v.tolist() for n, v in msite.items()}
     # ODR-lite rescale
     for arm in ARMS:
         for n in STEPS:
@@ -574,6 +586,11 @@ def analyze(synthetic=False):
             r["rescaled_max_abs_z_prereg_sites"] = float(np.max(np.abs(rz[sites])))
             rzf = (resc - exact) / np.maximum(np.array(r["err_with_calibration"]) / f, 1e-9)
             r["rescaled_max_abs_z_with_calibration_prereg_sites"] = float(np.max(np.abs(rzf[sites])))
+            fs = np.maximum(msite[n], 0.05)
+            sres = np.array(r["subtracted"]) / fs
+            sz = (sres - exact) / np.maximum(np.array(r["err_with_calibration"]) / fs, 1e-9)
+            r["site_rescaled_exploratory"] = sres.tolist()
+            r["site_rescaled_max_abs_z_prereg_sites_exploratory"] = float(np.max(np.abs(sz[sites])))
     # scrambled control
     msc, ssc, bsc = profile(pc["scram_n10"])
     ex = np.array(ref["scrambled_n10"]["profile"])
