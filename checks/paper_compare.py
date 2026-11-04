@@ -4,8 +4,8 @@ Reference: A. N. Ciavarella, PRD 111, 054501 (2025), arXiv:2411.05915v2 (CC BY 4
 Published data used: Appendix B, Tables I-XIII (reference_paper/ciavarella2025_appendixB_tables.json,
 extracted from the hash-pinned arXiv source by checks/extract_paper_tables.py) and the SC^2-VQE
 parameters theta_1(L), theta_2(L) and average fidelities O(L) of Figs. 5-7, which the paper only
-plots: the values below were read from the figures' vector data by the research pass of
-2026-11-04 (two independent readers) and are marked as digitized.
+plots: the values below were read from the figures' vector data by two separate Claude Code research
+passes of 2026-11-04 (notes/research-2026-11-04/) and are marked as digitized.
 
 Independent of fast_engine.py / circuits_v2.py: everything is rebuilt from checks/exact_model.py
 (sparse operators written from Eq. (2) of the paper).
