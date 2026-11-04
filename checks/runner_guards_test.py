@@ -109,6 +109,15 @@ def main(out):
     R.main(["validate", "--workdir", str(w2)])
     cases["failed witness retires the old manifest"] = (not (w2 / "manifest_verified.json").exists()
                                                        and any(w2.glob("manifest_verified.json.retired-*")))
+    # export-isa: transpiles both jobs, writes their ISA circuits, submits nothing
+    w3 = Path(tempfile.mkdtemp())
+    R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(w3)])
+    R.main(["export-isa", "--fake", "FakeMarrakesh", "--workdir", str(w3)])
+    sess = json.loads((w3 / "session.json").read_text())
+    cases["export-isa writes all 15 + 26 ISA circuits and submits nothing"] = (
+        len(list((w3 / "isa_qasm_witness").glob("*.qasm"))) == 15
+        and len(list((w3 / "isa_qasm_physics").glob("*.qasm"))) == 26
+        and not any(k.startswith("job_") for k in sess))
     ok = all(cases.values())
     Path(out).write_text(json.dumps(dict(cases=cases, passed=ok), indent=1))
     for k, v in cases.items():

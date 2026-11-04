@@ -3,6 +3,7 @@ run_on_ibm.py -- round-1 runner. Subcommands:
 
   save-account     store the IBM Cloud API key and the OPEN instance CRN (hidden prompt)
   rings            pick the best-calibrated 12-qubit heavy-hex loop
+  export-isa       write the transpiled (ISA) circuits of both jobs as QASM; submits nothing
   submit-witness   witness+cal job (register-integrity suite first, R3)
   fetch            retrieve a job's counts to JSON (--job witness|physics)
   validate         verify the manifest from witness counts (unlocks physics)
@@ -270,12 +271,25 @@ def _write_counts(tag, res, names):
     print(f"wrote {fn} ({len(out)} circuits)")
 
 
-def submit(names, shots_map, backend, tag):
-    from qiskit_ibm_runtime import SamplerV2
+def export_isa(names, backend, tag):
+    """Transpile exactly as for submission and keep the ISA circuits as OpenQASM 3 in
+    <workdir>/isa_qasm_<tag>/ (physical qubits). Needs no runtime primitive, so it is also the
+    manual fallback if the runtime API changes."""
+    from qiskit.qasm3 import dumps as qasm3_dumps
     ring = load_session()["ring"]
     tqs = transpiled_job(names, ring, backend)
+    isa = _p(f"isa_qasm_{tag}")
+    isa.mkdir(exist_ok=True)
+    for tq, nm in zip(tqs, names):
+        (isa / f"{nm}.qasm").write_text(qasm3_dumps(tq))
+    return ring, tqs
+
+
+def submit(names, shots_map, backend, tag):
+    ring, tqs = export_isa(names, backend, tag)      # kept before anything can fail or prompt
     if not _STATE["fake"]:
         _confirm_submission(tag, names, shots_map, backend, ring, tqs)
+    from qiskit_ibm_runtime import SamplerV2
     sampler = SamplerV2(mode=backend)
     o = sampler.options
     o.dynamical_decoupling.enable = True
@@ -283,11 +297,6 @@ def submit(names, shots_map, backend, tag):
     o.twirling.enable_gates = True
     o.twirling.enable_measure = True
     pubs = [(tq, None, shots_map[nm]) for tq, nm in zip(tqs, names)]
-    from qiskit.qasm3 import dumps as qasm3_dumps
-    isa = _p(f"isa_qasm_{tag}")
-    isa.mkdir(exist_ok=True)
-    for tq, nm in zip(tqs, names):
-        (isa / f"{nm}.qasm").write_text(qasm3_dumps(tq))
     t0 = time.time()
     job = sampler.run(pubs)
     s = load_session()
@@ -417,7 +426,7 @@ def do_validate():
         man.bit_order = rep["bit_order"]
         man.verified = True
         man.verified_at = _utc()
-        man.notes += f"; witness job {s.get('job_witness', {}).get('id', 'synthetic')}"
+        man.notes += f"; witness job {s.get('job_witness', {}).get('id', 'none (synthetic or manual counts)')}"
         _p("manifest_verified.json").write_text(man.to_json())
         print(f"WITNESS PASS  bit_order={rep['bit_order']}  worst readout error "
               f"{pre['worst_readout_error']:.4f} (< {PREREG_READOUT})  "
@@ -685,7 +694,7 @@ def analyze(synthetic=False):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["save-account", "rings", "submit-witness", "fetch",
+    ap.add_argument("cmd", choices=["save-account", "rings", "export-isa", "submit-witness", "fetch",
                                     "validate", "submit-physics", "analyze", "all"])
     ap.add_argument("--backend", default="ibm_marrakesh")
     ap.add_argument("--ring", default=None)
@@ -731,6 +740,13 @@ def main(argv=None):
 
     elif a.cmd == "rings":
         cmd_rings(a)
+
+    elif a.cmd == "export-isa":
+        be = get_backend(load_session()["backend"])
+        export_isa(JOB_W, be, "witness")
+        export_isa(JOB_P, be, "physics")
+        print(f"ISA circuits written to {_p('isa_qasm_witness')} and {_p('isa_qasm_physics')} "
+              f"(nothing submitted)")
 
     elif a.cmd == "submit-witness":
         if a.synthetic:

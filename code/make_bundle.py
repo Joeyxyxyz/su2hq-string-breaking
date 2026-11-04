@@ -259,13 +259,15 @@ Local mode ignores twirling and dynamical decoupling.
   204 (t ~ 6, ibm_torino) were obtained with U-dagger before measurement,
   same-depth ODR, layout randomisation and 640,000 shots per time slice;
   they are not headroom for this protocol (REPORT.md section 2).
-- Manual fallback if the runtime API changes: run the transpiled circuits the
-  runner saved in hardware_run/isa_qasm_witness/ and isa_qasm_physics/
-  (physical qubits; the shipped qasm/ files use virtual qubits and a custom
-  rzz gate and cannot run on hardware as they are), with 2000 shots for
-  all_zeros and walk_k and 8000 for everything else, and merge the counts into
-  witness_counts.json and physics_counts.json, each one dict keyed by circuit
-  name; validate and analyze read only those two files.
+- Manual fallback if the runtime API changes (untested): after rings,
+      $PY -I code/run_on_ibm.py export-isa
+  writes the transpiled circuits of both jobs to hardware_run/isa_qasm_witness/
+  and isa_qasm_physics/ (physical qubits; the shipped qasm/ files use virtual
+  qubits and a custom rzz gate and cannot run on hardware as they are). Run them
+  with 2000 shots for all_zeros and walk_k and 8000 for everything else, merge
+  the counts into witness_counts.json and physics_counts.json (each one dict
+  keyed by circuit name), then validate and analyze, which read only those
+  two files. Run the physics circuits only after validate prints PASS.
 """
 
 

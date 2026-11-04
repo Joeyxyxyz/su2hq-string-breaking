@@ -85,6 +85,13 @@ if isinstance(fm, dict):
     check("round-1 rehearsal verdict", fm["prereg_arm_pass_t_le_3"] == {"A": False, "B": False}, f"pre-registered t<=3: {fm['prereg_arm_pass_t_le_3']} (REPORT: FAIL for both arms)")
 else:
     print("info  round-1 fake-backend rehearsal not in this receipt (./run.sh --quick)")
+cr = v.get("candidate_round1b_fake_marrakesh")
+if isinstance(cr, dict):
+    print("info  round-1b fake-backend rehearsal (max |dev| at x=5..8, paper-style ODR): " + ", ".join(f"t={t}: {x['odr_max_abs_dev']}" for t, x in sorted(cr.items(), key=lambda kv: float(kv[0]))))
+    if isinstance(fm, dict):
+        print("info  round-1 rehearsal verdicts by time: " + json.dumps(fm.get("by_time")))
+else:
+    print("info  round-1b fake-backend rehearsal not in this receipt (./run.sh --quick)")
 av = v.get("fake_marrakesh_asis_vs_refined")
 if isinstance(av, dict):
     check("as-received runner = refined runner on the fake backend", av.get("passed"), f"counts byte-identical: {av.get('counts')}")
