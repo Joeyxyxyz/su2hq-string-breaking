@@ -52,15 +52,18 @@ The paper prints no angles. It plots its SC²-VQE optimum against lattice size i
 average fidelity in Fig. 5. Fig. 5 is fidelity against size, not a decay in time.
 
 `checks/paper_compare.py` maximises Eq. (7) itself at L = 2..6, using exact vacuum and
-single-meson eigenstates of Eq. (2). It recovers the paper's points to [PENDING] in θ and to
-[PENDING] in O(L) (`results/checks/paper_compare.json`, `sc2vqe`).
+single-meson eigenstates of Eq. (2). It recovers the paper's points to within 1×10⁻⁵ in θ (worst 9.2×10⁻⁶) and 2×10⁻⁷ in O(L), consistent
+with the precision of reading values off a plot. At L = 6, four different starting points, arm A
+among them, converge to the same optimum θ* = (0.17868776, 0.10589499), where O = 0.9988539
+(`results/checks/paper_compare.json`, `sc2vqe`).
 
 * **Arm B.** Arm B's (0.178684, 0.105872) is that optimum at L = 6, to within 3×10⁻⁵.
 * **Arm A.** Arm A's (0.116298, 0.248276) is not near any point the paper reports:
   * It is not an energy minimum of Eq. (2). The only minimum of ⟨H⟩ in |θ| ≤ 0.8 is at
     (0.1775, 0.048).
   * Its vacuum fidelity at 12 sites is 0.957, against 0.99986 for arm B.
-  * Its average fidelity in the paper's own metric is [PENDING].
+  * In the paper's own metric its average fidelity is 0.960 at L = 6, falling from 0.988 at
+    L = 2. Arm B's is 0.9988539, within 2×10⁻¹⁰ of the optimum.
   * Its θ₁ = 0.248 is large where the paper's is ≈ 0.106. P1YP1 acts only where both neighbours
     are excited, which in the vacuum is rare and inside the string is everywhere. So θ₁ barely
     changes the vacuum energy but strongly dresses the string.
@@ -78,9 +81,26 @@ exactly) and with its description of measurement as "done variationally". Round 
 Test: simulate both protocols exactly and compare with the paper's published "Classical
 Simulation" column, Tables I–XIII (t = 1..13, 156 numbers).
 
-| Protocol and angles | max \|Δ\| | rms | Reading |
-|---|---|---|---|
-| [PENDING: table from results/checks/paper_compare.json] | | | |
+The last two columns treat the published column as if it were sampled. The first is the χ²/dof
+the residuals would have at 8000 shots per circuit; the second is the shot count at which they
+would have χ²/dof = 1.
+
+| Protocol and angles | max \|Δ\| | rms | χ²/dof at 8000 shots | ML shots |
+|---|---|---|---|---|
+| Paper's protocol (U†), paper's angles at 12 sites (Figs. 6–7) | 0.0070 | 0.0021 | 0.61 | 13,073 |
+| Paper's protocol, round-1 arm B angles | 0.0070 | 0.0021 | 0.61 | 13,079 |
+| Paper's protocol, infinite-volume angles (fit, Figs. 6–7) | 0.0490 | 0.0112 | 5.56 | 1,437 |
+| Paper's protocol, other Trotter order (K_e first) | 0.0304 | 0.0074 | 2.94 | 2,724 |
+| Paper's protocol, exact evolution instead of Trotter | 0.0965 | 0.0306 | 296.10 | 26 |
+| Paper's protocol, round-1 arm A angles | 0.1991 | 0.0574 | 188.86 | 42 |
+| Round 1 (no U†), arm A | 0.0708 | 0.0280 | 53.29 | 150 |
+| Round 1 (no U†), arm B | 0.1707 | 0.0417 | 80.74 | 99 |
+
+Only the paper's protocol with the paper's 12-site angles fits, and arm B's angles fit equally
+well. This also settles three details the paper leaves implicit:
+* the 12-site classical column used the L = 6 angles, not the infinite-volume ones;
+* it used the Trotterized evolution, not exact evolution;
+* it used Eq. (11)'s order, with K_o acting first.
 
 The paper's protocol with the paper's angles reproduces the published column to within that
 column's own scatter. The residuals are not symmetric about the string centre, which an exact

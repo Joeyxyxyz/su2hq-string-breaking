@@ -71,7 +71,8 @@ def main(res, out):
         ax.set_xlabel("site x")
         ax.set_xticks(xs)
     axes[0].set_ylabel("vacuum-subtracted charge  Dₓ")
-    axes[0].legend(loc="upper left", fontsize=7.5, handlelength=1.6)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncols=4, fontsize=8, handlelength=1.6, bbox_to_anchor=(0.5, 1.07))
     save(fig, out, "fig1_profiles")
 
     # ---- fig 2: meson number against t
@@ -93,7 +94,7 @@ def main(res, out):
     ax.set_xlabel("t")
     ax.set_ylabel("meson number  ½ Σₓ Dₓ")
     ax.set_xticks(ts)
-    ax.legend(loc="lower right", fontsize=7.5, ncols=1)
+    ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=7.5, ncols=1)
     save(fig, out, "fig2_meson_number")
 
     # ---- fig 3: rehearsal accuracy at x = 5..8
@@ -121,7 +122,8 @@ def main(res, out):
             ax.set_title(f"arm {arm} (round 1)  ·  round 1b and paper for reference")
             ax.set_xlabel("t")
         axes[0].set_ylabel("max |Dₓ − exact| at x = 5..8")
-        axes[0].legend(loc="upper left", fontsize=7.5)
+        h, l = axes[0].get_legend_handles_labels()
+        fig.legend(h, l, loc="upper center", ncols=3, fontsize=8, bbox_to_anchor=(0.5, 1.12))
         save(fig, out, "fig3_rehearsal")
     print("figures written to", out)
     return 0

@@ -112,8 +112,12 @@ Commands are in `run.sh`; outputs are in `results/asis/` and `results/refined/`.
   * The energy density error is 1.6×10⁻² (A) against 5.8×10⁻⁵ (B).
   * The only minimum of ⟨H⟩ in |θ| ≤ 0.8 is at (0.1775, 0.048). Arm B is near it; arm A is not.
   * (`results/checks/exact_model.json`)
-* **The paper's own optimisation, redone.** Maximising the paper's average fidelity (Eq. 7) with
-  exact meson eigenstates gives [PENDING].
+* **The paper's own optimisation, redone.** Maximising the paper's average fidelity (Eq. 7), with
+  exact vacuum and single-meson eigenstates at L = 2..6, recovers the paper's plotted optimum
+  (Figs. 5–7) to within 1×10⁻⁵ in θ and 2×10⁻⁷ in O.
+  * At L = 6, every starting point, arm A included, converges to θ* = (0.17868776, 0.10589499).
+  * Arm B scores O = 0.9988539, essentially the optimum.
+  * Arm A scores 0.960, and its score falls with L: 0.988 at L = 2.
 * **The scrambled control.**
   * Its exact profile is about 0.5 at every site, the value of a maximally mixed state.
   * With the runner's own analysis and its "OK if χ²/dof < 3" rule, 8000 shots and 1% readout
@@ -133,9 +137,14 @@ See COMPARISON.md. In brief:
 * **Same:** theory, lattice, couplings and string; ansatz, Trotter formula and time step; block
   circuits; CNOT count and 2Q depth per n. The meson gap at 12 sites, 3.744983, matches the paper's
   Fig. 13.
-* **Different:** round 1 omits U†(θ) before measurement. The paper's protocol with the paper's
-  angles, simulated exactly, reproduces the paper's published classical column to within that
-  column's own shot noise [PENDING: numbers]. Round 1's references do not.
+* **Different:** round 1 omits U†(θ) before measurement.
+  * The paper's protocol with the paper's angles, simulated exactly, reproduces all 156 values of
+    the paper's published classical column (Tables I–XIII): max deviation 0.0070, rms 0.0021.
+  * The residuals are what finite-shot sampling of about 1.3×10⁴ shots per circuit would give.
+  * Round 1's references do not reproduce the column: arm A is off by up to 0.071 (rms 0.028) and
+    arm B by up to 0.171 (rms 0.042).
+  * Swapping in the infinite-volume angles, the other Trotter order or exact evolution makes the
+    fit 4–14 times worse.
 * **Simplified:** mitigation (a global double-depth mirror against the paper's same-depth,
   per-observable ODR), a fixed layout against randomized, and 8000 shots per circuit against
   80 × 8000 per time point.
