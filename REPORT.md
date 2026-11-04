@@ -27,8 +27,9 @@ to compare two state-preparation angle sets ("arms"). It consists of:
    before measuring. Round 1 does not, so its predicted profiles are not the paper's for either
    arm. Up to 0.04 at the string walls for arm A, and up to 0.17 in the interior for arm B.
 2. *The arms are mislabelled.* Arm B, called the "improvement", is the paper's own SC²-VQE optimum
-   at 12 sites. Arm A, called the "reproduction", is not a point the paper reports. It appears to
-   be tuned so that the protocol without U† tracks the paper's curves.
+   at 12 sites. Arm A, called the "reproduction", is not a point the paper reports. It is exactly
+   what a least-squares fit of round 1's no-U† simulation to the paper's published Tables I–V
+   returns: to 3×10⁻⁷, from every starting point tried.
 3. *The pre-registered pass rule is stricter than the reference achieved.* The paper's own
    published hardware data fail it at t = 2 and 3.
 
@@ -94,7 +95,7 @@ Commands are in `run.sh`; outputs are in `results/asis/` and `results/refined/`.
 | `run_on_ibm.py all --synthetic` runs end to end | **Yes**, but the rehearsal is circular. Its noise model, global depolarizing, is exactly the model ODR-lite inverts, so the rescaled columns agree by construction. |
 | The install steps of `README_RUN.md` | **No.** Ubuntu 26.04's python3 has no pip and no ensurepip. PEP 668 blocks system installs. `python` does not exist, and the indented heredoc breaks when pasted. Fixed without sudo (`env/bootstrap_venv.sh`). |
 | The pre-registered analysis | **Not as written.** The code maximised \|z\| over all 12 sites instead of x = 5..8, never produced a PASS/FAIL, did not compute the "boundary-structure score", and enforced a 15% witness tolerance where the text says 5%. Now evaluated as written, with the original numbers unchanged on identical counts (542/542 fields). |
-| "paper-parity depth" and "accuracy to ~204" | **Yes.** The paper's 16n + 12 includes U and U†. Its stated accuracy limit is t ≈ 6 at CNOT depth 204 on ibm_torino (Heron r1). |
+| "paper-parity depth" and "accuracy to ~204" | **Partly.** Per Trotter step, both circuits cost 16. "428/26 = 16.5" misreads the bookkeeping: 428 = 16 × 26 + 12, and the 12 is U plus U†, which round 1 lacks. The paper's 204 (t ≈ 6) was reached on ibm_torino (Heron r1) with U†, same-depth ODR, layout randomisation and 640,000 shots per time slice. It is not headroom for round 1's protocol. |
 | Shot budget "15 × 2000 + 26 × 8000 ~ 240k" | **Slightly off.** 13 × 2000 + 2 × 8000 + 26 × 8000 = 250,000. IBM's estimate is about 1.5 min of QPU time. |
 
 ## 3. Independent checks of the physics
@@ -155,9 +156,57 @@ See COMPARISON.md. In brief:
 
 ## 5. What hardware would likely show: a rehearsal on a fake Heron r2
 
-[PENDING: FakeMarrakesh rehearsal of round 1 (refined and as-received runner, identical counts
-required), and of candidate round 1b. Calibration snapshot of 2025-02-26, density matrix, local
-mode, no twirling or dynamical decoupling, no crosstalk, leakage or drift.]
+**Set-up.**
+* **Path:** the runner's own submission path, run in qiskit-ibm-runtime's local mode on
+  `FakeMarrakesh`. That is IBM's calibration snapshot of `ibm_marrakesh`, dated 2025-02-26, shipped
+  with qiskit-ibm-runtime 0.51.0.
+* **Ring:** the runner chose `[11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]` (mean CZ error
+  0.0020, mean readout error 0.0076).
+* **Circuits:** transpiled as the runner does, to 2Q depths 44..172, and the mirrors to 344.
+* **Simulation:** exact density matrices with qiskit-aer 0.18.2, sampling seed 20261104, at the
+  pre-registered shot counts.
+
+**What the noise model leaves out.** Local mode ignores twirling and dynamical decoupling. The
+noise model comes from the snapshot: gate depolarizing, thermal relaxation during gates, and
+readout error. It has no crosstalk, leakage, drift or idle-qubit decay. This is a plausibility
+check of the analysis on realistic local noise, not a prediction of today's device.
+
+**Round 1.** The as-received runner (`checks/noise_rehearsal.py`) and the refined runner
+(`run_on_ibm.py all --fake FakeMarrakesh`) are run on the same seeds. `results/noise/` records
+whether their counts are byte-identical.
+* **Witness.** PASS, including the pre-registered criterion: every modal outcome is correct and
+  the worst readout error is 2.8%.
+* **Mirror return** (readout-corrected), t = 1..5: 0.40, 0.21, 0.12, 0.070, 0.042.
+* **Pre-registered verdict.** **FAIL** for both arms at every t ≤ 3, raw and rescaled alike.
+
+Largest deviation from the exact reference at the pre-registered sites x = 5..8, arm A (arm B is
+within 0.03 of these):
+
+| t | raw | ODR-lite (pre-registered) | per-site mirror (exploratory) | paper's ibm_torino (published, t ≤ 5) |
+|---|---|---|---|---|
+| 1 | 0.20 | 0.40 | 0.047 | 0.014 |
+| 2 | 0.32 | 0.75 | 0.097 | 0.028 |
+| 3 | 0.42 | 1.09 | 0.20 | 0.039 |
+| 4 | 0.51 | 1.50 | 0.20 | 0.046 |
+| 5 | 0.58 | 1.95 | 0.23 | 0.086 |
+
+* **ODR-lite overshoots.** Rescaled boundary values come out at 1.2–2.9, where the physical
+  maximum is 1. The 12-qubit return probability decays much faster than a 2-site observable: at
+  t = 1, √P_return is 0.63, while the per-site decay factors at x = 5..8 are 0.78–0.89. This is the
+  failure mode predicted for ODR-lite under local noise. The synthetic rehearsal could not show it,
+  because its noise model is the one ODR-lite inverts exactly.
+* **Per-site rescaling helps.** Taking each site's decay from the same mirror circuits cuts the
+  deviation by 4–8×, but it is still 6–14σ from exact.
+* **The scrambled control reports "INVESTIGATE".** Its χ²/dof is 4.6, although the analysis chain
+  is correct; that is the value expected for a decohered device. Its boundary score is
+  0.0002 ± 0.0048: no spurious string structure, so the null test does its job.
+
+**Round 1b (candidate).** [PENDING: final run, `results/candidate/fake_marrakesh_rehearsal.json`.]
+
+**Reading.** On this noise model, round 1 as pre-registered fails its own criterion. Its
+pre-registered mitigation makes the numbers worse, not better. The comparison column shows how far
+this is from what the reference reached on real Heron hardware, using its own mitigation and 80×
+the shots.
 
 ## 6. Refinements
 
@@ -204,7 +253,7 @@ its README. In outline:
 | VERIFIED | Round 1 omits U†(θ) before measurement. The paper's protocol with the paper's angles reproduces the paper's published classical column within its own scatter; round 1's references do not. |
 | VERIFIED | The pre-registered pass rule fails on the paper's own published hardware data at t = 2 and 3. |
 | VERIFIED | The scrambled control's χ² rule cannot distinguish a working device from a heavily depolarized one. |
-| INFERRED | Arm A was chosen to make the protocol without U† track the paper's curves. It tracks the interior within 0.025, where arm B is off by up to 0.17. |
+| VERIFIED | Arm A is the least-squares fit of the protocol without U† to the paper's Tables I–V. Every start lands on it (0.116298, 0.248276), to 3×10⁻⁷, at rms 0.016. With U†, the same fit lands next to arm B, at (0.178388, 0.105618) and rms 0.0020 (`results/checks/arm_a_origin.json`). |
 | INFERRED | The paper's classical column is a finite-shot simulation. |
-| PREDICTED (simulation only) | [PENDING: round 1 and round 1b outcomes on the fake backend] |
+| PREDICTED (simulation only) | On the FakeMarrakesh snapshot, round 1 fails its pre-registered rule for both arms at every t ≤ 3. ODR-lite overshoots, giving values up to 2.9 where the maximum is 1. [PENDING: round 1b] |
 | OPEN | Everything that needs hardware. |

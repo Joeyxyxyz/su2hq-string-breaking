@@ -116,6 +116,12 @@ def main(res, start, quick, stage_json):
                                                       paper_ibm_torino_max_abs_dev=round(
                                                           x["paper_ibm_torino_max_abs_dev_sites_5to8"], 4))
                                               for t, x in cr["by_time"].items()} if cr else "not run")
+    ao = load(res / "checks/arm_a_origin.json")
+    if ao:
+        v["arm_a_origin"] = dict(
+            arm_A_is_the_round1_frame_fit=ao["arm_A_is_the_round1_frame_fit"],
+            round1_frame_best=ao["frames"]["round1_no_Udag"]["best"],
+            paper_frame_best=ao["frames"]["paper_with_Udag"]["best"])
     nz = load(res / "noise/fake_marrakesh_results.json")
     if nz:
         pv = nz["preregistered"]

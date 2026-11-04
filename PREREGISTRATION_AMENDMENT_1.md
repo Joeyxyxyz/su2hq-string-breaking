@@ -33,10 +33,13 @@ A. N. Ciavarella, PRD 111, 054501 (2025), arXiv:2411.05915v2.
   * Arm A, θ = (0.116298, 0.248276), is not a value the paper reports. Its vacuum fidelity at 12
     sites is 0.957, against 0.99986 for arm B, and it is not an energy minimum
     (`results/checks/exact_model.json`).
-  * Arm A brings round 1's measurement, which has no U†(θ), closer to the paper's published
-    curves than arm B does. That is presumably why it was chosen.
-* *Proposed:* arm B, "the paper's SC²-VQE angles at 12 sites"; arm A, "angles chosen so that
-  round 1's protocol (no U†) tracks the paper's published curves".
+  * Arm A is the least-squares fit of round 1's measurement, which has no U†(θ), to the paper's
+    published Tables I–V. It is reached from every starting point, to 3×10⁻⁷
+    (`results/checks/arm_a_origin.json`).
+  * Arm B's average fidelity is not "non-decaying". In the paper's metric it is 0.99869 (L = 2),
+    0.99899 (L = 3), then down to 0.99885 at L = 6, as the paper's own optimum (Fig. 5) is.
+* *Proposed:* arm B, "the paper's SC²-VQE angles at 12 sites"; arm A, "angles fitted so that
+  round 1's protocol (no U†) reproduces the paper's published Tables I–V".
 
 **A4. What agreement means.**
 * *Problem:* each arm is compared with its own Trotterized exact reference. That is the right
@@ -96,8 +99,9 @@ A. N. Ciavarella, PRD 111, 054501 (2025), arXiv:2411.05915v2.
 **C4. ODR-lite.**
 * *Problem:* round 1 rescales every site by the square root of a double-depth mirror's global
   return probability, a 12-body quantity. Under local noise, a 2-site observable decays more
-  slowly than the global return probability, so the rescaled values overshoot. Results under the
-  FakeMarrakesh noise model are in REPORT.md §5.
+  slowly than the global return probability, so the rescaled values overshoot. On the
+  FakeMarrakesh noise model, rescaled boundary values reach 1.2–2.9, where the maximum is 1, and the
+  deviation from exact doubles or triples compared with raw (REPORT.md §5).
 * *Proposed:* per-site rescaling. Either use the mirror's own per-site ⟨Z_x Z_x+1⟩ (implemented as
   an exploratory column), or adopt the paper's same-depth backward/forward reference (D2).
 

@@ -19,7 +19,7 @@
 #              rehearsal through the refined runner (numbers must equal stage 2's)
 #   4 checks   independent checks: QASM replay of bundle/, exact model (Trotter vs exact,
 #              ansatz quality vs N, energy landscape), scrambled-control power, paper
-#              comparison (checks/paper_compare.py)
+#              comparison (checks/paper_compare.py), origin of arm A (checks/arm_a_origin.py)
 #   5 candidate the CANDIDATE round-1b bundle (paper protocol; not pre-registered):
 #              regenerated, replayed, compared with the paper's published classical column, and
 #              [full mode] rehearsed on the same fake backend with paper-style ODR
@@ -96,6 +96,7 @@ stage checks
 "$PY" -I checks/scrambled_power.py bundle "$RES/checks/scrambled_power.json" --trials 100 2>&1 \
   | tee "$RES/checks/scrambled_power.log"
 "$PY" -I checks/paper_compare.py bundle "$RES/checks/paper_compare.json" 2>&1 | tee "$RES/checks/paper_compare.log"
+"$PY" -I checks/arm_a_origin.py bundle "$RES/checks/arm_a_origin.json" 2>&1 | tee "$RES/checks/arm_a_origin.log"
 done_stage checks
 
 stage candidate

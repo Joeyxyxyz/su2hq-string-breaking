@@ -68,9 +68,19 @@ among them, converge to the same optimum θ* = (0.17868776, 0.10589499), where O
     are excited, which in the vacuum is rare and inside the string is everywhere. So θ₁ barely
     changes the vacuum energy but strongly dresses the string.
 
-Run without U† (round 1's protocol), arm A tracks the paper's published interior profile closer
-than arm B does (§3). That is presumably why it was chosen: it compensates for the missing
-un-preparation step instead of reproducing the paper's state preparation.
+Where arm A comes from is now established. A least-squares fit of round 1's protocol (no U†) to
+the paper's Tables I–V converges to (0.116298, 0.248276), arm A's exact digits, to 3×10⁻⁷. It does
+so from all four starting points tried, arm B among them, with rms 0.016. The same fit in the
+paper's frame (with U†) lands at (0.178388, 0.105618), rms 0.0020, next to arm B and the paper's
+optimum (`results/checks/arm_a_origin.json`). An independent audit made the same fit and got the
+same point.
+
+Arm A therefore compensates, in its angles, for the missing un-preparation step. It is not a
+state-preparation optimum.
+
+The pre-registration also says arm B has a "non-decaying average overlap". In the paper's metric,
+arm B's average fidelity is 0.99869, 0.99899, 0.99894, 0.99889 and 0.99885 for L = 2..6. It
+decays slowly with size, as the paper's own optimum does (Fig. 5).
 
 ## 3. The measurement protocol
 
@@ -172,6 +182,15 @@ metadata, and each is relevant for a different reason:
 | Chen et al., JHEP 10 (2026) 137, arXiv:2603.23948 | Five Heron devices | SU(2) j = 1/2 with forward/backward ODR; agreement up to about 101 qubits on SWAP-free layouts |
 | Farrell, Illa, Ciavarella, Savage, PRX Quantum 5, 020315 (2024), arXiv:2308.04481 | ibm_brisbane, ibm_cusco | Origin of ODR and of the scalable-circuit state preparation that SC²-VQE extends |
 | Rahman, Lewis, Mendicelli, Powell, PRD 106, 074502 (2022), arXiv:2205.09247 | ibm_lagos | Origin of the forward/backward "self-mitigation" reference that ODR and the mirrors descend from |
+
+**Related public code.**
+* **The repository.** `github.com/zhiyaol/string-breaking` describes itself as a simulation of this
+  model with SC²-VQE "under the guidance of Dr. Anthony Ciavarella". GitHub's API gives it no
+  licence, created 2024-04-25 and last pushed 2025-02-26. The paper does not cite it, though its
+  acknowledgements thank Zhiyao Li.
+* **How it differs.** The research pass read it. Its parameters differ from the paper's 12-qubit
+  run (angles [0.1781, 0.10], dt = 0.7, ibm_kyoto). It is therefore context, not the paper's code.
+* **Use here.** Nothing from it was used or run, and it carries no licence for reuse.
 
 The full survey, with qubit counts, depths and mitigation for each, is kept with the session's
 research notes.

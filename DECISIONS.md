@@ -10,7 +10,8 @@ so each choice is one step away.
    * (a) **Round 1 exactly as pre-registered** (`bundle/`). It is a valid hardware test of its own
      circuits. It is not a reproduction of the paper's measurement: it omits U†(θ) (COMPARISON.md §3).
      On the paper's own published data its pass rule already fails at t = 2 and 3.
-     [PENDING: fake-backend prediction, REPORT.md §5]
+     On the FakeMarrakesh noise model it fails for both arms at every t ≤ 3, and its mitigation
+     (ODR-lite) overshoots to values above 1 (REPORT.md §5).
    * (b) **Round 1 with Amendment 1** (`PREREGISTRATION_AMENDMENT_1.md`). Same circuits, with
      corrected text and defined criteria.
    * (c) **Candidate round 1b** (`candidates/round1b/`). The paper's protocol: U†(θ) before
@@ -21,8 +22,9 @@ so each choice is one step away.
      data exists, as the amendment says. Running (a) first is defensible only as a device test.
 
 2. **Arm labels.** The pre-registration calls arm A the "reproduction" and arm B the "improvement".
-   Arm B matches the paper's own optimum at 12 sites. Arm A matches nothing in the paper: its
-   vacuum fidelity is 0.957, against 0.99986 for arm B (REPORT.md §3). **Recommended:** relabel
+   Arm B matches the paper's own optimum at 12 sites. Arm A matches nothing in the paper. It is
+   the least-squares fit of round 1's protocol without U† to the paper's Tables I–V, reproduced
+   here to 3×10⁻⁷. Its vacuum fidelity is 0.957, against 0.99986 for arm B (REPORT.md §3). **Recommended:** relabel
    them (Amendment 1, item A3), or drop arm A in round 1b.
 
 3. **The pass rule.** "Raw or rescaled within 3σ at x = 5..8, t ≤ 3" has three problems:
