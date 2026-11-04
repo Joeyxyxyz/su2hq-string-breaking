@@ -94,10 +94,10 @@ from L = 2 to 3 and then decays slowly, as the paper's own optimum does (Fig. 5)
 
 ## 3. The measurement protocol
 
-The paper measures after U†(θ); both research passes found this. It is consistent with the
-paper's numbers: 16n + 12 = U + n steps + U† reproduces the depths 204, 428 and 172, and N(8n + 6)
-the count 8944. It also fits the paper's description of measurement as done variationally. Round 1
-omits U†.
+The paper measures after U†(θ); both research passes found this in its text. It is also
+consistent with the paper's numbers, on the reconstruction of §4: 16n + 12 = U + n steps + U†
+reproduces the quoted depths 204, 428 and 172, and N(8n + 6) the count 8944. It also fits the
+paper's description of measurement as done variationally. Round 1 omits U†.
 
 Test: simulate both protocols exactly and compare with the paper's published "Classical
 Simulation" column, Tables I–XIII (t = 1..13, 156 numbers).
@@ -111,17 +111,21 @@ would have χ²/dof = 1.
 | Paper's protocol (U†), paper's angles at 12 sites (Figs. 6–7) | 0.0070 | 0.0021 | 0.61 | 13,073 |
 | Paper's protocol, round-1 arm B angles | 0.0070 | 0.0021 | 0.61 | 13,079 |
 | Paper's protocol, infinite-volume angles (fit, Figs. 6–7) | 0.0490 | 0.0112 | 5.56 | 1,437 |
+| Paper's protocol, the paper's angles at L = 5 (Figs. 6–7) | 0.0082 | 0.0023 | 0.65 | 12,389 |
+| Paper's protocol, the paper's angles at L = 7 (Figs. 6–7) | 0.0064 | 0.0020 | 0.61 | 13,093 |
 | Paper's protocol, other Trotter order (K_e first) | 0.0304 | 0.0074 | 2.94 | 2,724 |
 | Paper's protocol, exact evolution instead of Trotter | 0.0965 | 0.0306 | 296.10 | 26 |
 | Paper's protocol, round-1 arm A angles | 0.1991 | 0.0574 | 188.86 | 42 |
 | Round 1 (no U†), arm A | 0.0708 | 0.0280 | 53.29 | 150 |
 | Round 1 (no U†), arm B | 0.1707 | 0.0417 | 80.74 | 99 |
 
-Only the paper's protocol with the paper's 12-site angles fits, and arm B's angles fit equally
-well. This also settles three details the paper leaves implicit:
-* the 12-site classical column used the L = 6 angles, not the infinite-volume ones;
-* it used the Trotterized evolution, not exact evolution;
-* it used Eq. (11)'s order, with K_o acting first.
+Only the paper's protocol fits: with its finite-size angles near the L = 6 optimum, or arm B's,
+which are the same. The L = 5, 6 and 7 angles fit about equally well. The infinite-volume
+extrapolation fits five times worse in rms.
+
+The fit also confirms what the paper states: Trotterized evolution (Appendix B), and Eq. (11)'s
+order with K_o acting first. It favours, but does not single out, the one detail the paper leaves
+implicit: the 12-site column used finite-size angles near the L = 6 optimum.
 
 The paper's protocol with the paper's angles reproduces the published column to max 0.0070 and
 rms 0.0021. The residuals are not symmetric about the string centre, which an exact, symmetric
@@ -176,13 +180,13 @@ paper's classical column as the reference:
 | 3 | 4.9 | FAIL | x = 8: 0.959 ± 0.008 vs 0.9981 |
 
 The largest deviation at those sites for t ≤ 3 is 0.039 (`results/checks/paper_compare.json`,
-`prereg_on_paper`). The same section also gives the z values against the exact simulation of the
-paper's protocol; the verdicts do not change.
+`prereg_on_paper`). Against the exact simulation of the paper's protocol instead of the published
+classical column, the max |z| is 1.9, 6.6 and 4.9 at t = 1, 2, 3: the same verdicts.
 
 What this does and does not show:
 * **It counts in units of the run's own error.** The rule measures deviations in units of the
-  run's statistical error. The paper's error bars come from 640,000 shots per time slice, so they
-  are small, and its own data fail.
+  run's statistical error. The paper's error bars come from its bootstrap over 640,000 shots per
+  time slice, so they are small, and its own data fail.
 * **Round 1's errors are larger.** Round 1 would be judged with its own errors. In the
   FakeMarrakesh rehearsal its rescaled (ODR-lite) error at x = 8 is 0.0135 at t = 2 and 0.021 at
   t = 3, mainly because ODR-lite divides by √P_return. Against those errors the paper's
@@ -215,7 +219,7 @@ metadata, and each is relevant for a different reason:
   model with SC²-VQE "under the guidance of Dr. Anthony Ciavarella". GitHub's API gives it no
   licence, created 2024-04-25 and last pushed 2025-02-26. The paper does not cite it, though its
   acknowledgements thank Zhiyao Li.
-* **How it differs.** The research pass read it. Its parameters differ from the paper's 12-qubit
+* **How it differs.** A research pass (reader B) read it. Its parameters differ from the paper's 12-qubit
   run (angles [0.1781, 0.10], dt = 0.7, ibm_kyoto). It is therefore context, not the paper's code.
 * **Use here.** Nothing from it was used or run, and it carries no licence for reuse.
 

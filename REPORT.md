@@ -1,8 +1,9 @@
 # SU(2) heavy-quark string breaking, round 1: reproduction, comparison and refinement
 
 Working copy of 2026-11-04 for the round-1 bundle received by Joey Messina
-(`su2hq_round1_bundle.zip`, sha256 `8a8e5ba2…`; the bundle names no author). Everything here is classical simulation on a laptop. **No quantum hardware was
-used.** Hashes, versions and the run receipt are in `results/`, and `./verify.sh` re-checks them.
+(`su2hq_round1_bundle.zip`, sha256 `8a8e5ba2…`; the bundle names no author). Everything here is
+classical simulation on a laptop. **No quantum hardware was used.** Hashes, versions and the run
+receipt are in `results/`, and `./verify.sh` re-checks them.
 
 ## Summary
 
@@ -19,7 +20,8 @@ to compare two state-preparation angle sets ("arms"). It consists of:
 * Its circuits, read back from QASM, produce its reference values.
 * An independent sparse-matrix model of the paper's Hamiltonian reproduces those values to
   5×10⁻⁷.
-* Its depth claims hold on the real Heron r2 coupling map.
+* Its circuit depths (44–172 two-qubit layers, mirrors 344) hold on the real Heron r2 coupling
+  map.
 
 **What does not.** Three things, in order of weight:
 
@@ -105,7 +107,7 @@ Commands are in `run.sh`; outputs are in `results/asis/` and `results/refined/`.
 | The install steps of `README_RUN.md` | **No.** Ubuntu 26.04's python3 has no pip and no ensurepip. PEP 668 blocks system installs. `python` does not exist, and the indented heredoc breaks when pasted. Fixed without sudo (`env/bootstrap_venv.sh`). |
 | The pre-registered analysis | **Not as written.** The code maximised \|z\| over all 12 sites instead of x = 5..8, never produced a PASS/FAIL, did not compute the "boundary-structure score", and enforced a 15% witness tolerance where the text says 5%. The witness and physics criteria are now evaluated as written, and the two undefined scrambled-control terms get labelled operational definitions. The original numbers are unchanged on identical counts (542/542 fields). |
 | "paper-parity depth" and "accuracy to ~204" | **Partly.** Per Trotter step, both circuits cost 16. "428/26 = 16.5" misreads the bookkeeping. The paper gives only totals, which fit 428 = 16 × 26 + 12. On this reconstruction the 12 is U plus U†, which round 1 lacks. The paper's 204 (t ≈ 6) was reached on ibm_torino (Heron r1) with U†, same-depth ODR, layout randomisation and 640,000 shots per time slice. It is not headroom for round 1's protocol. |
-| Shot budget "15 × 2000 + 26 × 8000 ~ 240k" | **Slightly off.** 13 × 2000 + 2 × 8000 + 26 × 8000 = 250,000. IBM's estimate is about 1.5 min of QPU time. |
+| Shot budget "15 × 2000 + 26 × 8000 ~ 240k" | **Slightly off.** 13 × 2000 + 2 × 8000 + 26 × 8000 = 250,000. IBM's quick formula gives about 1.5 min of QPU time, but IBM states it for jobs without advanced error mitigation, and the runner enables twirling and dynamical decoupling. |
 
 ## 3. Independent checks of the physics
 
@@ -234,10 +236,39 @@ classical column, at the same sites.
   is correct; that is the value expected for a decohered device. Its boundary score is
   0.0002 ± 0.0048: no spurious string structure, so the null test does its job.
 
-**Round 1b (candidate).** [PENDING: final run, `results/candidate/fake_marrakesh_rehearsal.json`.]
+**Round 1b (candidate).** This uses the same fake backend, ring, transpiler settings and seed,
+with two changes from round 1 (`results/candidate/fake_marrakesh_rehearsal.json`):
+* the paper's protocol: U† before measurement, and the paper's angles;
+* paper-style ODR: same-depth backward/forward reference circuits, with per-site rescaling of
+  Z_x Z_x+1.
+
+| t | 2Q depth | raw | paper-style ODR (max \|z\|) | paper's ibm_torino (published) |
+|---|---|---|---|---|
+| 1 | 52 | 0.23 | 0.022 (2.5) | 0.014 |
+| 2 | 84 | 0.36 | 0.033 (2.6) | 0.028 |
+| 3 | 116 | 0.47 | 0.060 (4.0) | 0.039 |
+| 4 | 148 | 0.54 | 0.097 (5.5) | 0.046 |
+| 5 | 180 | 0.62 | 0.059 (2.1) | 0.086 |
+| 6 | 212 | 0.67 | 0.073 (3.1) | 0.114 |
+
+* **Mitigation brings it to the paper's scale.** The paper's mitigation cuts the deviation 10–20×
+  from raw, to the same size as the paper's published hardware deviations. This is on a simulated
+  noise model, without twirling, dynamical decoupling or layout randomisation.
+* **It passes at t ≤ 2 and fails at t = 3.** At t ≤ 2 it is within both the pre-registered 3σ (with
+  its own 8000-shot errors) and the proposed 0.04 tolerance. At t = 3 it fails both, at one site:
+  x = 7, 0.060 off (about 4σ).
+* **The remaining error is not symmetric.** At t = 3, x = 6 reads 0.627 and x = 7 reads 0.717,
+  against an exact 0.657 for both. Site-dependent noise on one fixed ring breaks the reflection
+  symmetry. The paper randomised the site-to-qubit assignment per circuit, which averages this
+  out. Averaging the mirror sites x = 6, 7 here gives 0.672, 0.015 off. Neither is implemented
+  (open question 6).
+* **The meson number.** With ODR it tracks the exact value within 0.06 for t ≤ 5, and is 0.11 low
+  at t = 6.
 
 **Reading.** On this simulated noise model, round 1 as pre-registered fails its own criterion,
-and its pre-registered mitigation makes the numbers worse, not better. The last column of the
+and its pre-registered mitigation makes the numbers worse, not better. Round 1b, with the paper's
+protocol and mitigation, reaches the paper's level of agreement for t ≤ 2. At t = 3 it misses at
+one site, where the paper's layout randomisation would probably help. The last column of the
 table is real hardware data from a different protocol and device. It is there for scale only.
 
 ![Rehearsal accuracy at x = 5..8](results/figures/fig3_rehearsal.png)
@@ -269,7 +300,7 @@ its README. In outline:
 
   save-account itself is not exercised.
 * **The analysis:**
-  * the pre-registered verdicts as written;
+  * the pre-registered verdicts, as written where the text is definite;
   * the witness criterion as written;
   * the defined scrambled boundary score;
   * error bars that include calibration uncertainty, labelled not pre-registered;
@@ -287,6 +318,8 @@ its README. In outline:
 4. Can depth go below 16 per step? Combining round 1's half-step merging with the paper's CNOT
    cancellation suggests about 14. This was not implemented or verified.
 5. Does the Open Plan currently offer `ibm_marrakesh` or `ibm_torino`? This needs Joey's account.
+6. Would per-circuit layout randomisation, the paper's technique, or reflection-symmetry averaging
+   remove the site asymmetry seen in the round-1b rehearsal at t ≥ 3? Neither is implemented.
 
 ## 8. Claim register
 
@@ -299,5 +332,5 @@ its README. In outline:
 | VERIFIED (in simulation) | Under global depolarizing noise, the scrambled control's χ² rule cannot distinguish a working device from a heavily depolarized one. It does catch gross mislabelling. |
 | VERIFIED | Arm A is the least-squares fit, without U†, to the classical-simulation column of the paper's Tables I–V. All four starts tried reach (0.116298, 0.248276) to 3×10⁻⁷, at rms 0.016. With U†, the best fit, reached from two of the four starts, is (0.178388, 0.105618) at rms 0.0020, next to arm B. The other two starts stop at a worse local minimum, (0.081, 0.107), rms 0.0036 (`results/checks/arm_a_origin.json`). |
 | INFERRED | The paper's classical column is a finite-shot simulation of about 1.3×10⁴ shots per circuit. Its residuals against the exact protocol have χ²/dof = 1 at that count; the paper does not say. |
-| PREDICTED (simulation only) | On the FakeMarrakesh snapshot, round 1 fails its pre-registered rule for both arms at every t ≤ 3. ODR-lite overshoots, giving values up to 3.0 where the maximum is 1. [PENDING: round 1b] |
+| PREDICTED (simulation only) | On the FakeMarrakesh snapshot, round 1 fails its pre-registered rule for both arms at every t ≤ 3. ODR-lite overshoots, giving values up to 3.0 where the maximum is 1. Round 1b, with the paper's protocol and ODR, is within 0.022 and 0.033 at t = 1 and 2, and 0.060 off at t = 3 (one site). |
 | OPEN | Everything that needs hardware. |

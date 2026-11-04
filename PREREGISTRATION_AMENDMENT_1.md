@@ -134,3 +134,8 @@ Ref. [34] (Farrell, Illa, Ciavarella, Savage, PRX Quantum 5, 020315 (2024)).
 
 **D4.** Times t = 1..6, to the paper's stated accuracy limit (CNOT depth 204 in the paper; 2Q
 depth after transpilation is in `results/candidate/candidate_check.json`).
+
+**D5.** Per-circuit layout randomisation over the ring's symmetries (rotations and reflections
+of the 12-cycle), as the paper does, or averaging over the reflection-related sites. In the
+round-1b rehearsal the remaining error at t = 3 is a left/right asymmetry from site-dependent noise
+(REPORT.md §5). Not implemented.
