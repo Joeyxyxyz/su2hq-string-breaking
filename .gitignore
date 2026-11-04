@@ -1,5 +1,6 @@
-.venv/
-.cache/
+# no trailing slash: these must also match a symlink of that name, or git add will commit it
+.venv
+.cache
 runs/
 __pycache__/
 *.pyc
