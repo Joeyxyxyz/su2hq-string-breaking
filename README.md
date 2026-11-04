@@ -19,10 +19,11 @@ exact or noisy *simulation* on a laptop.
 ./run.sh
 ```
 
-This runs every stage except the as-received runner's noisy rehearsal, in about 2.5–3 hours on
-8 cores, most of it noisy density-matrix simulation. `./run.sh --quick` skips the noisy rehearsals and takes about 20–25 minutes.
-`./run.sh --with-asis-noise` adds about 1.3 hours: it also runs the as-received runner through the
-same fake-backend rehearsal, and requires byte-identical counts. The `results/` in this copy come
+This runs every stage except the as-received runner's noisy rehearsal. It takes about 2 hours
+10 minutes on 8 cores, most of it noisy density-matrix simulation. `./run.sh --quick` skips the
+noisy rehearsals and takes about 25 minutes. `./run.sh --with-asis-noise` adds about 55 minutes:
+it also runs the as-received runner through the same fake-backend rehearsal, and requires
+byte-identical counts. The `results/` in this copy come
 from `./run.sh --with-asis-noise`, and `results/RUN_RECEIPT.json` records the command, the commit
 and each stage's time.
 

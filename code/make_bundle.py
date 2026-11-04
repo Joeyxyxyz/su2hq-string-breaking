@@ -246,7 +246,7 @@ rescaled columns agree by construction here.
     $PY -I code/run_on_ibm.py all --fake FakeMarrakesh --workdir runs/fake
 Runs the real submission path (ring finder, transpiler, SamplerV2 options)
 in qiskit-ibm-runtime local mode on the FakeMarrakesh calibration snapshot,
-simulated with qiskit-aer (density matrix, about 80 minutes on 8 cores).
+simulated with qiskit-aer (density matrix, about 55 minutes on 8 cores).
 Local mode ignores twirling and dynamical decoupling.
 
 ## Notes

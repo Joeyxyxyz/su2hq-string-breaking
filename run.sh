@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # One command for the whole round-1 working copy.
 #
-#   ./run.sh                 everything (about 2.5-3 h on 8 cores, most of it noisy density-matrix
+#   ./run.sh                 everything (about 2 h 10 min on 8 cores, most of it noisy density-matrix
 #                            simulation; results/RUN_RECEIPT.json records each stage's seconds)
-#   ./run.sh --quick         everything except the noisy fake-backend rehearsals (~20-25 min)
+#   ./run.sh --quick         everything except the noisy fake-backend rehearsals (about 25 min)
 #   ./run.sh --setup-only    just create/repair .venv from the hash-pinned lock
 #   ./run.sh --with-asis-noise   also run the as-received runner through the same fake-backend
-#                            rehearsal and require byte-identical counts (+ ~1.3 h)
+#                            rehearsal and require byte-identical counts (+ about 55 min)
 #
 # Stages (each writes under results/, logs included):
 #   0 setup    env/bootstrap_venv.sh: .venv from env/requirements.lock.txt (no sudo)
@@ -45,8 +45,9 @@ PY="$ROOT/.venv/bin/python"
 # provenance: the commit this run starts from, and whether any code path differs from it
 HEAD_START="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo none)"
 CODE_DIRTY="$(git -C "$ROOT" status --porcelain -- code checks env run.sh verify.sh as-received reference_paper 2>/dev/null | wc -l)"
-AR="$ROOT/as-received/downloads_quantum/su2hq_round1_bundle/su2hq_round1"
-RES="$ROOT/results"
+# relative to $ROOT (the cwd from here on), so that no result file records this machine's path
+AR="as-received/downloads_quantum/su2hq_round1_bundle/su2hq_round1"
+RES="results"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 declare -A T
 
@@ -136,7 +137,9 @@ fi
 
 stage receipt
 "$PY" -I checks/make_figures.py "$RES" "$RES/figures" 2>&1 | tee "$RES/figures.log"
-T_JSON="{"; for k in "${!T[@]}"; do T_JSON+="\"$k\": ${T[$k]},"; done; T_JSON="${T_JSON%,}}"
+# the receipt stage is still running here: give it its seconds so far, not its start offset
+T_JSON="{"; for k in "${!T[@]}"; do v="${T[$k]}"; [ "$k" = receipt ] && v=$((SECONDS - v)); T_JSON+="\"$k\": $v,"; done
+T_JSON="${T_JSON%,}}"
 "$PY" -I checks/make_receipt.py "$RES" "$STAMP" "$QUICK" "$T_JSON" "$ASIS_NOISE" "$HEAD_START" "$CODE_DIRTY"
 (cd "$RES" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS)
 echo "results/SHA256SUMS: $(wc -l < "$RES/SHA256SUMS") files"

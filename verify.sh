@@ -67,7 +67,12 @@ check("2Q depths", v["asis_2q_depths"] == [44, 76, 108, 140, 172, 344], str(v["a
 check("manifest self-tests", v["asis_manifest_selftest"] and v["refined_manifest_selftest"], "ALL SELF-TESTS PASSED")
 check("refined bundle", v["refined_bundle_identical_except_readme"], "identical except README_RUN.md")
 check("refined analysis = as-received analysis", v["refined_synthetic_analysis_equals_asis"], "same numbers on the same counts")
-check("runner guards", v.get("refined_runner_guards"), "15 offline guard tests")
+try:
+    gc = json.load(open("results/refined/runner_guards.json")).get("cases", {})
+except (OSError, ValueError):
+    gc = {}
+check("runner guards", v.get("refined_runner_guards") and gc and all(gc.values()),
+      f"{sum(map(bool, gc.values()))}/{len(gc)} offline guard tests pass (results/refined/runner_guards.json)")
 check("QASM replay", v["qasm_replay_matches_reference"], "shipped circuits reproduce reference.json")
 em = v.get("exact_model", {})
 check("independent model", em.get("independent_trotter_vs_reference_max_abs", 1) < 1e-6, f"max |diff| {em.get('independent_trotter_vs_reference_max_abs')}")
@@ -97,7 +102,21 @@ if isinstance(av, dict):
     check("as-received runner = refined runner on the fake backend", av.get("passed"), f"counts byte-identical: {av.get('counts')}")
 else:
     print("info  as-received fake-backend rehearsal not in this receipt (needs ./run.sh --with-asis-noise)")
-print(f"info  receipt: {r.get('command')} at commit {r['git'].get('head_at_start')}, code paths changed at start: {r['git'].get('code_paths_changed_at_start')}")
+g = r["git"]
+print(f"info  receipt: {r.get('command')} at commit {g.get('head_at_start')}, code paths changed at start: {g.get('code_paths_changed_at_start')}")
+import subprocess
+try:
+    out = subprocess.run(["git", "diff", "--name-only", str(g.get("head_at_start")), "--", *g.get("code_paths", "").split()],
+                         capture_output=True, text=True, timeout=60)
+    changed = out.stdout.split() if out.returncode == 0 else None
+except (OSError, subprocess.SubprocessError):
+    changed = None
+if changed is None:
+    print("info  cannot compare the receipt's commit with HEAD (no git history here)")
+elif changed:
+    print(f"info  code paths differ between the receipt's commit and this working tree: {changed}")
+else:
+    print("info  code paths are unchanged between the receipt's commit and this working tree")
 sys.exit(0 if ok else 1)
 PY
 
