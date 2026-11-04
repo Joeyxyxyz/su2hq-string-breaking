@@ -9,9 +9,11 @@
                            the pre-registered sites x = 5..8, round 1 (raw, ODR-lite, per-site) and
                            candidate round 1b (raw, paper-style ODR), on the FakeMarrakesh snapshot
 
-Colours: the data-viz reference palette, categorical slots 1-3 (validated all-pairs in light mode;
-slot 3 needs relief, given here by the legend and the report's tables), the paper's own data in
-primary/secondary ink. Light surface only: these are static figures for a document.
+Colours: the data-viz reference palette. Figs. 1-2 use slots 1-3 (validated all-pairs in light mode);
+Fig. 3 is a line chart and adds slot 4 (validated on the adjacent pairlist). Slots 3 and 4 sit below 3:1
+on the light surface, so relief is required: the legend names every series and the report's tables give
+the numbers. Blue always means the paper's protocol. The paper's own data are in primary/secondary ink.
+Light surface only: these are static figures for a document.
 
 Usage: python -I checks/make_figures.py <results_dir> <out_dir>
 """
@@ -27,7 +29,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 SURFACE, INK, INK2, MUTED, GRID, AXIS = "#fcfcfb", "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
-S1, S2, S3 = "#2a78d6", "#eb6834", "#1baf7a"          # blue, orange, aqua
+S1, S2, S3, S4 = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"   # blue, orange, aqua, yellow
 plt.rcParams.update({
     "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
     "axes.edgecolor": AXIS, "axes.labelcolor": INK2, "xtick.color": MUTED, "ytick.color": MUTED,
@@ -113,7 +115,7 @@ def main(res, out):
                 site.append(max(abs(r["site_rescaled_exploratory"][x] - ex[x]) for x in (5, 6, 7, 8)))
             ax.plot(tt, raw, color=S2, lw=1.6, marker="o", ms=4, label="round 1, raw")
             ax.plot(tt, glob, color=S3, lw=1.6, marker="o", ms=4, label="round 1, ODR-lite (global mirror)")
-            ax.plot(tt, site, color=S1, lw=1.6, ls="--", marker="o", ms=4, label="round 1, per-site mirror (exploratory)")
+            ax.plot(tt, site, color=S4, lw=1.6, ls="--", marker="o", ms=4, label="round 1, per-site mirror (exploratory)")
             ct = sorted(cr["by_time"], key=float)
             ax.plot([float(t) for t in ct], [cr["by_time"][t]["odr_max_abs_dev_sites_5to8"] for t in ct], color=S1, lw=1.6,
                     marker="s", ms=4, label="round 1b, paper-style ODR")

@@ -65,6 +65,8 @@ Follow `bundle/README_RUN.md`. Joey runs these steps himself:
 * **Environment:** CPython 3.14.4 (Ubuntu 26.04), numpy 2.5.4, scipy 1.18.1, qiskit 2.6.1,
   qiskit-aer 0.18.2, qiskit-ibm-runtime 0.51.0, matplotlib 3.11.2. Every wheel is listed by
   sha256 in `env/requirements.lock.txt`.
+* **Licence:** none chosen yet; this is Joey's decision (DECISIONS.md, item 12). The paper's tables
+  in `reference_paper/` are CC BY 4.0 and keep their attribution whatever is chosen.
 * **Authorship:** the bundle as received names no author. Its checklist is addressed to Joey
   and asks him to send the results back, so who wrote the circuits and the pre-registration is
   for Joey to state (DECISIONS.md). The refinements, checks and write-up of 2026-11-04 were
