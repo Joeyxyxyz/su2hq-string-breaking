@@ -1,0 +1,232 @@
+usage: runner_guards_test.py [-h] [--backend BACKEND] [--ring RING]
+                             [--job {None,witness,physics}] [--synthetic]
+                             [--fake FAKE_BACKEND] [--seed SEED]
+                             [--instance INSTANCE] [--workdir WORKDIR]
+                             [--bundle BUNDLE] [--allow-paid-plan]
+                             [--allow-unverified-plan]
+                             {save-account,rings,export-isa,submit-witness,fetch,validate,submit-physics,analyze,all}
+runner_guards_test.py: error: unrecognized arguments: --yes
+
+about to submit the witness job: 1 circuits, 10 shots, max 2Q depth 44
+  backend  ibm_stub
+  ring     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  pinned   crn:o
+  active   crn:o
+  plan     Open (pricing: free)
+
+about to submit the witness job: 1 circuits, 10 shots, max 2Q depth 44
+  backend  ibm_stub
+  ring     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  pinned   crn:o
+  active   crn:o
+  plan     Open (pricing: free)
+
+about to submit the witness job: 1 circuits, 10 shots, max 2Q depth 44
+  backend  ibm_stub
+  ring     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  pinned   crn:o
+  active   crn:o
+  plan     Pay-As-You-Go (pricing: paid)
+
+about to submit the witness job: 1 circuits, 10 shots, max 2Q depth 44
+  backend  ibm_stub
+  ring     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  pinned   crn:o
+  active   crn:x
+
+about to submit the witness job: 1 circuits, 10 shots, max 2Q depth 44
+  backend  ibm_stub
+  ring     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  pinned   None
+
+about to submit the witness job: 1 circuits, 10 shots, max 2Q depth 44
+  backend  ibm_stub
+  ring     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  pinned   crn:o
+  active   crn:o
+  plan     unknown (could not be read) (pricing: unknown)
+
+about to submit the witness job: 1 circuits, 10 shots, max 2Q depth 44
+  backend  ibm_stub
+  ring     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  pinned   crn:o
+  active   crn:o
+  plan     unknown (could not be read) (pricing: unknown)
+
+about to submit the witness job: 1 circuits, 10 shots, max 2Q depth 44
+  backend  ibm_stub
+  ring     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+  pinned   crn:p
+  active   crn:p
+  plan     Premium (pricing: paid)
+synthetic witness_counts.json written
+WITNESS PASS  bit_order=index_from_right  worst readout error 0.0239 (< 0.05)  manifest_verified.json written -- physics unlocked
+ per-link P(read 1 | all-zeros): 0:0.018 1:0.019 2:0.021 3:0.019 4:0.015 5:0.021 6:0.025 7:0.022 8:0.017 9:0.018 10:0.019 11:0.021
+ an existing manifest_verified.json was retired (renamed), so physics stays locked
+WITNESS FAIL -- do not submit physics. See witness_report.json
+{
+ "checks": [
+  [
+   "index_from_right",
+   [
+    [
+     "all_zeros",
+     true,
+     "max marginal=0.025"
+    ],
+    [
+     "walk_0",
+     true,
+     "<bit_0>=0.979 max other=0.022"
+    ],
+    [
+     "walk_1",
+     true,
+     "<bit_1>=0.984 max other=0.027"
+    ],
+    [
+     "walk_2",
+     true,
+     "<bit_2>=0.983 max other=0.024"
+    ],
+    [
+     "walk_3",
+     false,
+     "<bit_3>=0.019 max other=0.025"
+    ],
+    [
+     "walk_4",
+     true,
+     "<bit_4>=0.978 max other=0.021"
+    ],
+    [
+     "walk_5",
+     true,
+     "<bit_5>=0.978 max other=0.024"
+    ],
+    [
+     "walk_6",
+     true,
+     "<bit_6>=0.979 max other=0.028"
+    ],
+    [
+     "walk_7",
+     true,
+     "<bit_7>=0.979 max other=0.024"
+    ],
+    [
+     "walk_8",
+     true,
+     "<bit_8>=0.981 max other=0.025"
+    ],
+    [
+     "walk_9",
+     true,
+     "<bit_9>=0.981 max other=0.028"
+    ],
+    [
+     "walk_10",
+     true,
+     "<bit_10>=0.981 max other=0.027"
+    ],
+    [
+     "walk_11",
+     true,
+     "<bit_11>=0.983 max other=0.026"
+    ]
+   ]
+  ],
+  [
+   "index_from_left",
+   [
+    [
+     "all_zeros",
+     true,
+     "max marginal=0.025"
+    ],
+    [
+     "walk_0",
+     false,
+     "<bit_0>=0.021 max other=0.979"
+    ],
+    [
+     "walk_1",
+     false,
+     "<bit_1>=0.021 max other=0.984"
+    ],
+    [
+     "walk_2",
+     false,
+     "<bit_2>=0.017 max other=0.983"
+    ],
+    [
+     "walk_3",
+     false,
+     "<bit_3>=0.017 max other=0.025"
+    ],
+    [
+     "walk_4",
+     false,
+     "<bit_4>=0.021 max other=0.978"
+    ],
+    [
+     "walk_5",
+     false,
+     "<bit_5>=0.021 max other=0.978"
+    ],
+    [
+     "walk_6",
+     false,
+     "<bit_6>=0.018 max other=0.979"
+    ],
+    [
+     "walk_7",
+     false,
+     "<bit_7>=0.018 max other=0.979"
+    ],
+    [
+     "walk_8",
+     false,
+     "<bit_8>=0.017 max other=0.981"
+    ],
+    [
+     "walk_9",
+     false,
+     "<bit_9>=0.019 max other=0.981"
+    ],
+    [
+     "walk_10",
+     false,
+     "<bit_10>=0.019 max other=0.981"
+    ],
+    [
+     
+best 12-rings on fake_marrakesh (2Q gate: cz; 21 rings, 19 with a qubit at readout error >= 0.05 ranked last):
+  score=0.0058 (2Q err 0.0020, readout 0.0076): [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]
+  score=0.0078 (2Q err 0.0030, readout 0.0096): [7, 8, 9, 10, 11, 18, 31, 30, 29, 28, 27, 17]
+  score=0.0108 (2Q err 0.0033, readout 0.0151): [87, 88, 89, 90, 91, 98, 111, 110, 109, 108, 107, 97]
+  score=0.0115 (2Q err 0.0044, readout 0.0143): [43, 44, 45, 46, 47, 57, 67, 66, 65, 64, 63, 56]
+  score=0.0137 (2Q err 0.0036, readout 0.0201): [123, 124, 125, 126, 127, 137, 147, 146, 145, 144, 143, 136]
+ring saved: [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]
+ISA circuits written to /tmp/tmpu9ic6e38/isa_qasm_witness and /tmp/tmpu9ic6e38/isa_qasm_physics (nothing submitted)
+ok    open plan, pinned = active, typed yes -> submit
+ok    open plan, typed anything but yes -> not submitted
+ok    pay-as-you-go -> refused
+ok    active instance differs from pinned -> refused
+ok    nothing pinned in session.json (even with an active default) -> refused
+ok    plan cannot be read -> refused
+ok    plan cannot be read, --allow-unverified-plan -> submit
+ok    paid plan with --allow-paid-plan -> submit
+ok    there is no --yes flag
+ok    best ring passes check_ring
+ok    ring with an uncoupled pair is refused
+ok    11-qubit ring is refused
+ok    expected cost: physics n=10 -> (172, 1032)
+ok    expected cost: mirror n=10 -> (344, 2064)
+ok    every round-1 circuit transpiles to its expected cost
+ok    rehearsal into hardware_run/ is refused
+ok    fetch without --job is refused
+ok    synthetic manifest cannot unlock real physics
+ok    failed witness retires the old manifest
+ok    export-isa writes all 15 + 26 ISA circuits and submits nothing
+runner guards: PASS

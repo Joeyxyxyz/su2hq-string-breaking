@@ -1,0 +1,171 @@
+{
+ "backend": "fake_marrakesh",
+ "backend_version": "1.0.7",
+ "calibration_snapshot": "2025-02-26 14:52:45-05:00",
+ "aer_method": "density_matrix",
+ "seed_simulator": 20261104,
+ "versions": {
+  "qiskit": "2.6.1",
+  "qiskit_aer": "0.18.2",
+  "qiskit_ibm_runtime": "0.51.0"
+ },
+ "stages": {
+  "rings": {
+   "seconds": 0.0,
+   "warnings": [
+    "unclosed file <_io.TextIOWrapper name='session.json' mode='w' encoding='UTF-8'>"
+   ]
+  },
+  "submit-witness": {
+   "seconds": 0.4,
+   "warnings": [
+    "Options {'dynamical_decoupling': {'enable': True, 'sequence_type': 'XY4'}, 'twirling': {'enable_gates': True, 'enable_measure': True}} have no effect in local testing mode.",
+    "Specifying different 'shots' across pubs is deprecated as of qiskit-ibm-runtime 0.48.0 and will be removed no sooner than 3 months after the release date. Submit one job for each desired shot count instead. To reduce overhead, Consider submitting these jobs inside a Batch execution mode.",
+    "The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qisk",
+    "unclosed file <_io.TextIOWrapper name='session.json' mode='r' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='session.json' mode='w' encoding='UTF-8'>"
+   ]
+  },
+  "fetch-witness": {
+   "seconds": 17.1,
+   "warnings": [
+    "unclosed file <_io.TextIOWrapper name='session.json' mode='r' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='witness_counts.json' mode='w' encoding='UTF-8'>"
+   ]
+  },
+  "validate": {
+   "seconds": 0.0,
+   "warnings": [
+    "unclosed file <_io.TextIOWrapper name='manifest_verified.json' mode='w' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='session.json' mode='r' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='witness_counts.json' mode='r' encoding='UTF-8'>"
+   ]
+  },
+  "submit-physics": {
+   "seconds": 1.4,
+   "warnings": [
+    "Options {'dynamical_decoupling': {'enable': True, 'sequence_type': 'XY4'}, 'twirling': {'enable_gates': True, 'enable_measure': True}} have no effect in local testing mode.",
+    "The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qisk",
+    "unclosed file <_io.TextIOWrapper name='manifest_verified.json' mode='r' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='session.json' mode='r' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='session.json' mode='w' encoding='UTF-8'>"
+   ]
+  },
+  "fetch-physics": {
+   "seconds": 3117.9,
+   "warnings": [
+    "unclosed file <_io.TextIOWrapper name='physics_counts.json' mode='w' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='session.json' mode='r' encoding='UTF-8'>"
+   ]
+  },
+  "analyze": {
+   "seconds": 5.2,
+   "warnings": [
+    "unclosed file <_io.TextIOWrapper name='bundle/reference.json' mode='r' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='manifest_verified.json' mode='r' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='physics_counts.json' mode='r' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='results.json' mode='w' encoding='UTF-8'>",
+    "unclosed file <_io.TextIOWrapper name='witness_counts.json' mode='r' encoding='UTF-8'>"
+   ]
+  }
+ },
+ "rings_top5": [
+  {
+   "score": 0.005800666542855146,
+   "err2q": 0.0019859692772301457,
+   "err_ro": 0.00762939453125,
+   "ring": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    19,
+    35,
+    34,
+    33,
+    32,
+    31,
+    18
+   ]
+  },
+  {
+   "score": 0.007846936433140947,
+   "err2q": 0.0030353316154326146,
+   "err_ro": 0.009623209635416666,
+   "ring": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    18,
+    31,
+    30,
+    29,
+    28,
+    27,
+    17
+   ]
+  },
+  {
+   "score": 0.01084535024641047,
+   "err2q": 0.00330750844953547,
+   "err_ro": 0.01507568359375,
+   "ring": [
+    87,
+    88,
+    89,
+    90,
+    91,
+    98,
+    111,
+    110,
+    109,
+    108,
+    107,
+    97
+   ]
+  },
+  {
+   "score": 0.011487493735508045,
+   "err2q": 0.004356552980299712,
+   "err_ro": 0.014261881510416666,
+   "ring": [
+    43,
+    44,
+    45,
+    46,
+    47,
+    57,
+    67,
+    66,
+    65,
+    64,
+    63,
+    56
+   ]
+  },
+  {
+   "score": 0.013716456774270733,
+   "err2q": 0.0036456559930207327,
+   "err_ro": 0.0201416015625,
+   "ring": [
+    123,
+    124,
+    125,
+    126,
+    127,
+    137,
+    147,
+    146,
+    145,
+    144,
+    143,
+    136
+   ]
+  }
+ ],
+ "twoq_gate": "cz",
+ "result": "completed"
+}

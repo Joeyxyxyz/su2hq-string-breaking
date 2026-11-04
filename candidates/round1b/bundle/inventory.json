@@ -1,0 +1,53 @@
+{
+ "job_W": [
+  "all_zeros",
+  "walk_0",
+  "walk_1",
+  "walk_2",
+  "walk_3",
+  "walk_4",
+  "walk_5",
+  "walk_6",
+  "walk_7",
+  "walk_8",
+  "walk_9",
+  "walk_10",
+  "walk_11",
+  "cal_0",
+  "cal_1"
+ ],
+ "job_P": [
+  "P_str_n2",
+  "P_str_n4",
+  "P_str_n6",
+  "P_str_n8",
+  "P_str_n10",
+  "P_str_n12",
+  "P_vac_n2",
+  "P_vac_n4",
+  "P_vac_n6",
+  "P_vac_n8",
+  "P_vac_n10",
+  "P_vac_n12",
+  "P_ref_str_n2",
+  "P_ref_str_n4",
+  "P_ref_str_n6",
+  "P_ref_str_n8",
+  "P_ref_str_n10",
+  "P_ref_str_n12",
+  "P_ref_vac_n2",
+  "P_ref_vac_n4",
+  "P_ref_vac_n6",
+  "P_ref_vac_n8",
+  "P_ref_vac_n10",
+  "P_ref_vac_n12",
+  "cal_0",
+  "cal_1"
+ ],
+ "shots": {
+  "witness": 2000,
+  "cal": 8000,
+  "physics": 8000
+ },
+ "status": "CANDIDATE, not pre-registered"
+}

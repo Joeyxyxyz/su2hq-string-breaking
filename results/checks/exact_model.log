@@ -1,0 +1,25 @@
+exact model (N=12, g=2.0, m=1.0, a0=0.707107, a1=0.353553): E0=-1.545683, gap=3.744983
+ independent Trotter vs reference.json: max |diff| = 4.98e-07
+ arm A: vacuum fidelity with E0 (N=12) = 0.956639
+   t=1.0: max|Trotter-exact| subtracted = 0.0513; x=6 Trotter 0.1595 vs exact 0.1119; string-state fidelity Trotter vs exact = 0.9511
+   t=2.0: max|Trotter-exact| subtracted = 0.0675; x=6 Trotter 0.4504 vs exact 0.3829; string-state fidelity Trotter vs exact = 0.9391
+   t=3.0: max|Trotter-exact| subtracted = 0.0516; x=6 Trotter 0.6421 vs exact 0.5905; string-state fidelity Trotter vs exact = 0.9813
+   t=4.0: max|Trotter-exact| subtracted = 0.1466; x=6 Trotter 0.5527 vs exact 0.4061; string-state fidelity Trotter vs exact = 0.9292
+   t=5.0: max|Trotter-exact| subtracted = 0.1523; x=6 Trotter 0.3061 vs exact 0.1538; string-state fidelity Trotter vs exact = 0.9009
+ arm B: vacuum fidelity with E0 (N=12) = 0.999855
+   t=1.0: max|Trotter-exact| subtracted = 0.0388; x=6 Trotter 0.1109 vs exact 0.0732; string-state fidelity Trotter vs exact = 0.9468
+   t=2.0: max|Trotter-exact| subtracted = 0.0396; x=6 Trotter 0.3552 vs exact 0.3157; string-state fidelity Trotter vs exact = 0.9555
+   t=3.0: max|Trotter-exact| subtracted = 0.0503; x=6 Trotter 0.4891 vs exact 0.4388; string-state fidelity Trotter vs exact = 0.9835
+   t=4.0: max|Trotter-exact| subtracted = 0.1331; x=6 Trotter 0.4748 vs exact 0.3417; string-state fidelity Trotter vs exact = 0.9213
+   t=5.0: max|Trotter-exact| subtracted = 0.0905; x=6 Trotter 0.2277 vs exact 0.1372; string-state fidelity Trotter vs exact = 0.9466
+ ansatz vacuum fidelity vs N (A | B):
+   N= 4: F_A=0.98532 (per site 0.99631, dE/N=1.56e-02) | F_B=0.99995 (per site 0.99999, dE/N=6.53e-05)
+   N= 6: F_A=0.97808 (per site 0.99631, dE/N=1.56e-02) | F_B=0.99993 (per site 0.99999, dE/N=5.83e-05)
+   N= 8: F_A=0.97088 (per site 0.99631, dE/N=1.56e-02) | F_B=0.99990 (per site 0.99999, dE/N=5.83e-05)
+   N=10: F_A=0.96373 (per site 0.99631, dE/N=1.56e-02) | F_B=0.99988 (per site 0.99999, dE/N=5.83e-05)
+   N=12: F_A=0.95664 (per site 0.99631, dE/N=1.56e-02) | F_B=0.99986 (per site 0.99999, dE/N=5.83e-05)
+   N=14: F_A=0.94960 (per site 0.99631, dE/N=1.56e-02) | F_B=0.99983 (per site 0.99999, dE/N=5.83e-05)
+   N=16: F_A=0.94261 (per site 0.99631, dE/N=1.56e-02) | F_B=0.99981 (per site 0.99999, dE/N=5.83e-05)
+ landscape N=4: refined minima [(0.177529, 0.047747, -0.515067)]; arm energies {'A': -0.4527425657653995, 'B': -0.5149962791768644}
+ landscape N=12: refined minima [(0.177525, 0.048471, -1.545192)]; arm energies {'A': -1.358220272539856, 'B': -1.5449839999409716}
+ elapsed 200.5 s

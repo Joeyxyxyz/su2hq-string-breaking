@@ -1,0 +1,26 @@
+
+--- submit-witness (synthetic) ---
+synthetic witness_counts.json written
+
+--- validate (synthetic) ---
+WITNESS PASS  bit_order=index_from_right
+
+--- submit-physics (synthetic) ---
+synthetic physics_counts.json written
+
+--- analyze (synthetic) ---
+
+=== round 1 analysis ===
+ mirror return prob: n=2:0.849 n=4:0.755 n=6:0.682 n=8:0.593 n=10:0.558
+ scrambled control: chi2/dof = 1.94 (OK)
+ arm A t=1.0: raw max|z|=14.3  rescaled max|z|=2.7
+ arm A t=2.0: raw max|z|=22.3  rescaled max|z|=2.2
+ arm A t=3.0: raw max|z|=27.7  rescaled max|z|=1.1
+ arm A t=4.0: raw max|z|=32.7  rescaled max|z|=2.8
+ arm A t=5.0: raw max|z|=37.6  rescaled max|z|=2.1
+ arm B t=1.0: raw max|z|=14.8  rescaled max|z|=1.8
+ arm B t=2.0: raw max|z|=23.0  rescaled max|z|=1.8
+ arm B t=3.0: raw max|z|=27.9  rescaled max|z|=1.0
+ arm B t=4.0: raw max|z|=33.6  rescaled max|z|=3.7
+ arm B t=5.0: raw max|z|=38.6  rescaled max|z|=3.2
+wrote results.json

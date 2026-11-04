@@ -1,0 +1,11 @@
+ round1_no_Udag   start (0.18, 0.11) -> theta (0.116298, 0.248276), rms 0.0160
+ round1_no_Udag   start (0.1163, 0.2483) -> theta (0.116298, 0.248276), rms 0.0160
+ round1_no_Udag   start (0.15, 0.2) -> theta (0.116298, 0.248276), rms 0.0160
+ round1_no_Udag   start (0.1, 0.3) -> theta (0.116298, 0.248276), rms 0.0160
+ paper_with_Udag  start (0.18, 0.11) -> theta (0.178388, 0.105618), rms 0.0020
+ paper_with_Udag  start (0.1163, 0.2483) -> theta (0.080875, 0.107377), rms 0.0036
+ paper_with_Udag  start (0.15, 0.2) -> theta (0.178388, 0.105618), rms 0.0020
+ paper_with_Udag  start (0.1, 0.3) -> theta (0.080874, 0.107378), rms 0.0036
+round1_no_Udag: best theta (0.116298, 0.248276), rms 0.0160; minus arm A ['2.9e-07', '6.9e-08']; minus arm B ['-6.2e-02', '1.4e-01']; spread over starts 7.0e-08
+paper_with_Udag: best theta (0.178388, 0.105618), rms 0.0020; minus arm A ['6.2e-02', '-1.4e-01']; minus arm B ['-3.0e-04', '-2.5e-04']; spread over starts 9.8e-02
+arm A is the round-1-frame fit to the paper's Tables I-V: True

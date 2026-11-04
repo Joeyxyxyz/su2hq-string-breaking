@@ -1,0 +1,309 @@
+{
+ "receipt": "su2hq round-1 working copy, ./run.sh",
+ "started_utc": "2026-11-04T18:28:59Z",
+ "finished_utc": "2026-11-04T21:30:06Z",
+ "mode": "full, with the as-received runner's fake-backend rehearsal",
+ "command": "./run.sh --with-asis-noise",
+ "stage_seconds": {
+  "asis": 16,
+  "refined": 26,
+  "checks": 1366,
+  "setup": 1,
+  "receipt": 10864,
+  "inputs": 0,
+  "noise": 6307,
+  "candidate": 3148
+ },
+ "machine": {
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
+  "python": "3.14.4",
+  "processor": "x86_64",
+  "cpus": 8
+ },
+ "environment": {
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "qiskit": "2.6.1",
+  "qiskit_aer": "0.18.2",
+  "qiskit_ibm_runtime": "0.51.0",
+  "lock_sha256": "0d339ac01d7be93d7734a3263ea8820c92e8a94db7ecbd8274197f99cd4ae703",
+  "pip_freeze_sha256": "a2086ffb303fcf243af581224fb1addfcd363d4f566b9c6944ab54b931b3690d",
+  "pip_freeze_matches_env_file": true
+ },
+ "git": {
+  "head_at_start": "b89d9c71c7cdc529452e86ba7112542b7bad7ea7",
+  "code_paths_changed_at_start": "0",
+  "code_paths": "code checks env run.sh verify.sh as-received reference_paper",
+  "head_at_end": "b89d9c71c7cdc529452e86ba7112542b7bad7ea7",
+  "note": "generated folders (bundle/, candidates/, results/) are untracked while the run writes them"
+ },
+ "inputs": {
+  "zip_sha256": "8a8e5ba25df07500b9f90cebfd1c724132b46b63a03b1a91b798e7fc063d4fa4",
+  "as_received_sha256sums_sha256": "72a5cf64745180d00a23d536239ab56eb29f63bde6dc324ef632f747b2812507",
+  "inputs_verified": true
+ },
+ "verdicts": {
+  "asis_regenerated_bundle_byte_identical": true,
+  "asis_unitary_checks": true,
+  "asis_2q_depths": [
+   44,
+   76,
+   108,
+   140,
+   172,
+   344
+  ],
+  "asis_manifest_selftest": true,
+  "refined_bundle_identical_except_readme": true,
+  "refined_unitary_checks": true,
+  "refined_manifest_selftest": true,
+  "refined_synthetic_analysis_equals_asis": true,
+  "refined_runner_guards": true,
+  "qasm_replay_matches_reference": true,
+  "exact_model": {
+   "independent_trotter_vs_reference_max_abs": 4.981845064516016e-07,
+   "meson_gap": 3.7449827167909397,
+   "vacuum_fidelity_N12": {
+    "A": 0.9566391195006547,
+    "B": 0.9998551140892653
+   },
+   "trotter_minus_exact_max_abs_t1to5": {
+    "A": 0.1522558930140583,
+    "B": 0.13305956350522552
+   },
+   "energy_minima_N12": [
+    [
+     0.17752534761943134,
+     0.048471320942513246
+    ]
+   ]
+  },
+  "scrambled_control_fraction_labelled_OK": {
+   "0.0": 1.0,
+   "0.1": 0.99,
+   "0.25": 1.0,
+   "0.5": 0.96,
+   "0.75": 0.76,
+   "0.9": 0.4,
+   "1.0": 0.2
+  },
+  "paper_compare": {
+   "meson_gap_vs_fig13": -2.0906032460743518e-10,
+   "classical_column_max_abs_diff": {
+    "paper_protocol_theta_paperL6": 0.007044348855988147,
+    "paper_protocol_armB": 0.007027521254978852,
+    "paper_protocol_armA": 0.19913679794612882,
+    "paper_protocol_theta_inf": 0.049030443350834174,
+    "paper_protocol_theta_paperL5": 0.008181222415722667,
+    "paper_protocol_theta_paperL7": 0.006390493267926289,
+    "paper_protocol_theta_paperL6_other_trotter_order": 0.030389812160969032,
+    "paper_protocol_theta_paperL6_exact_evolution": 0.0965194036416081,
+    "bundle_protocol_armA": 0.07084115011683179,
+    "bundle_protocol_armB": 0.17069365500440292
+   },
+   "sc2vqe_theta_star": {
+    "2": [
+     0.1825533994999366,
+     0.12554641413519685
+    ],
+    "3": [
+     0.18003703070555116,
+     0.1109923950205514
+    ],
+    "4": [
+     0.17933244686723365,
+     0.1091690494737814
+    ],
+    "5": [
+     0.17893935480696482,
+     0.10748475511362507
+    ],
+    "6": [
+     0.17868776106698714,
+     0.10589498979491863
+    ]
+   },
+   "sc2vqe_theta_minus_paper": {
+    "2": [
+     -6.86830006341177e-06,
+     -1.7671648031569731e-06
+    ],
+    "3": [
+     -9.157594448833128e-06,
+     -4.5367944859209253e-07
+    ],
+    "4": [
+     -5.342332766333779e-06,
+     -1.6923262186052668e-06
+    ],
+    "5": [
+     2.35230696482569e-06,
+     -9.778637492796616e-08
+    ],
+    "6": [
+     -3.9031330128502795e-06,
+     -1.9260050813790786e-06
+    ]
+   },
+   "prereg_rule_on_paper_hardware": {
+    "1.0": "PASS",
+    "2.0": "FAIL",
+    "3.0": "FAIL",
+    "4.0": "REPORT",
+    "5.0": "REPORT"
+   }
+  },
+  "candidate_round1b": {
+   "replay_pass": true,
+   "theta_pass": true,
+   "theta": [
+    0.1786877611,
+    0.1058949898
+   ],
+   "reference_depth_pass": true,
+   "vs_paper_classical": {
+    "max_abs": 0.007043950139523025,
+    "rms": 0.001946896432968136,
+    "ml_shots_if_sampled": 13039.31568508974,
+    "chi2_per_dof_at_8000_shots": 0.6132407845296768
+   },
+   "depth_2q": {
+    "2": 52,
+    "4": 84,
+    "6": 116,
+    "8": 148,
+    "10": 180,
+    "12": 212
+   }
+  },
+  "candidate_round1b_fake_marrakesh": {
+   "1.0": {
+    "raw_max_abs_dev": 0.2274,
+    "odr_max_abs_dev": 0.0224,
+    "odr_max_abs_z": 2.46,
+    "paper_ibm_torino_max_abs_dev": 0.0137
+   },
+   "2.0": {
+    "raw_max_abs_dev": 0.3589,
+    "odr_max_abs_dev": 0.0333,
+    "odr_max_abs_z": 2.64,
+    "paper_ibm_torino_max_abs_dev": 0.0281
+   },
+   "3.0": {
+    "raw_max_abs_dev": 0.4683,
+    "odr_max_abs_dev": 0.0597,
+    "odr_max_abs_z": 3.95,
+    "paper_ibm_torino_max_abs_dev": 0.0391
+   },
+   "4.0": {
+    "raw_max_abs_dev": 0.5394,
+    "odr_max_abs_dev": 0.0971,
+    "odr_max_abs_z": 5.51,
+    "paper_ibm_torino_max_abs_dev": 0.0457
+   },
+   "5.0": {
+    "raw_max_abs_dev": 0.6174,
+    "odr_max_abs_dev": 0.0587,
+    "odr_max_abs_z": 2.11,
+    "paper_ibm_torino_max_abs_dev": 0.0861
+   },
+   "6.0": {
+    "raw_max_abs_dev": 0.6694,
+    "odr_max_abs_dev": 0.0729,
+    "odr_max_abs_z": 3.14,
+    "paper_ibm_torino_max_abs_dev": 0.1142
+   }
+  },
+  "arm_a_origin": {
+   "arm_A_is_the_round1_frame_fit": true,
+   "round1_frame_best": {
+    "start": [
+     0.18,
+     0.11
+    ],
+    "theta": [
+     0.1162982926284362,
+     0.2482760691287284
+    ],
+    "rms": 0.01598279192714182
+   },
+   "paper_frame_best": {
+    "start": [
+     0.15,
+     0.2
+    ],
+    "theta": [
+     0.17838803256607427,
+     0.10561830311891937
+    ],
+    "rms": 0.0020191586986828304
+   }
+  },
+  "fake_marrakesh_rehearsal": {
+   "ring": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    19,
+    35,
+    34,
+    33,
+    32,
+    31,
+    18
+   ],
+   "prereg_arm_pass_t_le_3": {
+    "A": false,
+    "B": false
+   },
+   "raw_only": {
+    "A": false,
+    "B": false
+   },
+   "rescaled_only": {
+    "A": false,
+    "B": false
+   },
+   "by_time": {
+    "A": {
+     "t=1.0": "FAIL",
+     "t=2.0": "FAIL",
+     "t=3.0": "FAIL",
+     "t=4.0": "REPORT",
+     "t=5.0": "REPORT"
+    },
+    "B": {
+     "t=1.0": "FAIL",
+     "t=2.0": "FAIL",
+     "t=3.0": "FAIL",
+     "t=4.0": "REPORT",
+     "t=5.0": "REPORT"
+    }
+   },
+   "scrambled": {
+    "chi2_per_dof": 4.614,
+    "chi2_ok": false,
+    "boundary_score": 0.00015,
+    "boundary_score_err": 0.0048,
+    "boundary_ok": true,
+    "note": "chi2 'O(1)' is operationalised as < 3, as the as-received runner printed it; the boundary score is defined only in the draft amendment"
+   },
+   "mirror_return": {
+    "2": 0.40246063105516877,
+    "4": 0.20965026710171947,
+    "6": 0.12257882989322201,
+    "8": 0.07010099217535701,
+    "10": 0.04151231938875889
+   }
+  },
+  "fake_marrakesh_asis_vs_refined": {
+   "passed": true,
+   "counts": {
+    "witness_counts.json": true,
+    "physics_counts.json": true
+   }
+  }
+ }
+}

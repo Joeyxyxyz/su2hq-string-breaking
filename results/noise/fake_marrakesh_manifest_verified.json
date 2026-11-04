@@ -1,0 +1,37 @@
+{
+  "device": "fake_marrakesh",
+  "creg_name": "c",
+  "n_clbits": 12,
+  "clbit_to_link": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10,
+    "11": 11
+  },
+  "clbit_to_virtual": {
+    "0": 0,
+    "1": 1,
+    "2": 2,
+    "3": 3,
+    "4": 4,
+    "5": 5,
+    "6": 6,
+    "7": 7,
+    "8": 8,
+    "9": 9,
+    "10": 10,
+    "11": 11
+  },
+  "bit_order": "index_from_right",
+  "verified": true,
+  "verified_at": "2026-11-04T19:45:15Z",
+  "notes": "physical ring [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]; link l -> ring[l]; subset measurement; witness job c017503c-a406-4621-a35a-cc9d3e6687a2"
+}

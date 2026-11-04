@@ -1,0 +1,8 @@
+v2 block verification: worst |U_circ - U_engine| = 3.33e-16 (PASS)
+v2 full-circuit verification (N=8, 3 steps, merged): max diff = 4.90e-16 (PASS)
+ t=1.0:  2 steps -> CZ= 264, 2Q-depth= 44, total depth=255
+ t=2.0:  4 steps -> CZ= 456, 2Q-depth= 76, total depth=439
+ t=3.0:  6 steps -> CZ= 648, 2Q-depth=108, total depth=623
+ t=4.0:  8 steps -> CZ= 840, 2Q-depth=140, total depth=807
+ t=5.0: 10 steps -> CZ=1032, 2Q-depth=172, total depth=991
+ mirror n=10: CZ=2064, 2Q-depth=344

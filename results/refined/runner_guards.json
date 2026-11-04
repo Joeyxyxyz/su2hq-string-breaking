@@ -1,0 +1,25 @@
+{
+ "cases": {
+  "open plan, pinned = active, typed yes -> submit": true,
+  "open plan, typed anything but yes -> not submitted": true,
+  "pay-as-you-go -> refused": true,
+  "active instance differs from pinned -> refused": true,
+  "nothing pinned in session.json (even with an active default) -> refused": true,
+  "plan cannot be read -> refused": true,
+  "plan cannot be read, --allow-unverified-plan -> submit": true,
+  "paid plan with --allow-paid-plan -> submit": true,
+  "there is no --yes flag": true,
+  "best ring passes check_ring": true,
+  "ring with an uncoupled pair is refused": true,
+  "11-qubit ring is refused": true,
+  "expected cost: physics n=10 -> (172, 1032)": true,
+  "expected cost: mirror n=10 -> (344, 2064)": true,
+  "every round-1 circuit transpiles to its expected cost": true,
+  "rehearsal into hardware_run/ is refused": true,
+  "fetch without --job is refused": true,
+  "synthetic manifest cannot unlock real physics": true,
+  "failed witness retires the old manifest": true,
+  "export-isa writes all 15 + 26 ISA circuits and submits nothing": true
+ },
+ "passed": true
+}

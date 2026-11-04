@@ -1,0 +1,9 @@
+candidate replay: max |QASM - reference| = 4.98e-07, reference circuits return prob 1: True; theta - recomputed optimum = [3.301287021528765e-11, 5.081379761406879e-12] (ok)
+candidate vs paper classical column t=1..6: max |diff| 0.0070, rms 0.0019, ML shots if the paper column was sampled 13039, chi2/dof at 8000 shots 0.61
+  n= 2: candidate 2Q depth 52 (count 312), reference circuit 52; paper 16n+12 = 44; round 1 (no U_dag) 44
+  n= 4: candidate 2Q depth 84 (count 504), reference circuit 84; paper 16n+12 = 76; round 1 (no U_dag) 76
+  n= 6: candidate 2Q depth 116 (count 696), reference circuit 116; paper 16n+12 = 108; round 1 (no U_dag) 108
+  n= 8: candidate 2Q depth 148 (count 888), reference circuit 148; paper 16n+12 = 140; round 1 (no U_dag) 140
+  n=10: candidate 2Q depth 180 (count 1080), reference circuit 180; paper 16n+12 = 172; round 1 (no U_dag) 172
+  n=12: candidate 2Q depth 212 (count 1272), reference circuit 212; paper 16n+12 = 204; round 1 (no U_dag) 204
+reference circuits have the physics circuits' 2Q depth and count at every n: True

@@ -1,0 +1,5 @@
+R2 ok: refuses to decode unverified data
+witness suite ok: bit_order=index_from_right (9 checks passed)
+decode ok: string on links (2,3,4) -> boundaries at x=1 and x=4
+sabotage ok: wrong clbit->link map rejected under both bit orders
+ALL SELF-TESTS PASSED

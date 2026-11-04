@@ -1,0 +1,14 @@
+{
+ "asis": "runs/fake_marrakesh_asis/results.json",
+ "refined": "runs/fake_marrakesh/results.json",
+ "n_fields": 542,
+ "n_shared": 542,
+ "missing_in_refined": [],
+ "max_abs_diff": 0.0,
+ "max_abs_diff_field": null,
+ "counts_byte_identical": {
+  "witness_counts.json": true,
+  "physics_counts.json": true
+ },
+ "passed": true
+}

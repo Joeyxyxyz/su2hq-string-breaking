@@ -1,0 +1,8 @@
+p=0.00: chi2/dof median   0.92 [5%..95%:  0.43..  1.74]  labelled OK (<3) in 100.0% of trials
+p=0.10: chi2/dof median   0.91 [5%..95%:  0.48..  1.87]  labelled OK (<3) in  99.0% of trials
+p=0.25: chi2/dof median   1.01 [5%..95%:  0.53..  1.85]  labelled OK (<3) in 100.0% of trials
+p=0.50: chi2/dof median   1.62 [5%..95%:  0.82..  2.78]  labelled OK (<3) in  96.0% of trials
+p=0.75: chi2/dof median   2.43 [5%..95%:  1.17..  4.01]  labelled OK (<3) in  76.0% of trials
+p=0.90: chi2/dof median   3.19 [5%..95%:  2.00..  5.16]  labelled OK (<3) in  40.0% of trials
+p=1.00: chi2/dof median   3.98 [5%..95%:  2.43..  6.02]  labelled OK (<3) in  20.0% of trials
+mislabelled (A_str_n2 analysed as scram_n10): chi2/dof median 39627, labelled OK in 0% of trials

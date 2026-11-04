@@ -1,0 +1,24 @@
+ SC2-VQE L=2 (N=4): theta*=(0.1825534, 0.1255464) O*=0.9987402551 | paper (0.1825603, 0.1255482) O=0.9987404216 | O(armA)=0.987950 O(armB)=0.9986936614
+ SC2-VQE L=3 (N=6): theta*=(0.1800370, 0.1109924) O*=0.9990028113 | paper (0.1800462, 0.1109928) O=0.9990029911 | O(armA)=0.981511 O(armB)=0.9989942871
+ SC2-VQE L=4 (N=8): theta*=(0.1793324, 0.1091690) O*=0.9989420617 | paper (0.1793378, 0.1091707) O=0.9989421652 | O(armA)=0.974441 O(armB)=0.9989391553
+ SC2-VQE L=5 (N=10): theta*=(0.1789394, 0.1074848) O*=0.9988937579 | paper (0.1789370, 0.1074849) O=0.9988936961 | O(armA)=0.967373 O(armB)=0.9988931514
+ SC2-VQE L=6 (N=12): theta*=(0.1786878, 0.1058950) O*=0.9988538591 | paper (0.1786917, 0.1058969) O=0.9988539358 | O(armA)=0.960332 O(armB)=0.9988538589
+meson gap at 12 sites 3.744982717 vs paper Fig. 13 (10 physical = 20 staggered sites, digitized) 3.744982717
+ paper_protocol_theta_paperL6                            max|diff| 0.0070  rms 0.0021  (t1to13)  ML shots     13073  chi2/dof@8000     0.61
+ paper_protocol_armB                                     max|diff| 0.0070  rms 0.0021  (t1to13)  ML shots     13079  chi2/dof@8000     0.61
+ paper_protocol_armA                                     max|diff| 0.1991  rms 0.0574  (t1to13)  ML shots        42  chi2/dof@8000   188.86
+ paper_protocol_theta_inf                                max|diff| 0.0490  rms 0.0112  (t1to13)  ML shots      1437  chi2/dof@8000     5.56
+ paper_protocol_theta_paperL5                            max|diff| 0.0082  rms 0.0023  (t1to13)  ML shots     12389  chi2/dof@8000     0.65
+ paper_protocol_theta_paperL7                            max|diff| 0.0064  rms 0.0020  (t1to13)  ML shots     13093  chi2/dof@8000     0.61
+ paper_protocol_theta_paperL6_other_trotter_order        max|diff| 0.0304  rms 0.0074  (t1to13)  ML shots      2724  chi2/dof@8000     2.94
+ paper_protocol_theta_paperL6_exact_evolution            max|diff| 0.0965  rms 0.0306  (t1to13)  ML shots        26  chi2/dof@8000   296.10
+ bundle_protocol_armA                                    max|diff| 0.0708  rms 0.0280  (t1to13)  ML shots       150  chi2/dof@8000    53.29
+ bundle_protocol_armB                                    max|diff| 0.1707  rms 0.0417  (t1to13)  ML shots        99  chi2/dof@8000    80.74
+ bundle_reference_json_armA                              max|diff| 0.0412  rms 0.0160  (_t1to5)
+ bundle_reference_json_armB                              max|diff| 0.1707  rms 0.0453  (_t1to5)
+ bundle prereg rule on paper's ibm_torino data t=1.0: max|z| (x=5..8) =  2.36 -> PASS  {'5': -1.52, '6': -2.36, '7': -2.28, '8': -1.52}  (vs exact simulation: 1.92; max |dev| 0.0137)
+ bundle prereg rule on paper's ibm_torino data t=2.0: max|z| (x=5..8) =  7.03 -> FAIL  {'5': -1.92, '6': 1.89, '7': -0.11, '8': -7.03}  (vs exact simulation: 6.58; max |dev| 0.0281)
+ bundle prereg rule on paper's ibm_torino data t=3.0: max|z| (x=5..8) =  4.89 -> FAIL  {'5': -2.07, '6': 0.78, '7': 0.46, '8': -4.89}  (vs exact simulation: 4.87; max |dev| 0.0391)
+ bundle prereg rule on paper's ibm_torino data t=4.0: max|z| (x=5..8) =  4.57 -> REPORT  {'5': -2.69, '6': 2.22, '7': 4.57, '8': -1.89}  (vs exact simulation: 4.78; max |dev| 0.0457)
+ bundle prereg rule on paper's ibm_torino data t=5.0: max|z| (x=5..8) =  8.61 -> REPORT  {'5': -4.7, '6': 7.57, '7': 8.61, '8': -5.62}  (vs exact simulation: 7.91; max |dev| 0.0861)
+ elapsed 444.2 s

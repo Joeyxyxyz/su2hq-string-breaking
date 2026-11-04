@@ -1,0 +1,1 @@
+QASM replay of bundle: max |profile - reference| = 4.98e-07; mirror ideal return = 1.000000000000..1.000000000000; scrambled diff = 4.71e-07; witness/cal ideal outcomes ok = True  -> PASS

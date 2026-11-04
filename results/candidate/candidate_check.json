@@ -1,0 +1,168 @@
+{
+ "theta": [
+  0.1786877611,
+  0.1058949898
+ ],
+ "replay": {
+  "2": {
+   "max_abs_vs_reference": 4.69323126452148e-07,
+   "ref_string_return": 0.9999999999999678,
+   "ref_vacuum_return": 0.9999999999999678
+  },
+  "4": {
+   "max_abs_vs_reference": 4.901632918861268e-07,
+   "ref_string_return": 0.9999999999999549,
+   "ref_vacuum_return": 0.9999999999999551
+  },
+  "6": {
+   "max_abs_vs_reference": 4.462877343236471e-07,
+   "ref_string_return": 0.9999999999999425,
+   "ref_vacuum_return": 0.9999999999999427
+  },
+  "8": {
+   "max_abs_vs_reference": 4.98188455641535e-07,
+   "ref_string_return": 0.9999999999999301,
+   "ref_vacuum_return": 0.9999999999999301
+  },
+  "10": {
+   "max_abs_vs_reference": 4.465905776296353e-07,
+   "ref_string_return": 0.999999999999917,
+   "ref_vacuum_return": 0.9999999999999163
+  },
+  "12": {
+   "max_abs_vs_reference": 4.824958552349101e-07,
+   "ref_string_return": 0.9999999999999056,
+   "ref_vacuum_return": 0.9999999999999032
+  }
+ },
+ "vs_paper": {
+  "1.0": {
+   "max_abs": 0.003384992473397579,
+   "meson_number_candidate": 1.1043383759203715,
+   "meson_number_paper_classical": 1.1070999999999998
+  },
+  "2.0": {
+   "max_abs": 0.0057261639404974085,
+   "meson_number_candidate": 1.4248920465947326,
+   "meson_number_paper_classical": 1.4223000000000001
+  },
+  "3.0": {
+   "max_abs": 0.0025963765015386553,
+   "meson_number_candidate": 1.6718264344652858,
+   "meson_number_paper_classical": 1.6759000000000002
+  },
+  "4.0": {
+   "max_abs": 0.00408150181154443,
+   "meson_number_candidate": 1.5652238476903917,
+   "meson_number_paper_classical": 1.5619999999999998
+  },
+  "5.0": {
+   "max_abs": 0.007043950139523025,
+   "meson_number_candidate": 1.350988492267933,
+   "meson_number_paper_classical": 1.3496000000000001
+  },
+  "6.0": {
+   "max_abs": 0.003443482255978958,
+   "meson_number_candidate": 1.156841489080456,
+   "meson_number_paper_classical": 1.1596000000000002
+  }
+ },
+ "cost": {
+  "2": {
+   "str": {
+    "depth_2q": 52,
+    "count_2q": 312
+   },
+   "ref_str": {
+    "depth_2q": 52,
+    "count_2q": 312
+   },
+   "reference_same_2q_structure_as_physics": true,
+   "paper_cnot_depth_16n_plus_12": 44,
+   "round1_depth_12_plus_16n_without_Udag": 44
+  },
+  "4": {
+   "str": {
+    "depth_2q": 84,
+    "count_2q": 504
+   },
+   "ref_str": {
+    "depth_2q": 84,
+    "count_2q": 504
+   },
+   "reference_same_2q_structure_as_physics": true,
+   "paper_cnot_depth_16n_plus_12": 76,
+   "round1_depth_12_plus_16n_without_Udag": 76
+  },
+  "6": {
+   "str": {
+    "depth_2q": 116,
+    "count_2q": 696
+   },
+   "ref_str": {
+    "depth_2q": 116,
+    "count_2q": 696
+   },
+   "reference_same_2q_structure_as_physics": true,
+   "paper_cnot_depth_16n_plus_12": 108,
+   "round1_depth_12_plus_16n_without_Udag": 108
+  },
+  "8": {
+   "str": {
+    "depth_2q": 148,
+    "count_2q": 888
+   },
+   "ref_str": {
+    "depth_2q": 148,
+    "count_2q": 888
+   },
+   "reference_same_2q_structure_as_physics": true,
+   "paper_cnot_depth_16n_plus_12": 140,
+   "round1_depth_12_plus_16n_without_Udag": 140
+  },
+  "10": {
+   "str": {
+    "depth_2q": 180,
+    "count_2q": 1080
+   },
+   "ref_str": {
+    "depth_2q": 180,
+    "count_2q": 1080
+   },
+   "reference_same_2q_structure_as_physics": true,
+   "paper_cnot_depth_16n_plus_12": 172,
+   "round1_depth_12_plus_16n_without_Udag": 172
+  },
+  "12": {
+   "str": {
+    "depth_2q": 212,
+    "count_2q": 1272
+   },
+   "ref_str": {
+    "depth_2q": 212,
+    "count_2q": 1272
+   },
+   "reference_same_2q_structure_as_physics": true,
+   "paper_cnot_depth_16n_plus_12": 204,
+   "round1_depth_12_plus_16n_without_Udag": 204
+  }
+ },
+ "vs_paper_all": {
+  "max_abs": 0.007043950139523025,
+  "rms": 0.001946896432968136,
+  "ml_shots_if_sampled": 13039.31568508974,
+  "chi2_per_dof_at_8000_shots": 0.6132407845296768
+ },
+ "replay_max_abs": 4.98188455641535e-07,
+ "replay_pass": true,
+ "theta_vs_recomputed_optimum": [
+  3.301287021528765e-11,
+  5.081379761406879e-12
+ ],
+ "theta_vs_digitized_fig6_7": [
+  -3.903099999980064e-06,
+  -1.925999999999317e-06
+ ],
+ "theta_pass": true,
+ "reference_depth_pass": true
+}
