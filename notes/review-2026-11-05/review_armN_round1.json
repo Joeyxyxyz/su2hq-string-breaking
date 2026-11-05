@@ -1,0 +1,630 @@
+{
+ "results": [
+  {
+   "lens": "safety",
+   "found": {
+    "summary": "Hardware-safety review of the Arm N runner commands, read-only. I made scratch copies and probes only under <scratch>/armN/review/hwsafety/. I found no unsafe path in the code. The four findings are gaps in the tests and wording, plus one pre-existing narrow window.\n\nWhat I checked and found sound:\n(1) No path to IBM skips _confirm_submission. submit() is the only caller of sampler.run. It skips the guard only when _STATE[\"fake\"] is set, and then get_backend can only return a qiskit_ibm_runtime.fake_provider object. export-isa, fetch, analyze-armN and all-armN never submit, and all-armN refuses to run without --synthetic or --fake. The refactor leaves round 1's submit-physics and submit-witness paths unchanged.\n(2) Ring and backend. On the real path a witness job id is required. Its ring and backend must equal session.json's, and rings refuses to change them. export_isa checks backend.name and transpiles with initial_layout set to the session ring. In qiskit 2.6.1, get_vf2_limits returns no limits when an initial layout is given, so VF2PostLayout cannot move the layout. expected_cost catches any routing.\n(3) analyze-armN refuses a mismatch when both jobs are recorded.\n(4) A second submission is refused per workdir, and the record is written after the run (see HS4).\n(5) Pins. All 30 QASM_SHA256 values equal the sha256 of the zip's qasm members and of bundle_armN/qasm. Angles are exported at full repr precision. job_circuits runs before transpiling in export_isa, which covers submit-armN and export-isa --job armN, and also on the synthetic path. transpiled_job and synthesize with circs=None build round 1's circuits, so Arm N names raise KeyError: no bypass. A recorded job is refused before export.\n(6) A synthetic or fake manifest cannot unlock a real Arm N job: the shared R2 origin check rejects devices named 'synthetic' or 'fake_*' and requires a witness job id.\n(7) Rehearsals cannot write into hardware_run/: the resolved-path guard is checked again in every recursive main() call.\n(8) Synthetic counts never replace a recorded job's.\n(9) _profiler and _profile_with are equivalent to round 1's closures (one RNG with seed 7 per analyze call).\n\nThe 16 new guard cases test what their names say, and they match the intended refusal messages. Caveats: case 10 calls R.submit directly, not main. Case 14's 'nothing written' check cannot fail, though its message check does catch a missing done-check. Case 16 tests only the ring.\n\nThe mutation harness: all 16 strings occur once and compile, and each disables what its name says. The entry 'analyze-armN: Arm N job on the witness's ring' disables both ring and backend. By reading, every entry would make a named case fail. The harness has no results file yet. It lacks the pin wiring (HS1) and analyze-armN's halves and verified checks (HS2).\n\nI did not re-run the 71 cases (machine load). guards.json predates the 01:18 test edit; its case names match the source.\n\nPre-existing, not counted as findings:\n- No case checks that a real physics submission reaches the guard. A mutation that skips the guard only for tag 'physics' would survive.\n- Round 1's circuits are not pinned at submission, although this refinement edited the shared builder. They are protected only by run.sh's regeneration check and the receipt's code hash.",
+    "findings": [
+     {
+      "id": "HS1",
+      "severity": "imprecise",
+      "file": "checks/runner_guards_test.py",
+      "line": "246-251 (also code/run_on_ibm.py:337 and 1154; notes/review-2026-11-05/guard_mutations_armN.py:13-15)",
+      "quote": "lambda: R.job_circuits(\"armN\"), \"differ from the bundle_armN as received\")",
+      "problem": "The pin check is tested only as a unit. No case runs the submission path (submit-armN, export-isa --job armN, or the synthetic branch) with a pin that does not match. If export_isa (line 337) stopped calling job_circuits, unpinned circuits would be transpiled and sent to the guard, and all 71 cases would still pass. The harness's two pin entries only disable the check inside job_circuits, so they cannot expose this. REPORT_armN.md:266 and CHANGES.md:91 list 'circuit pins' as covered, and CHANGES.md:89 states 'or nothing is submitted'. That holds in the code, but no test supports it.",
+      "evidence": "The only case with a corrupted pin calls R.job_circuits(\"armN\") directly. The cases that take the path (244-245, 328-331, 360-363) all use correct pins. I ran a probe (scratch copies cur/ and mut/, script pin_path.py, pin a050_str_n4 set to zeros). With the current code, submit(JOB_N, ..., 'armN') on the real path is refused with 'REFUSED: 1 Arm N circuits (a050_str_n4...) differ from the bundle_armN as received', nothing is written, and it takes 4 s. With line 337 changed to transpiled_job(names, ring, backend, {**build_all(), **build_all_armN()}), job_circuits('armN') still refuses, so case 4 passes. But submit then transpiles and writes all 30 ISA files and stops only at 'REFUSED: no IBM Cloud instance is pinned', which is exactly what case 10 expects. Cases 3 and 9 do not involve pins. The same applies to circs=job_circuits(tag) at line 1154.",
+      "fix": "Add a case with one pin corrupted and R._STATE['fake']=None: R.submit(R.JOB_N, {nm: R.SHOTS_N ...}, be, 'armN') in a folder where only rings has run. Require 'differ from the bundle_armN as received' and no isa_qasm_armN/. It is cheap, because the refusal comes before transpiling. Add a second case: main(['submit-armN','--synthetic',...]) on a validated synthetic folder, with the same corrupted pin, requiring the same message and no armN_counts.json. Add both mutations to guard_mutations_armN.py: line 337 job_circuits(tag) -> {**build_all(), **build_all_armN()}, and line 1154 circs=job_circuits(tag) -> circs={**build_all(), **build_all_armN()}."
+     },
+     {
+      "id": "HS2",
+      "severity": "minor",
+      "file": "checks/runner_guards_test.py",
+      "line": "457-460 (also notes/review-2026-11-05/guard_mutations_armN.py:35-36; CHANGES.md:89; code/run_on_ibm.py:817-818, 1136-1137)",
+      "quote": "json.dumps(dict(before, job_armN=dict(job_n, ring=other)))",
+      "problem": "Only the ring half of analyze-armN's check, which ties the Arm N job to the witness job's calibration, is tested. CHANGES.md:89 says analyze-armN 'refuses an Arm N job from a ring or backend other than the witness job's'. The harness disables the whole check but has no ring-only or backend-only entries, unlike its submit check (lines 25-28). So a comparison of rings alone would survive, and a backend change with the same ring list would be readout-corrected with another device's cal_0/cal_1. Round 4's own standard (CHANGES.md:47, 'Both also catch a session.json edited by hand') asks for each half to be tested. Two other Arm N refusals also have no case and no mutation: analyze-armN's 'manifest not verified' and submit-armN's 'REFUSED (R2): manifest present but unverified.'",
+      "evidence": "The test edits only ring=other (line 457). grep finds no case with backend='fake_fez' for job_armN and no manifest with verified false. Harness entry 13 replaces the whole condition with 'if False:'.",
+      "fix": "Add a case with job_armN=dict(job_n, backend='fake_fez') expecting 'its readout calibration does not apply'. Add the harness entries 'analyze-armN: ring half only' and 'analyze-armN: backend half only'. Add cases where manifest_verified.json has verified false, for submit-armN (expect 'manifest present but unverified') and for analyze-armN (expect 'manifest not verified'), each with its own mutation."
+     },
+     {
+      "id": "HS3",
+      "severity": "minor",
+      "file": "code/run_on_ibm.py",
+      "line": "202-206 (pins at code/make_bundle_armN.py:54-87)",
+      "quote": "\"bundle_armN as received; the pre-registration does not cover them\")",
+      "problem": "A pin is the sha256 of the bytes that the installed qiskit's QASM3 exporter writes for freshly built circuits. It matches today because the pinned qiskit 2.6.1 (env/requirements.lock.txt:99) reproduces the zip's files. Under another qiskit whose exporter formats differently (gate definitions, naming, layout of the header), submit-armN, export-isa --job armN and submit-armN --synthetic would refuse with a message saying the circuits differ from the pre-registered ones, even when they are identical. This fails in the safe direction, but the diagnosis is wrong and invites regenerating the pins, which would defeat the check. DECISIONS.md item 17 already anticipates moving qiskit-ibm-runtime past 0.51.",
+      "evidence": "job_circuits hashes qasm3_dumps(circs[nm]) and compares it with QASM_SHA256_N. No qiskit version is recorded with the pins or checked; make_bundle_armN.py has no version note. The venv has qiskit 2.6.1 and qiskit-ibm-runtime 0.51.0.",
+      "fix": "Record the qiskit version the pins were made with (2.6.1), and print it next to qiskit.__version__ in the refusal ('or this qiskit's QASM3 exporter differs from 2.6.1's: run from .venv'). Alternatively, pin a digest that does not depend on the version (gate name, qubit and clbit indices, repr(params) over circuit.data) alongside the byte hashes."
+     },
+     {
+      "id": "HS4",
+      "severity": "minor",
+      "file": "code/run_on_ibm.py",
+      "line": "348-377 (claim at REPORT_armN.md:74)",
+      "quote": "one job is allowed per folder",
+      "problem": "'One job per folder' holds only once session.json records the job. submit() writes job_armN after sampler.run(pubs) returns, and nothing is recorded before the call. So if the client is interrupted after IBM has created the job (Ctrl-C, a lost HTTP response, an exception in job_id() or _sha256), the next submit-armN in the same --workdir passes the done-check and, after a new 'yes', submits again. The prompt does not say an earlier attempt may have reached IBM. That would mean a second ~86 s of Open-plan time and two job ids for one experiment. This is in the shared submit(), unchanged by this refinement. Round 2's record proposed a fix ('Write a pending record before sampler.run, so an interrupted run cannot lead to a silent second submission'), and only the done-check part was applied.",
+      "evidence": "run_on_ibm.py:349-353 refuses only if job_{tag} exists. Line 366 is job = sampler.run(pubs). Lines 370-377 build and save the record afterwards. notes/review-2026-11-04/review_round2.json, extra finding on code/run_on_ibm.py:288, holds the pending-record proposal; no such marker exists in the current code.",
+      "fix": "Before sampler.run, save job_<tag>_pending with the UTC time and the ISA hashes, and replace it with job_<tag> once run() returns. While a pending marker exists, refuse submit-<tag> with 'a previous submission may have reached IBM at <utc>: check the IBM dashboard; remove job_<tag>_pending by hand only if no job exists'. Alternatively, reword REPORT_armN.md:74 and CHANGES.md:89 to 'a second submission is refused once the first is recorded'."
+     }
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "HS1",
+      "verdict": "confirmed",
+      "reason": "I checked every Arm N case in checks/runner_guards_test.py. The only corrupted pin (246-251) calls R.job_circuits(\"armN\") directly. Case 244-245 also calls job_circuits directly, through transpiled_job, not through export_isa. Cases 328-331 (export-isa --job armN) and 360-363 (real submit reaching the guard) use correct pins. Cases 394-396 and 448-456 are refused before job_circuits runs. A grep finds no other test of the pin path in checks/armN_check.py, compare_armN_results.py, run.sh or verify.sh. The runner calls job_circuits in exactly two places (337 and 1154), and both pin entries in the harness (guard_mutations_armN.py:13-15) mutate only inside job_circuits.\n\nI reproduced this offline with my own probe (review/verify-safety/probe.py, on copies cur/ and mut337/ of the clone's code/). With pin a050_str_n4 corrupted, I called submit(JOB_N, ..., 'armN') with fake=None in a folder where only rings had run:\n- Current code: 'REFUSED: 1 Arm N circuits (a050_str_n4...) differ from the bundle_armN as received'. No ISA files, no job recorded, 1.4 s.\n- Line 337 changed to {**build_all(), **build_all_armN()}: 'REFUSED: no IBM Cloud instance is pinned'. All 30 ISA files written, 7.2 s. That is exactly what case 360-363 expects, so the mutation passes it.\n\nThe build_all and build_all_armN keys do not collide, so the witness and physics exports are unchanged under the mutation. No document claim is false: the code does refuse, and 'circuit pins' names a real unit case. This is a coverage gap, and minor would fit as well as imprecise.",
+      "corrected_fix": "Keep the fix, with these details.\n(1) The submit case needs a fresh folder where only rings has run (w3 and w4 already hold isa_qasm_armN/). Place it after line 357 (import qiskit_ibm_runtime as qir):\n    w9 = tmpdir(); R.main([\"rings\", \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w9)]); R._STATE[\"fake\"] = None\n    real_pins, R.QASM_SHA256_N = R.QASM_SHA256_N, dict(R.QASM_SHA256_N, a050_str_n4=\"0\" * 64)\n    real_sampler, qir.SamplerV2 = qir.SamplerV2, StoppedSampler\n    try: cases[\"a real Arm N submission of a circuit that differs from the bundle is refused before anything is written\"] = refused_with(lambda: R.submit(R.JOB_N, {nm: R.SHOTS_N for nm in R.JOB_N}, be, \"armN\"), \"differ from the bundle_armN as received\") and not (w9 / \"isa_qasm_armN\").exists()\n    finally: R.QASM_SHA256_N, qir.SamplerV2 = real_pins, real_sampler\n(2) The synthetic case needs its own submit-witness --synthetic + validate folder, because w2 is edited and its manifest retired. Restore the pins in a finally block.\n(3) Harness entries (each string occurs exactly once):\n- '    tqs = transpiled_job(names, ring, backend, job_circuits(tag))\\n' -> '... {**build_all(), **build_all_armN()})\\n'\n- 'synthesize(JOBS[tag], circs=job_circuits(tag))' -> 'synthesize(JOBS[tag], circs={**build_all(), **build_all_armN()})'\n(4) Update the stated counts: 71 and '16 more' in REPORT_armN.md:83 and :264, CHANGES.md:52 and :91, REPORT.md:355, and GUARD_CASES in verify.sh:127. verify.sh uses >=, so it will not fail, but the documents would go stale."
+     },
+     {
+      "id": "HS2",
+      "verdict": "confirmed",
+      "reason": "Line 457 edits only the ring of job_armN. A grep finds no case with backend 'fake_fez' for job_armN and no manifest with verified false. Harness entry 13 (guard_mutations_armN.py:35-36) replaces the whole condition, and there are no half entries like those for the submit check (lines 25-28).\n\nMy probe on a copy with the analyze-armN condition reduced to w.get('ring') != j.get('ring') (review/verify-safety/mutring):\n- Current code refuses both a backend-only difference and a ring-only difference with 'its readout calibration does not apply'.\n- The mutated code still refuses the ring-only difference, which is the only existing case, so it passes 71/71. It lets the backend-only difference through: analysis proceeds and failed only on the missing witness_counts.json in my probe folder.\n\nThe two unverified-manifest refusals do have neither a case nor a mutation, though both are low-stakes:\n- analyze-armN has a backstop. link_marginals calls decode_counts, which raises UnverifiedManifestError for an unverified manifest (measurement_manifest.py:112-115), so removing lines 817-818 would still stop the analysis, just with a different error.\n- submit-armN's 'manifest present but unverified' is the shared round-1 line from submit-physics. Round 1's harness did not cover it either, and validate never writes a verified=false manifest, so it only guards against a hand edit.",
+      "corrected_fix": "Keep the fix, with these details.\n(1) Backend case, in w8 next to line 457: write session.json as dict(before, job_armN=dict(job_n, backend=\"fake_fez\")) and expect 'its readout calibration does not apply'. Under the 'ring half only' mutation it reaches nc[...] on the '{}' counts and fails with an unexpected KeyError, so the mutation is caught.\n(2) Add harness entries for each half of the line-821 condition.\n(3) Run the submit-armN verified-false case on the real path (no --fake), or with R.submit replaced by _no_submit. With --fake and the check removed, the flow would go on to submit() and run a local 30-circuit job.\n(4) Expect the exact text 'manifest not verified -- run validate first' for analyze-armN. The backstop's 'Manifest not verified' arrives as an unexpected exception with a capital M, so the case still tells the two apart.\n(5) Update the guard counts as in HS1."
+     },
+     {
+      "id": "HS3",
+      "verdict": "partly",
+      "reason": "The mechanism is real:\n- job_circuits (run_on_ibm.py:202-206) compares sha256 of qasm3_dumps of freshly built circuits with literal constants (make_bundle_armN.py:54-87).\n- No qiskit version is recorded with the pins or checked at run time. The comment equates byte equality with 'the circuit PREREGISTRATION_armN.md was written for'.\n- The exported text depends on the exporter: the bundle's files begin 'gate rzz(p0) _gate_q_0, _gate_q_1 {...}' and contain repr floats such as 0.06598899999999999.\n- The venv has qiskit 2.6.1 (env/requirements.lock.txt:99), and its exporter reproduces the pins (guard case 244-245 passes).\n\nUnder another exporter, all 30 circuits would be refused with a message whose 'the pre-registration does not cover them' could be wrong. That is a misleading message on a fail-safe path.\n\nTwo parts are overstated:\n- DECISIONS.md item 17 does not anticipate moving past 0.51. It defers migrating to executor_sampler.Sampler, which exists in the pinned 0.51 (CHANGES.md:101-103).\n- 'Invites regenerating the pins, which would defeat the check' is speculative. The pins are tracked constants, so changing them is a visible code edit. verify.sh step 3 compares bundle_armN/ byte-for-byte with the zip, so a regenerated bundle would also fail.\n\nEvery documented command runs .venv/bin/python from the hash-locked lock, so the issue only arises outside the documented environment.",
+      "corrected_fix": "In code/make_bundle_armN.py, beside QASM_SHA256, add QASM_SHA256_QISKIT = \"2.6.1\" with a comment that the pins are the bytes of that qiskit's OpenQASM 3 exporter (env/requirements.lock.txt). Import it in the runner.\n\nIn job_circuits, when bad is non-empty and qiskit.__version__ != QASM_SHA256_QISKIT, raise SystemExit(f\"REFUSED: the Arm N pins are the OpenQASM 3 bytes of qiskit {QASM_SHA256_QISKIT}'s exporter, and this is qiskit {qiskit.__version__}; run from .venv (env/requirements.lock.txt). Nothing was transpiled or submitted.\"). Keep the current message when the versions agree.\n\nOptionally add one sentence to the README_armN.md string. The version-independent digest is not needed."
+     },
+     {
+      "id": "HS4",
+      "verdict": "partly",
+      "reason": "The mechanism holds:\n- submit() (run_on_ibm.py:348-377) refuses only if job_<tag> is already in session.json.\n- The record is built and saved only after sampler.run(pubs) returns.\n- Nothing marks an attempt in progress, and the prompt never mentions earlier attempts.\n- review_round2.json's extra finding on run_on_ibm.py:288 proposed a pending record before sampler.run. It was not applied, and no round declined it.\n\nThe window is narrow. qiskit-ibm-runtime 0.51 retries a POST only on 5xx statuses (api/session.py PostForcelistRetry, which IBM says is safe), so a double submission needs a lost response or an interrupt after IBM accepted the job, plus a second typed yes.\n\nMore importantly, git diff 3ad5115 shows submit() unchanged. The code gap is round-1 behaviour that four earlier rounds reviewed, so it is not a defect of the refinement. What the refinement adds is broader wording than round 1's precise 'a second submission of a recorded job refused' (REPORT.md:329, CHANGES.md:48). The new wording is: 'one job is allowed per folder' (REPORT_armN.md:74), 'one job per folder' (REPORT_armN.md:260), 'one job per --workdir' (CHANGES.md:89), and 'It also refuses a second Arm N job in the same --workdir' (README_armN.md:32, generated from make_bundle_armN.py:233). The finding misses those last two.\n\nThe proposed code fix is also incomplete. Writing a pending marker in --fake mode as well would block reusing a folder after an interrupted local job, which round 4 deliberately allowed ('a local job whose simulation stops is not recorded, so its folder can be used again', runner_guards_test.py:462).",
+      "corrected_fix": "In scope for the refinement: reword the four passages.\n- REPORT_armN.md:74: 'a second Arm N job is refused once session.json records the first'.\n- REPORT_armN.md:260: 'no second job once one is recorded'.\n- CHANGES.md:89: 'a second job refused once one is recorded in the --workdir'.\n- The README string at make_bundle_armN.py:233-234, then regenerate bundle_armN/README_armN.md: 'It also refuses a second Arm N job once session.json records one. If submit-armN stops with an error or Ctrl-C after you typed yes, look for the job on the IBM dashboard before running it again: a job that reached IBM but was not recorded is not refused.'\n\nOptional hardening of the shared round-1 submit(), with its own guard case and round-1 doc updates:\n- On the real path only (not _STATE['fake']) and after the typed yes, save job_<tag>_pending = {submitted_utc, isa_sha256} immediately before sampler.run, and replace it with job_<tag> once run() returns.\n- Treat the pending marker like a recorded job wherever job_<tag> is checked: submit's refusal (name the UTC and the dashboard check), validate's manifest lock, and export_isa's keep-the-folder rule.\n- Leave --fake mode as it is."
+     }
+    ]
+   }
+  },
+  {
+   "lens": "analysis",
+   "found": {
+    "summary": "Scope: analyze_armN() and checks/compare_armN_results.py, against PREREGISTRATION_armN.md and armN.py as received. Read-only. I ran only small Python on the existing evidence and one exact-engine scan with -I -B. The clone is unchanged (git status and __pycache__ times are as before). Scratch files: <scratch>/armN/review/lens-analyze/chi2check.py and <scratch>/armN/review/lens-analyze/theta1_scan.py.\n\nChecked and correct (no finding):\n(1) Round-1 refactor. The old default rng=default_rng(7) was evaluated once per analyze() call. The new one is made once per _profiler() call, which analyze() also does once. The call order is the same (str, vac per arm and n, then scram_n10). _profile_with is the old prof_with verbatim. All 1250 non-provenance fields of round 1's synthetic results are identical between the committed results/refined/results_synthetic.json and work/r1_synth/results.json.\n(2) The armN.py reproduction is exact where physics_counts.json is absent: one seed-7 generator, order t then alpha then str/vac, err = sqrt(e6^2+e7^2)/2, the same verdict logic, and abs() in the selectivity denominator. Measured per_alpha fields are bit-identical (max |diff| 0.0). Only exact_* differ, by 4.4e-16 and 8.9e-16, between the two reference files. All verdict fields are equal.\n(3) Joint bootstrap. cal_0/cal_1 are resampled once per replicate and shared by all 15 (alpha, t) pairs, as the covariance across alpha needs. e0v/e1v are indexed by link column, consistent with _pair_correct's (bitA, bitB) order and with the dict e0/e1, since links = 0..11. Interior and boundary are formed inside each replicate.\n(4) GLS. Formula, np.cov orientation (5x5), and dof 3 are right. _chi2_sf_3 equals scipy.stats.chi2.sf to 1.2e-15 absolute over x in [0, 1500]. It raises only for x < 0, which a positive-definite covariance cannot produce.\n(5) Gap parsing. The format matches _utc() and timegm treats it as UTC. The semantics are a separate problem (gap-submission).\n(6) The selectivity sign convention matches armN.py and exact_ratio. Zero-denominator replicates become NaN and are skipped by nanpercentile.\n(7) The 70.5% monotonicity figure is confirmed by Monte Carlo (0.7055).\n\nNot filed, noted only:\n- The cond > 1e12 fallback to a diagonal covariance leaves no trace in fits. It is practically unreachable.\n- A recorded job without armN_counts.json fails with FileNotFoundError rather than a REFUSED message, as round-1 analyze does.\n- Missing keys fail with KeyError. They are never silent.\n- Document nits: REPORT_armN section 4 gives the t=1 exact ratio as -1376, from armN_check's 6-decimal profiles, while results_armN.json's exact_ratio is -1377.7; the t=1 ratio is ill-conditioned. The ODR-lite boundary values are 1.080-1.104 over all t, not \"1.09-1.10\" (that range holds at t=3: 1.089-1.098). README_armN's \"9 to 13 sigma\" should read 9.4-13.8.\n\nMain problems: a false claim built on the as-written verdict, two mislabelled outputs, one ill-posed interval, a NaN-blind comparison, and one edge-case crash.",
+    "findings": [
+     {
+      "id": "asw-any-device",
+      "severity": "error",
+      "file": "REPORT_armN.md",
+      "line": "89 (also 279; DECISIONS.md 200; verify.sh 250)",
+      "quote": "Under its own text it reports PARTIAL/AMBIGUOUS on any device, a perfect one included.",
+      "problem": "The rule as written fails a faithful device. It passes whenever the measured alpha=1 interior lands within 3 sigma of 0, which damping plus a fluctuation, or a miscalibration, produces. So 'cannot pass on any device' (REPORT 279) and 'cannot be met by any device' (DECISIONS 200) are false: the rule can pass, and then because the device is unfaithful at alpha=1. REPORT section 5 reports only the fixed-error verdict and omits that the joint-error variant passes on the synthetic device.",
+      "evidence": "aN_synth/results_armN.json: preregistered.verdict alpha1_interior_z_from_0 = 3.23, a miss by 0.23 sigma. verdict_with_joint_errors.overall = PASS (z = 2.57), using the errors the amendment's B1 calls correct. Monte Carlo of y = c*reference + N(0, sigma) with c = 0.75-0.825 (boundary 0.73-0.80), monotone at t=2 and 3, and |y(alpha=1)|/sigma < 3: P(PASS) = 1.4-4.2% with sigma 0.0044 (pre-registered errors) and 14-24% with sigma 0.0056 (joint errors). Exact engine (code/fast_engine.py): scaling the ansatz's theta1 by 0.75 or 0.70 gives an alpha=1 interior at t=3 of +0.0041 or +0.0001, boundary 0.972, and a monotone curve. So a device that under-rotates the P1 Y P1 angle passes, while a perfect one fails at 12.7-13.8 sigma. verify.sh line 250 already requires the FakeMarrakesh as-written verdict to be PARTIAL/AMBIGUOUS, although that rehearsal has not run.",
+      "fix": "Reword as: 'fails a faithful device (alpha=1 interior 12.7-13.8 sigma from 0); it can pass only when the device misses the circuits' alpha=1 value (damping with a fluctuation, or miscalibration), so a PASS would count against the device, not for MNF.' Report verdict_with_joint_errors (PASS) in REPORT section 5. In verify.sh, pin the FakeMarrakesh as-written value only once it has been observed."
+     },
+     {
+      "id": "cmpN-nan",
+      "severity": "imprecise",
+      "file": "checks/compare_armN_results.py",
+      "line": "39",
+      "quote": "worst = max(worst, abs(row[f] - other[f]))",
+      "problem": "A NaN on either side gives abs(...) = NaN, and max(worst, NaN) returns worst. The difference is dropped and the check prints PASS. Round 1 fixed exactly this defect in compare_results.py (CHANGES.md: 'counts a NaN or infinite difference as a difference').",
+      "evidence": "max(0.0, float('nan')) returns 0.0. json.dumps writes NaN and json.loads('{\"a\": NaN}') returns nan. compare_results.py lines 47-50 count NaN and inf as an infinite difference. The present evidence holds no NaN (cmpN.json: 90 numbers, 8.9e-16), so the stated result stands, but the check would not catch a NaN.",
+      "fix": "Use compare_results.py's rule: d = 0.0 if x == y or (x != x and y != y) else abs(x - y); if d != d: d = inf. The same order-dependent max over NaN sits in compare_trees.json_max_diff (max(parts)) and in verify.sh's num_diff."
+     },
+     {
+      "id": "asrecv-odr-label",
+      "severity": "imprecise",
+      "file": "code/run_on_ibm.py",
+      "line": "809 (also 19-20; bundle_armN/README_armN.md 37; CHANGES.md 90)",
+      "quote": "the verdict armN.py would print (it tests alpha=1 against the reference, at t=3 only)",
+      "problem": "armN.py applies ODR-lite whenever physics_counts.json is in its folder. Arm N is to run in the same --workdir as round 1's witness job, where round 1's physics job (once run and fetched) leaves physics_counts.json. In that folder armN.py prints a different verdict from as_received_armN_py. The block's note says ODR-lite is left out, but the docstrings, README_armN.md and CHANGES.md ('the verdict armN.py prints') present it as armN.py's printout. The exact reproduction holds only in a folder without physics_counts.json.",
+      "evidence": "armN.py lines 102-111 and 129-132. On the same synthetic counts, asis_analyze_plain gives PARTIAL/INVESTIGATE and asis_analyze_with_physics gives PASS (interior drop 0.514 vs 0.701). analyze_armN never reads physics_counts.json.",
+      "fix": "When physics_counts.json exists, also compute armN.py's ODR-lite variant (f(n) = sqrt(max(0.05, raw P(0..0) of A_mirror_n{n}))) under its own key. Otherwise, call the block 'armN.py's rule, without its ODR-lite' in the docstrings, README_armN.md and CHANGES.md."
+     },
+     {
+      "id": "gap-submission",
+      "severity": "imprecise",
+      "file": "code/run_on_ibm.py",
+      "line": "985-990",
+      "quote": "gap = (calendar.timegm(time.strptime(armj[\"submitted_utc\"], fmt))",
+      "problem": "Both times are submission times: submit() takes _utc() right after sampler.run. The calibration's age at the Arm N data is the Arm N execution time minus the witness execution time. The recorded gap adds the witness job's queue wait and omits the Arm N job's, which on the Open plan can each be hours. DECISIONS.md item 20 and README_armN.md line 21 nevertheless present it as how much older cal_0/cal_1 are than the data. The parsing itself is correct.",
+      "evidence": "submit() lines 366-373. fetch() stores job.metrics() in the job record, and in qiskit-ibm-runtime 0.51 metrics() carries timestamps created, running and finished (runtime_job_v2.py line 419).",
+      "fix": "Compute the gap from metrics['timestamps']['running'] (or 'finished') of both jobs when fetch recorded them. Otherwise name the field submission_gap_hours and say so in the print and the documents."
+     },
+     {
+      "id": "sel-interval-pole",
+      "severity": "imprecise",
+      "file": "code/run_on_ibm.py",
+      "line": "948 (PREREGISTRATION_armN_AMENDMENT_1.md 118)",
+      "quote": "ratio_68pct=[float(np.nanpercentile(rr, 16)), float(np.nanpercentile(rr, 84))]",
+      "problem": "When the boundary drop is consistent with 0, the replicate ratio is Cauchy-like and its 16th and 84th percentiles straddle the pole. This is the expected regime: the exact drop is only -0.014 at t=3, and damping shrinks it. The result is not a confidence set. It contains 0 and a band of values no replicate takes, so it reads as a bounded, sign-ambiguous interval when the ratio is unbounded. Amendment C3 proposes reporting it.",
+      "evidence": "Synthetic t=3: ratio -107, ratio_68pct [-177.9, +102.0], boundary_drop_over_err -0.73. Resampling num ~ N(0.514, 0.009) and den ~ N(-0.0048, 0.0066) in three runs gives intervals of about [-164, +63] to [-167, +102]. The smallest |ratio| among 200 draws was 18-24, so no draw falls in (-18, +18), yet that band lies inside every interval; 27-28% of draws have |ratio| beyond the lower end.",
+      "fix": "Report the interval only when |boundary_drop_over_err| >= 2, and 'unbounded' otherwise, or use a Fieller interval. Alternatively, report the inverse ratio (boundary drop / interior drop), whose denominator is tens of sigma from 0."
+     },
+     {
+      "id": "sel-zero-crash",
+      "severity": "minor",
+      "file": "code/run_on_ibm.py",
+      "line": "947, 1025",
+      "quote": "ratio=d_int / d_bnd if d_bnd else None",
+      "problem": "If the t=3 boundary drop is exactly 0, ratio is None and the summary print f\"{st['ratio']:+.1f}\" raises TypeError. results_armN.json has already been written, but the command exits non-zero, which aborts all-armN and run.sh under set -e.",
+      "evidence": "f\"{None:+.1f}\" raises TypeError: unsupported format string passed to NoneType.__format__. A NaN ratio from an all-NaN rr prints as nan and does not crash.",
+      "fix": "Print 'undefined' when ratio is None."
+     },
+     {
+      "id": "asw-readings",
+      "severity": "minor",
+      "file": "code/run_on_ibm.py",
+      "line": "892-913 (CHANGES.md 90)",
+      "quote": "a1 = per[aid(1.0)][ts[n3]]",
+      "problem": "The Pass criteria name no time. The code tests monotonicity at t=3 and t=2, and monotone_rule labels this. It tests 'consistent with 0' and '> 0.7' only at t=3, and pre does not say so. pre.criteria names \"(and 'Primary test' 1)\", yet overall leaves out Primary test 1's 'each point within 3 sigma of its own exact reference'. CHANGES.md says the rule is evaluated 'at t = 3 and 2'.",
+      "evidence": "as_written() uses a1 (t=3) for both alpha=1 criteria. overall = monotone_t3 and monotone_t2 and the null criterion and the boundary criterion. primary_test_1_each_point_within_3sigma is reported but not gated.",
+      "fix": "Add a readings entry to pre: the alpha=1 criteria are taken at t=3, where the table is stated, and Primary test 1's 3-sigma clause is reported but not gated. Alternatively, also evaluate the alpha=1 criteria at t=2. Correct the CHANGES.md wording."
+     }
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "asw-any-device",
+      "verdict": "confirmed",
+      "reason": "The universal claims are false under the REPORT's own definition of the rule. REPORT §4 (lines 200-201) defines 'as written' as three criteria (monotone at t=3 and 2, alpha=1 interior within 3 sigma of 0, boundary > 0.7), and code/run_on_ibm.py line 902 gates exactly those. Evidence: (1) I reran the exact engine (code/fast_engine.py, my script review/verify-analysis/theta1.py). With theta1 x0.75 and x0.70, the alpha=1 interior at t=3 is +0.0041 and +0.0001, the boundary 0.972, and the curve is monotone at both t=3 and t=2. Such a device passes even with the pre-registered errors (sigma about 0.002-0.0044). (2) aN_synth/results_armN.json: the verdict with pre-registered errors misses at 3.23 sigma; verdict_with_joint_errors.overall is PASS (2.57 sigma). checks/make_receipt.py line 221 records this as as_written_joint_errors, but REPORT §5 gives only the PARTIAL verdict. (3) Analytically, with y ~ N(c*0.0278, sigma) and c = 0.75-0.825, P(|y| < 3 sigma) is 1.4-4.1% for sigma = 0.0044 and 14-24% for sigma = 0.0056, which matches the finding. So REPORT 89 and 279 and DECISIONS 200 are false as stated. DECISIONS 200 is also a non sequitur: from 'a perfect one fails' it concludes 'no device can'. The verify.sh line 250 sub-point does not hold up. Round 1's FakeMarrakesh arm-A circuits are byte-identical to a000, and their readout-corrected boundary at t=3 is 0.626 (< 0.7) in results/noise/fake_marrakesh_results.json. PARTIAL/AMBIGUOUS is therefore the expected outcome, and the check would fail loudly if wrong; it is not vacuous. Note for the rewording: if Primary test 1's 3-sigma-of-reference clause were also gated, both counter-examples would fail. The rewording should therefore name the three-criterion rule the REPORT uses.",
+      "corrected_fix": "Reword REPORT_armN.md 89 and 279 and DECISIONS.md 200 along these lines: 'fails a faithful device (alpha=1 interior 12.7-13.8 sigma from 0); under the three criteria it can pass only if the measured alpha=1 interior falls within 3 sigma of 0, well below the circuits' 0.028 (damping with a downward fluctuation, or a mis-set P1 Y P1 rotation), so a PASS would count against the device, not for MNF.' In REPORT §5 (synthetic), add: 'with the joint errors of amendment B1, 2.6 sigma: PASS.' Leave verify.sh line 250 as it is: the pin follows from round 1's FakeMarrakesh boundary of 0.626 < 0.7. Optionally cite that number beside the check."
+     },
+     {
+      "id": "cmpN-nan",
+      "verdict": "confirmed",
+      "reason": "checks/compare_armN_results.py line 39 accumulates with max(worst, abs(x - y)). I checked that max(0.0, nan) returns 0.0, so a NaN difference is dropped, and worst <= tol then passes. json.dumps writes NaN and json.loads reads it back as nan, so the case can arise from the files. Round 1 fixed this exact defect in compare_results.py (lines 47-50; CHANGES.md line 35, 'a NaN in either file never counted as a difference'), so the new script reintroduces it. My check (review/verify-analysis/nan_order.py), calling the clone's compare_trees.json_max_diff, shows the same order dependence there. A NaN that is not first in a dict or list returns 0.0 and passes; a NaN first returns nan and fails, which is safe. verify.sh's num_diff (lines 93-102) has the same shape. The current evidence holds no NaN (cmpN.json: 90 numbers, 8.9e-16), so the stated result stands. Severity imprecise is right: a check that cannot see a NaN.",
+      "corrected_fix": "In compare_armN_results.py use compare_results.py's rule: d = 0.0 if x == y or (x != x and y != y) else abs(x - y); if d != d: d = inf; worst = max(worst, d). In compare_trees.json_max_diff and verify.sh's num_diff, the number branch should return 0.0 when both values are NaN, and inf when exactly one is NaN or the difference is NaN or inf. Then max() over the parts is no longer order-dependent."
+     },
+     {
+      "id": "asrecv-odr-label",
+      "verdict": "confirmed",
+      "reason": "armN.py (read only), lines 102-111 and 128-132, divides values and errors by sqrt(max(0.05, raw P(0..0) of A_mirror_n)) whenever physics_counts.json is in its working folder. Arm N is to run in round 1's --workdir (README_armN.md prerequisite; REPORT_armN §7). fetch --job physics writes physics_counts.json there (_write_counts writes to _p(tag_counts.json)). analyze_armN reads only witness_counts.json, armN_counts.json and manifest_verified.json (lines 816-827). On the same synthetic counts, armN.py prints PARTIAL/INVESTIGATE alone and PASS with physics_counts.json (asis_analyze_plain vs asis_analyze_with_physics; interior drop 0.514 vs 0.701). So in the real hardware folder, 'the verdict armN.py (as received) would print' (run_on_ibm.py lines 19-20 and 809, README_armN.md line 37) and 'the verdict armN.py prints' (CHANGES.md line 90; line 81 makes a similar 'same verdict' claim) are not what armN.py would print. The exclusion is disclosed in the JSON note (lines 934-936), in the docstring (lines 805-806) and in the print ('no ODR-lite'). The label is therefore imprecise rather than false, as the finding rates it.",
+      "corrected_fix": "Relabel instead of adding ODR-lite. Use 'armN.py's rule and numbers, without its ODR-lite (which it applies whenever physics_counts.json is in the folder, as in the hardware --workdir)' in run_on_ibm.py lines 19-20 and 809, README_armN.md line 37, CHANGES.md lines 81 and 90, and REPORT_armN.md §6 line 261 ('armN.py's verdict side by side'). Computing the ODR-lite variant under its own key is optional, but it conflicts with provenance odr_lite='never applied' unless that key is clearly marked as a comparison."
+     },
+     {
+      "id": "gap-submission",
+      "verdict": "confirmed",
+      "reason": "submit() sets sent = _utc() immediately after sampler.run(pubs) (lines 366-367), which returns once the job is queued. Both submitted_utc values are therefore submission times, and lines 987-990 subtract them. The quantity that matters is how old cal_0/cal_1 are when the Arm N data are taken, roughly armN_running - witness_running = gap - q_witness + q_armN. The recorded gap counts the witness's queue wait and leaves out Arm N's. R2 forces Arm N to be submitted after the witness has finished, and the two queue waits can differ by hours on the Open plan, so the error can go either way. DECISIONS.md item 20 says 'cal_0 and cal_1, which may be hours or days older; results_armN.json records the gap', which presents it as the calibration age. fetch() stores job.metrics() in the job record (lines 394-398). In the pinned qiskit-ibm-runtime 0.51.0, RuntimeJobV2.metrics() documents timestamps for created, running and finished (runtime_job_v2.py line 419, checked in the venv). The data for a correct gap is therefore already recorded.",
+      "corrected_fix": "When both job records hold metrics with timestamps (stored as strings via default=str), compute witness_to_armN_hours from timestamps.running, or timestamps.finished, of both jobs. Parse ISO 8601 with fractional seconds and 'Z'. Otherwise keep the submission difference under the key submission_gap_hours, and say so in the print, DECISIONS.md item 20, README_armN.md and CHANGES.md."
+     },
+     {
+      "id": "sel-interval-pole",
+      "verdict": "confirmed",
+      "reason": "At t=3 the denominator is consistent with 0 (boundary_drop_over_err = -0.73 in aN_synth). The replicate ratio num/den then has a pole, and the 16-84th percentiles land on opposite branches. My Gaussian resampling (review/verify-analysis/sel.py) uses num ~ N(0.514, 0.0087) and den ~ N(-0.0048, 0.0066), from the file's errors. Over 5 seeds it gives 68% intervals of [-147..-184, +63..+109]. The smallest |ratio| is 17-24, so no draw falls in (-17, +17), yet that band and 0 lie inside every interval. 25-30% of draws have |ratio| beyond |lower end|, in the unbounded tails. A ratio of 0 would need zero interior drop, which is about 59 sigma excluded. The REPORT's description ('both signs, because the boundary drop there is 0.7 sigma', line 224) gets the sign ambiguity right. But the interval suggests a bounded set containing 0, and amendment C3 (line 118) would pre-register reporting it as such. Severity imprecise is right.",
+      "corrected_fix": "Report the inverse ratio, boundary drop / interior drop, with its 16-84% interval. Its denominator is tens of sigma from 0, so the interval is well behaved and can be signed. Keep the forward ratio only as a point value. Alternatively, report the forward interval only when |boundary_drop_over_err| >= 2, and 'unbounded (denominator consistent with 0)' otherwise, or use a Fieller set. Change the wording of amendment C3 and REPORT_armN lines 50-51 and 222-224 to match."
+     },
+     {
+      "id": "sel-zero-crash",
+      "verdict": "confirmed",
+      "reason": "Line 947 sets ratio=None when d_bnd is exactly 0.0, and line 1025 formats it with f\"{st['ratio']:+.1f}\". I checked that f\"{None:+.1f}\" raises TypeError (unsupported format string passed to NoneType.__format__). results_armN.json is written first (line 1005), but the process then exits non-zero. run.sh runs under set -euo pipefail, so the pipeline aborts there. A NaN ratio prints as nan and is harmless. In practice it is essentially unreachable: the t=3 boundary drop must be exactly 0.0 in floating point. With any nonzero readout calibration the values are not on a lattice. With perfect readout they are multiples of 1/16000, but the exact drop is -0.0137, roughly 4-5 sigma from 0, which gives a probability of about 1e-7. It is a latent defect, correctly rated minor.",
+      "corrected_fix": "Format the value as f\"{st['ratio']:+.1f}\" if st['ratio'] is not None else 'undefined', or use NaN instead of None at line 947. That keeps the JSON numeric and prints 'nan'."
+     },
+     {
+      "id": "asw-readings",
+      "verdict": "partly",
+      "reason": "One part does not hold: 'pre does not say so'. The keys alpha1_interior_t3 and alpha1_boundary_t3 (lines 898-901) and the summary print 'PREREGISTERED (as written, t=3)' (line 1018) do state that the alpha=1 criteria are read at t=3, the time at which the pre-registration's table is stated. Two parts are real. (1) pre.criteria says \"'Pass criteria' (and 'Primary test' 1)\", but overall (lines 902-904) does not gate Primary test 1's 'each point within 3 sigma of its own exact reference'. That clause is only reported (lines 905-907), and no document says so; grep finds no mention in REPORT_armN, the amendment, DECISIONS, CHANGES or README_armN. The choice matters: gating it would turn the synthetic verdict_with_joint_errors from PASS into PARTIAL, because primary_test_1 is false at t=2 and t=3. (2) CHANGES.md line 90, 'evaluates the pre-registered rule as written, at t = 3 and 2', is imprecise: only monotonicity is evaluated at t=2. Both are wording or documentation issues, so the severity is minor.",
+      "corrected_fix": "Add a 'readings' entry to pre, and one sentence to REPORT_armN §4. It should say that monotonicity is taken at t=3 and t=2 (Primary test 1), and the alpha=1 criteria at t=3 (where the table is stated). Primary test 1's 3-sigma-of-reference clause is reported, not gated, because the 'Pass criteria' section, which defines PASS, does not contain it. Reword CHANGES.md line 90 as 'monotonicity at t = 3 and 2, the alpha = 1 criteria at t = 3'. Do not add alpha=1 criteria at t=2, which the text does not ask for."
+     }
+    ]
+   }
+  },
+  {
+   "lens": "pipeline",
+   "found": {
+    "summary": "Lens: the reproducibility pipeline and its checks. I read run.sh, verify.sh, checks/extract_zip.py, checks/compare_trees.py, checks/compare_armN_results.py, checks/armN_check.py, checks/make_receipt.py, checks/make_figures.py, as-received/SHA256SUMS, code/make_bundle_armN.py and the runner diff. I ran small tests only, all written under <scratch>/armN/review/pipeline/ (subfolders nan/, zt/, ct/, integ/). I did not run run.sh, verify.sh, armN_check.py, FakeMarrakesh or any downloaded code. The clone has no runs/, so the new run.sh → receipt → verify chain has never run end to end. The integ/ test runs make_receipt.py's Arm N block on the evidence files, then verify.sh step 5 on the resulting receipt.\n\nFindings: 2 errors, 2 imprecise, 4 minor.\n- PL-3 (error): the claim \"PARTIAL/AMBIGUOUS on any device\" is false for the verdict the pipeline computes. The synthetic rehearsal sits at 3.23σ and passes with joint errors.\n- PL-1 (error): every new numeric comparison ignores NaN. I showed it on compare_trees, verify and compare_armN_results. Round 1 had already fixed this in compare_results.py.\n- PL-2 (imprecise): verify.sh hard-codes 33/34 and 32/34, which depends on the machine's floating point.\n- PL-4 (imprecise): verify.sh prints REPORT_armN numbers it does not test, while CHANGES.md says every number is checked.\n- PL-5 to PL-8 (minor): extract_zip.py's duplicate check misses names that normalise to the same path; armN_check.py's table is a hard-coded constant; three number slips in documents; stale timings in the run.sh header.\n\nNo problem found in:\n- run.sh armN stage:\n  - Every step either pipes through rel | tee under pipefail or runs bare under set -e, so any failure stops the run.\n  - The as-received code runs via runpy with -I and \".\" in its own folders (runs/asis_armN/code and analyze_*), and imports only the zip's modules.\n  - rm -rf removes exactly runs/asis_armN, runs/synthetic_armN, runs/fake_marrakesh_armN and bundle_armN.\n  - The cmp loop stops the run if a loose file differs or is missing.\n  - The noise-stage Arm N copies match make_receipt's file names.\n- as-received/SHA256SUMS: the inputs stage still holds (58 entries; sha256sum -c and the listing check pass on the clone).\n  - The armN hashes and the loose-file vs zip equality are correct.\n  - The ~/Downloads claims hold: 57 of 58 files still match, and the round-1 zip is gone.\n  - The 30 QASM_SHA256 pins equal the zip's files.\n- extract_zip.py: it refuses absolute names, '..', backslashes, symlinks or special files by mode, encryption and an existing destination; z.read checks CRC, and open('xb') never overwrites.\n- compare_trees.py: round-1 output text is byte-identical to 3ad5115's (tested).\n- make_receipt.py: every key it reads exists; \"not run\" is handled.\n- verify.sh: it does not crash on quick-mode or not-run receipts; GUARD_CASES = 71 = 55 + 16 (counted).\n- make_figures.py fig4: its data keys exist; it is skipped, or drawn without the FakeMarrakesh series, when inputs are missing.\n- armN_check.py's model uses only exact_model.py operators; make_bundle_armN and make_bundle are imported for constants only.\n  - The perfect-device temp folder is cleaned in finally, and all seeds are fixed.\n  - The refined numbers equal armN.py's bit for bit; only exact_* differ, by up to 8.9e-16.\n\nNits not filed: RUN_RECEIPT.md's header names only round 1's zip sha256, and armN_check discards the runner's captured stdout when a step refuses.\n\nDisclosure: at the start I wrote one temporary file, /dev/shm/zipq.txt, outside the allowed folder, and deleted it in the same command. Nothing else was written outside review/pipeline/.",
+    "findings": [
+     {
+      "id": "PL-3-any-device-claim",
+      "severity": "error",
+      "file": "REPORT_armN.md",
+      "line": "89, 279; DECISIONS.md 200; code/run_on_ibm.py 902-907, 913; verify.sh 250",
+      "quote": "Under its own text it reports PARTIAL/AMBIGUOUS on any device, a perfect one included.",
+      "problem": "The verdict that analyze-armN computes, labels 'as written' and records in the receipt has four conditions: monotone at t=3 and t=2, |alpha=1 interior| < 3 sigma from 0, and boundary > 0.7. REPORT §4 (line ~200) defines the rule the same way. Primary test 1's 'each point within 3 sigma of its own exact reference' is computed (line 905) but left out of overall (902-904), even though pre.criteria (line 913) says '(and Primary test 1)'. Under this verdict, a device whose damping or offset pulls the alpha=1 residual (0.028) toward 0 while the boundary stays above 0.7 passes. So 'reports PARTIAL/AMBIGUOUS on any device' (line 89), 'cannot pass on any device' (line 279) and DECISIONS 18(a) 'cannot be met by any device' are false for the verdict the pipeline reports. The earlier accepted analysis reached 'any device' only by including the per-point test (check_physics.md: c < 0.53 and c > 0.977). verify.sh line 250 then hard-codes the FakeMarrakesh result as_written == 'PARTIAL/AMBIGUOUS' on the strength of this claim.",
+      "evidence": "work/aN_synth/results_armN.json (synthetic rehearsal through the refined runner):\n- With the pre-registered errors, the alpha=1 interior is 0.0143, z = 3.23 from 0; a pass needs < 3. The boundary is 0.803 > 0.7 and both monotone tests are true.\n- verdict_with_joint_errors.overall = 'PASS' (z = 2.57). REPORT §5 quotes only the 3.2 sigma.\n- primary_test_1_each_point_within_3sigma is false at t=2 and t=3, so including it in overall would give PARTIAL.\n\nRough estimate under the synthetic noise model: the expected alpha=1 interior is 0.825 * 0.0278 = 0.023, with sd 0.0044-0.0056. That gives about 1-4% per run for a pass under the computed rule, and about 10% for a device damping t=3 to 0.75 (boundary 0.73).",
+      "fix": "Make code and text agree on what 'as written' means. Either add primary_test_1 (t=2 and t=3) to overall, or restate the claim along these lines: 'fails a perfect device (12.7-13.8 sigma); can pass only when device damping or an offset pulls the alpha=1 residual under 3 sigma, so it rewards noise'. Report the synthetic joint-error PASS in §5. Take verify's FakeMarrakesh expectation from the value the report states once the rehearsal has run."
+     },
+     {
+      "id": "PL-1-nan-blind-comparisons",
+      "severity": "error",
+      "file": "checks/compare_trees.py",
+      "line": "40 (and 43); verify.sh 93-106; checks/compare_armN_results.py 39; checks/armN_check.py 178-179, 205-207",
+      "quote": "return None if None in parts else max(parts, default=0.0)",
+      "problem": "Every new numeric comparison ignores NaN. abs(x - nan) is NaN, and Python's max() keeps a NaN only when it comes first, so it drops any later NaN. As a result a reference_armN.json or results_armN.json with NaN in place of numbers passes all of these:\n- compare_trees --numeric-json, which prints 'max |diff| 0';\n- verify.sh step 3;\n- compare_armN_results.py;\n- armN_check.py's qasm_replay and model_vs_reference.\nRound 1 fixed exactly this class of bug in checks/compare_results.py (lines 47-50; CHANGES.md: 'Before, a NaN in either file never counted as a difference'). It is latent: today's outputs contain no NaN.",
+      "evidence": "In review/pipeline/nan I put 35 NaNs into a copy of the shipped reference_armN.json: every row's boundary (15), subtracted[5] of every row (15) and the 5 prediction boundaries.\n- compare_trees.py printed 'reference_armN.json numerically within 1e-12: max |diff| 0 ... -> PASS' and exited 0.\n- verify.sh's num_diff (lines 93-102, copied verbatim) returned 0, so the file was accepted.\n- compare_armN_results.py, given a refined results_armN.json with boundary, boundary_err and interior_err set to NaN in all 15 rows (45 of the 90 numbers), printed '90 numbers, max |diff| 8.9e-16 ... -> PASS'.\n- The max(worst, nan) pattern that armN_check.py uses returns the non-NaN value (checked in Python).",
+      "fix": "Use round 1's rule in compare_trees.json_max_diff, verify num_diff and compare_armN_results: d = 0.0 if x == y or (x != x and y != y) else abs(x - y); if d != d: d = inf. In armN_check, turn a NaN ds, dm or d into inf before the max, or require np.isfinite(worst) for passed."
+     },
+     {
+      "id": "PL-2-verify-hardcoded-identical-counts",
+      "severity": "imprecise",
+      "file": "verify.sh",
+      "line": "219, 223",
+      "quote": "ab.get(\"identical\") == 33",
+      "problem": "Step 5 requires exactly 33/34 files byte-identical for the as-received regeneration and 32/34 for the refined one (`rb.get(\"identical\") == 32`). Whether reference_armN.json comes out byte-identical depends on the machine's floating point. REPORT_armN.md §2 says so itself: 'differ in the last bits, presumably from the floating-point library'. compare_trees and verify's own step 3 (line 106) accept either outcome. A re-run on a machine that reproduces the shipped bytes would record 34 and 33, pass every comparison, and still fail verify.",
+      "evidence": "The shipped and regenerated reference_armN.json differ only in the last bits of unrounded interior and boundary floats (max 8.9e-16). check_reproduce.md says it could not rule out a different floating-point path for the shipped file. verify.sh line 106 `set(diff) <= {\"README_armN.md\", \"reference_armN.json\"}` allows the reference to be identical; lines 219 and 223 do not.",
+      "fix": "Check the invariant instead of the count: ab.passed and ab.identical + len(ab.numeric) == ab.n, with every numeric value <= 1e-12. For the refined bundle, also count README_armN.md. Print the identical count as info only."
+     },
+     {
+      "id": "PL-4-verify-prints-unchecked-numbers",
+      "severity": "imprecise",
+      "file": "verify.sh",
+      "line": "229-247",
+      "quote": "continuous-time values, not the circuits' (REPORT_armN: 0.591 vs 0.642 at alpha=0)",
+      "problem": "Several Arm N checks print the report's numbers but test something weaker:\n- The table check tests two booleans only. The receipt carries armN_check.interior_t3 (table 0.591, trotterized 0.64213), but verify never reads it.\n- 'armN.py's verdict depends on the folder' tests only alone != with. Swapped verdicts (PASS alone, PARTIAL with the file) would also print ok.\n- The synthetic check ignores the draft amendment's PASS and the 3.2 sigma.\n- The perfect-device check ignores the 12.7-13.8 sigma.\nYet CHANGES.md §5 says 'every number in REPORT_armN.md is checked', and REPORT_armN.md lines 8-9 say './verify.sh checks the main numbers below'.",
+      "evidence": "Lines 229-247: none of the printed numbers enters a condition. I ran verify's step-5 code on a receipt built with make_receipt.py's Arm N block from the evidence files (review/pipeline/integ). It prints all of these lines as 'ok'.",
+      "fix": "Assert what is printed:\n- interior_t3.a000.table == 0.591 and round(trotterized, 3) == 0.642;\n- dep == {alone: 'PARTIAL/INVESTIGATE', with_round1_physics_counts: 'PASS'};\n- sn.draft_amendment == 'PASS' and round(sn.alpha1_interior_z_from_0, 1) == 3.2;\n- [round(min(z), 1), round(max(z), 1)] == [12.7, 13.8] for the perfect device.\nOtherwise soften the CHANGES and REPORT wording."
+     },
+     {
+      "id": "PL-5-extract-zip-normalised-duplicates",
+      "severity": "minor",
+      "file": "checks/extract_zip.py",
+      "line": "31-33 (docstring 5-6)",
+      "quote": "or not p.parts or i.filename in names):",
+      "problem": "Duplicates are detected by raw name only. Names that normalise to the same path pass the pre-check, for example 'p/a.py' with 'p/./a.py' or 'p//a.py', or a file 'p/x' with a folder 'p/x/'. Extraction then stops with an uncaught FileExistsError after the first copy has been written. This fails closed: exit 1, run.sh stops, and the zip is sha256-pinned anyway. But it contradicts the docstring's 'Refused (nothing is written): ... a duplicate name' and REPORT_armN.md §1 ('refuses ... duplicates'). Also, folders created implicitly as parents are not set to 0755 as the docstring says.",
+      "evidence": "review/pipeline/zt: the normdup, dotfirst, slashdup and dirfile zips each end with a FileExistsError traceback, exit 1, and a partly written destination. In dotfirst the bytes left on disk are those of the './' member.",
+      "fix": "Before dest.mkdir, key the duplicate check on PurePosixPath(name).parts, and refuse any member whose path is a prefix of a file member, with a REFUSED message. Then chmod implicitly created parents to 0755, or narrow the docstring."
+     },
+     {
+      "id": "PL-6-armN-check-table-constant",
+      "severity": "minor",
+      "file": "checks/armN_check.py",
+      "line": "218 (docstring 14-15)",
+      "quote": "table = MB.PREREG_TABLE_T3",
+      "problem": "Check 4 says it tests the values 'against the table in PREREGISTRATION_armN.md'. It actually uses a constant hard-coded in code/make_bundle_armN.py line 91. Nothing ties that constant to the bundle's PREREGISTRATION_armN.md, so an edit to the constant would go unnoticed, both here and in analyze-armN's table_vs_reference. Today the constant does match the text.",
+      "evidence": "PREREG_TABLE_T3 is defined only at make_bundle_armN.py:91 and is read by armN_check.py:218 and run_on_ibm.py's table_vs_reference. No code parses PREREGISTRATION_armN.md.",
+      "fix": "In armN_check.py, parse the five 'alpha=X -> +Y' lines of <bundle_armN>/PREREGISTRATION_armN.md and assert they equal PREREG_TABLE_T3 before using it."
+     },
+     {
+      "id": "PL-7-number-slips",
+      "severity": "minor",
+      "file": "PREREGISTRATION_armN_AMENDMENT_1.md",
+      "line": "31; REPORT_armN.md 55, 232; code/make_bundle_armN.py 211",
+      "quote": "α = 0 the gap, 0.052, is 13.1–13.8σ",
+      "problem": "Three small number slips:\n(a) At alpha=0 the gap between the table and the circuits is 0.6421 - 0.591 = 0.0511, which rounds to 0.051. The quoted 13.1-13.8 sigma are computed from that gap. 0.052 is instead the continuous-time vs Trotterized gap.\n(b) bundle_armN's README says '9 to 13 sigma', but the rehearsal runs give 9.4-13.8.\n(c) The REPORT's 'boundary values ... 1.09-1.10' holds at t = 3 only; over t = 1-3, armN.py with physics_counts.json reports 1.080-1.104.",
+      "evidence": "armN_check.json perfect_device: alpha0_t3_table_gap_z = -13.08, -13.46 and -13.76, with table_minus_reference -0.05113. asis_analyze_with_physics/results_armN.json boundary values: t=1 1.0796-1.0923, t=2 1.0797-1.1038, t=3 1.0887-1.0975.",
+      "fix": "Write '0.051', '9 to 14 sigma', and '1.09-1.10 at t = 3 (1.08-1.10 at all t)'."
+     },
+     {
+      "id": "PL-8-runsh-header-timings",
+      "severity": "minor",
+      "file": "run.sh",
+      "line": "4-6",
+      "quote": "everything (about 2 h 10 min on 8 cores",
+      "problem": "The header still gives round 1's timings: about 2 h 10 min for the full run and about 25 min for --quick. Both are now out of date:\n- the new armN stage runs in every mode (armN_check alone takes 54 s, plus the synthetic and as-received runs);\n- the noise stage gains a second FakeMarrakesh rehearsal (a witness job plus 30 noisy circuits).\nREADME.md now carries ⟦T-FULL⟧/⟦T-QUICK⟧ for the same figures, so the two documents will disagree.",
+      "evidence": "run.sh lines 4-6 against README.md's 'Run it' section; armN_check.json elapsed_s = 54.0.",
+      "fix": "Use the same placeholders in run.sh's header, and fill both from the receipt's stage_seconds after the rehearsal."
+     }
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "PL-3-any-device-claim",
+      "verdict": "confirmed",
+      "reason": "The finding holds up. In run_on_ibm.py lines 902-904, overall is the AND of monotone_t3, monotone_t2, |z from 0| < 3 and boundary > 0.7. primary_test_1 is computed at lines 905-907 but never used, although the criteria string at line 913 says '(and Primary test 1)'. REPORT_armN.md §4 (lines 200-201) defines 'As written' with the same four conditions. Under that definition the 'any device' claims are false: REPORT line 89 ('reports PARTIAL/AMBIGUOUS on any device'), line 279 ('cannot pass on any device') and DECISIONS.md line 200 ('cannot be met by any device'). The pipeline's own synthetic run shows it (work/aN_synth/results_armN.json): with the pre-registered errors the result is PARTIAL only because z = 3.23; verdict_with_joint_errors.overall is PASS (z = 2.57, boundary 0.803, both monotone tests true); primary_test_1 is false at t=2 and t=3. REPORT §5 line 242 gives only the 3.2 sigma variant, even though §4 reports both error variants. My Gaussian Monte Carlo (review/verify-pipeline/passrate.py) uses the synthetic noise model (damping exp(-0.002*d2), pre-transpile 2Q depth 64 and 96, the run's own errors). The four-condition rule passes in 4.1% of 200k trials with the pre-registered errors and 12.9% with the joint errors. At c = 0.75 (boundary 0.73) it passes 8.7% and 22.8%. With Primary test 1 added it passes 0 of 200k. This matches the finding's 1-4% and about 10%. check_physics.md reached 'any device' only by combining the null with the per-point test (c < 0.53 against c > 0.977). The weakest sub-point is verify.sh:250: the FakeMarrakesh as_written will probably be PARTIAL anyway, because the alpha=1 boundary there is about 0.63 < 0.7, so that check is not wrong in itself.",
+      "corrected_fix": "The fix as proposed is right. If primary_test_1 (t=2 and t=3) goes into overall, also change §4's definition of 'As written'. State 'any device' together with its basis: under multiplicative damping the null needs c < 0.53 and the per-point test needs c > 0.977. Only an offset-only device, or alpha=1 errors above 0.0046, leaves a narrow window. Otherwise write: 'fails a perfect device (12.7-13.8 sigma); passes a noisy device only through damping or offsets (about 4% to 13% of runs on the synthetic device)'. In §5, report the joint-error PASS."
+     },
+     {
+      "id": "PL-1-nan-blind-comparisons",
+      "verdict": "confirmed",
+      "reason": "I reproduced it (review/verify-pipeline/nan_test.py, run on the clone's checks/compare_trees.py and a verbatim copy of verify.sh's num_diff, against the regenerated reference). Four NaN variants all came back accepted: NaN in every row's boundary; NaN as the very first number of the first row; NaN in subtracted[5] of every row; every float outside meta. The first three gave max diff 8.9e-16, the last gave 0.0, and json_max_diff's test (not None and <= 1e-12) is true. The meta block is compared first, so the top-level max never starts with a NaN, and a NaN anywhere is dropped. json.dump writes NaN and json.loads reads it back. max(worst, nan) returns worst, so compare_armN_results.py:39 and armN_check.py:179 and :207 drop NaN too. Round 1 fixed the same class of bug in compare_results.py lines 47-50 (CHANGES.md line 35). Two caveats. The bug is latent: no NaN today. And verify catches some cases indirectly: a NaN in an interior value at t=2 or t=3 breaks the perfect-device pass counts that verify requires (armN.py's null at alpha=1, and the draft amendment's fit). NaN in boundaries, subtracted entries, t=1 values or the prediction block passes verify completely, as does any NaN in the as-received regeneration, which nothing downstream reads. Severity is arguably imprecise (a check that can pass on NaN) rather than error.",
+      "corrected_fix": "Round 1's leaf rule is correct for compare_trees.json_max_diff, verify.sh num_diff and compare_armN_results.py: d = 0.0 if x == y or (x != x and y != y) else abs(x - y); if d != d: d = inf. For armN_check.py the second alternative does not work. worst = max(worst, nan) never becomes NaN, so np.isfinite(worst) is always true. Also, in dm = max(a, b) (line 178) and d = max(a, b, c) (lines 205-206), a NaN in a later position is already dropped inside the inner max. Pass every component through the NaN-to-inf helper before each max, inner ones included. ds comes from np.max, which keeps NaN, so map it as well."
+     },
+     {
+      "id": "PL-2-verify-hardcoded-identical-counts",
+      "verdict": "confirmed",
+      "reason": "verify.sh:219 and :223 require identical == 33 and == 32. Step 3 of the same script (line 106) and compare_trees accept reference_armN.json either byte-identical or numerically within 1e-12. REPORT §2 (lines 139-140) puts the difference down to the floating-point library, and check_reproduce.md could not exclude another floating-point path. The evidence agrees: bN_refined_vs_shipped.json has 32/34 and only the reference's unrounded floats differ, by up to 8.9e-16. A platform that reproduced the shipped bytes would record 34 and 33 with passed=True and then fail step 5. The impact is small and fails closed. Note also that the strict count mirrors REPORT §2's own '33 of the 34', so verify is enforcing a stated number. Changing verify alone would leave that sentence platform-dependent and unchecked.",
+      "corrected_fix": "In verify, require ab.passed and ab.identical + len(ab.numeric) == ab.n, with every numeric value <= 1e-12. For the refined bundle, also count README_armN.md as allowed. Print the identical count as info. Reword REPORT §2 (lines 137-140) and CHANGES.md line 88 to match, for example: '33 of 34 here; reference_armN.json is byte-identical or equal within 1e-12, depending on the floating-point path'."
+     },
+     {
+      "id": "PL-4-verify-prints-unchecked-numbers",
+      "verdict": "confirmed",
+      "reason": "I read verify.sh lines 225-247. The table check uses only the two booleans. The '0.591 vs 0.642' is literal text in the message, and verify never reads armN_check.interior_t3 (grep finds no match). 0.642 is pinned only indirectly, through the zip's sha256, step 3 and the QASM replay. The folder-dependence check is alone != with, so swapped verdicts, or any two different verdicts, print ok. The synthetic check tests only as_written; the draft amendment's PASS and the 3.2 sigma are printed, not asserted. The perfect-device check asserts the pass counts but only prints alpha1_z_from_0 (12.7-13.8). CHANGES.md line 93 says 'every number in REPORT_armN.md is checked'. That is false: verify asserts none of 12.7-13.8 sigma, 9.4-10.9 sigma, -45, 70.5%, 1.09-1.10, 11.7 sigma or the fit values. REPORT lines 8-9 ('checks the main numbers') is imprecise.",
+      "corrected_fix": "Apply the proposed assertions, with one correction. The receipt's armN_asis_verdict_depends_on_folder also holds boundary_t3_alpha1 (make_receipt.py), so the literal test dep == {alone: ..., with_round1_physics_counts: ...} would always be False. Compare the fields instead: (dep.get('alone'), dep.get('with_round1_physics_counts')) == ('PARTIAL/INVESTIGATE', 'PASS'), and optionally dep['boundary_t3_alpha1']['with_round1_physics_counts'] > 1. For the joint-error range, read alpha1_z_from_0_joint_errors (min 9.4, max 10.88). Otherwise soften CHANGES.md line 93 and REPORT lines 8-9."
+     },
+     {
+      "id": "PL-5-extract-zip-normalised-duplicates",
+      "verdict": "confirmed",
+      "reason": "I reproduced it with crafted zips in review/verify-pipeline/zt, running the clone's checks/extract_zip.py. An exact duplicate name is refused with nothing written. 'p/a.py' with 'p/./a.py', 'p/a.py' with 'p//a.py', 'p/x' with 'p/x/' (in either order) and 'p/x' with 'p/x/y.txt' all pass the pre-check: PurePosixPath gives the same parts for the two names, but the check compares raw names. Each then stops with an uncaught FileExistsError and exit 1, after p/a.py or p/x has been written (the first member's bytes). The implicitly created parent p is 0775 under this umask (002), not the 0755 the docstring states. This fails closed: run.sh uses set -euo pipefail, and the real zip is pinned by sha256 and has three explicit folder entries. So the docstring's 'Refused (nothing is written)' and the duplicate wording in REPORT §1 and CHANGES.md line 86 are inaccurate, not unsafe.",
+      "corrected_fix": "Read literally, the proposed 'refuse any member whose path is a prefix of a file member' would refuse every legitimate folder entry: 'su2hq_armN/' is a prefix of 'su2hq_armN/armN.py'. Instead, before dest.mkdir, key the duplicate check on PurePosixPath(name).parts. Refuse any two members with the same parts (file or folder), and any file member whose parts are a proper prefix of another member's parts (a file used as a folder), with a REFUSED message. Then chmod implicitly created parents to 0755, or narrow the docstring."
+     },
+     {
+      "id": "PL-6-armN-check-table-constant",
+      "verdict": "partly",
+      "reason": "The literal point is true. The docstring (lines 14-15) says the check tests the values 'against the table in PREREGISTRATION_armN.md', but line 218 uses MB.PREREG_TABLE_T3, and no code parses the text. The claimed consequence is wrong, though: an edit to the constant would not go unnoticed. armN_check sets table_is_continuous_time = all(round(continuous, 3) == table), and verify.sh:229 requires it to be True and table_matches_circuits to be False. Any change to the constant breaks that equality and fails verify. The text's numbers are exactly the rounded continuous values, so no wrong transcription can pass without also changing the continuous-time model. The text itself is byte-pinned to the zip by verify step 3 and by run.sh's cmp of the loose files. I checked that the constant equals the text today (0.591, 0.450, 0.284, 0.131, 0.025). analyze-armN's table_vs_reference uses the same constant, so it is covered by the same check.",
+      "corrected_fix": "Reword the docstring: '... against PREREG_TABLE_T3, the table transcribed from PREREGISTRATION_armN.md'. Parsing the text and asserting equality is optional hardening, not a correctness fix."
+     },
+     {
+      "id": "PL-7-number-slips",
+      "verdict": "confirmed",
+      "reason": "(a) Table minus circuits at alpha=0 is 0.591 - 0.64213 = -0.05113 (armN_check prereg_table; table_vs_reference). The three z values, -13.08, -13.46 and -13.76, are computed from that gap. 0.052 is the continuous-time against Trotterized gap (0.0516), so AMENDMENT line 31's '0.052 ... 13.1-13.8 sigma' mixes the two. (b) README_armN.md line 10 (from make_bundle_armN.py:211) says '9 to 13 sigma'. The rehearsals give 9.4-10.88 (joint errors) and 12.7-13.83 (pre-registered errors), which is 9 to 14 sigma. (c) asis_analyze_with_physics/results_armN.json has boundaries of 1.0796-1.0923 at t=1, 1.0797-1.1038 at t=2 and 1.0887-1.0975 at t=3. armN.py writes and prints all three t, so REPORT line 55's '1.09-1.10' (and line 232's) holds only at t=3. All three are minor.",
+      "corrected_fix": "Write '0.051', '9 to 14 sigma', and '1.09-1.10 at t = 3 (1.08-1.10 over t = 1-3)'."
+     },
+     {
+      "id": "PL-8-runsh-header-timings",
+      "verdict": "confirmed",
+      "reason": "git diff of run.sh shows that only line 2 and the stage list changed. Lines 4-6 still give round 1's '2 h 10 min' and '25 min'. That matches round 1's receipt (noise 6307 s including about 55 min of as-received noise, candidate 3148 s, checks 1366 s). The new armN stage runs in every mode, --quick included: armN_check alone took 54.0 s, plus the synthetic all-armN and two runs of armN.py as received. The noise stage adds all-armN --fake: a witness job and 30 density-matrix circuits with 13,680 two-qubit gates, against 20,472 in round 1's physics job. That is roughly two thirds of round 1's refined rehearsal, about half an hour more. README.md already uses the ⟦T-FULL⟧/⟦T-QUICK⟧ placeholders, so once those are filled the two documents will disagree. Minor."
+     }
+    ]
+   }
+  },
+  {
+   "lens": "documents",
+   "found": {
+    "summary": "Review of the Arm N documents against the repository's evidence and code. Read-only; my only writes are two scratch scripts in <scratch>/armN/review/docs-lens/ (residual.py, gap.py; small sparse calculations with checks/exact_model.py).\n\nMain problems:\n1. The documents say the as-written pass rule \"cannot pass on any device\". That is false: the repository's own synthetic device misses by 0.23σ and passes with the joint errors the amendment itself advocates. My estimate is about a 4% pass rate per run on that device.\n2. The α = 1 residual is credited to the ansatz's P1 Y P1 rotation alone. Yet with θ₁ = 0 the residual is −0.027 (17σ on a perfect device), because the vacuum reference's interior charge is not frozen. So nullifying the ansatz too would not rescue \"consistent with 0\".\n3. CHANGES.md claims that \"every number in REPORT_armN.md is checked\", and REPORT_armN.md says verify.sh checks \"the main numbers\". In fact verify.sh's Arm N block checks only verdicts and counts.\n4. Draft criterion C1 overclaims that α-dependent noise \"shows up in χ²\". A smooth α-dependent bias is absorbed into c and b.\n5. The table gap is quoted as 0.052 and 13σ. It is 0.051, and about 10σ with the correlated errors the documents argue for.\n6. Smaller items: a mis-rounded entry in the proposed pre-registration table (+0.160 should be +0.159); \"45 of 45\" should be 44/45; \"1.09–1.10\" holds at t = 3 only; the t = 1 \"exact\" −1376 comes from rounded data (the runner records −1377.7); the symmetry justification for (c6+c7)/(c5+c8) is incomplete; two README_armN wording issues; CHANGES.md now skips §4; a wrong §7 cross-reference; and compare_trees.py and verify.sh mask a NaN unless it is the first number compared.\n\nChecked with no problem found:\n- The five files' sizes, sha256 and dates, the zip's 45 members / 42 files, and the state of ~/Downloads/quantum (round-1 zip gone, loose and armN files match their hashes).\n- The α port: fast_engine.py is identical to the shipped one; circuits_v2.py differs only by the sys.path block.\n- Gate counts, transpiled 2Q depths (44/76/108) and 2Q gate counts (264/456/648).\n- These numbers against their sources: the pre-registered table, continuous-time and Trotterized values; the perfect-device z ranges (12.7–13.8σ, 9.4–10.9σ); selectivity at t = 2 and 3 and the 68% intervals; 70.5%; the correlation ranges; all synthetic-rehearsal numbers (c, p, 3.2σ/3.1σ, −178/+102, +12.5, error ratios 1.2–1.5/1.2–1.4); 11.7σ; the 90-number agreement.\n- The guard tests: 71/71 pass, and the 16 new cases match the documents' list.\n- The QPU-time arithmetic (86 s, 17 s, 1.7 min, 6 s, 17 s).\n- The DECISIONS item numbers cited elsewhere, and REPORT.md's guard-count line.\n- The README.md Arm N parts and every CLI command quoted in REPORT_armN §7 and README_armN, which exist as written.\n- The \"true by construction\" argument about link 7 is correct. I confirmed numerically that at α = 1 with θ₁ = 0 the string circuit's interior charge is exactly 0.\n- \"No hardware outcome can confirm or refute the hypothesis\" is sound as an inference.\n- The (c6+c7)/(c5+c8) identity is exact: the reference's subtracted profiles satisfy D_x = D_{13−x} to all printed digits at every α and t.",
+    "findings": [
+     {
+      "id": "N-DOC-1",
+      "severity": "error",
+      "file": "REPORT_armN.md",
+      "line": "89 (also 279; DECISIONS.md 200-201)",
+      "quote": "Under its own text it reports PARTIAL/AMBIGUOUS on any device, a perfect one included.",
+      "problem": "The universal claim is backed only by perfect-device evidence. It is repeated as 'The rule as written cannot pass on any device (§4)' (REPORT_armN.md:279) and 'its pass rule cannot be met by any device' (DECISIONS.md:200). Noise damps the alpha = 1 interior (0.028) toward 0, which is exactly what the 'consistent with 0' criterion rewards; only the 0.7 boundary floor and shot noise stand in the way. The repository's own synthetic device misses by 0.23 sigma, and passes outright with the joint errors that amendment B1 says are the correct ones. verify.sh then requires PARTIAL/AMBIGUOUS for the synthetic and FakeMarrakesh rehearsals, turning an observed outcome into a required one.",
+      "evidence": "work/aN_synth/results_armN.json: preregistered.verdict alpha1_interior_z_from_0 = 3.23 gives PARTIAL/AMBIGUOUS; verdict_with_joint_errors gives z = 2.57 and overall \"PASS\" (monotone at t=2 and 3, boundary 0.803 > 0.7). In run_on_ibm.synthesize, mix = 1 - exp(-0.002*96) at n=6, so the expected alpha=1 interior is 0.825*0.0278 = 0.0229 with sd about 0.0055 (joint bootstrap), against a pass threshold of 3*0.0044 = 0.0132. That gives P(pass) of about Phi(-1.74), or 4% per run, with the pre-registered errors, and about 13% with the joint errors (my estimate from the run's own numbers). verify.sh:245 and :250 require as_written == \"PARTIAL/AMBIGUOUS\".",
+      "fix": "Replace with e.g. 'As written, the rule fails a perfect device (alpha = 1 interior 12.7-13.8 sigma from 0). A noisy device can pass it only when noise pulls the alpha = 1 interior toward 0, or by a downward fluctuation (about 4% per run on the synthetic device, which misses by 0.2 sigma and passes with the joint errors), so a PASS would reflect damping, not the hypothesis.' Apply at REPORT_armN.md:89 and :279 and DECISIONS.md:200, and report verdict_with_joint_errors in REPORT_armN §5. In verify.sh, check that the as-written verdict is recorded rather than requiring PARTIAL/AMBIGUOUS, or label it as the observed result for the fixed seed."
+     },
+     {
+      "id": "N-DOC-2",
+      "severity": "imprecise",
+      "file": "REPORT_armN.md",
+      "line": "43-44 (also PREREGISTRATION_armN_AMENDMENT_1.md 50-54, DECISIONS.md 233-236, code/make_bundle_armN.py 23-24)",
+      "quote": "The α = 1 interior is 0.028, not 0, because the state preparation keeps its P1 Y P1 rotation.",
+      "problem": "The repository's own counterfactual contradicts the 'because'. Without the P1 Y P1 rotation (theta1 = 0) the alpha = 1 interior is -0.027, just as far from 0, and without any ansatz it is -0.006. The 0.028 is a difference: about 0.055 of interior charge in the string circuit, from the P1 Y P1 rotation, minus about 0.027 in the vacuum reference, from the P0 terms. At alpha = 1 the string's links 6-8 are frozen, but the vacuum's are not. 'Consistent with 0' would therefore fail a perfect device even if the nullification also acted on the ansatz. DECISIONS item 21 ('Whether nullification should act on the ansatz too is your interpretation to make') hints at a fix that does not exist. A3's proposed pre-registration sentence ('its P1 Y P1 rotation leaves an interior of 0.028') would write the attribution into the amendment, and the make_bundle_armN.py docstring repeats it ('which sets the alpha = 1 interior').",
+      "evidence": "armN_check.json alpha1_residual: alpha1_t3_theta1_zero = -0.027083, alpha1_t3_no_ansatz = -0.006256. My decomposition with checks/exact_model.py's operators (<scratch>/armN/review/docs-lens/residual.py), at alpha=1, t=3: with arm A the string interior is 0.054862 and the vacuum 0.027072, giving +0.0278. With theta1=0 the string is 0.000000 and the vacuum 0.027083, giving -0.0271; the perfect-device sd is 0.00158, so -17 sigma. With no ansatz, -0.0063 (-8 sigma).",
+      "fix": "E.g. 'The alpha = 1 interior is 0.028, not 0: the string circuit keeps about 0.055 of interior charge from the ansatz's P1 Y P1 rotation, and the vacuum reference has about 0.027 from its P0 terms. alpha touches neither. With theta1 = 0 it would be -0.027 (17 sigma from 0 on a perfect device), so consistent-with-0 fails whatever the nullification acts on.' Make the same change in A3 (Problem and Proposed), DECISIONS item 21 and the make_bundle_armN.py docstring."
+     },
+     {
+      "id": "N-DOC-3",
+      "severity": "error",
+      "file": "CHANGES.md",
+      "line": "93 (also REPORT_armN.md 8-9)",
+      "quote": "One command reproduces both rounds, and every number in REPORT_armN.md is checked.",
+      "problem": "verify.sh's Arm N block checks only verdicts and counts. It compares none of REPORT_armN.md's numbers: not 0.642...0.028, 12.7-13.8 sigma, 9.4-10.9 sigma, -45, 70.5%, the correlations, 1.09-1.10, 11.7 sigma, the fitted c and p, or -178/+102. Some of the numbers are produced by no script at all (11.7 sigma, the 1.2-1.5x and 1.2-1.4x error ratios). Others disagree with the outputs (N-DOC-5 to N-DOC-9), and verify.sh would pass anyway. REPORT_armN.md:8-9 ('./verify.sh checks the main numbers below') makes the same overclaim to the deposit's readers.",
+      "evidence": "verify.sh:216-253 checks armN_zip_files == 42, identical == 33 and 32, the armN_check passed flag with model max < 1e-6, the two table booleans, perfect-device pass counts 0/n/n, folder dependence, and synthetic and FakeMarrakesh as_written == PARTIAL/AMBIGUOUS. The receipt records interior_t3, alpha1_residual, alpha1_z_from_0, monotone_without_alpha_pass_fraction and selectivity_exact (make_receipt.py armN block), but verify.sh compares none of them with the report.",
+      "fix": "Change it to 'verify.sh checks the Arm N verdicts and file counts', in both places. Better: add numeric checks to verify.sh against the receipt for the headline numbers: interior_t3 (trotterized 0.642/0.028, continuous 0.591/0.025), the alpha1_z_from_0 range, selectivity_exact, the monotone fraction, alpha1_residual and the synthetic fits. Have run.sh write the derived numbers it quotes (11.7 sigma, the error ratios) into results/."
+     },
+     {
+      "id": "N-DOC-4",
+      "severity": "imprecise",
+      "file": "PREREGISTRATION_armN_AMENDMENT_1.md",
+      "line": "102-103",
+      "quote": "Noise whose effect depends on α shows up in χ².",
+      "problem": "This overstates what the draft criterion C1 detects. interior_exact(alpha) is nearly linear in alpha (straight-line residuals at most 0.023 over a 0.61 range at t=3), so an alpha-dependent bias that varies smoothly with alpha is absorbed into c and b. Only the part that is not affine in the exact curve reaches chi2. C1 can therefore PASS a device with a large alpha-dependent error and report a biased c.",
+      "evidence": "My calculation (OLS, sigma = 0.006 per point, close to the joint errors): measured = 0.85*exact + eps*alpha. With eps = 0.1, chi2 is 0.99 at t=3 and 3.47 at t=2 (3 dof; p about 0.80 and 0.32). Both pass, and the fitted c is 0.69 and 0.62. With eps = 0.05, chi2 is 0.25 and 0.87.",
+      "fix": "'Only an alpha-dependence that is not affine in the exact curve shows up in chi2; a bias that varies smoothly with alpha is absorbed into c and b and goes undetected. C1 tests that the measured interior follows the commanded curve up to an affine map, nothing more.'"
+     },
+     {
+      "id": "N-DOC-5",
+      "severity": "imprecise",
+      "file": "PREREGISTRATION_armN_AMENDMENT_1.md",
+      "line": "31 (also REPORT_armN.md 42 and 310)",
+      "quote": "α = 0 the gap, 0.052, is 13.1–13.8σ of a perfect device's 8000-shot error in three rehearsals",
+      "problem": "There are two issues. First, the gap between the table and the circuits is 0.051 (0.591 - 0.6421), not 0.052. Second, the 13.1-13.8 sigma divides by the pre-registered quadrature error, which item B1 of the same amendment says understates the interior error. With the D6/D7 correlation kept, the gap is about 10 sigma. REPORT_armN.md's '13 sigma' (Summary item 2 and the claim register) has the same problem. C2 already quotes both kinds of error for the alpha = 1 point; the table gap is treated differently.",
+      "evidence": "results_armN.json table_vs_reference a000 table_minus_reference = -0.05113. armN_check.py:132 divides that by interior_err. My computation (<scratch>/armN/review/docs-lens/gap.py): the perfect-device sd of the alpha=0, t=3 interior is 0.00528, giving -9.7 sigma. Treating sites 6 and 7 as independent gives sd 0.00393 and -13.0 sigma.",
+      "fix": "'At alpha = 0 the gap, 0.051, is about 10 sigma of a perfect device's 8000-shot error with the joint errors of B1 (13.1-13.8 sigma with the pre-registered ones)'. At REPORT_armN.md:42 and :310 write 'about 10 sigma (13 sigma with the pre-registered errors)'."
+     },
+     {
+      "id": "N-DOC-6",
+      "severity": "minor",
+      "file": "PREREGISTRATION_armN_AMENDMENT_1.md",
+      "line": "39",
+      "quote": "| interior, t = 1 | +0.160 | +0.109 | +0.068 | +0.038 | +0.019 |",
+      "problem": "The alpha = 0, t = 1 entry is mis-rounded in the table proposed as the new pre-registered prediction. The other 19 entries round correctly.",
+      "evidence": "bundle_armN/reference_armN.json a000 '2' interior = 0.15949790147962079, which rounds to 0.159. armN_check.json model_vs_reference a000 t=1.0 trotter_interior = 0.1594979.",
+      "fix": "+0.159"
+     },
+     {
+      "id": "N-DOC-7",
+      "severity": "minor",
+      "file": "REPORT_armN.md",
+      "line": "135-136",
+      "quote": "Round 1's bundle regenerates byte for byte, 45 of 45 files, as does its synthetic analysis (`results/refined/`).",
+      "problem": "With the alpha port, code/make_bundle.py regenerates 44 of 45 files byte for byte. README_RUN.md is rewritten on purpose, as it was before. Only the as-received make_bundle.py, which has no alpha, gives 45/45.",
+      "evidence": "work/r1_alpha_vs_shipped.json: n_expected 45, identical 44, differing README_RUN.md (allowed). results/refined/bundle_vs_shipped.json: 44/45. run.sh's refined stage passes --allow-diff README_RUN.md. The round-1 synthetic analysis is identical apart from provenance: comparing work/r1_synth/results.json with results/refined/results_synthetic.json found 0 differences.",
+      "fix": "'Round 1's bundle regenerates as before: 44 of 45 files byte for byte, with README_RUN.md rewritten, and its synthetic analysis is unchanged (results/refined/).'"
+     },
+     {
+      "id": "N-DOC-8",
+      "severity": "minor",
+      "file": "REPORT_armN.md",
+      "line": "54-55 (also 232)",
+      "quote": "With the file, the boundary values it reports are 1.09–1.10, above the possible maximum of 1.",
+      "problem": "The range 1.09-1.10 holds at t = 3 only. Over all t, armN.py reports 1.080-1.104 with physics_counts.json present.",
+      "evidence": "work/asis_analyze_with_physics/results_armN.json: boundary minimum 1.0796 (a100, n=2), maximum 1.1038 (a075, n=4); at t=3, 1.0887-1.0975.",
+      "fix": "'1.08-1.10 (1.09-1.10 at t = 3)'"
+     },
+     {
+      "id": "N-DOC-9",
+      "severity": "minor",
+      "file": "REPORT_armN.md",
+      "line": "218 (also 225)",
+      "quote": "Exact ratios of interior drop to boundary drop (α = 0 → 1) are −1376, −43.7 and",
+      "problem": "The -1376 is computed from the 6-decimal-rounded profiles. At t = 1 the boundary drop is only 1.0e-4, about 100 rounding units, so the rounding shows. The runner's exact ratio from the unrounded means is -1377.7. The repository now records two different 'exact' values for the same quantity.",
+      "evidence": "armN_check.py:262-271 uses the rounded r['subtracted'] and gives -1375.93; the receipt stores this as selectivity_exact. run_on_ibm.py analyze_armN uses exact_interior/exact_boundary: aN_synth/results_armN.json selectivity t=1.0 exact_ratio = -1377.698.",
+      "fix": "Quote -1378, or 'about -1.4e3; the t = 1 boundary drop, 1.0e-4, makes it ill-conditioned'. Compute both values from the unrounded means."
+     },
+     {
+      "id": "N-DOC-10",
+      "severity": "minor",
+      "file": "REPORT_armN.md",
+      "line": "220 (also 47-48)",
+      "quote": "multiplies them by (c₆+c₇)/(c₅+c₈), exactly, because the string is symmetric about link 7",
+      "problem": "The identity is right, but the stated reason is incomplete. Exactness needs dD6 = dD7 and dD5 = dD8 at every alpha, which holds because the whole circuit is mirror-symmetric about link 7: the periodic 12-link ring, the string, the parity-layered ansatz and Trotter layers, and the vacuum reference. The string's symmetry alone is not enough; on an open 12-link chain the string {6,7,8} would be off centre. The identity also needs the damping to be the same in the string and vacuum circuits. The check runs on the rounded, exactly symmetric reference, so it confirms the algebra, not the premise. Separately, Summary item 4 says the ratio 'is unchanged by damping that does not depend on α' and in the next sentence that per-site damping rescales it.",
+      "evidence": "su2hq_model.py and exact_model.py use periodic boundaries (l mod N). The reference's subtracted profiles satisfy D_x = D_(13-x) (mod 12) to all 6 decimals at every alpha and t. armN_check.py:262-275 applies c to the rounded d0/d1.",
+      "fix": "'...exactly, because the circuit (periodic 12-link ring, string, parity-ordered ansatz and Trotter layers) is mirror-symmetric about link 7, so D6 = D7 and D5 = D8 at every alpha; this assumes damping that is the same for the string and vacuum circuits.' In Summary item 4, write 'unchanged by global damping'."
+     },
+     {
+      "id": "N-DOC-11",
+      "severity": "minor",
+      "file": "code/make_bundle_armN.py",
+      "line": "211 (bundle_armN/README_armN.md)",
+      "quote": "the alpha = 1 interior (0.028) is 9 to 13 sigma from 0.",
+      "problem": "The repository's numbers are 9.4-10.9 sigma with the joint errors and 12.7-13.8 sigma with the pre-registered ones, so '9 to 13' cuts off the top of the range.",
+      "evidence": "armN_check.json perfect_device: alpha1_interior_z_from_0 = 13.83, 12.7, 13.71; with joint errors 10.88, 9.4, 10.24.",
+      "fix": "'9 to 14 sigma (about 9-11 with errors that keep the D6/D7 correlation, 13-14 with the pre-registered ones)'"
+     },
+     {
+      "id": "N-DOC-12",
+      "severity": "minor",
+      "file": "code/make_bundle_armN.py",
+      "line": "238 (bundle_armN/README_armN.md)",
+      "quote": "the verdict armN.py (as received) would print",
+      "problem": "analyze-armN reports armN.py's rule without ODR-lite. In a --workdir that also holds round 1's physics_counts.json, armN.py as received would apply ODR-lite and could print a different verdict. On the same synthetic counts it prints PASS where analyze-armN shows PARTIAL/INVESTIGATE. The README misstates what the field is, although results_armN.json's note and the console line both say 'no ODR-lite'.",
+      "evidence": "run_on_ibm.py analyze_armN: the `shipped` block and its note. work/asis_analyze_plain gives overall PARTIAL/INVESTIGATE; work/asis_analyze_with_physics gives PASS.",
+      "fix": "'the verdict of armN.py's rule (as received, without the ODR-lite it applies when physics_counts.json is present)'"
+     },
+     {
+      "id": "N-DOC-13",
+      "severity": "minor",
+      "file": "CHANGES.md",
+      "line": "76",
+      "quote": "## 5. Round 2 (Arm N), 2026-11-05",
+      "problem": "Section numbering now runs 1, 2, 3, 5, 6, with no section 4. The old '## 4. Not changed' was renumbered 6 and the new section numbered 5.",
+      "evidence": "Headings at CHANGES.md lines 24, 39, 64, 76 and 96 are numbered 1, 2, 3, 5, 6. At 3ad5115 they were 1, 2, 3, 4.",
+      "fix": "Number the Arm N section 4 and 'Not changed' 5. Update the '§5' references at CHANGES.md:4, :13 and :52 and at REPORT_armN.md:255 accordingly."
+     },
+     {
+      "id": "N-DOC-14",
+      "severity": "minor",
+      "file": "REPORT_armN.md",
+      "line": "204",
+      "quote": "* *The draft amendment's rule* (§7): it passes in all three.",
+      "problem": "Wrong cross-reference. REPORT_armN §7 is 'Go / no-go, and the commands' and does not state the rule; the rule is C1 of the draft amendment.",
+      "evidence": "REPORT_armN.md:277 '## 7. Go / no-go, and the commands'; PREREGISTRATION_armN_AMENDMENT_1.md:95-100 (C1).",
+      "fix": "'(PREREGISTRATION_armN_AMENDMENT_1.md, C1)'"
+     },
+     {
+      "id": "N-DOC-15",
+      "severity": "minor",
+      "file": "checks/compare_trees.py",
+      "line": "40-43 (also verify.sh 98-102)",
+      "quote": "return None if None in parts else max(parts, default=0.0)",
+      "problem": "A NaN difference is masked unless it is the first number compared, because Python's max() never prefers a NaN that comes after a number. compare_trees.py --numeric-json, and verify.sh step 3's num_diff, therefore accept a regenerated reference_armN.json whose values became NaN. This contradicts the docstring ('numbers within TOL') and the round-1 standard (CHANGES.md: compare_results.py counts a NaN as a difference).",
+      "evidence": "My test of the new function: json_max_diff({'x':[0.5,0.25]}, {'x':[0.5,NaN]}) returns 0.0, while the same with the NaN first returns nan.",
+      "fix": "Treat NaN as an infinite difference, e.g. `d = abs(float(a) - float(b)); return d if d == d else float('inf')`. Make the same change in verify.sh num_diff."
+     }
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "N-DOC-1",
+      "verdict": "confirmed",
+      "reason": "The quotes are as cited (REPORT_armN.md:89 and :279, DECISIONS.md:200), and the universal claim is false under the repository's own rule. The runner's as_written `overall` needs only monotone at t=2 and t=3, |alpha=1 interior| < 3 sigma and boundary > 0.7; REPORT §4 uses the same definition. In aN_synth/results_armN.json the synthetic device gives z = 3.23 (PARTIAL/AMBIGUOUS) with the pre-registered errors. With the joint errors, verdict_with_joint_errors gives z = 2.57 and overall PASS. I recomputed the pass odds. armN_check gives a logical 2Q depth of 96 at n=6, so c = exp(-0.192) = 0.8253 and the expected alpha=1 interior is 0.0229. The run's own errors (0.00442 pre-registered, 0.00555 joint) then give P(pass) = 4.1% per run, or 12.9% with joint errors. Under global damping the 0.7 floor (c >= 0.721) keeps the expected interior at or above 0.020, so a pass needs a fluctuation. Offset or non-uniform noise can pass outright. The claim would come close to true only if Primary test 1's 'each point within 3 sigma of its own exact reference' were part of the pass rule, and the runner, REPORT §4 and verify.sh all leave it out. One sub-point is overstated: verify.sh:245 requiring the synthetic's PARTIAL/AMBIGUOUS is a legitimate fixed-seed regression check of what §5 states, and a mismatch fails loudly. Only :250, for FakeMarrakesh, fixes an expectation before the rehearsal exists.",
+      "corrected_fix": "Apply the proposed rewording at REPORT_armN.md:89 and :279 and DECISIONS.md:200, and state the joint-error PASS (z = 2.57) in REPORT_armN §5. In verify.sh, keep the synthetic check as the fixed-seed result: pin as_written == PARTIAL/AMBIGUOUS, alpha1_interior_z_from_0 = 3.23 and as_written_joint_errors == PASS (all already in the receipt's armN_synthetic_rehearsal). Do not replace the synthetic check with a mere 'recorded' check. For FakeMarrakesh (:250), set the expected verdict only once the rehearsal has been observed and ⟦FM-TABLE⟧ filled. If the authors mean Primary test 1 to be part of the rule, make the runner's `overall` include it and say so."
+     },
+     {
+      "id": "N-DOC-2",
+      "verdict": "confirmed",
+      "reason": "I recomputed this with the clone's fast_engine at alpha = 1, t = 3. With arm A the string interior is 0.054862 and the vacuum 0.027072, so D = +0.027789. With theta1 = 0 the string is exactly 0 and the vacuum 0.027083, so D = -0.027083: -17.2 sigma with the true per-shot sd of 0.00158. With no ansatz D = -0.006256 (-8.1 sigma). Removing the P1 Y P1 rotation therefore flips the sign without bringing the value to 0, so 'not 0 because of P1 Y P1' is a misattribution. The same attribution appears at REPORT:43-44, in A3's Problem and Proposed text, in DECISIONS item 21 and in the make_bundle_armN.py docstring (lines 23-24). One small inaccuracy in the finding: with arm A's ansatz the string's links 6-8 are not strictly frozen at alpha = 1. The P1 Y P1 rotation opens link 7, after which P0 X P0 can act on 6 and 8, and the string interior goes from 0.060 at t=0 to 0.055 at t=3. They are frozen only when theta1 = 0. The conclusion is unaffected.",
+      "corrected_fix": "Use the proposed wording, with 'whether or not the nullification also acts on the ansatz' in place of 'whatever the nullification acts on'. Drop 'At alpha = 1 the string's links 6-8 are frozen' unless it is qualified with 'for theta1 = 0'."
+     },
+     {
+      "id": "N-DOC-3",
+      "verdict": "confirmed",
+      "reason": "verify.sh's Arm N block (216-253) checks only file counts (42, 33/34, 32/34), pass flags, the model tolerance (< 1e-6), two table booleans, the perfect-device pass counts, the folder-dependence inequality and two verdict strings. It prints alpha1_z_from_0 but does not check it. run.sh has no numeric assertions for Arm N. None of REPORT_armN's numbers (0.642...0.028, 12.7-13.8 sigma, 9.4-10.9 sigma, -45, 70.5%, the correlations, 1.09-1.10, c and p, -178/+102) is compared with the receipt. So both 'every number in REPORT_armN.md is checked' (CHANGES.md:93) and 'verify.sh checks the main numbers below' (REPORT_armN.md:8-9) overclaim. One evidence detail is wrong. The 11.7 sigma is printed by a script: armN.py as received prints a per-point z, and with ODR-lite at alpha = 0, t = 3 that is (0.72049 - 0.64213)/0.006697 = +11.7, in the log run.sh saves (results/armN/asis_armN_py_analyze_with_round1_physics.log). The error ratios are hand-derived from the printed errors. I get 1.23-1.51 (interior) and 1.16-1.35 (boundary), consistent with the report but produced by no script.",
+      "corrected_fix": "As proposed: write 'verify.sh checks the Arm N verdicts and file counts' in both places, or add numeric checks against the receipt fields that already exist (armN_check.interior_t3, alpha1_residual, perfect_device.alpha1_z_from_0 and its joint version, monotone_without_alpha_pass_fraction, selectivity_exact, armN_synthetic_rehearsal.fits/interior_t3/boundary_t3). Have a script write the derived ratios (the joint/pre-registered error ratios) to results/ if the report keeps quoting them."
+     },
+     {
+      "id": "N-DOC-4",
+      "verdict": "confirmed",
+      "reason": "I recomputed with OLS, sigma = 0.006 per point and measured = 0.85*exact + eps*alpha. At t=3, eps = 0.1 gives chi2 = 0.99 (p = 0.80) and fitted c = 0.692. At t=2 it gives chi2 = 3.47 (p = 0.33) and c = 0.623. With eps = 0.05, chi2 is 0.25 and 0.87. The maximum straight-line residual of interior_exact(alpha) is 0.023 at t=3 and 0.028 at t=2. A bias linear in alpha, four times the alpha=1 interior, therefore passes C1 and biases c. The sentence 'Noise whose effect depends on α shows up in χ²' overstates what C1 detects.",
+      "corrected_fix": "The proposed text overstates in the other direction: not every smooth bias is absorbed, only the part that is affine in interior_exact(alpha). Suggested: 'Only the part of an α-dependent effect that is not an affine function of interior_exact(α) reaches χ². Because interior_exact is nearly linear in α, an effect linear in α is absorbed into c and b (0.1·α leaves χ² ≈ 1 and moves c from 0.85 to 0.69 at t = 3). C1 tests agreement with the commanded curve up to an affine map, nothing more.'"
+     },
+     {
+      "id": "N-DOC-5",
+      "verdict": "confirmed",
+      "reason": "table_minus_reference at alpha = 0, t = 3 is -0.05113, which rounds to 0.051. The 0.052 matches the continuous-versus-Trotterized difference (0.0516), not the table gap, yet the 13.1-13.8 sigma is computed from 0.05113 (armN_check.py:132, divided by the pre-registered interior_err). I recomputed the perfect-device per-shot sd of the alpha=0, t=3 interior from the exact distributions. With the D6/D7 correlation kept (rho = 0.84 in the string, 0.51 in the vacuum) it is 0.00528, giving -9.7 sigma. With the sites treated as independent it is 0.00393, giving -13.0 sigma. The same document's B1 calls the second error understated, and C2 quotes both kinds of error for alpha = 1.",
+      "corrected_fix": "As proposed ('the gap, 0.051, is about 10σ ... with the joint errors of B1, 13.1-13.8σ with the pre-registered ones', and the same change at REPORT_armN.md:42 and :310). Also have armN_check.py record the joint-error gap (table_minus_reference / interior_err_joint) in perfect_device, so the ~10σ figure is produced by a script."
+     },
+     {
+      "id": "N-DOC-6",
+      "verdict": "confirmed",
+      "reason": "reference_armN.json a000 '2' interior = 0.15949790 rounds to 0.159. A2 says +0.160, which looks like double rounding via 0.1595. I checked all 20 entries of the proposed table, and the other 19 round correctly.",
+      "corrected_fix": "+0.159"
+     },
+     {
+      "id": "N-DOC-7",
+      "verdict": "confirmed",
+      "reason": "With the α port, code/make_bundle.py gives 44/45 byte-identical files with README_RUN.md differing on purpose: results/refined/bundle_vs_shipped.json and work/r1_alpha_vs_shipped.json both show identical 44 and differing [README_RUN.md]. The 45/45 is the as-received code's result (verify.sh's 'as-received bundle regenerates'), and that code has no α. The synthetic analysis is also not byte-identical, since its provenance differs; only its numbers are unchanged.",
+      "corrected_fix": "As proposed."
+     },
+     {
+      "id": "N-DOC-8",
+      "verdict": "confirmed",
+      "reason": "In asis_analyze_with_physics/results_armN.json the boundaries run from 1.0796 (a100, n=2) to 1.1038 (a075, n=4). At t=3 they are 1.0887-1.0975. armN.py prints and writes all three times (its loop prints every t), so 'the boundary values it reports' covers all of them. The substance, that every value is above 1, is unaffected.",
+      "corrected_fix": "As proposed: '1.08-1.10 (1.09-1.10 at t = 3)', at REPORT_armN.md:55 and :232."
+     },
+     {
+      "id": "N-DOC-9",
+      "verdict": "confirmed",
+      "reason": "I recomputed the t=1 ratio: -1377.698 from the unrounded interior/boundary means and -1375.931 from the 6-decimal profiles. At t=2 and t=3 the two methods agree (-43.705, -44.970). armN_check.py:262-271 uses the rounded r['subtracted'], and the receipt stores that value as selectivity_exact. The runner's results_armN.json exact_ratio is -1377.70. The repository therefore records two different 'exact' values; the effect is small (0.13%).",
+      "corrected_fix": "As proposed: quote -1378 (or about -1.4e3, noting the 1.0e-4 boundary drop), and compute armN_check's exact ratio from the unrounded means. For the per-site damping check, use the model's unrounded profiles from step 3."
+     },
+     {
+      "id": "N-DOC-10",
+      "verdict": "partly",
+      "reason": "Real: Summary item 4 contradicts itself. Its first sentence says the ratio is unchanged by any damping that does not depend on α, and its next sentence says per-site damping (also α-independent) rescales it. Amendment A4 and the runner's note state this correctly. Not a real problem: 'because the string is symmetric about link 7' is an adequate reason in context. The ring is periodic, and the parity-layered ansatz and Trotter layers and the diagonal term are invariant under l -> 14 - l (parity is preserved), so only the string could break the symmetry. I checked that the reference profiles satisfy D_x = D_(13-x) at every alpha and n. The open-chain argument does not apply to this model. The equal-damping premise (the same c_x for the string and vacuum circuits) is implicit in the stated D_x -> c_x D_x model. Stating it is a fair clarification, because 'Noise can therefore neither create the ratio nor remove it' generalizes beyond that model.",
+      "corrected_fix": "Summary item 4: 'The ratio is unchanged by global damping; damping that varies by site but not with α rescales it by (c₆+c₇)/(c₅+c₈)', and qualify 'Noise can therefore neither create...' with '(damping that does not depend on α and acts alike on the string and vacuum circuits)'. Line 220 can stay as is, or read 'because the circuits are mirror-symmetric about link 7 (D₆ = D₇, D₅ = D₈ at every α)'."
+     },
+     {
+      "id": "N-DOC-11",
+      "verdict": "confirmed",
+      "reason": "make_bundle_armN.py:211 (bundle_armN/README_armN.md:10) says '9 to 13 sigma'. The perfect-device values are 13.83, 12.7 and 13.71 with the pre-registered errors and 10.88, 9.4 and 10.24 with the joint errors, so the range is 9.4-13.8 and '13' truncates it. It is also inconsistent with REPORT's '12.7–13.8σ'.",
+      "corrected_fix": "Quote both ranges, for example '9.4-10.9σ with errors that keep the D6/D7 correlation, 12.7-13.8σ with the pre-registered ones', or '9 to 14 sigma'."
+     },
+     {
+      "id": "N-DOC-12",
+      "verdict": "confirmed",
+      "reason": "analyze_armN's `shipped` block evaluates armN.py's rule without ODR-lite. Its note says so, as does the console line ('no ODR-lite'), but README_armN.md (make_bundle_armN.py:238) calls it 'the verdict armN.py (as received) would print'. The README tells Joey to run Arm N in the same --workdir as round 1, where round 1's physics_counts.json would normally be. armN.py as received applies ODR-lite whenever that file is present (armN.py lines 102-110). On the same synthetic counts it prints PASS with the file (asis_analyze_with_physics) and PARTIAL/INVESTIGATE without it, which matches analyze-armN. The final 'It never applies ODR-lite' refers to analyze-armN and does not qualify the field. The analyze_armN docstring has the same imprecision.",
+      "corrected_fix": "As proposed, and make the same change in the analyze_armN docstring ('the verdict armN.py would print')."
+     },
+     {
+      "id": "N-DOC-13",
+      "verdict": "confirmed",
+      "reason": "The headings at CHANGES.md lines 24, 39, 64, 76 and 96 are numbered 1, 2, 3, 5, 6. At 3ad5115 they were 1, 2, 3, 4 (git show). The only §5 references are CHANGES.md:4, :13 and :52 and REPORT_armN.md:255, and nothing outside CHANGES.md refers to 'CHANGES.md §4'.",
+      "corrected_fix": "As proposed."
+     },
+     {
+      "id": "N-DOC-14",
+      "verdict": "confirmed",
+      "reason": "REPORT_armN §7 is 'Go / no-go, and the commands'. It mentions adopting the draft amendment but never states its rule, and nowhere in REPORT_armN is C1 stated. The rule is in PREREGISTRATION_armN_AMENDMENT_1.md, C1 (lines 95-100).",
+      "corrected_fix": "As proposed: '(PREREGISTRATION_armN_AMENDMENT_1.md, C1)'."
+     },
+     {
+      "id": "N-DOC-15",
+      "verdict": "confirmed",
+      "reason": "I tested an unmodified copy of json_max_diff (via ast, from the clone) and of verify.sh's num_diff. A NaN in second position returns 0.0; in first position it returns nan. I also built a reference_armN.json with every float set to NaN, keeping meta. Both functions return 0.0, so compare_trees --numeric-json and verify.sh step 3 accept it, because the first leaf compared is the integer meta.N. armN_check.py masks NaN the same way: worst_sub, worst_mean and worst_model accumulate with max(0.0, nan) = 0.0, so its replay and model checks would also pass. Only verify.sh's perfect-device check gives indirect protection, because armN.py's rule and the amendment fit use the reference means; a NaN in an off-string profile entry would pass every check. The severity of minor is fair but slightly understates the reach.",
+      "corrected_fix": "As proposed: map a NaN leaf difference to inf in json_max_diff and in verify.sh's num_diff (d = abs(a - b); return d if d == d else float('inf')). Make armN_check.py's worst_* accumulations NaN-aware too, for example worst = inf if math.isnan(d) else max(worst, d), so a NaN reference fails qasm_replay and model_vs_reference."
+     }
+    ]
+   }
+  }
+ ],
+ "critic": {
+  "summary": "Completeness pass, read-only. The four lenses covered the guard, the analysis, the pipeline and the documents' numbers in depth. I looked for what none of them examined in the three areas, and checked those gaps with code reading, the existing evidence and one offline probe. Scratch files are only under <scratch>/armN/review/completeness/ (probe_fetch_race.py, a copy of code/, and wd/). The clone's git status is unchanged. I did not touch the FakeMarrakesh Arm N rehearsal running in work/fm_armN (the witness and validate steps are done; the Arm N job is running).\n\nGaps found (3 findings):\n- C-1 (error, Joey's terminal): fetch() writes back a session.json it loaded before job.result() blocked. Arm N is the first second job allowed after the witness in one --workdir, and the docs say to submit it \"soon after the witness job\". So a submit-armN made while `fetch --job physics` waits (or the reverse) has its job record erased. That silently disables the one-job-per-folder refusal and analyze-armN's ring/backend check. My probe reproduced it.\n- C-2 (error, draft amendment): the claim \"The items are independent, so any subset can be adopted\" is false. C1 needs A2 and B1, and B2 and C2 only make sense with C1. Some subsets leave a near-vacuous rule (70.5% pass with no α dependence) or no rule.\n- C-3 (minor, deposit privacy): this round added a second line to as-received/SHA256SUMS naming ~. DECISIONS item 13 still says the user name is only in the first line.\n\nChecked, no problem found:\n- fetch maps results to circuits by the recorded names list, in submission order.\n- The Arm N circuits measure into creg c, as _write_counts expects.\n- With twirling, 8000 shots split evenly into 32 x 250.\n- compare_armN_results.py compares every number armN.py writes: 6 fields x 15, plus the 7 verdict fields.\n- run.sh passes relative paths to compare_trees, so the new results/ files carry no absolute paths. The absolute paths in the committed round-1 results come from the older b7b363c run.\n- After masking numbers, a000 and a100 QASM differ in 0 lines, so α changes only angles.\n- REPORT_armN's arm-B sweep (0.489 ... -0.049) and its t=0 interior of 0.034 match armN_check.json.\n- QPU budget: round 1 (17 + 75 s) plus Arm N (86 s) is about 3 min, under the Open Plan's 10 min.\n- The mutation harness edits only temporary copies, never code/ in place. Its log at 02:15 shows 3 entries done, each caught by a named case; the rest are pending.\n- work/guards2.json (02:02) equals guards.json, so 71/71 pass on the test file after its 01:18 edit. This closes the safety lens's caveat that the cases had not been re-run.\n\nObservations, not filed:\n- Once round 1's witness job is old, the docs give no way to follow \"submit Arm N right after the witness job\". That needs a new --workdir and a new 17 s witness, with `rings --ring <round-1 ring>` to keep the pre-registered same ring.\n- submit-armN's confirmation prompt does not show the age of the witness calibration it will use.",
+  "findings": [
+   {
+    "id": "C-1",
+    "severity": "error",
+    "file": "code/run_on_ibm.py",
+    "line": "382-400",
+    "quote": "res = job.result()",
+    "problem": "fetch() reads session.json at line 382, then waits in job.result() (line 392) until the job finishes. On the Open Plan that can take hours. It then writes the old copy back with save_session(s) at line 400. Any record that another runner command saved to the same --workdir during the wait is erased. Round 1 had only one job after the witness, so this could not happen there. Arm N adds a second one, and the documents tell Joey to submit it early (README_armN.md lines 20-21: 'so submit it soon after the witness job'; DECISIONS.md line 228: 'submit Arm N right after the witness job'). So submit-armN run in a second terminal while `fetch --job physics` waits, or submit-physics while `fetch --job armN` waits, loses that job's record. The consequences:\n- fetch --job armN fails with KeyError 'job_armN', and the job id is gone from the folder.\n- analyze-armN skips its ring/backend check (j is None) and records witness_to_armN_hours = None.\n- submit()'s done-check and export_isa's keep-the-folder rule no longer apply. A second submit-armN rewrites isa_qasm_armN/ and, after a typed yes whose prompt does not mention the earlier job, sends a second 86 s job.\nThis makes 'one job is allowed per folder' (REPORT_armN.md:74) and 'one job per --workdir' (CHANGES.md:89) false in this case. The pending marker proposed in HS4's fix would be erased the same way. Two fetches running at once also overwrite each other's metrics and usage.",
+    "evidence": "Code: fetch reads once and saves after the wait. submit() reads the session again just before saving (lines 370-377), so it is safe. In the pinned qiskit-ibm-runtime 0.51, RuntimeJobV2.result() calls wait_for_final_state(timeout=None) (runtime_job_v2.py lines 312-344), and its docstring says 'If None, wait indefinitely' (lines 264-276).\n\nOffline probe: <scratch>/armN/review/completeness/probe_fetch_race.py, run on a copy of the clone's code/ with a stub service. The stub's job.result() records job_armN the way submit() does (load, add, save), then returns. After R.fetch('physics'), session.json holds ['job_physics', 'job_witness'] and the probe prints 'job_armN lost: True'.\n\nCoverage: no guard case exercises fetch's real path; the only cases are 'fetch without --job' and 'fetch of a local job that wrote no counts'. No document warns against running two runner commands in one --workdir.",
+    "fix": "In fetch(), wait first, then read the session again and update only this job's record:\n\n    res = job.result(); _write_counts(tag, res, info['names']); extra = {}\n    for k in ('metrics', 'usage'): try: extra[k] = getattr(job, k)() except Exception as e: extra[k] = f'unavailable: {type(e).__name__}'\n    s = load_session(); s[f'job_{tag}'].update(extra, fetched_utc=_utc()); save_session(s)\n\nAlso:\n- Make save_session atomic: write session.json.tmp, then os.replace.\n- Optionally hold fcntl.flock on <workdir>/session.lock around each load-modify-save in submit, fetch, rings and --instance.\n- Add a guard case: a stub service whose job.result() writes job_armN during the wait, asserting job_armN survives `fetch --job physics`, and the reverse.\n- Add one line to README_armN.md and README_RUN.md: run one runner command at a time in a --workdir.\n- Once fixed, keep HS4's rewording ('refused once session.json records the first')."
+   },
+   {
+    "id": "C-2",
+    "severity": "error",
+    "file": "PREREGISTRATION_armN_AMENDMENT_1.md",
+    "line": "6",
+    "quote": "The items are independent, so any subset can be",
+    "problem": "The items are not independent:\n- C1 takes 'the exact values ... of A2' (line 98) and uses B1's joint-bootstrap covariance.\n- B2's proposal is 'replaced by C1' (line 91).\n- C2 drops two of the three original pass criteria.\n\nSeveral subsets give an incoherent or nearly empty rule:\n- C2 without C1 leaves only 'monotone decreasing within errors'. B2 shows that test passes 70.5% of devices with no α dependence.\n- B2 without C1 removes monotonicity and puts nothing in its place. What remains is the two criteria that fail a perfect device (12.7-13.8σ from 0).\n- C1 without A2 keeps the continuous-time table as the published prediction while the rule fits the Trotterized values.\n\nThe line 12 claim, '`analyze-armN` already computes everything below', also fails for subsets. The runner computes only the original rule ('preregistered') and the full C1 rule ('draft_amendment_1'), and D1 is explicitly not implemented. An amendment drafted to make the pre-registration sound thus invites a partial adoption that is weaker than both the original and the full draft.",
+    "evidence": "Amendment lines 6, 12, 85-87 (B1), 91 (B2), 96-100 (C1), 107-113 (C2), 130-133 (D1 'The runner does not implement this yet'). Runner lines 913-921 (as-written verdicts) and 977-983 (C1 verdict); no other combination is computed. armN_check.json, monotone_without_alpha.pass_fraction = 0.705. DECISIONS.md item 19 already recommends adopting A2 with C1, C2 and C3 together, which shows they are meant as one package.",
+    "fix": "Replace the sentence with something like: 'A1, A3, A4, A5 and C4 can be adopted on their own. A2, B1, B2, C1 and C2 form one package: C1 uses A2's values and B1's covariance and replaces B2's test, and C2 is safe only together with C1. C3 is report-only. D1-D3 change the job.' Change line 12 to: 'analyze-armN computes the original rule and the full package A2+B1+B2+C1+C2 (not D1, and not other subsets).'"
+   },
+   {
+    "id": "C-3",
+    "severity": "minor",
+    "file": "DECISIONS.md",
+    "line": "158",
+    "quote": "They are in the first line of",
+    "problem": "Item 13 lists where Joey's Linux user name and local paths appear, so he can decide what to redact before a push. This round added a second comment line to as-received/SHA256SUMS (line 58: 'copied 2026-11-05 from ~/Downloads/quantum/armN with cp -a'). The bullet still names only 'the first line', although the same item's instance-names bullet was updated for Arm N.",
+    "evidence": "`git diff 3ad5115 -- as-received/SHA256SUMS` adds line 58 with ~. A grep for the user name across the new Arm N files finds no other new location: REPORT_armN.md, README.md and README_armN.md write ~/Downloads/quantum/armN. The new results/ files will name relative paths, because run.sh passes relative paths to compare_trees.",
+    "fix": "Write the new comment line with '~/Downloads/quantum/armN'. SHA256SUMS is being edited in this round anyway, and run.sh, verify.sh and sha256sum -c all skip '#' lines. Otherwise, change item 13 to 'in the first line and the Arm N comment (line 58) of as-received/SHA256SUMS'."
+   }
+  ]
+ }
+}

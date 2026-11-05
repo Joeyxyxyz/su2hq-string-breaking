@@ -352,7 +352,7 @@ its README. In outline:
 
   Neither plan flag lifts the other's refusal.
 
-  Fifty-five offline tests (`checks/runner_guards_test.py`) cover:
+  Fifty-five offline tests (`checks/runner_guards_test.py`; 98 with Arm N's, REPORT_armN.md §6) cover:
   * each refusal of the guard;
   * the ring and transpiled-cost checks;
   * the refusals in `hardware_run/`;
@@ -369,6 +369,14 @@ its README. In outline:
 
   The tests block socket connections, sends and name lookups, and their IBM service is a stub that
   fails loudly if reached. Each refusal case checks which refusal fired. save-account itself is not exercised.
+
+  Added on 2026-11-05 with Arm N, for round 1's jobs too (CHANGES.md §4):
+  * a real submission interrupted after the typed yes leaves a marker that blocks a second one until
+    IBM's job list has been checked, and `resolve-pending` then records the job or removes the
+    marker;
+  * a second command waiting at its prompt sends nothing once the job is recorded;
+  * `fetch` no longer erases a job recorded while it waited, refuses results that do not fit the
+    record, and records a job that ended without results.
 * **The analysis:**
   * the pre-registered verdicts, as written where the text is definite;
   * the witness criterion as written;

@@ -1,0 +1,393 @@
+{
+ "run": "2026-11-05, on the final code/ and checks/ (sha256 in guard_mutations_armN_inputs.sha256)",
+ "caught_by_a_named_failing_case": 43,
+ "mutations": 43,
+ "results": {
+  "Arm N circuits pinned to the bundle as received": {
+   "fails": [
+    "an Arm N circuit that differs from the bundle as received is refused",
+    "a real Arm N submission of a circuit that differs from the bundle is refused before anything is written",
+    "pins that do not match under another qiskit are blamed on the exporter",
+    "synthetic Arm N counts for a circuit that differs from the bundle are refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "Arm N pins checked at all": {
+   "fails": [
+    "an Arm N circuit that differs from the bundle as received is refused",
+    "a real Arm N submission of a circuit that differs from the bundle is refused before anything is written",
+    "pins that do not match under another qiskit are blamed on the exporter",
+    "synthetic Arm N counts for a circuit that differs from the bundle are refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "every submission through the guard": {
+   "fails": [
+    "a real Arm N submission goes through the submission guard (nothing pinned -> refused)",
+    "an interrupted real submission leaves a pending marker and no job record",
+    "a submission that may have reached IBM is not sent again",
+    "fetch of a submission that may have reached IBM says where to look",
+    "export-isa keeps the circuits of a submission that may have reached IBM, and says so"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "second submission refused": {
+   "fails": [
+    "a second real submission of a submitted job is refused before anything is written",
+    "a second --fake submission of a recorded job is refused too",
+    "a second Arm N submission is refused before anything is written"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "R3 no manifest": {
+   "fails": [
+    "physics without a verified manifest is refused",
+    "Arm N without a verified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "R2 manifest origin": {
+   "fails": [
+    "synthetic manifest cannot unlock real physics",
+    "synthetic manifest cannot unlock a real Arm N job"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "ring and backend of the witness job": {
+   "fails": [
+    "physics on another ring than the witness's is refused",
+    "Arm N on another ring than the witness's is refused",
+    "physics on another backend than the witness's is refused",
+    "Arm N on another backend than the witness's is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "ring half only": {
+   "fails": [
+    "physics on another backend than the witness's is refused",
+    "Arm N on another backend than the witness's is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "backend half only": {
+   "fails": [
+    "physics on another ring than the witness's is refused",
+    "Arm N on another ring than the witness's is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "synthetic counts keep a recorded job's": {
+   "fails": [
+    "synthetic physics counts never replace a recorded job's",
+    "synthetic Arm N counts never replace a recorded job's",
+    "synthetic Arm N counts never replace those of a submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "validate keeps the Arm N job's manifest": {
+   "fails": [
+    "validate does not rewrite the manifest an Arm N job was submitted on",
+    "validate keeps the manifest of an Arm N submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "validate keeps a pending job's manifest": {
+   "fails": [
+    "validate keeps the manifest of an Arm N submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "analyze-armN needs a manifest": {
+   "fails": [
+    "analyze-armN without a verified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "analyze-armN: Arm N job on the witness's ring": {
+   "fails": [
+    "analyze-armN refuses an Arm N job from another ring than the witness job's",
+    "analyze-armN refuses an Arm N job from another backend than the witness job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "export-isa --job": {
+   "fails": [
+    "export-isa --job armN writes the 30 Arm N ISA circuits and submits nothing",
+    "export-isa keeps the circuits of a submission that may have reached IBM, and says so"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "all and all-armN only offline": {
+   "fails": [
+    "'all' without --synthetic or --fake is refused",
+    "'all-armN' without --synthetic or --fake is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "hardware_run subfolders": {
+   "fails": [
+    "rehearsal into a subfolder of hardware_run/ is refused",
+    "Arm N rehearsal into hardware_run/ is refused",
+    "--fake into hardware_run/ is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "pins on the submission path": {
+   "fails": [
+    "a real Arm N submission of a circuit that differs from the bundle is refused before anything is written"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "pins on the synthetic path": {
+   "fails": [
+    "synthetic Arm N counts for a circuit that differs from the bundle are refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "pins: another qiskit named": {
+   "fails": [
+    "pins that do not match under another qiskit are blamed on the exporter"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "analyze-armN: ring half only": {
+   "fails": [
+    "analyze-armN refuses an Arm N job from another backend than the witness job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "analyze-armN: backend half only": {
+   "fails": [
+    "analyze-armN refuses an Arm N job from another ring than the witness job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "submit-armN: manifest verified": {
+   "fails": [
+    "an Arm N job on an unverified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "analyze-armN: manifest verified": {
+   "fails": [
+    "analyze-armN on an unverified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "pending marker written": {
+   "fails": [
+    "an interrupted real submission leaves a pending marker and no job record",
+    "a submission that may have reached IBM is not sent again",
+    "fetch of a submission that may have reached IBM says where to look",
+    "export-isa keeps the circuits of a submission that may have reached IBM, and says so"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "pending submission refused": {
+   "fails": [
+    "a submission that may have reached IBM is not sent again"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "pending marker cleared": {
+   "fails": [
+    "a completed real submission is recorded and clears its marker",
+    "a job another command recorded during a submission is not overwritten"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "export-isa keeps a recorded job's folder": {
+   "fails": [
+    "export-isa never rewrites a submitted job's ISA circuits",
+    "export-isa refuses a --fake backend other than the one rings recorded"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "rings binds a pending witness": {
+   "fails": [
+    "rings keeps the ring of a witness submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "fetch reads session.json again": {
+   "fails": [
+    "fetch keeps a job that another command recorded while it waited"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "fetch refuses a job not recorded": {
+   "fails": [
+    "fetch of a submission that may have reached IBM says where to look",
+    "fetch of a job this folder does not record is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "re-check after the typed yes": {
+   "fails": [
+    "a submission whose job another command recorded while it waited for yes sends nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "marker written before the typed yes": {
+   "fails": [
+    "a real Arm N submission goes through the submission guard (nothing pinned -> refused)",
+    "an interrupted real submission leaves a pending marker and no job record",
+    "a completed real submission is recorded and clears its marker",
+    "a declined yes sends nothing and leaves no marker",
+    "a submission whose job another command recorded while it waited for yes sends nothing",
+    "a job another command recorded during a submission is not overwritten"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "local job marked too": {
+   "fails": [
+    "an interrupted local job is not recorded",
+    "the folder of an interrupted local job can be used again"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "another job's record never replaced": {
+   "fails": [
+    "a job another command recorded during a submission is not overwritten"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "fetch checks the results fit the record": {
+   "fails": [
+    "fetch refuses results that are not the recorded job's, and writes nothing",
+    "fetch of a job that ended without results records it and writes no counts"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "fetch keeps a failed job's record": {
+   "fails": [
+    "fetch of a job that ended without results records it and writes no counts"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "export-isa: notice for a pending job": {
+   "fails": [
+    "export-isa keeps the circuits of a submission that may have reached IBM, and says so"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "resolve-pending: exactly one of --id and --none": {
+   "fails": [
+    "resolve-pending needs exactly one of --id and --none",
+    "resolve-pending --id records the job found in IBM's list and drops the marker"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "resolve-pending: needs a marker": {
+   "fails": [
+    "resolve-pending without a marker is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "synthetic witness keeps a job's counts": {
+   "fails": [
+    "synthetic witness counts never replace a recorded job's",
+    "synthetic witness counts never replace those of a submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "synthetic witness: pending half": {
+   "fails": [
+    "synthetic witness counts never replace those of a submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  },
+  "synthetic physics and Arm N: pending half": {
+   "fails": [
+    "synthetic Arm N counts never replace those of a submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "tail": []
+  }
+ }
+}

@@ -5,7 +5,9 @@ has been decided on Joey's behalf. What each choice still needs is stated with i
 * round 1 as pre-registered can be run now;
 * Amendment 1 is drafted text;
 * round 1b has circuits, exact references and a fake-backend rehearsal, but no hardware runner,
-  pre-registration or checklist yet.
+  pre-registration or checklist yet;
+* Arm N (round 2, items 18–24) can be run now through the guarded runner, and its amendment is
+  drafted text.
 
 ## Before any hardware run
 
@@ -155,11 +157,13 @@ has been decided on Joey's behalf. What each choice still needs is stated with i
     pushing which to publish and which to redact.
     * **Your Linux user name and local paths.** They are in the first line of
       `as-received/SHA256SUMS`, in the research notes (`notes/research-2026-11-04/`) and in the
-      review record (`notes/review-2026-11-04/`). Some of those paths also name another project's
+      review record (`notes/review-2026-11-04/`). The Arm N review record
+      (`notes/review-2026-11-05/`) has its local paths shortened to placeholders. Some of those paths also name another project's
       folder.
     * **Two IBM instance names.** The bundle as received names two instances that its checklist
-      calls yours, and the review record quotes them. They cannot be removed from `as-received/`
-      without breaking `as-received/SHA256SUMS`.
+      calls yours, and the review record quotes them. The Arm N zip carries the same round-1 files,
+      so it names them too. They cannot be removed from `as-received/` without breaking
+      `as-received/SHA256SUMS`.
     * **Your CRN.** `hardware_run/` is not git-ignored. Once committed, it puts `session.json` and
       the CRN pinned there into the deposit. The CRN is also recorded with each job. A CRN identifies
       your IBM Cloud account and instance. Decide on the CRN before you hash `hardware_run/`,
@@ -179,10 +183,88 @@ has been decided on Joey's behalf. What each choice still needs is stated with i
 ## Housekeeping
 
 15. **Location.** The working copy is at `…/math/quantum/su2hq_round1/`, a sibling of your math
-    work on the external drive. `~/Downloads/quantum/` is untouched and hash-verified. Keep this
-    location, or move it?
+    work on the external drive. This work has not changed `~/Downloads/quantum/`. As of 2026-11-05
+    its round-1 zip is no longer there; `as-received/` keeps the copy received, and every other
+    file there still matches its hash. Keep this location, or move it?
 16. **The two loose copies** of `README_RUN.md` and `run_on_ibm.py` in `~/Downloads/quantum/` are
     byte-identical to the bundle's own. The loose `run_on_ibm.py` cannot run on its own, because
     its sibling modules are missing. Delete them, or leave them?
 17. **Later rounds.** `SamplerV2` is deprecated in qiskit-ibm-runtime 0.50+, though it still works
     in the pinned 0.51.0. Migrating to `executor_sampler.Sampler` is a later-round task.
+
+## Round 2 (Arm N)
+
+REPORT_armN.md has the evidence; `PREREGISTRATION_armN_AMENDMENT_1.md` is the draft the items
+refer to.
+
+18. **Whether Arm N goes on the QPU, and how.**
+    * (a) **As pre-registered.** As written, its pass rule fails a faithful device: a perfect one
+      puts the α = 1 interior 12.7–13.8σ from the required 0. It can pass only a device that misses
+      the circuits' α = 1 value, such as one whose P1 Y P1 rotation is 25% short, so a PASS would
+      count against the device. Its code, `armN.py`, applies a different rule and turns ODR-lite
+      on when round 1's `physics_counts.json` is in the folder. Its verdict then depends on files,
+      not on the device (REPORT_armN.md §4).
+    * (b) **With the draft amendment adopted first.** Same circuits and job. The primary test asks
+      whether the device follows the commanded α-dependence (an affine fit at t = 2 and 3). A
+      perfect device passes it in 3 of 3 rehearsals, and the FakeMarrakesh snapshot passes it with
+      damping c = 0.63–0.69. It tests the α-dependence only: a device with a mis-set state
+      preparation can pass it too (REPORT_armN.md §4). It is a device test, about 86 s of QPU time
+      by IBM's quick formula, after a validated witness job.
+    * (c) **Not at all.** No hardware outcome can confirm or refute the MNF hypothesis as stated
+      (item 21), so the run adds only a device benchmark.
+
+    **Recommended:** (b) if a device benchmark of the α-sweep is wanted, otherwise (c). Not (a).
+    Whatever is chosen, submit it from your own terminal, in the `--workdir` of a validated witness
+    job: round 1's, or a new attempt's (REPORT_armN.md §7).
+
+19. **The numbers and the rule (amendment A2, B, C).** The table in PREREGISTRATION_armN.md is
+    continuous-time; the circuits give 0.642, 0.485, 0.303, 0.140, 0.028 at t = 3. "Consistent with
+    0" at α = 1 fails a perfect device and passes a mis-set one. "Monotone within errors" passes
+    70.5% of the time for a device with no α dependence. The boundary floor of 0.7 is a
+    device-quality threshold.
+
+    **Recommended:** adopt A2, B1, B2, C1 and C2 together (they are one package; the amendment
+    says which items stand alone), with C3, before any data exist.
+
+20. **Calibration and the α = 0 circuits (amendment D1, D2).** Arm N's readout correction uses the
+    witness job's cal_0 and cal_1, which may be hours or days older. `results_armN.json` records
+    the calibration's age from the two jobs' start times once both are fetched, and otherwise
+    only the time between their submissions, which leaves out each job's queue wait. Adding cal_0
+    and cal_1 to the Arm N job costs about 6 s; the runner does not do it yet. The six α = 0
+    circuits repeat round 1's arm-A circuits; dropping them saves about 17 s.
+
+    **Recommended:** submit Arm N right after the witness job, and keep the α = 0 circuits as a
+    same-job anchor. Adding the calibration is better still, but it changes the job: say if you want
+    it implemented.
+
+21. **What the hypothesis can claim.** "The P1 channel is the sole interior string-fission
+    mechanism" is true of H(α) by construction, and the circuits fix H(α). The α = 1 interior
+    (0.028) is the string circuit's interior charge from the ansatz's P1 Y P1 rotation (0.055)
+    minus the vacuum reference's (0.027), and α touches neither. Even with that rotation removed it
+    would be −0.027, not 0, so "consistent with 0" is not repaired by also nullifying the ansatz.
+    The "NullopMathGuide" definitions the pre-registration cites are not in the package.
+
+    **Recommended:** describe Arm N as a device test of an α-modified circuit family, not as
+    evidence for MNF, hadronization or SU(2) physics at α ≠ 0. For a deposit, cite or include the
+    NullopMathGuide definitions.
+
+22. **The angles.** "Paper basin" is round 1's arm A (item 2). If Arm N should say anything about
+    the paper's experiment, it needs U†(θ) and the paper's angles: round 1b's protocol (item 1c).
+    With the paper's angles and no U†, the α = 1 interior at t = 3 is −0.049.
+
+    **Recommended:** relabel θ as round 1's arm A (amendment A1). A paper-protocol Arm N would be
+    a new experiment; it can be built on your word.
+
+23. **Mitigation.** `armN.py` applied ODR-lite whenever a round-1 `physics_counts.json` was in the
+    folder, which the pre-registration does not mention. Round 1 found ODR-lite biased (REPORT.md
+    §5). The refined analysis never applies it.
+
+    **Recommended:** no mitigation for Arm N unless it is pre-registered with its own circuits
+    (amendment C4).
+
+24. **The Arm N downloads.** The five files in `~/Downloads/quantum/armN/` are byte-identical to
+    `as-received/downloads_quantum/armN/`. The loose `armN.py` and `make_bundle_armN.py` cannot run on
+    their own: their sibling modules are only in the zip. Unpacked into a folder that holds round 1's
+    `manifest_verified.json` (round 1's `--workdir`, where the package's README sends them),
+    `armN.py submit` would send the job without the submission guard, and `python armN.py` with no
+    arguments would overwrite `armN_counts.json` with synthetic counts. Delete them, or leave them?
