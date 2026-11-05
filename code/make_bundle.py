@@ -213,6 +213,18 @@ not put it under runs/: git ignores that folder, so step 4 could not commit
 it. Pass that --workdir to every command of the attempt, and pin the CRN
 there with --instance.
 
+If a submission stops with an error or Ctrl-C after you typed yes, the job
+may still have reached IBM. session.json then keeps a marker
+(job_witness_pending, for example), and the runner refuses that job until
+you have looked in your account's job list on quantum.cloud.ibm.com for a
+job started at the time its message gives (in UTC and in this computer's
+local time). If the job is there, record it and then fetch it:
+    $PY -I code/run_on_ibm.py resolve-pending --job witness --id <its id>
+If it is not, drop the marker with --none in place of --id, and submit
+again. Run one runner command at a time in a --workdir. If IBM ends a job
+without results (cancelled, an error, a time limit), fetch records its
+status and error; a new attempt then goes into a new --workdir, as above.
+
 ## 1. Pick the ring (no QPU time used)
     $PY -I code/run_on_ibm.py rings --backend ibm_marrakesh
 Prints the 5 best 12-qubit heavy-hex loops by current calibration (rings
@@ -302,7 +314,9 @@ folder first or pass a new --workdir.
   204 (t ~ 6, ibm_torino) were obtained with U-dagger before measurement,
   same-depth ODR, layout randomisation and 640,000 shots per time slice;
   they are not headroom for this protocol (REPORT.md section 2).
-- Manual fallback if the SamplerV2 submission fails (untested): after rings,
+- Manual fallback if the SamplerV2 submission fails (untested). A failure
+  after your yes leaves a pending marker (step 0): first look for the job in
+  your job list, and run circuits by hand only if there is none. After rings,
       $PY -I code/run_on_ibm.py export-isa
   writes the transpiled circuits of both jobs to hardware_run/isa_qasm_witness/
   and isa_qasm_physics/ (physical qubits; the shipped qasm/ files use virtual

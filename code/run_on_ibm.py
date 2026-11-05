@@ -1,35 +1,49 @@
 """
-run_on_ibm.py -- round-1 runner. Subcommands:
+run_on_ibm.py -- round-1 runner, with the round-2 (Arm N) job. Subcommands:
 
   save-account     store the IBM Cloud API key and the OPEN instance CRN (hidden prompt)
   rings            pick the best-calibrated 12-qubit heavy-hex loop
-  export-isa       write the transpiled (ISA) circuits of both jobs as QASM; submits nothing
-                   (the folder of a job already submitted is left as it is)
+  export-isa       write the transpiled (ISA) circuits of the witness and physics jobs (or of the
+                   job named by --job) as QASM; submits nothing (the folder of a job already
+                   submitted is left as it is)
   submit-witness   witness+cal job (register-integrity suite first, R3)
-  fetch            retrieve a job's counts to JSON (--job witness|physics)
-  validate         verify the manifest from witness counts (unlocks physics)
+  fetch            retrieve a job's counts to JSON (--job witness|physics|armN)
+  validate         verify the manifest from witness counts (unlocks physics and Arm N)
   submit-physics   physics job (REFUSES without a verified manifest, R2)
   analyze          readout-corrected, bootstrapped comparison vs reference, and the
                    PREREGISTRATION.md verdicts, evaluated where the text is definite
                    (results.json labels the two scrambled-control readings)
+  submit-armN      Arm N job (round 2, the alpha sweep of bundle_armN/): refuses as submit-physics
+                   does, and refuses circuits that differ from the bundle_armN as received
+  analyze-armN     Arm N analysis on the witness job's readout calibration: the
+                   PREREGISTRATION_armN.md verdicts evaluated as written, armN.py's own rule
+                   (without its ODR-lite), the selectivity ratio and its inverse, and the
+                   statistics of the draft amendment (results_armN.json); never ODR-lite
   all --synthetic  entire flow offline with simulated counts (ideal circuits + global
                    depolarizing mix; NB this is the noise model ODR-lite inverts exactly)
   all --fake NAME  entire flow offline through the real submission path: NAME is a
                    qiskit-ibm-runtime fake backend (e.g. FakeMarrakesh, a calibration
                    snapshot), run in local testing mode on qiskit-aer. Nothing is sent to IBM.
+  all-armN --synthetic | --fake NAME   the same for the witness and Arm N jobs
+  resolve-pending  after a real submission interrupted after the typed yes: --id JOB_ID records the
+                   job found in IBM's job list, --none drops the marker (--job names the job)
 
 State (session.json, counts, manifest, results) lives in --workdir (default <repo>/hardware_run,
-or <repo>/runs/synthetic and <repo>/runs/fake_NAME for a rehearsal); the bundle is read from
---bundle (default <repo>/bundle). Network commands need qiskit-ibm-runtime and a saved account;
---fake needs qiskit-ibm-runtime but no account, and --synthetic needs neither.
+or <repo>/runs/synthetic and <repo>/runs/fake_NAME for a rehearsal); the bundles are read from
+--bundle (default <repo>/bundle) and --bundle-armN (default <repo>/bundle_armN). Network commands
+need qiskit-ibm-runtime and a saved account; --fake needs qiskit-ibm-runtime but no account, and
+--synthetic needs neither.
 
-Refined 2026-11-04 from the round-1 bundle as received; every change is listed in
-CHANGES.md at the repository root.
+Refined 2026-11-04 from the round-1 bundle as received, Arm N added 2026-11-05; every change is
+listed in CHANGES.md at the repository root.
 """
 
 import argparse
+import calendar
+import datetime
 import hashlib
 import json
+import math
 import os
 import sys
 import time
@@ -46,16 +60,24 @@ from measurement_manifest import (MeasurementManifest, validate_witness,  # noqa
                                   decode_counts, link_marginals)
 from make_bundle import (build_all, JOB_W, JOB_P, SHOTS, N, FLIP, STEPS,  # noqa: E402
                          ARMS, DT)
+from make_bundle_armN import (build_all as build_all_armN, JOB_N, ALPHAS, aid,  # noqa: E402
+                              STEPS as STEPS_N, SHOTS as SHOTS_N, QASM_SHA256 as QASM_SHA256_N,
+                              QASM_SHA256_QISKIT as QASM_SHA256_QISKIT_N, PREREG_TABLE_T3)
 
 SESSION = "session.json"
+JOBS = {"witness": JOB_W, "physics": JOB_P, "armN": JOB_N}
 # PREREGISTRATION.md, "Pass criteria (round 1)": boundary sites x=5,8 and interior x=6,7
 PREREG_SITES = (5, 6, 7, 8)
 PREREG_T_PASS = 3.0          # t <= 3 carries a pass/fail verdict; t = 4, 5 are report-only
 PREREG_Z = 3.0               # "within 3 sigma"
 PREREG_READOUT = 0.05        # witness: "per-link readout error < 5%"
 FAR_SITES = (0, 1, 2, 3, 10, 11)   # >= 2 sites from the string boundaries x=5,8
+# PREREGISTRATION_armN.md: interior D = mean(D_6, D_7), boundary D = mean(D_5, D_8); verdicts at
+# t=3 (and t=2); "boundary D at alpha=1 remains > 0.7"
+ARMN_INTERIOR, ARMN_BOUNDARY = (6, 7), (5, 8)
+ARMN_BOUNDARY_MIN = 0.7
 
-_STATE = {"workdir": REPO / "hardware_run", "bundle": REPO / "bundle",
+_STATE = {"workdir": REPO / "hardware_run", "bundle": REPO / "bundle", "bundle_armN": REPO / "bundle_armN",
           "fake": None, "seed": 20261104, "backend_obj": None}
 
 
@@ -77,7 +99,45 @@ def load_session():
 
 
 def save_session(s):
-    _p(SESSION).write_text(json.dumps(s, indent=1, default=str))
+    """Write session.json through a temporary file and a rename, so a write is never half done."""
+    f = _p(SESSION)
+    tmp = f.with_name(f.name + ".tmp")
+    tmp.write_text(json.dumps(s, indent=1, default=str))
+    os.replace(tmp, f)
+
+
+def _recorded(s, tag):
+    """The record session.json holds for a job: job_<tag> once it was sent, or job_<tag>_pending for a
+    real submission that started but was never recorded as sent (it may have reached IBM)."""
+    return s.get(f"job_{tag}") or s.get(f"job_{tag}_pending")
+
+
+def _local_time(utc):
+    """A _utc() time as this computer's local time, for messages; '?' if it cannot be read."""
+    try:
+        return (datetime.datetime.strptime(utc, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+                .astimezone().strftime("%Y-%m-%d %H:%M %Z"))
+    except (TypeError, ValueError):
+        return "?"
+
+
+def _pending_message(tag, pending):
+    t = pending.get("started_utc")
+    return (f"REFUSED: the {tag} job's submission ({len(pending.get('names') or [])} circuits on "
+            f"{pending.get('backend')}) started at {t} UTC ({_local_time(t)} on this computer) and was never "
+            "recorded as sent, so it may have reached IBM. Look for a job of that time in your account's job "
+            f"list on quantum.cloud.ibm.com. If there is one, do not submit again: run resolve-pending --job {tag} "
+            f"--id <that job's id>, then fetch --job {tag}. If there is none, run resolve-pending --job {tag} "
+            "--none, and submit again.")
+
+
+def _shots_of(name):
+    """The shots a circuit is sent with: 2000 for the register walk, 8000 for everything else."""
+    if name in JOB_N:
+        return SHOTS_N
+    if name.startswith(("all_", "walk_")):
+        return SHOTS["witness"]
+    return SHOTS["cal" if name.startswith("cal") else "physics"]
 
 
 # ------------------------------------------------------------- ring finder
@@ -164,7 +224,8 @@ def check_ring(ring, backend):
 
 def expected_cost(name):
     """2Q depth and 2Q count of each circuit after transpiling 1:1 onto a ring (RZZ = 2 CZ):
-    physics 12 + 16n and 72 + 96n; mirrors twice that; scram_n10 like n = 10; witness/cal 0."""
+    physics and Arm N 12 + 16n and 72 + 96n; mirrors twice that; scram_n10 like n = 10;
+    witness/cal 0."""
     if name.startswith(("all_", "walk_", "cal_")):
         return 0, 0
     n = int(name.rsplit("_n", 1)[1])
@@ -172,10 +233,30 @@ def expected_cost(name):
     return (2 * d, 2 * c) if "_mirror_" in name else (d, c)
 
 
-def transpiled_job(names, ring, backend):
+def job_circuits(tag):
+    """name -> QuantumCircuit for one job. The Arm N circuits must export (OpenQASM 3) to the bytes
+    of the bundle_armN as received, the circuits PREREGISTRATION_armN.md was written for."""
+    if tag != "armN":
+        return build_all()
+    from qiskit.qasm3 import dumps as qasm3_dumps
+    circs = build_all_armN()
+    bad = [nm for nm in JOB_N
+           if hashlib.sha256(qasm3_dumps(circs[nm]).encode()).hexdigest() != QASM_SHA256_N.get(nm)]
+    if bad:
+        import qiskit
+        if qiskit.__version__ != QASM_SHA256_QISKIT_N:
+            raise SystemExit(f"REFUSED: the Arm N circuits are pinned by the OpenQASM 3 bytes of qiskit "
+                             f"{QASM_SHA256_QISKIT_N}'s exporter, and this is qiskit {qiskit.__version__}: run it "
+                             "from .venv (env/requirements.lock.txt). Nothing was transpiled or submitted")
+        raise SystemExit(f"REFUSED: {len(bad)} Arm N circuits ({', '.join(bad[:3])}...) differ from the "
+                         "bundle_armN as received; the pre-registration does not cover them")
+    return circs
+
+
+def transpiled_job(names, ring, backend, circs=None):
     from qiskit import transpile
     check_ring(ring, backend)
-    circs = build_all()
+    circs = build_all() if circs is None else circs
     tqs = []
     for nm in names:
         tq = transpile(circs[nm], backend=backend, initial_layout=ring,
@@ -299,9 +380,14 @@ def export_isa(names, backend, tag):
     if backend.name != s.get("backend"):
         raise SystemExit(f"REFUSED: this --workdir's backend is {s.get('backend')}, not {backend.name}. Pass the "
                          "--fake NAME that rings used, or run rings for this backend in a new --workdir")
-    tqs = transpiled_job(names, ring, backend)
-    if f"job_{tag}" in s:
+    tqs = transpiled_job(names, ring, backend, job_circuits(tag))
+    if s.get(f"job_{tag}"):
         print(f"{tag}: already submitted as job {s[f'job_{tag}'].get('id')}; isa_qasm_{tag}/ is left as it is")
+        return ring, tqs
+    if s.get(f"job_{tag}_pending"):
+        print(f"{tag}: a submission started at {s[f'job_{tag}_pending'].get('started_utc')} UTC may have reached "
+              "IBM: look for it in your account's job list before running these circuits by hand. "
+              f"isa_qasm_{tag}/ is left as it is")
         return ring, tqs
     isa = _p(f"isa_qasm_{tag}")
     isa.mkdir(exist_ok=True)
@@ -311,14 +397,28 @@ def export_isa(names, backend, tag):
 
 
 def submit(names, shots_map, backend, tag):
-    done = load_session().get(f"job_{tag}")
+    s = load_session()
+    done = s.get(f"job_{tag}")
     if done:
         raise SystemExit(f"REFUSED: session.json already records a {tag} job ({done.get('id')}), and "
                          f"isa_qasm_{tag}/ holds its circuits. A new attempt goes in a new --workdir, so "
                          f"that the evidence of this one is kept.")
+    if s.get(f"job_{tag}_pending"):
+        raise SystemExit(_pending_message(tag, s[f"job_{tag}_pending"]))
     ring, tqs = export_isa(names, backend, tag)      # kept before anything can fail or prompt
     if not _STATE["fake"]:
         _confirm_submission(tag, names, shots_map, backend, ring, tqs)
+        s = load_session()
+        if _recorded(s, tag):          # another command sent or started this job while the prompt waited
+            raise SystemExit(f"REFUSED: another command recorded or started a {tag} job in this --workdir while "
+                             "this one waited for yes; nothing was sent")
+        # From here the job may reach IBM even if this run is interrupted: mark it before sending, so that
+        # a second submission is refused until someone has looked (a local --fake job is not marked)
+        s[f"job_{tag}_pending"] = dict(started_utc=_utc(), names=names, backend=backend.name, ring=ring,
+                                       instance=getattr(backend, "_instance", None),
+                                       isa_sha256={nm: _sha256(_p(f"isa_qasm_{tag}") / f"{nm}.qasm")
+                                                   for nm in names})
+        save_session(s)
     from qiskit_ibm_runtime import SamplerV2
     sampler = SamplerV2(mode=backend)
     o = sampler.options
@@ -332,20 +432,30 @@ def submit(names, shots_map, backend, tag):
     sent = _utc()
     if _STATE["fake"]:      # a local job runs here, and is recorded only once its counts are written
         _write_counts(tag, job.result(), names)
-    s = load_session()
-    s[f"job_{tag}"] = dict(id=job.job_id(), names=names, backend=backend.name, ring=ring,
-                           instance=getattr(backend, "_instance", None),
-                           submitted_utc=sent, local_fake=bool(_STATE["fake"]),
-                           isa_sha256={nm: _sha256(_p(f"isa_qasm_{tag}") / f"{nm}.qasm") for nm in names})
+    rec = dict(id=job.job_id(), names=names, backend=backend.name, ring=ring,
+               instance=getattr(backend, "_instance", None),
+               submitted_utc=sent, local_fake=bool(_STATE["fake"]),
+               isa_sha256={nm: _sha256(_p(f"isa_qasm_{tag}") / f"{nm}.qasm") for nm in names})
     if _STATE["fake"]:
-        s[f"job_{tag}"]["local_seconds"] = round(time.time() - t0, 1)
+        rec["local_seconds"] = round(time.time() - t0, 1)
+    s = load_session()
+    key = f"job_{tag}"
+    if s.get(key) and s[key].get("id") != rec["id"]:        # never replace the record of another job
+        key = f"job_{tag}_also_{rec['id']}"
+        print(f"WARNING: session.json already records another {tag} job; this one is kept as {key}")
+    s[key] = rec
+    s.pop(f"job_{tag}_pending", None)
     save_session(s)
     print(f"submitted {tag}: job_id={job.job_id()}  ({len(names)} circuits)")
 
 
 def fetch(tag):
     s = load_session()
-    info = s[f"job_{tag}"]
+    info = s.get(f"job_{tag}")
+    if info is None:
+        if s.get(f"job_{tag}_pending"):
+            raise SystemExit(_pending_message(tag, s[f"job_{tag}_pending"]))
+        raise SystemExit(f"REFUSED: session.json in this --workdir records no {tag} job")
     if info.get("local_fake"):
         if not _p(f"{tag}_counts.json").exists():
             raise SystemExit(f"REFUSED: the local fake-backend {tag} job {info.get('id')} wrote no counts, and a "
@@ -354,18 +464,63 @@ def fetch(tag):
         return
     svc = get_service()
     job = svc.job(info["id"])
-    res = job.result()
-    _write_counts(tag, res, info["names"])
+    try:
+        res = job.result()             # waits until the job has run: on the Open Plan, possibly hours
+    except Exception as e:             # an ERROR or CANCELLED job raises: keep what is known, write no counts
+        extra = dict(error=f"{type(e).__name__}: {e}"[:1000], fetched_utc=_utc())
+        for k in ("status", "metrics", "usage"):
+            try:
+                extra[k] = getattr(job, k)()
+            except Exception as e2:  # noqa: BLE001
+                extra[k] = f"unavailable: {type(e2).__name__}"
+        s = load_session()
+        s[f"job_{tag}"].update(extra)
+        save_session(s)
+        raise SystemExit(f"REFUSED: the {tag} job {info['id']} ended without results ({extra['error'][:300]}). Its "
+                         "record is kept in session.json. A new attempt goes in a new --workdir below hardware_run/; "
+                         f"for Arm N that folder first needs rings --backend {info.get('backend')} --ring "
+                         f"{','.join(map(str, info.get('ring') or []))}, then submit-witness, fetch --job witness and "
+                         "validate")
+    names = info["names"]
+    shots = [getattr(getattr(getattr(r, "data", None), "c", None), "num_shots", None) for r in res]
+    if len(shots) != len(names) or any(not isinstance(n, int) or n < _shots_of(nm) for n, nm in zip(shots, names)):
+        raise SystemExit(f"REFUSED: job {info['id']} returned {len(shots)} results with shots {sorted(set(shots), key=str)}, "
+                         f"and the {tag} record names {len(names)} circuits: it is not this {tag} job. Nothing was "
+                         "written")
+    _write_counts(tag, res, names)
+    extra = {}
     for k in ("metrics", "usage"):
         try:
-            info[k] = getattr(job, k)()
+            extra[k] = getattr(job, k)()
         except Exception as e:  # record, never fail the fetch over bookkeeping
-            info[k] = f"unavailable: {type(e).__name__}"
-    info["fetched_utc"] = _utc()
+            extra[k] = f"unavailable: {type(e).__name__}"
+    s = load_session()                 # read again: another command may have recorded a job meanwhile
+    s[f"job_{tag}"].update(extra, fetched_utc=_utc())
     save_session(s)
-    if info.get("usage") == 0:
+    if extra.get("usage") == 0:
         print(f"usage reads 0: IBM may not have finished counting it. Run fetch --job {tag} again "
               "in a few minutes before comparing it with the estimate.")
+
+
+def resolve_pending(job_tag, job_id, none):
+    """After an interrupted real submission: record the job that IBM's job list shows (job_id), or drop the
+    marker when the list shows none. fetch then checks that the job's results fit the record."""
+    if job_tag is None or (job_id is None) == (not none):
+        raise SystemExit("resolve-pending needs --job and exactly one of --id JOB_ID or --none")
+    s = load_session()
+    p = s.get(f"job_{job_tag}_pending")
+    if p is None:
+        raise SystemExit(f"REFUSED: session.json in this --workdir has no pending {job_tag} submission")
+    if s.get(f"job_{job_tag}"):
+        raise SystemExit(f"REFUSED: session.json already records a {job_tag} job ({s[f'job_{job_tag}'].get('id')})")
+    if job_id:
+        s[f"job_{job_tag}"] = dict(p, id=job_id, local_fake=False, recovered_from_pending_utc=_utc())
+        msg = f"{job_tag}: job {job_id} recorded from the pending submission; now run fetch --job {job_tag}"
+    else:
+        msg = f"{job_tag}: pending marker removed; this --workdir may submit the {job_tag} job again"
+    s.pop(f"job_{job_tag}_pending")
+    save_session(s)
+    print(msg)
 
 
 def save_account():
@@ -390,12 +545,12 @@ def save_account():
 
 # -------------------------------------------------------------- synthetic
 
-def synthesize(names, seed=99, e_read=0.02, dep_per_depth=0.002):
+def synthesize(names, seed=99, e_read=0.02, dep_per_depth=0.002, circs=None):
     """Fake counts: exact statevector sampling + uniform depolarizing mix
     growing with 2Q depth + independent readout flips."""
     from qiskit.quantum_info import Statevector
     rng = np.random.default_rng(seed)
-    circs = build_all()
+    circs = build_all() if circs is None else circs
     out = {}
     for nm in names:
         qc = circs[nm]
@@ -404,9 +559,7 @@ def synthesize(names, seed=99, e_read=0.02, dep_per_depth=0.002):
         p = np.abs(Statevector.from_int(0, 2 ** N).evolve(nom).data) ** 2
         mix = 1.0 - np.exp(-dep_per_depth * d2)
         p = (1 - mix) * p + mix / len(p)
-        shots = SHOTS["witness"] if (nm.startswith(("all_", "walk_"))
-                                     ) else SHOTS["physics" if not nm.startswith("cal") else "cal"]
-        draws = rng.multinomial(shots, p)
+        draws = rng.multinomial(_shots_of(nm), p)
         counts = {}
         for basis, c in enumerate(draws):
             if c == 0:
@@ -458,9 +611,11 @@ def do_validate():
         raise SystemExit(f"REFUSED: the witness counts are from ring {w.get('ring')} on {w.get('backend')}, "
                          f"not the current ring {s.get('ring')} on {s.get('backend')}. A new ring or "
                          "backend needs a new witness job, in a new --workdir")
-    if "job_physics" in s and _p("manifest_verified.json").exists():
-        raise SystemExit("REFUSED: the physics job was submitted on this manifest_verified.json, so validate "
-                         "does not rewrite it; witness_report.json holds the witness verdict")
+    used = [t for t in ("physics", "armN") if _recorded(s, t)]
+    if used and _p("manifest_verified.json").exists():
+        raise SystemExit(f"REFUSED: the {' and the '.join(used)} job{'s were' if len(used) > 1 else ' was'} "
+                         "submitted on this manifest_verified.json, so validate does not rewrite it; "
+                         "witness_report.json holds the witness verdict")
     man = make_manifest(s.get("backend", "?"), s.get("ring", list(range(N))))
     wc = json.loads(_p("witness_counts.json").read_text())
     res = {k: wc[k] for k in ["all_zeros"] + [f"walk_{k}" for k in range(N)]}
@@ -509,25 +664,13 @@ def _pair_correct(p4, eA, eB):
     return q / q.sum()
 
 
-def analyze(synthetic=False):
-    if not _p("manifest_verified.json").exists():
-        raise SystemExit("REFUSED: no verified manifest in this --workdir; run validate first (R2)")
-    man = MeasurementManifest.from_json(_p("manifest_verified.json").read_text())
-    if not man.verified:
-        raise SystemExit("manifest not verified -- run validate first (R2)")
-    wc = json.loads(_p("witness_counts.json").read_text())
-    pc = json.loads(_p("physics_counts.json").read_text())
-    ref_path = Path(_STATE["bundle"]) / "reference.json"
-    ref = json.loads(ref_path.read_text())
-    links = man.links
+def _profiler(man, e0, e1, seed=7):
+    """profile(counts, nboot=200) -> (mean, std, boots): the readout-corrected <C_x> of every site,
+    bootstrapped by multinomial resampling of the counts with the readout calibration (e0, e1) held
+    fixed. One generator per profiler, used by its calls in order, as in the runner as received."""
+    rng = np.random.default_rng(seed)
 
-    # per-link readout errors from cal circuits
-    m0 = link_marginals(wc["cal_0"], man)          # P(read 1 | prep 0)
-    m1 = link_marginals(wc["cal_1"], man)          # 1 - P(read 1 | prep 1)
-    e0 = {l: m0[l] for l in links}
-    e1 = {l: 1.0 - m1[l] for l in links}
-
-    def profile(counts, nboot=200, rng=np.random.default_rng(7)):
+    def profile(counts, nboot=200):
         dec = decode_counts(counts, man)
         tups = list(dec.keys())
         w = np.array([dec[t] for t in tups], float)
@@ -552,6 +695,43 @@ def analyze(synthetic=False):
         for i in range(nboot):
             boots[i] = one(rng.multinomial(tot, w / tot).astype(float))
         return mean, boots.std(axis=0), boots
+
+    return profile
+
+
+def _profile_with(arr, weights, e0v, e1v):
+    """Readout-corrected <C_x> of every site from decoded outcomes arr (one row per outcome, one
+    column per link) with weights, for per-link error vectors e0v = P(1|0) and e1v = P(0|1)."""
+    out = np.zeros(N)
+    tot = max(1.0, weights.sum())
+    for x in range(N):
+        a, b = x, (x + 1) % N
+        p4 = np.array([weights[(arr[:, a] == i) & (arr[:, b] == j)].sum()
+                       for i, j in ((0, 0), (0, 1), (1, 0), (1, 1))]) / tot
+        q = _pair_correct(p4, (e0v[a], e1v[a]), (e0v[b], e1v[b]))
+        out[x] = q[1] + q[2]
+    return out
+
+
+def analyze(synthetic=False):
+    if not _p("manifest_verified.json").exists():
+        raise SystemExit("REFUSED: no verified manifest in this --workdir; run validate first (R2)")
+    man = MeasurementManifest.from_json(_p("manifest_verified.json").read_text())
+    if not man.verified:
+        raise SystemExit("manifest not verified -- run validate first (R2)")
+    wc = json.loads(_p("witness_counts.json").read_text())
+    pc = json.loads(_p("physics_counts.json").read_text())
+    ref_path = Path(_STATE["bundle"]) / "reference.json"
+    ref = json.loads(ref_path.read_text())
+    links = man.links
+
+    # per-link readout errors from cal circuits
+    m0 = link_marginals(wc["cal_0"], man)          # P(read 1 | prep 0)
+    m1 = link_marginals(wc["cal_1"], man)          # 1 - P(read 1 | prep 1)
+    e0 = {l: m0[l] for l in links}
+    e1 = {l: 1.0 - m1[l] for l in links}
+
+    profile = _profiler(man, e0, e1)
 
     sites = list(PREREG_SITES)
     results = {"per_arm": {}}
@@ -579,17 +759,6 @@ def analyze(synthetic=False):
         d = decode_counts(wc[k], man)
         cal[k] = (np.array(list(d.keys())), np.array(list(d.values()), float))
 
-    def prof_with(arr, weights, e0v, e1v):
-        out = np.zeros(N)
-        tot = max(1.0, weights.sum())
-        for x in range(N):
-            a, b = x, (x + 1) % N
-            p4 = np.array([weights[(arr[:, a] == i) & (arr[:, b] == j)].sum()
-                           for i, j in ((0, 0), (0, 1), (1, 0), (1, 1))]) / tot
-            q = _pair_correct(p4, (e0v[a], e1v[a]), (e0v[b], e1v[b]))
-            out[x] = q[1] + q[2]
-        return out
-
     def full_boot_err(cs, cv, nboot=200):
         ds, dv = decode_counts(cs, man), decode_counts(cv, man)
         As, ws = np.array(list(ds.keys())), np.array(list(ds.values()), float)
@@ -603,7 +772,7 @@ def analyze(synthetic=False):
             e1v = 1.0 - (A1 * r1[:, None]).sum(0) / r1.sum()
             rs = rng_full.multinomial(int(ws.sum()), ws / ws.sum()).astype(float)
             rv = rng_full.multinomial(int(wv.sum()), wv / wv.sum()).astype(float)
-            reps[i] = prof_with(As, rs, e0v, e1v) - prof_with(Av, rv, e0v, e1v)
+            reps[i] = _profile_with(As, rs, e0v, e1v) - _profile_with(Av, rv, e0v, e1v)
         return reps.std(axis=0)
 
     for arm in ARMS:
@@ -634,7 +803,7 @@ def analyze(synthetic=False):
     msite = {}
     for n in STEPS:
         d = decode_counts(pc[f"A_mirror_n{n}"], man)
-        cm = prof_with(np.array(list(d.keys())), np.array(list(d.values()), float), e0v, e1v)
+        cm = _profile_with(np.array(list(d.keys())), np.array(list(d.values()), float), e0v, e1v)
         msite[n] = np.sqrt(np.clip(1.0 - 2.0 * cm, 1e-6, None))
     results["mirror_site_factor"] = {str(n): v.tolist() for n, v in msite.items()}
     # ODR-lite rescale
@@ -738,16 +907,310 @@ def analyze(synthetic=False):
     print(f"wrote {_p('results.json')}")
 
 
+def _job_started(job):
+    """When a job started running, as a POSIX time, from the metrics() that fetch records; None if not there."""
+    m = job.get("metrics")
+    t = (m.get("timestamps") or {}).get("running") if isinstance(m, dict) else None
+    if not t:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(str(t).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def _chi2_sf_3(x):
+    """P(chi-squared with 3 degrees of freedom > x), in closed form (five alphas, two fit parameters)."""
+    return math.erfc(math.sqrt(x / 2.0)) + math.sqrt(2.0 * x / math.pi) * math.exp(-x / 2.0)
+
+
+def analyze_armN(synthetic=False):
+    """Round 2 (Arm N). The str - vac profiles are readout-corrected with the witness job's cal_0 and
+    cal_1 and bootstrapped as in round 1 (200 resamples, calibration fixed), as
+    PREREGISTRATION_armN.md asks, and the bootstrap generator is used in armN.py's order, so these
+    numbers are armN.py's on the same counts. ODR-lite is never applied (armN.py applied it whenever
+    a physics_counts.json was in the folder).
+
+    results_armN.json holds the pass rule evaluated as written ("the alpha=1 interior is consistent
+    with 0"); armN.py's own rule and numbers without its ODR-lite (it tests alpha=1 against the reference,
+    at t=3 only; in a folder that also holds physics_counts.json, as round 1's --workdir does once its
+    physics job is fetched, armN.py as received would apply ODR-lite and could print another verdict);
+    the selectivity ratio, signed, and its inverse with a bootstrap interval; and the statistics of the
+    draft PREREGISTRATION_armN_AMENDMENT_1.md. A second, joint bootstrap (str, vac and calibration counts
+    resampled together, interior and boundary averaged inside each replicate, so the D6/D7 and D5/D8
+    correlations are kept) gives the draft amendment's errors and the selectivity intervals."""
+    if not _p("manifest_verified.json").exists():
+        raise SystemExit("REFUSED: no verified manifest in this --workdir; run validate first (R2)")
+    man = MeasurementManifest.from_json(_p("manifest_verified.json").read_text())
+    if not man.verified:
+        raise SystemExit("manifest not verified -- run validate first (R2)")
+    s = load_session()
+    w, j = s.get("job_witness"), s.get("job_armN")
+    if w is not None and j is not None and (w.get("ring"), w.get("backend")) != (j.get("ring"), j.get("backend")):
+        raise SystemExit(f"REFUSED: the Arm N job ran on ring {j.get('ring')} on {j.get('backend')}, the witness "
+                         f"job on ring {w.get('ring')} on {w.get('backend')}: its readout calibration does not apply")
+    wc = json.loads(_p("witness_counts.json").read_text())
+    nc = json.loads(_p("armN_counts.json").read_text())
+    ref_path = Path(_STATE["bundle_armN"]) / "reference_armN.json"
+    ref = json.loads(ref_path.read_text())
+    links = man.links
+    m0 = link_marginals(wc["cal_0"], man)          # P(read 1 | prep 0)
+    m1 = link_marginals(wc["cal_1"], man)          # 1 - P(read 1 | prep 1)
+    e0 = {l: m0[l] for l in links}
+    e1 = {l: 1.0 - m1[l] for l in links}
+    profile = _profiler(man, e0, e1)
+    (i6, i7), (b5, b8) = ARMN_INTERIOR, ARMN_BOUNDARY
+    keys = [aid(al) for al in ALPHAS]
+    ts = {n: f"t={n * DT:.1f}" for n in STEPS_N}
+
+    per = {k: {} for k in keys}
+    for n in STEPS_N:                    # armN.py's order: t, then alpha, string before vacuum
+        for k in keys:
+            ms, ss, _ = profile(nc[f"{k}_str_n{n}"])
+            mv, sv, _ = profile(nc[f"{k}_vac_n{n}"])
+            sub = ms - mv
+            err = np.sqrt(ss ** 2 + sv ** 2)
+            ex = ref[k][str(n)]
+            exact = np.array(ex["subtracted"])
+            iv, ie = float(np.mean([sub[i6], sub[i7]])), float(np.sqrt(err[i6] ** 2 + err[i7] ** 2) / 2)
+            bv, be = float(np.mean([sub[b5], sub[b8]])), float(np.sqrt(err[b5] ** 2 + err[b8] ** 2) / 2)
+            per[k][ts[n]] = dict(
+                subtracted=sub.tolist(), err=err.tolist(), exact=exact.tolist(),
+                z=((sub - exact) / np.maximum(err, 1e-9)).tolist(),
+                interior=iv, interior_err=ie, exact_interior=ex["interior"],
+                interior_z=(iv - ex["interior"]) / max(ie, 1e-6),
+                boundary=bv, boundary_err=be, exact_boundary=ex["boundary"],
+                boundary_z=(bv - ex["boundary"]) / max(be, 1e-6))
+
+    # joint bootstrap (own generator, so the numbers above are untouched)
+    rng_j = np.random.default_rng(8)
+
+    def arrays(counts):
+        d = decode_counts(counts, man)
+        return np.array(list(d.keys())), np.array(list(d.values()), float)
+
+    (A0, w0), (A1, w1) = arrays(wc["cal_0"]), arrays(wc["cal_1"])
+    circ = {nm: arrays(nc[nm]) for nm in JOB_N}
+    nboot = 200
+    reps = {(k, n): np.empty((nboot, 2)) for n in STEPS_N for k in keys}   # columns: interior, boundary
+    for i in range(nboot):
+        r0 = rng_j.multinomial(int(w0.sum()), w0 / w0.sum())
+        r1 = rng_j.multinomial(int(w1.sum()), w1 / w1.sum())
+        e0v = (A0 * r0[:, None]).sum(0) / r0.sum()
+        e1v = 1.0 - (A1 * r1[:, None]).sum(0) / r1.sum()
+        for (k, n), r in reps.items():
+            (As, ws), (Av, wv) = circ[f"{k}_str_n{n}"], circ[f"{k}_vac_n{n}"]
+            rs = rng_j.multinomial(int(ws.sum()), ws / ws.sum()).astype(float)
+            rv = rng_j.multinomial(int(wv.sum()), wv / wv.sum()).astype(float)
+            sub = _profile_with(As, rs, e0v, e1v) - _profile_with(Av, rv, e0v, e1v)
+            r[i] = (sub[i6] + sub[i7]) / 2, (sub[b5] + sub[b8]) / 2
+    for (k, n), r in reps.items():
+        q = per[k][ts[n]]
+        q["interior_err_joint"], q["boundary_err_joint"] = float(r[:, 0].std()), float(r[:, 1].std())
+
+    def col(n, field):
+        return np.array([per[k][ts[n]][field] for k in keys])
+
+    def monotone(n, errfield):
+        v, e = col(n, "interior"), col(n, errfield)
+        return bool(np.all(np.diff(v) <= e[1:] + e[:-1]))
+
+    # ---------------- PREREGISTRATION_armN.md, "Pass criteria" and "Primary test", as written
+    n3, n2 = STEPS_N[-1], STEPS_N[-2]           # t = 3 and t = 2
+    a1 = per[aid(1.0)][ts[n3]]
+
+    def as_written(errfield):
+        null_z = a1["interior"] / max(a1[errfield], 1e-9)
+        rows = dict(
+            monotone_t3=monotone(n3, errfield), monotone_t2=monotone(n2, errfield),
+            alpha1_interior_t3=round(a1["interior"], 5), alpha1_interior_z_from_0=round(null_z, 2),
+            alpha1_interior_consistent_with_0=bool(abs(null_z) < PREREG_Z),
+            alpha1_boundary_t3=round(a1["boundary"], 5),
+            alpha1_boundary_gt_0p7=bool(a1["boundary"] > ARMN_BOUNDARY_MIN))
+        rows["overall"] = ("PASS" if (rows["monotone_t3"] and rows["monotone_t2"]
+                                      and rows["alpha1_interior_consistent_with_0"]
+                                      and rows["alpha1_boundary_gt_0p7"]) else "PARTIAL/AMBIGUOUS")
+        rows["primary_test_1_each_point_within_3sigma"] = {
+            ts[n]: bool(np.all(np.abs(col(n, "interior") - col(n, "exact_interior"))
+                               <= PREREG_Z * col(n, errfield))) for n in (n2, n3)}
+        rows["max_abs_interior_z"] = {ts[n]: round(float(np.max(np.abs(
+            (col(n, "interior") - col(n, "exact_interior")) / np.maximum(col(n, errfield), 1e-9)))), 2)
+            for n in STEPS_N}
+        return rows
+
+    pre = dict(criteria="PREREGISTRATION_armN.md, 'Pass criteria', as written",
+               readings=["monotonicity at t=3 and at t=2 ('at t=3 (and t=2)', Primary test 1)",
+                         "the alpha=1 criteria at t=3, where the pre-registration states its table",
+                         "Primary test 1's 'each point within 3 sigma of its own exact reference' is reported "
+                         "(primary_test_1_each_point_within_3sigma), not gated: the 'Pass criteria' that define "
+                         "PASS do not contain it"],
+               reference="reference_armN.json (the circuits' exact, Trotterized values); the text's own "
+                         "table is continuous-time, see table_vs_reference",
+               monotone_rule="'monotone decreasing within errors': no step in alpha rises by more than the "
+                             "sum of its two errors (armN.py's reading), at t=3 and at t=2",
+               errors="round-1 bootstrap per site, calibration fixed; interior and boundary errors "
+                      "combined as independent sites (armN.py)",
+               verdict=as_written("interior_err"),
+               verdict_with_joint_errors=as_written("interior_err_joint"))
+
+    # ---------------- armN.py's own rule, on the same numbers, without its ODR-lite
+    ints, errs = col(n3, "interior"), col(n3, "interior_err")
+    mono_s = bool(np.all(np.diff(ints) <= errs[1:] + errs[:-1]))
+    null_ref = bool(abs(ints[-1] - ref[aid(1.0)][str(n3)]["interior"]) < 3 * max(errs[-1], 1e-6))
+    bnd1 = per[aid(1.0)][ts[n3]]["boundary"]
+    int_drop = float(ints[0] - ints[-1])
+    bnd_drop = float(per[aid(0.0)][ts[n3]]["boundary"] - bnd1)
+    shipped = dict(monotone=mono_s, null_consistent_ref=null_ref, boundary_pinned=bool(bnd1 > 0.7),
+                   interior_drop=int_drop, boundary_drop=bnd_drop,
+                   selectivity_ratio=int_drop / max(abs(bnd_drop), 1e-6),
+                   overall="PASS" if (mono_s and null_ref and bnd1 > 0.7) else "PARTIAL/INVESTIGATE",
+                   note="armN.py tests the alpha=1 interior against the reference (not 0), at t=3 only, "
+                        "and divides by |boundary drop|. It also applies ODR-lite whenever physics_counts.json "
+                        "is in its folder, as in round 1's --workdir once the physics job is fetched; that is "
+                        "left out here, so in such a folder armN.py as received may print another verdict")
+
+    # ---------------- selectivity, signed. The pre-registered ratio (interior drop)/(boundary drop) has a
+    # pole where the boundary drop is near 0, and its inverse where the interior drop is: each interval is
+    # given only when its denominator is at least 2 sigma from 0 (amendment C3; a 95% interval is then
+    # unbounded or nearly so). The raw 16th and 84th percentiles of the forward ratio are kept as well
+    sel = {}
+    for n in STEPS_N:
+        r0, r1 = reps[(aid(0.0), n)], reps[(aid(1.0), n)]
+        q0, q1 = per[aid(0.0)][ts[n]], per[aid(1.0)][ts[n]]
+        d_int, d_bnd = q0["interior"] - q1["interior"], q0["boundary"] - q1["boundary"]
+        rd_int, rd_bnd = r0[:, 0] - r1[:, 0], r0[:, 1] - r1[:, 1]
+        rr = rd_int / np.where(rd_bnd == 0, np.nan, rd_bnd)
+        ri = rd_bnd / np.where(rd_int == 0, np.nan, rd_int)
+        z_bnd = d_bnd / max(float(rd_bnd.std()), 1e-12)
+        z_int = d_int / max(float(rd_int.std()), 1e-12)
+        fwd = [float(np.nanpercentile(rr, 16)), float(np.nanpercentile(rr, 84))]
+        x_int = q0["exact_interior"] - q1["exact_interior"]
+        x_bnd = q0["exact_boundary"] - q1["exact_boundary"]
+        sel[ts[n]] = dict(
+            interior_drop=d_int, boundary_drop=d_bnd, boundary_drop_over_err=z_bnd, interior_drop_over_err=z_int,
+            ratio=d_int / d_bnd if d_bnd else None,
+            ratio_68pct=fwd if abs(z_bnd) >= 2 else None, ratio_percentiles_16_84=fwd,
+            inverse_ratio=d_bnd / d_int if d_int else None,
+            inverse_ratio_68pct=([float(np.nanpercentile(ri, 16)), float(np.nanpercentile(ri, 84))]
+                                 if abs(z_int) >= 2 else None),
+            exact_ratio=x_int / x_bnd, exact_inverse_ratio=x_bnd / x_int)
+    sel["note"] = ("damping that does not depend on alpha and acts alike on the string and vacuum circuits "
+                   "leaves the ratio unchanged if it is global, and rescales it by (c6+c7)/(c5+c8) if it "
+                   "varies by site: noise of that kind cannot create the ratio, so it does not separate "
+                   "physics from noise. The exact ratio is negative because the boundary rises with alpha. "
+                   "ratio_68pct is null when the boundary drop is within 2 sigma of 0, and inverse_ratio_68pct "
+                   "(of (boundary drop)/(interior drop)) when the interior drop is (amendment C3; a 95% interval "
+                   "is then unbounded or nearly so); ratio_percentiles_16_84 are the forward ratio's percentiles "
+                   "whatever the boundary drop")
+
+    # ---------------- draft amendment 1 (not pre-registered unless Joey adopts it before data)
+    fits = {}
+    for n in STEPS_N:
+        y, x = col(n, "interior"), col(n, "exact_interior")
+        Cm = np.cov(np.stack([reps[(k, n)][:, 0] for k in keys]), bias=True)
+        if np.linalg.cond(Cm) > 1e12:
+            Cm = np.diag(np.diag(Cm) + 1e-18)
+        Ci = np.linalg.inv(Cm)
+        X = np.stack([x, np.ones_like(x)], axis=1)
+        F = X.T @ Ci @ X
+        beta = np.linalg.solve(F, X.T @ Ci @ y)
+        cov_b = np.linalg.inv(F)
+        res = y - X @ beta
+        chi2 = float(res @ Ci @ res)
+        fits[ts[n]] = dict(c=float(beta[0]), c_err=float(np.sqrt(cov_b[0, 0])),
+                           b=float(beta[1]), b_err=float(np.sqrt(cov_b[1, 1])),
+                           c_over_err=float(beta[0] / np.sqrt(cov_b[0, 0])), chi2=chi2, dof=len(y) - 2,
+                           p_value=_chi2_sf_3(chi2),
+                           max_abs_dev_interior=float(np.max(np.abs(y - x))),
+                           max_abs_dev_boundary=float(np.max(np.abs(col(n, "boundary") - col(n, "exact_boundary")))))
+    gated = [fits[ts[n]] for n in (n2, n3)]
+    amend = dict(
+        status="DRAFT: applies only if adopted before any Arm N data exist (PREREGISTRATION_armN_AMENDMENT_1.md)",
+        model="interior_measured(alpha) = c * interior_exact(alpha) + b at fixed t, generalized least squares "
+              "with the joint bootstrap's covariance over the five alphas",
+        rule="at t=2 and t=3: c > 5 c_err and p >= 0.01",
+        fits=fits,
+        verdict="PASS" if all(f["c_over_err"] > 5 and f["p_value"] >= 0.01 for f in gated) else "FAIL")
+
+    # how old the readout calibration is: from the jobs' start times (metrics() recorded by fetch) when both
+    # are there; the submission times differ from them by each job's queue wait
+    wit, armj = s.get("job_witness") or {}, s.get("job_armN") or {}
+    gap = None
+    if wit.get("submitted_utc") and armj.get("submitted_utc"):
+        fmt = "%Y-%m-%dT%H:%M:%SZ"
+        gap = (calendar.timegm(time.strptime(armj["submitted_utc"], fmt))
+               - calendar.timegm(time.strptime(wit["submitted_utc"], fmt))) / 3600.0
+    t_w, t_n = _job_started(wit), _job_started(armj)
+    age = (t_n - t_w) / 3600.0 if t_w is not None and t_n is not None else None
+    ratio_i = [per[k][t]["interior_err_joint"] / per[k][t]["interior_err"] for k in keys for t in per[k]]
+    ratio_b = [per[k][t]["boundary_err_joint"] / per[k][t]["boundary_err"] for k in keys for t in per[k]]
+    results = dict(
+        per_alpha=per, preregistered=pre, armN_py_rule_without_odr_lite=shipped, selectivity=sel,
+        draft_amendment_1=amend,
+        joint_over_preregistered_errors=dict(interior=[min(ratio_i), max(ratio_i)],
+                                             boundary=[min(ratio_b), max(ratio_b)]),
+        table_vs_reference={k: dict(prereg_table=PREREG_TABLE_T3[k],
+                                    reference=ref[k][str(n3)]["interior"],
+                                    table_minus_reference=PREREG_TABLE_T3[k] - ref[k][str(n3)]["interior"])
+                            for k in keys},
+        calibration_age_hours=age, submission_gap_hours=gap,
+        provenance=dict(
+            analyzed_utc=_utc(), synthetic=bool(synthetic), fake_backend=_STATE["fake"],
+            odr_lite="never applied",
+            inputs_sha256={nm: _sha256(_p(nm)) for nm in
+                           ("witness_counts.json", "armN_counts.json", "manifest_verified.json")},
+            reference_sha256=_sha256(ref_path), runner_sha256=_sha256(__file__)))
+    _p("results_armN.json").write_text(json.dumps(results, indent=1))
+
+    print("\n=== Arm N analysis (round 2) ===")
+    print(" interior = mean(D_6, D_7), boundary = mean(D_5, D_8), string minus vacuum, readout-corrected;"
+          " errors: round-1 bootstrap [joint bootstrap]")
+    for n in STEPS_N:
+        print(f" --- {ts[n]} ---   alpha   interior                 exact    boundary                 exact")
+        for al, k in zip(ALPHAS, keys):
+            q = per[k][ts[n]]
+            print(f"                  {al:4.2f}  {q['interior']:+.3f} +-{q['interior_err']:.3f} [{q['interior_err_joint']:.3f}]"
+                  f"  {q['exact_interior']:+.3f}   {q['boundary']:+.3f} +-{q['boundary_err']:.3f}"
+                  f" [{q['boundary_err_joint']:.3f}]  {q['exact_boundary']:+.3f}")
+    v = pre["verdict"]
+    print(f" PREREGISTERED (as written, t=3): monotone {'yes' if v['monotone_t3'] else 'no'} "
+          f"(t=2: {'yes' if v['monotone_t2'] else 'no'}); alpha=1 interior {v['alpha1_interior_t3']:+.4f}, "
+          f"{v['alpha1_interior_z_from_0']:+.1f} sigma from 0 -> consistent with 0: "
+          f"{'yes' if v['alpha1_interior_consistent_with_0'] else 'no'}; boundary at alpha=1 "
+          f"{v['alpha1_boundary_t3']:.3f} > 0.7: {'yes' if v['alpha1_boundary_gt_0p7'] else 'no'} -> {v['overall']}")
+    print(f" armN.py's rule (alpha=1 against the reference, t=3 only), without its ODR-lite: {shipped['overall']}")
+    st = sel[ts[n3]]
+    fwd = "undefined" if st["ratio"] is None else f"{st['ratio']:+.1f}"
+    fwd_ci = ("no interval: the boundary drop is within 2 sigma of 0" if st["ratio_68pct"] is None else
+              f"68%: {st['ratio_68pct'][0]:+.1f} to {st['ratio_68pct'][1]:+.1f}")
+    inv = "undefined" if st["inverse_ratio"] is None else f"{st['inverse_ratio']:+.4f}"
+    inv_ci = ("no interval: the interior drop is within 2 sigma of 0" if st["inverse_ratio_68pct"] is None else
+              f"68%: {st['inverse_ratio_68pct'][0]:+.4f} to {st['inverse_ratio_68pct'][1]:+.4f}")
+    print(f" selectivity {ts[n3]}: (interior drop)/(boundary drop) {fwd} ({fwd_ci}), exact {st['exact_ratio']:+.1f}; "
+          f"inverse {inv} ({inv_ci}), exact {st['exact_inverse_ratio']:+.4f}; not a test of noise against physics")
+    print(" draft amendment 1 (not pre-registered): " + "; ".join(
+        f"{t} c={f['c']:.3f}+-{f['c_err']:.3f} b={f['b']:+.3f} chi2={f['chi2']:.1f}/{f['dof']} p={f['p_value']:.3f}"
+        for t, f in fits.items()) + f" -> {amend['verdict']}")
+    if age is not None:
+        print(f" readout calibration (witness job) started {age:.1f} h before the Arm N job")
+    elif gap is not None:
+        print(f" witness job submitted {gap:.1f} h before the Arm N job; fetch both jobs to record when each ran")
+    print(f"wrote {_p('results_armN.json')}")
+
+
 # -------------------------------------------------------------------- cli
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["save-account", "rings", "export-isa", "submit-witness", "fetch",
-                                    "validate", "submit-physics", "analyze", "all"])
+                                    "validate", "submit-physics", "analyze", "all",
+                                    "submit-armN", "analyze-armN", "all-armN", "resolve-pending"])
     ap.add_argument("--backend", default="ibm_marrakesh")
     ap.add_argument("--ring", default=None)
     ap.add_argument("--job", default=None, choices=[None, "witness",
-                                                    "physics"])
+                                                    "physics", "armN"])
+    ap.add_argument("--id", default=None, help="resolve-pending: the id of the job found in IBM's job list")
+    ap.add_argument("--none", action="store_true", help="resolve-pending: IBM's job list shows no such job")
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--fake", default=None, metavar="FAKE_BACKEND",
                     help="run locally on a qiskit-ibm-runtime fake backend, e.g. FakeMarrakesh")
@@ -756,6 +1219,7 @@ def main(argv=None):
                     help="CRN (crn:...) of the Open-plan IBM Cloud instance to pin; never a paid one")
     ap.add_argument("--workdir", default=None, help="state/counts/results folder")
     ap.add_argument("--bundle", default=None, help="bundle folder (reference.json)")
+    ap.add_argument("--bundle-armN", default=None, help="Arm N bundle folder (reference_armN.json)")
     ap.add_argument("--allow-paid-plan", action="store_true",
                     help="permit submitting to an instance whose plan is not the Open Plan")
     ap.add_argument("--allow-unverified-plan", action="store_true",
@@ -776,6 +1240,8 @@ def main(argv=None):
     _STATE["allow_unverified"] = a.allow_unverified_plan
     if a.bundle:
         _STATE["bundle"] = Path(a.bundle).resolve()
+    if a.bundle_armN:
+        _STATE["bundle_armN"] = Path(a.bundle_armN).resolve()
     _STATE["fake"], _STATE["seed"] = a.fake, a.seed
     Path(_STATE["workdir"]).mkdir(parents=True, exist_ok=True)
 
@@ -799,13 +1265,14 @@ def main(argv=None):
         if not bname:
             raise SystemExit("REFUSED: export-isa needs the ring and backend in session.json: run rings first")
         be = get_backend(bname)
-        export_isa(JOB_W, be, "witness")
-        export_isa(JOB_P, be, "physics")
-        print(f"ISA circuits in {_p('isa_qasm_witness')} and {_p('isa_qasm_physics')} (nothing submitted)")
+        tags = [a.job] if a.job else ["witness", "physics"]
+        for tag in tags:
+            export_isa(JOBS[tag], be, tag)
+        print(f"ISA circuits in {' and '.join(str(_p('isa_qasm_' + t)) for t in tags)} (nothing submitted)")
 
     elif a.cmd == "submit-witness":
         if a.synthetic:
-            if "job_witness" in load_session():
+            if _recorded(load_session(), "witness"):
                 raise SystemExit("REFUSED: session.json records a witness job, and synthetic counts would "
                                  "replace its counts. Rehearse in a new --workdir")
             _p("witness_counts.json").write_text(json.dumps(synthesize(JOB_W)))
@@ -822,13 +1289,14 @@ def main(argv=None):
 
     elif a.cmd == "fetch":
         if a.job is None:
-            raise SystemExit("fetch needs --job witness or --job physics")
+            raise SystemExit("fetch needs --job witness, --job physics or --job armN")
         fetch(a.job)
 
     elif a.cmd == "validate":
         do_validate()
 
-    elif a.cmd == "submit-physics":
+    elif a.cmd in ("submit-physics", "submit-armN"):
+        tag = "physics" if a.cmd == "submit-physics" else "armN"
         if not _p("manifest_verified.json").exists():
             raise SystemExit("REFUSED (R3): no verified manifest. "
                              "Run witness + validate first.")
@@ -848,30 +1316,39 @@ def main(argv=None):
                 raise SystemExit("REFUSED (R2): the verified manifest is not from this session's own "
                                  f"witness job on {s.get('backend')} (manifest device {man.device!r})")
         if a.synthetic:
-            if "job_physics" in s:
-                raise SystemExit("REFUSED: session.json records a physics job, and synthetic counts would "
+            if _recorded(s, tag):
+                raise SystemExit(f"REFUSED: session.json records a {tag} job, and synthetic counts would "
                                  "replace its counts. Rehearse in a new --workdir")
-            _p("physics_counts.json").write_text(json.dumps(synthesize(JOB_P)))
-            print("synthetic physics_counts.json written")
+            _p(f"{tag}_counts.json").write_text(json.dumps(synthesize(JOBS[tag], circs=job_circuits(tag))))
+            print(f"synthetic {tag}_counts.json written")
         else:
             be = get_backend(load_session()["backend"])
-            submit(JOB_P, {nm: SHOTS["physics"] for nm in JOB_P}, be,
-                   "physics")
+            shots = SHOTS["physics"] if tag == "physics" else SHOTS_N
+            submit(JOBS[tag], {nm: shots for nm in JOBS[tag]}, be, tag)
 
     elif a.cmd == "analyze":
         analyze(synthetic=a.synthetic)
 
-    elif a.cmd == "all":
+    elif a.cmd == "analyze-armN":
+        analyze_armN(synthetic=a.synthetic)
+
+    elif a.cmd == "resolve-pending":
+        resolve_pending(a.job, a.id, a.none)
+
+    elif a.cmd in ("all", "all-armN"):
         if not (a.synthetic or a.fake):
-            raise SystemExit("'all' is only for offline rehearsal: --synthetic or --fake NAME")
-        flags = ["--workdir", str(_STATE["workdir"]), "--bundle", str(_STATE["bundle"])]
+            raise SystemExit(f"'{a.cmd}' is only for offline rehearsal: --synthetic or --fake NAME")
+        flags = ["--workdir", str(_STATE["workdir"]), "--bundle", str(_STATE["bundle"]),
+                 "--bundle-armN", str(_STATE["bundle_armN"])]
         flags += ["--synthetic"] if a.synthetic else ["--fake", a.fake, "--seed", str(a.seed)]
-        steps = (["submit-witness", "validate", "submit-physics", "analyze"] if a.synthetic else
-                 ["rings", "submit-witness", "validate", "submit-physics", "analyze"])
+        job, last = (("physics", ["submit-physics", "analyze"]) if a.cmd == "all"
+                     else ("Arm N", ["submit-armN", "analyze-armN"]))
+        steps = (["submit-witness", "validate"] if a.synthetic else
+                 ["rings", "submit-witness", "validate"]) + last
         for step in steps:
             print(f"\n--- {step} ({'synthetic' if a.synthetic else a.fake}) ---", flush=True)
-            if step == "submit-physics" and not _p("manifest_verified.json").exists():
-                raise SystemExit("witness failed in rehearsal: physics not submitted")
+            if step == last[0] and not _p("manifest_verified.json").exists():
+                raise SystemExit(f"witness failed in rehearsal: {job} not submitted")
             main([step] + flags)
 
 
@@ -894,7 +1371,7 @@ def cmd_rings(a):
         ring = top[0][3]
     s = load_session()
     backend = name if a.fake else a.backend
-    w = s.get("job_witness")
+    w = _recorded(s, "witness")
     if w is not None and (w.get("ring"), w.get("backend")) != (ring, backend):
         raise SystemExit(f"REFUSED: this --workdir holds a witness job on ring {w.get('ring')} on "
                          f"{w.get('backend')}; the ring and backend cannot change here. A new ring or "

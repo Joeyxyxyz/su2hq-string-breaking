@@ -9,6 +9,7 @@ Usage: python -I checks/runner_guards_test.py <out_json>
 """
 
 import builtins
+import contextlib
 import io
 import json
 import shutil
@@ -95,6 +96,90 @@ class StoppedSampler:
 
     def run(self, pubs):
         return StoppedJob()
+
+
+class LostSampler(StoppedSampler):
+    """A real submission whose request goes out and whose answer never arrives."""
+
+    def run(self, pubs):
+        raise ConnectionError("connection lost while submitting")
+
+
+class SentJob:
+    def job_id(self):
+        return "ibm-stub-1"
+
+
+class SentSampler(StoppedSampler):
+    """A real submission that goes through: the job id comes back, results come later."""
+
+    def run(self, pubs):
+        return SentJob()
+
+
+class RaceJob:
+    """A job whose wait for results lets another command record the Arm N job in the same folder."""
+
+    def __init__(self, wd, names, ring):
+        self.wd, self.names, self.ring = wd, names, ring
+
+    def result(self):
+        s = json.loads((self.wd / "session.json").read_text())
+        s["job_armN"] = dict(id="ibm-n", names=list(R.JOB_N), backend="fake_marrakesh", ring=self.ring)
+        (self.wd / "session.json").write_text(json.dumps(s))
+        c = types.SimpleNamespace(get_counts=lambda: {"0" * 12: 8000}, num_shots=8000)
+        return [types.SimpleNamespace(data=types.SimpleNamespace(c=c)) for _ in self.names]
+
+    def metrics(self):
+        return {"timestamps": {"running": "2026-11-05T10:00:00Z"}}
+
+    def usage(self):
+        return 7
+
+
+class RecordingSampler(StoppedSampler):
+    """A submission during which another command records a job of the same name in the folder."""
+
+    def run(self, pubs):
+        s = R.load_session()
+        s["job_witness"] = dict(id="ibm-other", names=list(R.JOB_W), backend="fake_marrakesh", ring=s.get("ring"))
+        R.save_session(s)
+        return SentJob()
+
+
+class OtherJob:
+    """A finished job with n results of 8000 shots (an id typed for the wrong job)."""
+
+    def __init__(self, n):
+        self.n = n
+
+    def result(self):
+        c = types.SimpleNamespace(get_counts=lambda: {"0" * 12: 8000}, num_shots=8000)
+        return [types.SimpleNamespace(data=types.SimpleNamespace(c=c)) for _ in range(self.n)]
+
+
+class FailedJob:
+    """A job IBM ended without results."""
+
+    def result(self):
+        raise RuntimeError("job was cancelled")
+
+    def status(self):
+        return "CANCELLED"
+
+    def metrics(self):
+        return {}
+
+    def usage(self):
+        return 0
+
+
+class RaceSvc:
+    def __init__(self, job):
+        self.j = job
+
+    def job(self, job_id):
+        return self.j
 
 
 class Stdin:
@@ -222,6 +307,8 @@ def run_cases():
     cases["there is no --yes flag"] = yes == "2" and "unrecognized arguments: --yes" in err.getvalue()
     cases["'all' without --synthetic or --fake is refused"] = refused_with(
         lambda: R.main(["all", "--workdir", str(tmp)]), "only for offline rehearsal")
+    cases["'all-armN' without --synthetic or --fake is refused"] = refused_with(
+        lambda: R.main(["all-armN", "--workdir", str(tmp)]), "only for offline rehearsal")
     cases["--instance must be a CRN, not a name"] = refused_with(
         lambda: R.main(["rings", "--instance", "my-open-instance", "--workdir", str(tmp)]), "takes the instance's CRN")
 
@@ -238,6 +325,15 @@ def run_cases():
     cases["expected cost: mirror n=10 -> (344, 2064)"] = R.expected_cost("A_mirror_n10") == (344, 2064)
     cases["every round-1 circuit transpiles to its expected cost"] = refusal(
         lambda: R.transpiled_job(R.JOB_W + R.JOB_P, good, be)) is None
+    cases["expected cost: Arm N n=6 -> (108, 648)"] = R.expected_cost("a100_str_n6") == (108, 648)
+    cases["every Arm N circuit matches the bundle as received and transpiles to its expected cost"] = refusal(
+        lambda: R.transpiled_job(R.JOB_N, good, be, R.job_circuits("armN"))) is None
+    real_pins, R.QASM_SHA256_N = R.QASM_SHA256_N, dict(R.QASM_SHA256_N, a050_str_n4="0" * 64)
+    try:
+        cases["an Arm N circuit that differs from the bundle as received is refused"] = refused_with(
+            lambda: R.job_circuits("armN"), "differ from the bundle_armN as received")
+    finally:
+        R.QASM_SHA256_N = real_pins
     real_cost, R.expected_cost = R.expected_cost, lambda nm: (0, 0)
     try:
         cases["a transpiled cost other than expected is refused"] = refused_with(
@@ -258,6 +354,10 @@ def run_cases():
             refused_with(lambda: R.main(["all", "--synthetic", "--workdir", str(hw / "x")]),
                          "may not write into hardware_run")
             and not any(hw.iterdir()))
+        cases["Arm N rehearsal into hardware_run/ is refused"] = (
+            refused_with(lambda: R.main(["all-armN", "--synthetic", "--workdir", str(hw)]),
+                         "may not write into hardware_run")
+            and not any(hw.iterdir()))
         cases["--fake into hardware_run/ is refused"] = (
             refused_with(lambda: R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(hw)]),
                          "may not write into hardware_run")
@@ -273,6 +373,10 @@ def run_cases():
         lambda: R.main(["submit-physics", "--workdir", str(w1)]), "REFUSED (R3)")
     cases["analyze without a verified manifest is refused"] = refused_with(
         lambda: R.main(["analyze", "--workdir", str(w1)]), "no verified manifest")
+    cases["Arm N without a verified manifest is refused"] = refused_with(
+        lambda: R.main(["submit-armN", "--workdir", str(w1)]), "REFUSED (R3)")
+    cases["analyze-armN without a verified manifest is refused"] = refused_with(
+        lambda: R.main(["analyze-armN", "--workdir", str(w1)]), "no verified manifest")
     w2 = tmpdir()
     R.main(["submit-witness", "--synthetic", "--workdir", str(w2)])
     R.main(["validate", "--workdir", str(w2)])
@@ -282,6 +386,8 @@ def run_cases():
     R._STATE["fake"] = None
     cases["synthetic manifest cannot unlock real physics"] = refused_with(
         lambda: R.main(["submit-physics", "--workdir", str(w2)]), "REFUSED (R2): the verified manifest is not from")
+    cases["synthetic manifest cannot unlock a real Arm N job"] = refused_with(
+        lambda: R.main(["submit-armN", "--workdir", str(w2)]), "REFUSED (R2): the verified manifest is not from")
     wc = json.loads((w2 / "witness_counts.json").read_text())
     wc["walk_3"] = wc["all_zeros"]                       # link 3 never fires: the suite must fail
     (w2 / "witness_counts.json").write_text(json.dumps(wc))
@@ -302,7 +408,12 @@ def run_cases():
     cases["export-isa writes all 15 + 26 ISA circuits and submits nothing"] = (
         len(list((w3 / "isa_qasm_witness").glob("*.qasm"))) == 15
         and len(list((w3 / "isa_qasm_physics").glob("*.qasm"))) == 26
+        and not (w3 / "isa_qasm_armN").exists()
         and not any(k.startswith("job_") for k in sess))
+    R.main(["export-isa", "--fake", "FakeMarrakesh", "--job", "armN", "--workdir", str(w3)])
+    cases["export-isa --job armN writes the 30 Arm N ISA circuits and submits nothing"] = (
+        len(list((w3 / "isa_qasm_armN").glob("*.qasm"))) == 30
+        and not any(k.startswith("job_") for k in json.loads((w3 / "session.json").read_text())))
 
     # --- evidentiary chain of a submission (a local fake-backend witness job, about 20 s)
     w4 = tmpdir()
@@ -327,6 +438,16 @@ def run_cases():
         refused_with(lambda: R.main(["submit-witness", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
                      "REFUSED: session.json already records a witness job")
         and still_marked())
+    R._STATE["fake"] = None                            # the real path: the guard must stop the Arm N job
+    import qiskit_ibm_runtime as qir
+    real_sampler, qir.SamplerV2 = qir.SamplerV2, StoppedSampler   # a regression must fail fast, not run a job
+    try:
+        cases["a real Arm N submission goes through the submission guard (nothing pinned -> refused)"] = (
+            refused_with(lambda: R.submit(R.JOB_N, {nm: R.SHOTS_N for nm in R.JOB_N}, be, "armN"),
+                         "REFUSED: no IBM Cloud instance is pinned")
+            and not {"job_armN", "job_armN_pending"} & set(json.loads((w4 / "session.json").read_text())))
+    finally:
+        qir.SamplerV2 = real_sampler
     R.main(["export-isa", "--fake", "FakeMarrakesh", "--workdir", str(w4)])
     cases["export-isa never rewrites a submitted job's ISA circuits"] = (
         still_marked() and len(list((w4 / "isa_qasm_physics").glob("*.qasm"))) == 26)
@@ -355,6 +476,9 @@ def run_cases():
                 (w4 / "manifest_verified.json").exists()
                 and refused_with(lambda: R.main(["submit-physics", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
                                  "the witness job ran on ring"))
+            cases[f"Arm N on another {k} than the witness's is refused"] = refused_with(
+                lambda: R.main(["submit-armN", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
+                "the witness job ran on ring")
     finally:
         R.submit = real_submit
     (w4 / "session.json").write_text(json.dumps(before))
@@ -397,8 +521,242 @@ def run_cases():
                      "synthetic counts would replace its counts")
         and not (w6 / "physics_counts.json").exists())
 
+    # a folder whose Arm N job is recorded (made up here)
+    w8 = tmpdir()
+    for f in ("witness_counts.json", "manifest_verified.json"):
+        (w8 / f).write_bytes((w4 / f).read_bytes())
+    job_n = dict(id="local-n", names=list(R.JOB_N), backend="fake_marrakesh", ring=good, local_fake=True)
+    (w8 / "session.json").write_text(json.dumps(dict(before, job_armN=job_n)))
+    cases["validate does not rewrite the manifest an Arm N job was submitted on"] = refused_with(
+        lambda: R.main(["validate", "--workdir", str(w8)]), "the armN job was submitted on this manifest_verified.json")
+    R._STATE["workdir"] = w8
+    cases["a second Arm N submission is refused before anything is written"] = (
+        refused_with(lambda: R.submit(R.JOB_N, {nm: R.SHOTS_N for nm in R.JOB_N}, be, "armN"),
+                     "REFUSED: session.json already records a armN job")
+        and not (w8 / "isa_qasm_armN").exists())
+    R._STATE["workdir"] = tmp
+    cases["synthetic Arm N counts never replace a recorded job's"] = (
+        refused_with(lambda: R.main(["submit-armN", "--synthetic", "--workdir", str(w8)]),
+                     "synthetic counts would replace its counts")
+        and not (w8 / "armN_counts.json").exists())
+    (w8 / "session.json").write_text(json.dumps(dict(before, job_armN=dict(job_n, ring=other))))
+    (w8 / "armN_counts.json").write_text("{}")
+    cases["analyze-armN refuses an Arm N job from another ring than the witness job's"] = refused_with(
+        lambda: R.main(["analyze-armN", "--workdir", str(w8)]), "its readout calibration does not apply")
+
+    (w8 / "session.json").write_text(json.dumps(dict(before, job_armN=dict(job_n, backend="fake_fez"))))
+    cases["analyze-armN refuses an Arm N job from another backend than the witness job's"] = refused_with(
+        lambda: R.main(["analyze-armN", "--workdir", str(w8)]), "its readout calibration does not apply")
+    (w8 / "session.json").write_text(json.dumps(dict(before, job_armN_pending=dict(job_n, started_utc="x"))))
+    cases["validate keeps the manifest of an Arm N submission that may have reached IBM"] = refused_with(
+        lambda: R.main(["validate", "--workdir", str(w8)]), "the armN job was submitted on this manifest_verified.json")
+
+    # a manifest edited to unverified: submit-armN and analyze-armN refuse (submit stubbed: no job may run)
+    w12 = tmpdir()
+    (w12 / "witness_counts.json").write_bytes((w4 / "witness_counts.json").read_bytes())
+    man = json.loads((w4 / "manifest_verified.json").read_text())
+    (w12 / "manifest_verified.json").write_text(json.dumps(dict(man, verified=False)))
+    (w12 / "session.json").write_text(json.dumps(before))
+    real_submit, R.submit = R.submit, _no_submit
+    try:
+        cases["an Arm N job on an unverified manifest is refused"] = refused_with(
+            lambda: R.main(["submit-armN", "--workdir", str(w12)]), "REFUSED (R2): manifest present but unverified")
+    finally:
+        R.submit = real_submit
+    cases["analyze-armN on an unverified manifest is refused"] = refused_with(
+        lambda: R.main(["analyze-armN", "--workdir", str(w12)]), "manifest not verified -- run validate first")
+
+    # circuit pins on the submission paths, not only in job_circuits
+    w9 = tmpdir()
+    R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(w9)])
+    s9 = json.loads((w9 / "session.json").read_text())
+    (w9 / "session.json").write_text(json.dumps(dict(s9, instance="crn:o")))
+    R._STATE["fake"] = None
+    bep = FakeMarrakesh()
+    bep._instance = "crn:o"                            # the pinned instance, as on hardware
+    shots_n = {nm: R.SHOTS_N for nm in R.JOB_N}
+    real_pins, R.QASM_SHA256_N = R.QASM_SHA256_N, dict(R.QASM_SHA256_N, a050_str_n4="0" * 64)
+    try:
+        cases["a real Arm N submission of a circuit that differs from the bundle is refused before anything is written"] = (
+            refused_with(lambda: R.submit(R.JOB_N, shots_n, bep, "armN"), "differ from the bundle_armN as received")
+            and not (w9 / "isa_qasm_armN").exists())
+        real_qv, R.QASM_SHA256_QISKIT_N = R.QASM_SHA256_QISKIT_N, "0.0.0"
+        try:
+            cases["pins that do not match under another qiskit are blamed on the exporter"] = refused_with(
+                lambda: R.job_circuits("armN"), "this is qiskit")
+        finally:
+            R.QASM_SHA256_QISKIT_N = real_qv
+        w11 = tmpdir()
+        R.main(["submit-witness", "--synthetic", "--workdir", str(w11)])
+        R.main(["validate", "--workdir", str(w11)])
+        cases["synthetic Arm N counts for a circuit that differs from the bundle are refused"] = (
+            refused_with(lambda: R.main(["submit-armN", "--synthetic", "--workdir", str(w11)]),
+                         "differ from the bundle_armN as received")
+            and not (w11 / "armN_counts.json").exists())
+    finally:
+        R.QASM_SHA256_N = real_pins
+
+    # a real submission interrupted after the typed yes: marked before it is sent, never sent twice
+    R._STATE["workdir"], R._STATE["fake"] = w9, None
+    real_input, real_stdin, real_sampler = builtins.input, sys.stdin, qir.SamplerV2
+    builtins.input, sys.stdin = (lambda prompt="": "yes"), Stdin(True)
+    R.get_service = lambda: Svc("crn:o", "open", "free")
+    try:
+        qir.SamplerV2 = LostSampler
+        lost = refusal(lambda: R.submit(R.JOB_N, shots_n, bep, "armN"))
+        s9 = json.loads((w9 / "session.json").read_text())
+        cases["an interrupted real submission leaves a pending marker and no job record"] = (
+            lost is not None and "connection lost" in lost and "job_armN_pending" in s9 and "job_armN" not in s9
+            and s9["job_armN_pending"].get("isa_sha256") == isa_hashes(w9 / "isa_qasm_armN"))
+        cases["a submission that may have reached IBM is not sent again"] = refused_with(
+            lambda: R.submit(R.JOB_N, shots_n, bep, "armN"), "was never recorded as sent")
+        cases["fetch of a submission that may have reached IBM says where to look"] = refused_with(
+            lambda: R.fetch("armN"), "was never recorded as sent")
+        kept_n = w9 / "isa_qasm_armN" / "a050_str_n4.qasm"
+        kept_n.write_text(kept_n.read_text() + "// kept\n")
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            R.main(["export-isa", "--fake", "FakeMarrakesh", "--job", "armN", "--workdir", str(w9)])
+        cases["export-isa keeps the circuits of a submission that may have reached IBM, and says so"] = (
+            kept_n.read_text().endswith("// kept\n") and "may have reached IBM" in shown.getvalue())
+        s9 = json.loads((w9 / "session.json").read_text())
+        (w9 / "session.json").write_text(json.dumps(dict(s9, job_witness_pending=dict(
+            ring=good, backend="fake_marrakesh", started_utc="x"))))
+        cases["rings keeps the ring of a witness submission that may have reached IBM"] = refused_with(
+            lambda: R.main(["rings", "--fake", "FakeMarrakesh", "--ring", ",".join(map(str, other)),
+                            "--workdir", str(w9)]), "the ring and backend cannot change here")
+        s9.pop("job_armN_pending", None)               # no such job in IBM's list: the marker is removed by hand
+        (w9 / "session.json").write_text(json.dumps(s9))
+        kept_n.write_text(kept_n.read_text().removesuffix("// kept\n"))
+        R._STATE["fake"] = None
+        qir.SamplerV2 = SentSampler
+        sent = refusal(lambda: R.submit(R.JOB_N, shots_n, bep, "armN"))
+        s9 = json.loads((w9 / "session.json").read_text())
+        cases["a completed real submission is recorded and clears its marker"] = (
+            sent is None and s9.get("job_armN", {}).get("id") == "ibm-stub-1" and "job_armN_pending" not in s9)
+    finally:
+        builtins.input, sys.stdin, qir.SamplerV2 = real_input, real_stdin, real_sampler
+        R.get_service = _no_service
+        R._STATE["workdir"] = tmp
+
+    # fetch waits for the results, then updates only its own job's record
+    w10 = tmpdir()
+    names_p = list(R.JOB_P)
+    (w10 / "session.json").write_text(json.dumps(dict(ring=good, backend="fake_marrakesh", job_physics=dict(
+        id="ibm-p", names=names_p, backend="fake_marrakesh", ring=good))))
+    R._STATE["workdir"], R._STATE["fake"] = w10, None
+    R.get_service = lambda: RaceSvc(RaceJob(w10, names_p, good))
+    try:
+        raced = refusal(lambda: R.fetch("physics"))
+        s10 = json.loads((w10 / "session.json").read_text())
+        cases["fetch keeps a job that another command recorded while it waited"] = (
+            raced is None and "job_armN" in s10 and s10["job_physics"].get("usage") == 7
+            and "fetched_utc" in s10["job_physics"] and (w10 / "physics_counts.json").exists())
+    finally:
+        R.get_service = _no_service
+        R._STATE["workdir"] = tmp
+    cases["fetch of a job this folder does not record is refused"] = refused_with(
+        lambda: R.main(["fetch", "--job", "armN", "--workdir", str(w1)]), "records no armN job")
+
+    # fetch refuses results that are not the recorded job's, and keeps what is known of a failed job
+    w13 = tmpdir()
+    (w13 / "session.json").write_text(json.dumps(dict(ring=good, backend="fake_marrakesh", job_physics=dict(
+        id="ibm-n", names=names_p, backend="fake_marrakesh", ring=good))))
+    R._STATE["workdir"], R._STATE["fake"] = w13, None
+    R.get_service = lambda: RaceSvc(OtherJob(len(R.JOB_N)))       # the Arm N job's id typed into the physics record
+    try:
+        cases["fetch refuses results that are not the recorded job's, and writes nothing"] = (
+            refused_with(lambda: R.fetch("physics"), "it is not this physics job")
+            and not (w13 / "physics_counts.json").exists())
+        R.get_service = lambda: RaceSvc(FailedJob())
+        failed = refusal(lambda: R.fetch("physics"))
+        rec = json.loads((w13 / "session.json").read_text())["job_physics"]
+        cases["fetch of a job that ended without results records it and writes no counts"] = (
+            failed is not None and "ended without results" in failed and "job was cancelled" in rec.get("error", "")
+            and rec.get("status") == "CANCELLED" and not (w13 / "physics_counts.json").exists())
+    finally:
+        R.get_service = _no_service
+        R._STATE["workdir"] = tmp
+
+    # a declined yes leaves nothing behind; a second command waiting at its prompt sends nothing
+    w14 = tmpdir()
+    R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(w14)])
+    s14 = json.loads((w14 / "session.json").read_text())
+    (w14 / "session.json").write_text(json.dumps(dict(s14, instance="crn:o")))
+    R._STATE["workdir"], R._STATE["fake"] = w14, None
+    real_input, real_stdin, real_sampler = builtins.input, sys.stdin, qir.SamplerV2
+    sys.stdin = Stdin(True)
+    R.get_service = lambda: Svc("crn:o", "open", "free")
+    qir.SamplerV2 = SentSampler
+    try:
+        builtins.input = lambda prompt="": "no"
+        cases["a declined yes sends nothing and leaves no marker"] = (
+            refused_with(lambda: R.submit(R.JOB_W, {nm: R._shots_of(nm) for nm in R.JOB_W}, bep, "witness"),
+                         "not submitted")
+            and not {"job_witness", "job_witness_pending"} & set(json.loads((w14 / "session.json").read_text())))
+
+        def other_terminal(prompt=""):
+            # while this prompt waits, another command in the same folder records the witness job
+            s_ = json.loads((w14 / "session.json").read_text())
+            s_["job_witness"] = dict(id="ibm-first", names=list(R.JOB_W), backend="fake_marrakesh", ring=good)
+            (w14 / "session.json").write_text(json.dumps(s_))
+            return "yes"
+        builtins.input = other_terminal
+        cases["a submission whose job another command recorded while it waited for yes sends nothing"] = (
+            refused_with(lambda: R.submit(R.JOB_W, {nm: R._shots_of(nm) for nm in R.JOB_W}, bep, "witness"),
+                         "while this one waited for yes; nothing was sent")
+            and json.loads((w14 / "session.json").read_text())["job_witness"]["id"] == "ibm-first")
+        (w14 / "session.json").write_text(json.dumps(dict(s14, instance="crn:o")))
+        builtins.input = lambda prompt="": "yes"
+        qir.SamplerV2 = RecordingSampler
+        both = refusal(lambda: R.submit(R.JOB_W, {nm: R._shots_of(nm) for nm in R.JOB_W}, bep, "witness"))
+        s14b = json.loads((w14 / "session.json").read_text())
+        cases["a job another command recorded during a submission is not overwritten"] = (
+            both is None and s14b.get("job_witness", {}).get("id") == "ibm-other"
+            and s14b.get("job_witness_also_ibm-stub-1", {}).get("id") == "ibm-stub-1"
+            and "job_witness_pending" not in s14b)
+    finally:
+        builtins.input, sys.stdin, qir.SamplerV2 = real_input, real_stdin, real_sampler
+        R.get_service = _no_service
+        R._STATE["workdir"] = tmp
+
+    # resolve-pending: record the job IBM's list shows, or drop the marker when it shows none
+    w15 = tmpdir()
+    pend = dict(started_utc="2026-11-05T10:00:00Z", names=list(R.JOB_N), backend="fake_marrakesh", ring=good)
+    base15 = {k: v for k, v in before.items() if not k.startswith("job_armN")}   # whatever earlier cases left
+    (w15 / "session.json").write_text(json.dumps(dict(base15, job_armN_pending=pend)))
+    cases["resolve-pending needs exactly one of --id and --none"] = refused_with(
+        lambda: R.main(["resolve-pending", "--job", "armN", "--workdir", str(w15)]), "exactly one of --id")
+    refusal(lambda: R.main(["resolve-pending", "--job", "armN", "--id", "ibm-found", "--workdir", str(w15)]))
+    s15 = json.loads((w15 / "session.json").read_text())
+    cases["resolve-pending --id records the job found in IBM's list and drops the marker"] = (
+        s15.get("job_armN", {}).get("id") == "ibm-found" and "job_armN_pending" not in s15
+        and s15["job_armN"].get("ring") == good)
+    cases["resolve-pending without a marker is refused"] = refused_with(
+        lambda: R.main(["resolve-pending", "--job", "armN", "--none", "--workdir", str(w15)]),
+        "has no pending armN submission")
+    (w15 / "session.json").write_text(json.dumps(dict(base15, job_armN_pending=pend)))
+    refusal(lambda: R.main(["resolve-pending", "--job", "armN", "--none", "--workdir", str(w15)]))
+    cases["resolve-pending --none drops the marker"] = not {"job_armN", "job_armN_pending"} & set(
+        json.loads((w15 / "session.json").read_text()))
+
+    # synthetic counts never replace those of a submission that may have reached IBM
+    no_witness_job = {k: v for k, v in base15.items() if k != "job_witness"}   # only the markers bind here
+    (w15 / "session.json").write_text(json.dumps(dict(no_witness_job, job_armN_pending=pend,
+                                                      job_witness_pending=dict(pend, names=list(R.JOB_W)))))
+    for f in ("witness_counts.json", "manifest_verified.json"):
+        (w15 / f).write_bytes((w4 / f).read_bytes())
+    wc15 = (w15 / "witness_counts.json").read_bytes()
+    cases["synthetic witness counts never replace those of a submission that may have reached IBM"] = (
+        refused_with(lambda: R.main(["submit-witness", "--synthetic", "--workdir", str(w15)]),
+                     "synthetic counts would replace its counts")
+        and (w15 / "witness_counts.json").read_bytes() == wc15)
+    cases["synthetic Arm N counts never replace those of a submission that may have reached IBM"] = (
+        refused_with(lambda: R.main(["submit-armN", "--synthetic", "--workdir", str(w15)]),
+                     "synthetic counts would replace its counts")
+        and not (w15 / "armN_counts.json").exists())
+
     # a local job whose simulation stops is not recorded, so its folder can be used again
-    import qiskit_ibm_runtime as qir
     w7 = tmpdir()
     R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(w7)])
     real_sampler, qir.SamplerV2 = qir.SamplerV2, StoppedSampler
@@ -406,9 +764,16 @@ def run_cases():
         stopped = refusal(lambda: R.main(["submit-witness", "--fake", "FakeMarrakesh", "--workdir", str(w7)]))
     finally:
         qir.SamplerV2 = real_sampler
+    s7 = json.loads((w7 / "session.json").read_text())
     cases["an interrupted local job is not recorded"] = (
-        stopped is not None and "stopped" in stopped
-        and "job_witness" not in json.loads((w7 / "session.json").read_text()))
+        stopped is not None and "stopped" in stopped and not {"job_witness", "job_witness_pending"} & set(s7))
+    real_sampler, qir.SamplerV2 = qir.SamplerV2, StoppedSampler
+    try:
+        again = refusal(lambda: R.main(["submit-witness", "--fake", "FakeMarrakesh", "--workdir", str(w7)]))
+    finally:
+        qir.SamplerV2 = real_sampler
+    cases["the folder of an interrupted local job can be used again"] = (
+        again is not None and "stopped" in again and "never recorded" not in again)
     return cases, temps
 
 
