@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# One command for the whole round-1 working copy.
+# One command for the whole working copy: round 1 and round 2 (Arm N).
 #
-#   ./run.sh                 everything (about 2 h 10 min on 8 cores, most of it noisy density-matrix
-#                            simulation; results/RUN_RECEIPT.json records each stage's seconds)
-#   ./run.sh --quick         everything except the noisy fake-backend rehearsals (about 25 min)
+#   ./run.sh                 everything (most of it noisy density-matrix simulation; README.md gives
+#                            the times measured, and results/RUN_RECEIPT.json each stage's seconds)
+#   ./run.sh --quick         everything except the noisy fake-backend rehearsals
 #   ./run.sh --setup-only    just create/repair .venv from the hash-pinned lock
 #   ./run.sh --with-asis-noise   also run the as-received runner through the same fake-backend
-#                            rehearsal and require byte-identical counts (+ about 55 min; not
-#                            with --quick, which skips the noise stage)
+#                            rehearsal and require byte-identical counts (not with --quick, which
+#                            skips the noise stage)
 #
 # Stages (each writes under results/, logs included):
 #   0 setup    env/bootstrap_venv.sh: .venv from env/requirements.lock.txt (no sudo)
-#   1 inputs   as-received/ verifies against its SHA256SUMS and holds no other file (the bundle as
+#   1 inputs   as-received/ verifies against its SHA256SUMS and holds no other file (both bundles as
 #              received); otherwise the run stops before anything from it is executed
 #   2 asis     the five modules exactly as received, unmodified, in runs/asis:
 #              make_bundle, circuits_v2 self-checks and depths, manifest self-test,
@@ -26,9 +26,15 @@
 #   5 candidate the CANDIDATE round-1b bundle (paper protocol; not pre-registered):
 #              regenerated, replayed, compared with the paper's published classical column, and
 #              [full mode] rehearsed on the same fake backend with paper-style ODR
-#   6 noise    fake-backend rehearsal of the refined runner (FakeMarrakesh calibration
-#              snapshot, density matrix, local mode) [skipped by --quick]
-#   7 receipt  results/RUN_RECEIPT.json (versions, timings, verdicts) and results/SHA256SUMS
+#   6 armN     round 2: the Arm N zip unpacked (checks/extract_zip.py) into runs/asis_armN; its
+#              make_bundle_armN.py as received regenerates bundle_armN (compared with the shipped
+#              one); code/make_bundle_armN.py -> bundle_armN/ (only README_armN.md may differ);
+#              independent checks (checks/armN_check.py); synthetic rehearsal through the refined
+#              runner, and armN.py as received on the same counts (numbers must agree)
+#   7 noise    fake-backend rehearsals of the refined runner (FakeMarrakesh calibration
+#              snapshot, density matrix, local mode): round 1, then the witness and Arm N jobs
+#              [skipped by --quick]
+#   8 receipt  results/RUN_RECEIPT.json (versions, timings, verdicts) and results/SHA256SUMS
 #
 # Nothing here contacts IBM. Network use: PyPI (stage 0, hash-checked) only.
 # Logs name paths relative to the repository (this checkout's absolute path is cut from every line).
@@ -80,9 +86,9 @@ env/bootstrap_venv.sh
 done_stage setup
 [ "$SETUP_ONLY" = 1 ] && exit 0
 
-rm -rf "$RES" runs/asis runs/refined_synth runs/fake_marrakesh
+rm -rf "$RES" runs/asis runs/refined_synth runs/fake_marrakesh runs/asis_armN runs/synthetic_armN runs/fake_marrakesh_armN
 if [ "$ASIS_NOISE" = 1 ]; then rm -rf runs/fake_marrakesh_asis; fi
-mkdir -p "$RES"/{asis,refined,checks,noise,candidate} runs
+mkdir -p "$RES"/{asis,refined,checks,noise,candidate,armN} runs
 
 stage inputs
 if ! (cd as-received/downloads_quantum && sha256sum --quiet -c ../SHA256SUMS < /dev/null); then
@@ -153,6 +159,48 @@ if [ "$QUICK" = 0 ]; then
 fi
 done_stage candidate
 
+stage armN
+ARN="as-received/downloads_quantum/armN"
+ZN="runs/asis_armN/zip/su2hq_armN"
+"$PY" -I checks/extract_zip.py "$ARN/su2hq_armN_bundle.zip" runs/asis_armN/zip "$RES/armN/zip_members.json" 2>&1 \
+  | rel | tee "$RES/armN/extract_zip.log"
+for f in armN.py make_bundle_armN.py bundle_armN/PREREGISTRATION_armN.md bundle_armN/README_armN.md; do
+  if ! cmp -s "$ARN/$(basename "$f")" "$ZN/$f"; then
+    echo "run.sh: $ARN/$(basename "$f") differs from its copy in the zip; stopping" >&2; exit 1
+  fi
+done
+mkdir runs/asis_armN/code
+cp "$ZN"/*.py runs/asis_armN/code/
+chmod u+w runs/asis_armN/code/*.py
+asis_in() { local d="$1" s="$2"; shift 2
+  (cd "$d" && "$PY" -I -c 'import sys, runpy; sys.path.insert(0, "."); sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name="__main__")' "$s" "$@"); }
+asis_in runs/asis_armN/code make_bundle_armN.py 2>&1 | rel | tee "$RES/armN/asis_make_bundle_armN.log"
+"$PY" -I checks/compare_trees.py "$ZN/bundle_armN" runs/asis_armN/code/bundle_armN "$RES/armN/asis_bundle_vs_shipped.json" \
+  --numeric-json reference_armN.json
+rm -rf bundle_armN
+"$PY" -I code/make_bundle_armN.py --out bundle_armN 2>&1 | rel | tee "$RES/armN/make_bundle_armN.log"
+"$PY" -I checks/compare_trees.py "$ZN/bundle_armN" bundle_armN "$RES/armN/bundle_vs_shipped.json" \
+  --allow-diff README_armN.md --numeric-json reference_armN.json
+"$PY" -I checks/armN_check.py bundle_armN bundle "$RES/armN/armN_check.json" 2>&1 | rel | tee "$RES/armN/armN_check.log"
+"$PY" -I code/run_on_ibm.py all-armN --synthetic --workdir runs/synthetic_armN --bundle-armN bundle_armN 2>&1 \
+  | rel | tee "$RES/armN/run_on_ibm_all_armN_synthetic.log"
+cp runs/synthetic_armN/results_armN.json "$RES/armN/results_armN_synthetic.json"
+# armN.py as received, on the same counts: alone, and with round 1's synthetic physics_counts.json in
+# the folder (it then applies ODR-lite)
+for v in alone with_round1_physics; do
+  d="runs/asis_armN/analyze_$v"
+  mkdir "$d"
+  cp runs/asis_armN/code/*.py "$d/"
+  cp -r "$ZN/bundle_armN" "$d/"
+  cp runs/synthetic_armN/{manifest_verified.json,witness_counts.json,armN_counts.json} "$d/"
+  if [ "$v" = with_round1_physics ]; then cp runs/refined_synth/physics_counts.json "$d/"; fi
+  asis_in "$d" armN.py analyze 2>&1 | rel | tee "$RES/armN/asis_armN_py_analyze_$v.log"
+  cp "$d/results_armN.json" "$RES/armN/asis_results_armN_$v.json"
+done
+"$PY" -I checks/compare_armN_results.py "$RES/armN/asis_results_armN_alone.json" runs/synthetic_armN/results_armN.json \
+  "$RES/armN/synthetic_asis_vs_refined.json"
+done_stage armN
+
 if [ "$QUICK" = 0 ]; then
   stage noise
   "$PY" -I code/run_on_ibm.py all --fake FakeMarrakesh --seed 20261104 --workdir runs/fake_marrakesh \
@@ -170,6 +218,11 @@ if [ "$QUICK" = 0 ]; then
     "$PY" -I checks/compare_results.py runs/fake_marrakesh_asis/results.json runs/fake_marrakesh/results.json \
       "$RES/noise/asis_vs_refined.json" --counts runs/fake_marrakesh_asis runs/fake_marrakesh
   fi
+  "$PY" -I code/run_on_ibm.py all-armN --fake FakeMarrakesh --seed 20261104 --workdir runs/fake_marrakesh_armN \
+    --bundle-armN bundle_armN 2>&1 | grep -v "have no effect in local testing mode" | rel | tee "$RES/noise/fake_marrakesh_armN.log"
+  for f in session.json witness_counts.json witness_report.json manifest_verified.json armN_counts.json results_armN.json; do
+    cp "runs/fake_marrakesh_armN/$f" "$RES/noise/fake_marrakesh_armN_$f"
+  done
   done_stage noise
 fi
 

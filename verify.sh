@@ -11,15 +11,18 @@
 #                                --with-asis-noise): checks it lacks are reported, not failed
 #
 #   1. CHECKSUMS.sha256: every listed file hashes as listed, and the list is every tracked file
-#   2. as-received/: the 53 files received verify against as-received/SHA256SUMS, no other file is
-#      there, and the zip has the pinned sha256
-#   3. bundle/: byte-identical to the bundle as received except README_RUN.md
+#   2. as-received/: the 58 files received verify against as-received/SHA256SUMS, no other file is
+#      there, and both zips have their pinned sha256
+#   3. bundle/: byte-identical to the bundle as received except README_RUN.md; bundle_armN/: identical
+#      to the bundle_armN inside the Arm N zip except README_armN.md, and reference_armN.json equal to
+#      it within 1e-12
 #   4. results/SHA256SUMS: every result file hashes as listed, and every file in results/ is listed
 #   5. results/RUN_RECEIPT.json: the main verdicts and numbers the report states, and that results/ was
 #      made by the code in this working tree
 #   6. (--network) arXiv:2411.05915v2 source -> reference_paper/ciavarella2025_appendixB_tables.json
 set -u
 ZIP_SHA256="8a8e5ba25df07500b9f90cebfd1c724132b46b63a03b1a91b798e7fc063d4fa4"
+ZIP_SHA256_ARMN="bafcd07cd46a4ae445b4c33b9afc6ac0ca136fdd1ba74980b5da072763a3d3da"
 NETWORK=0; PARTIAL=0
 for arg in "$@"; do
   case "$arg" in
@@ -64,6 +67,8 @@ if [ "$(cd as-received/downloads_quantum && find . ! -type d | LC_ALL=C sort)" =
 else bad "as-received/ holds files that as-received/SHA256SUMS does not list"; fi
 got="$(sha256sum as-received/downloads_quantum/su2hq_round1_bundle.zip | cut -d' ' -f1)"
 [ "$got" = "$ZIP_SHA256" ] && good "su2hq_round1_bundle.zip sha256 = pinned $ZIP_SHA256" || bad "zip sha256 $got != pinned"
+got="$(sha256sum as-received/downloads_quantum/armN/su2hq_armN_bundle.zip | cut -d' ' -f1)"
+[ "$got" = "$ZIP_SHA256_ARMN" ] && good "su2hq_armN_bundle.zip sha256 = pinned $ZIP_SHA256_ARMN" || bad "Arm N zip sha256 $got != pinned"
 
 say "== 3. bundle/ against the bundle as received"
 python3 -I - <<'PY' || fail=1
@@ -76,6 +81,34 @@ diff = sorted(k for k in fa if fb.get(k) != fa[k])
 extra = sorted(set(fb) - set(fa))
 ok = diff == ["README_RUN.md"] and not extra
 print(("ok    " if ok else "FAIL  ") + f"bundle/: {len(fa) - len(diff)}/{len(fa)} files byte-identical to the shipped bundle; differing {diff}; extra {extra}")
+sys.exit(0 if ok else 1)
+PY
+python3 -I - <<'PY' || fail=1
+import hashlib, json, pathlib, sys, zipfile
+z = zipfile.ZipFile("as-received/downloads_quantum/armN/su2hq_armN_bundle.zip")
+pre = "su2hq_armN/bundle_armN/"
+fa = {i.filename[len(pre):]: z.read(i) for i in z.infolist() if i.filename.startswith(pre) and not i.is_dir()}
+b = pathlib.Path("bundle_armN")
+fb = {str(p.relative_to(b)): p.read_bytes() for p in b.rglob("*") if p.is_file()} if b.is_dir() else {}
+def num_diff(x, y):
+    if isinstance(x, bool) or isinstance(y, bool) or not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
+        if type(x) is not type(y):
+            return float("inf")
+        if isinstance(x, dict):
+            return max((num_diff(x[k], y[k]) for k in x), default=0.0) if list(x) == list(y) else float("inf")
+        if isinstance(x, list):
+            return max((num_diff(p, q) for p, q in zip(x, y)), default=0.0) if len(x) == len(y) else float("inf")
+        return 0.0 if x == y else float("inf")
+    if x == y or (x != x and y != y):
+        return 0.0
+    d = abs(x - y)
+    return d if d == d else float("inf")      # a NaN against a number is an infinite difference
+diff = sorted(k for k in fa if fb.get(k) != fa[k])
+extra = sorted(set(fb) - set(fa))
+ref = num_diff(json.loads(fa["reference_armN.json"]), json.loads(fb["reference_armN.json"])) if "reference_armN.json" in fb else float("inf")
+ok = set(diff) <= {"README_armN.md", "reference_armN.json"} and "README_armN.md" in diff and not extra and ref <= 1e-12
+print(("ok    " if ok else "FAIL  ") + f"bundle_armN/: {len(fa) - len(diff)}/{len(fa)} files byte-identical to the shipped bundle_armN; "
+      f"differing {diff}; reference_armN.json within {ref:.1g} of the shipped one; extra {extra}")
 sys.exit(0 if ok else 1)
 PY
 
@@ -94,7 +127,7 @@ VERIFY_PARTIAL="$PARTIAL" VERIFY_OWN_GIT="$OWN_GIT" python3 -I - <<'PY' || fail=
 import json, os, subprocess, sys
 partial = os.environ.get("VERIFY_PARTIAL") == "1"
 own_git = os.environ.get("VERIFY_OWN_GIT") == "1"
-GUARD_CASES = 55   # the cases in checks/runner_guards_test.py
+GUARD_CASES = 98   # the cases in checks/runner_guards_test.py: exactly these, as the documents state
 r = json.load(open("results/RUN_RECEIPT.json")); v = r["verdicts"]; ok = True
 def check(name, cond, detail):
     global ok
@@ -145,10 +178,10 @@ try:
     gc = json.load(open("results/refined/runner_guards.json")).get("cases", {})
 except (OSError, ValueError):
     gc = {}
-check("runner guards", v.get("refined_runner_guards") and gc and all(gc.values()) and len(gc) >= GUARD_CASES
+check("runner guards", v.get("refined_runner_guards") and gc and all(gc.values()) and len(gc) == GUARD_CASES
       and v.get("refined_runner_guards_cases") == len(gc),
       f"{sum(map(bool, gc.values()))}/{len(gc)} offline guard tests pass (results/refined/runner_guards.json; "
-      f"the receipt counts {v.get('refined_runner_guards_cases')}; at least {GUARD_CASES} expected)")
+      f"the receipt counts {v.get('refined_runner_guards_cases')}; {GUARD_CASES} expected)")
 check("QASM replay", v["qasm_replay_matches_reference"], "shipped circuits reproduce reference.json")
 em = v.get("exact_model", {})
 check("independent model", em.get("independent_trotter_vs_reference_max_abs", 1) < 1e-6, f"max |diff| {em.get('independent_trotter_vs_reference_max_abs')}")
@@ -183,6 +216,104 @@ if isinstance(av, dict):
     check("as-received runner = refined runner on the fake backend", av.get("passed"), f"counts byte-identical: {av.get('counts')}")
 else:
     missing("as-received fake-backend rehearsal", "needs ./run.sh --with-asis-noise")
+# ---- round 2 (Arm N): REPORT_armN.md. The numbers are deterministic (fixed seeds); each is checked to the
+# precision the report quotes it
+def finite(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and x == x and abs(x) != float("inf")
+def near(x, v, tol):
+    """within tol of v; a number quoted to d decimals is checked with tol = half a unit of its last digit"""
+    return finite(x) and abs(x - v) <= tol + 1e-12
+def rng_is(xs, lo, hi, n=3):
+    return (isinstance(xs, list) and len(xs) == n and all(finite(x) for x in xs)
+            and round(min(xs), 1) == lo and round(max(xs), 1) == hi)
+check("Arm N zip", v.get("armN_zip_files") == 42, f"{v.get('armN_zip_files')} files unpacked, no unsafe member (42 expected)")
+def bundle_ok(b, allowed):
+    """byte-identical, or numerically equal (reference_armN.json, within 1e-12), or allowed to differ"""
+    num = b.get("numeric") or {}
+    return (b.get("passed") and all(near(x, 0.0, 1e-12) for x in num.values())
+            and b.get("identical", 0) + len(num) + allowed == b.get("n"))
+ab = v.get("armN_asis_regenerated_bundle")
+ab = ab if isinstance(ab, dict) else {}
+check("Arm N bundle regenerates as received", bundle_ok(ab, 0),
+      f"{ab.get('identical')}/{ab.get('n')} byte-identical, the rest numerically within 1e-12: {ab.get('numeric')}")
+rb = v.get("armN_refined_bundle_identical_except_readme")
+rb = rb if isinstance(rb, dict) else {}
+check("refined Arm N bundle", bundle_ok(rb, 1),
+      f"{rb.get('identical')}/{rb.get('n')} byte-identical, README_armN.md rewritten, reference within 1e-12: {rb.get('numeric')}")
+ac = v.get("armN_check")
+ac = ac if isinstance(ac, dict) else {}
+check("Arm N independent checks", ac.get("passed") and near(ac.get("model_vs_reference_max_abs", 1), 0.0, 1e-6),
+      "QASM replay, structure across alpha, independent model vs reference_armN.json")
+it = ac.get("interior_t3", {})
+check("Arm N pre-registered table", ac.get("table_is_continuous_time") is True and ac.get("table_matches_circuits") is False
+      and near(it.get("a000", {}).get("table"), 0.591, 1e-9) and near(it.get("a000", {}).get("continuous"), 0.5905, 5e-5)
+      and near(it.get("a000", {}).get("trotterized"), 0.642, 5e-4) and near(it.get("a100", {}).get("trotterized"), 0.028, 5e-4),
+      "the table (0.591 at alpha=0) is continuous-time (0.5905); the circuits give 0.642 ... 0.028")
+q = ac.get("alpha1_residual", {})
+check("Arm N alpha=1 residual", near(q.get("interior_after_ansatz_t0"), 0.034, 5e-4) and near(q.get("alpha1_t3_string"), 0.055, 5e-4)
+      and near(q.get("alpha1_t3_vacuum"), 0.027, 5e-4) and near(q.get("alpha1_t3_theta1_zero"), -0.027, 5e-4)
+      and near(q.get("alpha1_t3_no_ansatz"), -0.006, 5e-4)
+      and near(q.get("sweep_t3_with_round1_arm_B", {}).get("a100"), -0.049, 5e-4),
+      "t=0 0.034; alpha=1, t=3: string 0.055 minus vacuum 0.027; theta1=0 -0.027; no ansatz -0.006; arm B -0.049")
+pdv = ac.get("perfect_device", {})
+check("Arm N on a perfect device", pdv.get("n") == 3 and pdv.get("as_written_pass") == 0 and pdv.get("armN_py_pass") == 3
+      and pdv.get("draft_amendment_pass") == 3 and rng_is(pdv.get("alpha1_z_from_0"), 12.7, 13.8)
+      and rng_is(pdv.get("alpha1_z_from_0_joint_errors"), 9.4, 10.9),
+      f"rule as written 0/3, armN.py's rule 3/3, draft amendment 3/3; alpha=1 interior {pdv.get('alpha1_z_from_0')} "
+      f"sigma from 0 ({pdv.get('alpha1_z_from_0_joint_errors')} with joint errors; REPORT_armN: 12.7-13.8, 9.4-10.9)")
+check("Arm N table gap on a perfect device", rng_is(pdv.get("alpha0_table_gap_z"), -13.8, -13.1)
+      and rng_is(pdv.get("alpha0_table_gap_z_joint_errors"), -9.5, -9.2),
+      f"{pdv.get('alpha0_table_gap_z')} sigma, {pdv.get('alpha0_table_gap_z_joint_errors')} with joint errors")
+ud = ac.get("unfaithful_device", {})
+check("Arm N rule on a mis-set device", ud.get("as_written") == "PASS" and near(ud.get("alpha1_interior"), 0.0041, 5e-5)
+      and near(ud.get("alpha1_interior_z_from_0"), 1.8, 0.05) and ud.get("through_runner_as_written_pass") == 2
+      and ud.get("through_runner_draft_amendment_pass") == 2,
+      f"theta1 x 0.75: alpha=1 interior {ud.get('alpha1_interior')} ({ud.get('alpha1_interior_z_from_0')} sigma from 0), "
+      f"rule as written {ud.get('as_written')}; through the runner the rule as written passes "
+      f"{ud.get('through_runner_as_written_pass')}/3 and the draft amendment {ud.get('through_runner_draft_amendment_pass')}/3 "
+      f"(REPORT_armN: 2 and 2)")
+cr = ac.get("interior_correlation", {})
+check("Arm N charge correlation", [round(x, 2) for x in cr.get("str", {}).get("corr_6_7", [])] == [0.84, 0.97]
+      and [round(x, 2) for x in cr.get("vac", {}).get("corr_6_7", [])] == [0.50, 0.52],
+      "per shot, x=6 and 7: +0.84 to +0.97 (string), +0.50 to +0.52 (vacuum)")
+check("Arm N monotonicity without alpha", near(ac.get("monotone_without_alpha_pass_fraction"), 0.705, 5e-4),
+      f"passes {ac.get('monotone_without_alpha_pass_fraction')} of devices with no alpha dependence (REPORT_armN: 70.5%)")
+se = ac.get("selectivity_exact", {})
+check("Arm N exact selectivity", near(se.get("t=1.0"), -1378, 0.5) and near(se.get("t=2.0"), -43.7, 0.05)
+      and near(se.get("t=3.0"), -45.0, 0.05), f"{se} (REPORT_armN: -1378, -43.7, -45.0)")
+cn = v.get("armN_refined_analysis_equals_asis_armN_py")
+cn = cn if isinstance(cn, dict) else {}
+check("refined Arm N analysis = armN.py as received", cn.get("passed") and cn.get("numbers") == 90,
+      f"{cn.get('numbers')} numbers on the same counts, max |diff| {cn.get('max_abs_diff')}")
+dep = v.get("armN_asis_verdict_depends_on_folder")
+dep = dep if isinstance(dep, dict) else {}
+check("armN.py's verdict depends on the folder",
+      (dep.get("alone"), dep.get("with_round1_physics_counts")) == ("PARTIAL/INVESTIGATE", "PASS")
+      and (dep.get("boundary_t3_alpha1") or {}).get("with_round1_physics_counts", 0) > 1,
+      f"same counts: {dep.get('alone')} alone, {dep.get('with_round1_physics_counts')} beside round 1's physics_counts.json, "
+      f"boundary then {(dep.get('boundary_t3_alpha1') or {}).get('with_round1_physics_counts')}")
+sn = v.get("armN_synthetic_rehearsal")
+sn = sn if isinstance(sn, dict) else {}
+fs = sn.get("fits", {})
+check("Arm N synthetic rehearsal", sn.get("as_written") == "PARTIAL/AMBIGUOUS" and near(sn.get("alpha1_interior_z_from_0"), 3.23, 0.005)
+      and sn.get("as_written_joint_errors") == "PASS" and near(sn.get("alpha1_interior_z_from_0_joint_errors"), 2.57, 0.005)
+      and sn.get("armN_py_rule_without_odr_lite") == "PARTIAL/INVESTIGATE" and sn.get("draft_amendment") == "PASS"
+      and near(fs.get("t=2.0", {}).get("c"), 0.870, 5e-4) and near(fs.get("t=3.0", {}).get("c"), 0.839, 5e-4),
+      f"rule as written {sn.get('as_written')} ({sn.get('alpha1_interior_z_from_0')} sigma), with joint errors "
+      f"{sn.get('as_written_joint_errors')} ({sn.get('alpha1_interior_z_from_0_joint_errors')} sigma); armN.py's rule "
+      f"{sn.get('armN_py_rule_without_odr_lite')}; draft amendment {sn.get('draft_amendment')} {fs}")
+fn = v.get("armN_fake_marrakesh_rehearsal")
+if isinstance(fn, dict):
+    ff = fn.get("fits", {})
+    check("Arm N FakeMarrakesh rehearsal", fn.get("as_written") == "PARTIAL/AMBIGUOUS" and near(fn.get("alpha1_interior_z_from_0"), 12.4, 0.05)
+          and near(fn.get("alpha1_boundary_t3"), 0.635, 5e-4) and fn.get("armN_py_rule_without_odr_lite") == "PARTIAL/INVESTIGATE"
+          and fn.get("draft_amendment") == "PASS" and near(ff.get("t=2.0", {}).get("c"), 0.694, 5e-4)
+          and near(ff.get("t=3.0", {}).get("c"), 0.633, 5e-4) and near(ff.get("t=3.0", {}).get("b"), 0.047, 5e-4),
+          f"rule as written {fn.get('as_written')} (alpha=1 interior {fn.get('alpha1_interior_z_from_0')} sigma from 0, boundary "
+          f"{fn.get('alpha1_boundary_t3')}); armN.py's rule {fn.get('armN_py_rule_without_odr_lite')}; draft amendment "
+          f"{fn.get('draft_amendment')} {ff}")
+else:
+    missing("Arm N fake-backend rehearsal", "./run.sh --quick skips it")
 g = r["git"]
 print(f"info  receipt: {r.get('command')} at commit {g.get('head_at_start')}, started {r.get('started_utc')}, finished {r.get('finished_utc')}")
 if g.get("head_at_start") in (None, "none"):

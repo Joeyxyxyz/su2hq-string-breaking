@@ -9,9 +9,13 @@
                            the pre-registered sites x = 5..8, round 1 (raw, ODR-lite, per-site) and
                            candidate round 1b (paper-style ODR), on the FakeMarrakesh snapshot, with
                            the paper's ibm_torino deviations from its own classical column for scale
+  fig4_armN.(png|svg)      [if the Arm N check exists] round 2: interior mean(D6, D7) against alpha at
+                           t = 1, 2, 3 and boundary mean(D5, D8) at t = 3: the circuits' exact values,
+                           continuous-time evolution, PREREGISTRATION_armN.md's table and, if run, the
+                           FakeMarrakesh rehearsal (readout-corrected, joint-bootstrap errors)
 
 Colours: the data-viz reference palette. Figs. 1-2 use slots 1-3 (validated all-pairs in light mode);
-Fig. 3 is a line chart and adds slot 4 (validated on the adjacent pairlist). Slots 3 and 4 sit below 3:1
+Figs. 3-4 are line charts and add slot 4 (validated on the adjacent pairlist). Slots 3 and 4 sit below 3:1
 on the light surface, so relief is required: the legend names every series and the report's tables give
 the numbers. Blue always means the paper's protocol. The paper's own data are in primary/secondary ink.
 Light surface only: these are static figures for a document.
@@ -128,6 +132,46 @@ def main(res, out):
         h, l = axes[0].get_legend_handles_labels()
         fig.legend(h, l, loc="upper center", ncols=3, fontsize=8, bbox_to_anchor=(0.5, 1.12))
         save(fig, out, "fig3_rehearsal")
+
+    # ---- fig 4: Arm N (round 2) against alpha
+    rn = load(REPO / "bundle_armN/reference_armN.json")
+    ac = load(res / "armN/armN_check.json")
+    fn = load(res / "noise/fake_marrakesh_armN_results_armN.json")
+    if rn and ac:
+        al = rn["meta"]["alphas"]
+        keys = [f"a{int(round(a * 100)):03d}" for a in al]
+        fig, axes = plt.subplots(1, 4, figsize=(12, 3.2))
+        panels = [(n, "interior") for n in (2, 4, 6)] + [(6, "boundary")]
+        for ax, (n, what) in zip(axes, panels):
+            t = f"t={n * 0.5:.1f}"
+            ax.plot(al, [rn[k][str(n)][what] for k in keys], color=S2, lw=1.6, marker="o", ms=4,
+                    label="the circuits, exact (reference_armN.json)")
+            ax.plot(al, [ac["model_vs_reference"]["per_alpha"][k][t][f"continuous_{what}"] for k in keys], color=S3,
+                    lw=1.6, ls="--", label="continuous-time exp(−iH(α)t)")
+            if what == "interior" and n == 6:
+                tab_ = ac["prereg_table"]["rows"]
+                ax.plot(al, [tab_[k]["table"] for k in keys], ls="none", marker="o", ms=5, mfc=SURFACE, mec=INK, mew=1.2,
+                        label="PREREGISTRATION_armN.md table")
+            if fn:
+                ax.errorbar(al, [fn["per_alpha"][k][t][what] for k in keys],
+                            yerr=[fn["per_alpha"][k][t][f"{what}_err_joint"] for k in keys], color=S4, lw=1.6,
+                            marker="s", ms=4, capsize=2, label="FakeMarrakesh rehearsal (readout-corrected)")
+            if what == "boundary":
+                ax.axhline(0.7, color=INK2, lw=0.9, ls=":", label="pre-registered boundary floor 0.7")
+            else:
+                ax.axhline(0.0, color=MUTED, lw=0.8)
+            ax.set_title(f"{what}, t = {n * 0.5:.0f}")
+            ax.set_xlabel("α  (P1 hopping scaled by 1 − α)")
+            ax.set_xticks(al)
+        axes[0].set_ylabel("vacuum-subtracted mean D")
+        hs, ls_ = [], []
+        for ax in axes:
+            for h, l in zip(*ax.get_legend_handles_labels()):
+                if l not in ls_:
+                    hs.append(h)
+                    ls_.append(l)
+        fig.legend(hs, ls_, loc="upper center", ncols=3, fontsize=8, bbox_to_anchor=(0.5, 1.12))
+        save(fig, out, "fig4_armN")
     print("figures written to", out)
     return 0
 
