@@ -1,0 +1,143 @@
+{
+ "per_alpha": {
+  "a000": {
+   "2": {
+    "interior": 0.1720251797577518,
+    "interior_err": 0.005667403005803638,
+    "boundary": 1.0923264271815813,
+    "boundary_err": 0.004239810133722284,
+    "exact_interior": 0.1594979014796208,
+    "exact_boundary": 0.9584952536093796
+   },
+   "4": {
+    "interior": 0.500268955145835,
+    "interior_err": 0.006671523766883489,
+    "boundary": 1.0797412293573334,
+    "boundary_err": 0.005140740482547291,
+    "exact_interior": 0.4503859072111599,
+    "exact_boundary": 0.952772254452357
+   },
+   "6": {
+    "interior": 0.7204894629294896,
+    "interior_err": 0.0066971710157113324,
+    "boundary": 1.0886969726354467,
+    "boundary_err": 0.005777724156632992,
+    "exact_interior": 0.6421298781299478,
+    "exact_boundary": 0.9572258437039527
+   }
+  },
+  "a025": {
+   "2": {
+    "interior": 0.11434849480503044,
+    "interior_err": 0.005328937366211133,
+    "boundary": 1.0900104183968684,
+    "boundary_err": 0.004309140109978317,
+    "exact_interior": 0.10881936816335987,
+    "exact_boundary": 0.9601560658877379
+   },
+   "4": {
+    "interior": 0.3545961395056458,
+    "interior_err": 0.0067148650637236925,
+    "boundary": 1.0946493260167738,
+    "boundary_err": 0.005185521975884717,
+    "exact_interior": 0.3101883916021748,
+    "exact_boundary": 0.9556714448640683
+   },
+   "6": {
+    "interior": 0.552601595937771,
+    "interior_err": 0.0071203069262587015,
+    "boundary": 1.0904129751038119,
+    "boundary_err": 0.0056979628895776355,
+    "exact_interior": 0.4846421117527862,
+    "exact_boundary": 0.9624399335112162
+   }
+  },
+  "a050": {
+   "2": {
+    "interior": 0.07430183786149738,
+    "interior_err": 0.004993533038162525,
+    "boundary": 1.0902502428439194,
+    "boundary_err": 0.0042933029307420795,
+    "exact_interior": 0.06790219375518607,
+    "exact_boundary": 0.960746252780857
+   },
+   "4": {
+    "interior": 0.21063599683365142,
+    "interior_err": 0.00633440564549701,
+    "boundary": 1.0875098598394524,
+    "boundary_err": 0.00500018125692895,
+    "exact_interior": 0.184412813562428,
+    "exact_boundary": 0.9584353481042247
+   },
+   "6": {
+    "interior": 0.3291905653642438,
+    "interior_err": 0.006664198800003685,
+    "boundary": 1.0887824997416617,
+    "boundary_err": 0.0058551801514539524,
+    "exact_interior": 0.30343012987011314,
+    "exact_boundary": 0.9673248539890762
+   }
+  },
+  "a075": {
+   "2": {
+    "interior": 0.04788094257244405,
+    "interior_err": 0.004980186724988082,
+    "boundary": 1.0910897249924632,
+    "boundary_err": 0.004330836865874802,
+    "exact_interior": 0.03777754293101976,
+    "exact_boundary": 0.9602284772193412
+   },
+   "4": {
+    "interior": 0.09573975835507446,
+    "interior_err": 0.005694936929482268,
+    "boundary": 1.1038375238812033,
+    "boundary_err": 0.0048616636931113994,
+    "exact_interior": 0.08539153067611782,
+    "exact_boundary": 0.9607996495350916
+   },
+   "6": {
+    "interior": 0.15536348624112764,
+    "interior_err": 0.006500577936148703,
+    "boundary": 1.0975193452893874,
+    "boundary_err": 0.005591274072455038,
+    "exact_interior": 0.1395751415554618,
+    "exact_boundary": 0.9704675103702752
+   }
+  },
+  "a100": {
+   "2": {
+    "interior": 0.013491764428232765,
+    "interior_err": 0.0049873059262978865,
+    "boundary": 1.0795952162285534,
+    "boundary_err": 0.004247979182534859,
+    "exact_interior": 0.0191532689618953,
+    "exact_boundary": 0.9585971225446213
+   },
+   "4": {
+    "interior": 0.020057374336874906,
+    "interior_err": 0.0053562102708349804,
+    "boundary": 1.096883146466732,
+    "boundary_err": 0.005110912315269739,
+    "exact_interior": 0.0222085511377866,
+    "exact_boundary": 0.9625692656106364
+   },
+   "6": {
+    "interior": 0.019479640588818542,
+    "interior_err": 0.0060322458139909,
+    "boundary": 1.095246410528144,
+    "boundary_err": 0.005670392448610021,
+    "exact_interior": 0.02778947486840158,
+    "exact_boundary": 0.970887106868528
+   }
+  }
+ },
+ "verdict": {
+  "monotone": true,
+  "null_consistent_ref": true,
+  "boundary_pinned": true,
+  "interior_drop": 0.701009822340671,
+  "boundary_drop": -0.006549437892697352,
+  "selectivity_ratio": 107.03358575585541,
+  "overall": "PASS"
+ }
+}

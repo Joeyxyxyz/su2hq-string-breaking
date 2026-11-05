@@ -1,0 +1,21 @@
+Arm N QASM replay: max |subtracted - reference| 5.0e-07, interior/boundary 5.0e-14; structure identical across alpha: True; a000 = round 1's A_* QASM: True
+independent model (exact_model.py operators) vs reference_armN.json: max |diff| 5.0e-07
+ t=3 interior   table   continuous  Trotterized (= circuits)
+   a000        0.591   0.5905      0.6421
+   a025        0.450   0.4502      0.4846
+   a050        0.284   0.2839      0.3034
+   a075        0.131   0.1309      0.1396
+   a100        0.025   0.0248      0.0278
+ the table is continuous-time: True; it matches the circuits: False (drop: table 0.566, continuous 0.5658, Trotterized 0.6143)
+ alpha=1 residual at t=3: 0.0278 (string 0.0549 minus vacuum 0.0271); after the ansatz alone (t=0) 0.0338; with theta1=0 -0.0271; without the ansatz -0.0063; with round 1's arm B: {'a000': 0.489106, 'a025': 0.330693, 'a050': 0.161637, 'a075': 0.024078, 'a100': -0.049123}
+ perfect device, seed 20261105: as written PARTIAL/AMBIGUOUS (alpha=1 interior +13.8 sigma from 0, +10.9 with joint errors; table at alpha=0 -13.5 sigma from the circuits, -9.5 with joint errors), armN.py's rule PASS, draft amendment PASS; selectivity t=3 -43.8 (68%: -52.3 to -38.8), inverse -0.0228 (68%: -0.0258 to -0.0191)
+ perfect device, seed 20261106: as written PARTIAL/AMBIGUOUS (alpha=1 interior +12.7 sigma from 0, +9.4 with joint errors; table at alpha=0 -13.8 sigma from the circuits, -9.3 with joint errors), armN.py's rule PASS, draft amendment PASS; selectivity t=3 -41.0 (68%: -47.5 to -36.1), inverse -0.0244 (68%: -0.0277 to -0.0210)
+ perfect device, seed 20261107: as written PARTIAL/AMBIGUOUS (alpha=1 interior +13.7 sigma from 0, +10.2 with joint errors; table at alpha=0 -13.1 sigma from the circuits, -9.2 with joint errors), armN.py's rule PASS, draft amendment PASS; selectivity t=3 -47.4 (68%: -56.7 to -40.6), inverse -0.0211 (68%: -0.0246 to -0.0176)
+ perfect device: pre-registered rule as written passes 0/3, armN.py's 3/3, the draft amendment 3/3
+ selectivity t=1.0: exact -1377.7; global damping f=0.9: -1377.7, f=0.6: -1377.7, f=0.35: -1377.7; per site -1022.1 (exact x (c6+c7)/(c5+c8) = -1022.1), -1696.3 (exact x (c6+c7)/(c5+c8) = -1696.3), -1519.3 (exact x (c6+c7)/(c5+c8) = -1519.3)
+ selectivity t=2.0: exact -43.7; global damping f=0.9: -43.7, f=0.6: -43.7, f=0.35: -43.7; per site -41.4 (exact x (c6+c7)/(c5+c8) = -41.4), -32.3 (exact x (c6+c7)/(c5+c8) = -32.3), -32.7 (exact x (c6+c7)/(c5+c8) = -32.7)
+ selectivity t=3.0: exact -45.0; global damping f=0.9: -45.0, f=0.6: -45.0, f=0.35: -45.0; per site -38.6 (exact x (c6+c7)/(c5+c8) = -38.6), -49.0 (exact x (c6+c7)/(c5+c8) = -49.0), -36.7 (exact x (c6+c7)/(c5+c8) = -36.7)
+ a device with theta1 x 0.75: alpha=1 interior +0.0041 (+1.8 sigma from 0), boundary 0.972, monotone True (t=2: True) -> rule as written: PASS; through the runner, 3 runs: rule as written passes 2, the draft amendment 2 (c=0.9337 p=0.003 at t=3; c=0.9528 p=0.072 at t=3; c=0.9418 p=0.109 at t=3)
+ per-shot correlation of the charges at x=6 and 7: string +0.84 to +0.97, vacuum +0.50 to +0.52
+ monotonicity test, as armN.py reads it, on five values with no alpha dependence: passes 0.705 of 200000 trials
+ elapsed 71.5 s -> PASS (replay, structure, model)

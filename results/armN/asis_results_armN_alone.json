@@ -1,0 +1,143 @@
+{
+ "per_alpha": {
+  "a000": {
+   "2": {
+    "interior": 0.14063781774062517,
+    "interior_err": 0.004633340259346344,
+    "boundary": 0.8930227841968523,
+    "boundary_err": 0.0034662230592113112,
+    "exact_interior": 0.1594979014796208,
+    "exact_boundary": 0.9584952536093796
+   },
+   "4": {
+    "interior": 0.3857265052319693,
+    "interior_err": 0.0051440000837585775,
+    "boundary": 0.8325217998655614,
+    "boundary_err": 0.003963707602162574,
+    "exact_interior": 0.4503859072111599,
+    "exact_boundary": 0.952772254452357
+   },
+   "6": {
+    "interior": 0.5279767234881968,
+    "interior_err": 0.004907705929713829,
+    "boundary": 0.7978002317291842,
+    "boundary_err": 0.004233932661602615,
+    "exact_interior": 0.6421298781299478,
+    "exact_boundary": 0.9572258437039527
+   }
+  },
+  "a025": {
+   "2": {
+    "interior": 0.09348470261127584,
+    "interior_err": 0.004356630367227602,
+    "boundary": 0.8911293496321634,
+    "boundary_err": 0.003522903229976943,
+    "exact_interior": 0.10881936816335987,
+    "exact_boundary": 0.9601560658877379
+   },
+   "4": {
+    "interior": 0.27340719077878467,
+    "interior_err": 0.005177417881905815,
+    "boundary": 0.8440165127893926,
+    "boundary_err": 0.0039982358469125975,
+    "exact_interior": 0.3101883916021748,
+    "exact_boundary": 0.9556714448640683
+   },
+   "6": {
+    "interior": 0.40494801801997465,
+    "interior_err": 0.00521778112600141,
+    "boundary": 0.7990577232087421,
+    "boundary_err": 0.004175483378708279,
+    "exact_interior": 0.4846421117527862,
+    "exact_boundary": 0.9624399335112162
+   }
+  },
+  "a050": {
+   "2": {
+    "interior": 0.060744876684181284,
+    "interior_err": 0.004082423226017558,
+    "boundary": 0.8913254162017294,
+    "boundary_err": 0.003509955670032009,
+    "exact_interior": 0.06790219375518607,
+    "exact_boundary": 0.960746252780857
+   },
+   "4": {
+    "interior": 0.16240841271274103,
+    "interior_err": 0.0048840691136769615,
+    "boundary": 0.8385117112032192,
+    "boundary_err": 0.0038553310612675475,
+    "exact_interior": 0.184412813562428,
+    "exact_boundary": 0.9584353481042247
+   },
+   "6": {
+    "interior": 0.24123178068080903,
+    "interior_err": 0.004883543796454189,
+    "boundary": 0.7978629062353806,
+    "boundary_err": 0.0042906926344602496,
+    "exact_interior": 0.30343012987011314,
+    "exact_boundary": 0.9673248539890762
+   }
+  },
+  "a075": {
+   "2": {
+    "interior": 0.039144683843582995,
+    "interior_err": 0.004071512053813699,
+    "boundary": 0.892011728156582,
+    "boundary_err": 0.00354064124022422,
+    "exact_interior": 0.03777754293101976,
+    "exact_boundary": 0.9602284772193412
+   },
+   "4": {
+    "interior": 0.07381901679525707,
+    "interior_err": 0.004391014266886326,
+    "boundary": 0.8511009648929477,
+    "boundary_err": 0.0037485287197370513,
+    "exact_interior": 0.08539153067611782,
+    "exact_boundary": 0.9607996495350916
+   },
+   "6": {
+    "interior": 0.11385080370470566,
+    "interior_err": 0.0047636419629961246,
+    "boundary": 0.8042652914516125,
+    "boundary_err": 0.004097301510692906,
+    "exact_interior": 0.1395751415554618,
+    "exact_boundary": 0.9704675103702752
+   }
+  },
+  "a100": {
+   "2": {
+    "interior": 0.01103008471974433,
+    "interior_err": 0.004077332300231561,
+    "boundary": 0.882614483922725,
+    "boundary_err": 0.003472901600106516,
+    "exact_interior": 0.0191532689618953,
+    "exact_boundary": 0.9585971225446213
+   },
+   "4": {
+    "interior": 0.0154650030298938,
+    "interior_err": 0.004129843053032305,
+    "boundary": 0.8457388738246219,
+    "boundary_err": 0.003940708943934639,
+    "exact_interior": 0.0222085511377866,
+    "exact_boundary": 0.9625692656106364
+   },
+   "6": {
+    "interior": 0.014274735914935402,
+    "interior_err": 0.004420446854554476,
+    "boundary": 0.8025996784070244,
+    "boundary_err": 0.004155279681310652,
+    "exact_interior": 0.02778947486840158,
+    "exact_boundary": 0.970887106868528
+   }
+  }
+ },
+ "verdict": {
+  "monotone": true,
+  "null_consistent_ref": false,
+  "boundary_pinned": true,
+  "interior_drop": 0.5137019875732614,
+  "boundary_drop": -0.004799446677840158,
+  "selectivity_ratio": 107.03358575585571,
+  "overall": "PARTIAL/INVESTIGATE"
+ }
+}

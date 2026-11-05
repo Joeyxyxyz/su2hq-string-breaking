@@ -1,0 +1,16 @@
+{
+ "numbers_compared": 90,
+ "max_abs_diff": 8.881784197001252e-16,
+ "tol": 1e-12,
+ "missing": [],
+ "verdict_fields_equal": {
+  "monotone": true,
+  "null_consistent_ref": true,
+  "boundary_pinned": true,
+  "interior_drop": true,
+  "boundary_drop": true,
+  "selectivity_ratio": true,
+  "overall": true
+ },
+ "passed": true
+}

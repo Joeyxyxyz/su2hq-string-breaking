@@ -25,10 +25,12 @@ circuits, and is handled the same way:
 ./run.sh
 ```
 
-This runs every stage except the as-received runner's noisy rehearsal. It takes about ⟦T-FULL⟧ on 8
-cores, most of it noisy density-matrix simulation. `./run.sh --quick` skips the noisy rehearsals,
-and so Figure 3 and Figure 4's FakeMarrakesh series, and takes about ⟦T-QUICK⟧. `./run.sh --with-asis-noise` adds about ⟦T-ASIS⟧:
-it also runs the as-received runner through the same fake-backend rehearsal, and requires
+This runs every stage except the as-received runner's noisy rehearsal. It takes about 2 hours
+10 minutes on 8 cores, most of it noisy density-matrix simulation. `./run.sh --quick` skips the
+noisy rehearsals, and so Figure 3 and Figure 4's FakeMarrakesh series, and takes about 20 minutes.
+`./run.sh --with-asis-noise` adds about 40 minutes: the run that made `results/` took 2 hours
+53 minutes in all, and the other two figures are worked out from its stage times. That option
+also runs the as-received runner through the same fake-backend rehearsal, and requires
 byte-identical counts. `run.sh` refuses `--with-asis-noise` together with `--quick`, which skips
 the noisy rehearsals. The `results/` in this copy come from `./run.sh --with-asis-noise`.
 

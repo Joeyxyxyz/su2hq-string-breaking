@@ -16,6 +16,7 @@ ok    paid plan with --allow-paid-plan -> submit
 ok    paid plan with --allow-unverified-plan alone -> refused as not Open
 ok    there is no --yes flag
 ok    'all' without --synthetic or --fake is refused
+ok    'all-armN' without --synthetic or --fake is refused
 ok    --instance must be a CRN, not a name
 ok    best ring passes check_ring
 ok    ring with an uncoupled pair is refused
@@ -23,28 +24,39 @@ ok    11-qubit ring is refused
 ok    expected cost: physics n=10 -> (172, 1032)
 ok    expected cost: mirror n=10 -> (344, 2064)
 ok    every round-1 circuit transpiles to its expected cost
+ok    expected cost: Arm N n=6 -> (108, 648)
+ok    every Arm N circuit matches the bundle as received and transpiles to its expected cost
+ok    an Arm N circuit that differs from the bundle as received is refused
 ok    a transpiled cost other than expected is refused
 ok    rehearsal into hardware_run/ is refused and writes nothing
 ok    rehearsal into a subfolder of hardware_run/ is refused
+ok    Arm N rehearsal into hardware_run/ is refused
 ok    --fake into hardware_run/ is refused
 ok    fetch without --job is refused
 ok    physics without a verified manifest is refused
 ok    analyze without a verified manifest is refused
+ok    Arm N without a verified manifest is refused
+ok    analyze-armN without a verified manifest is refused
 ok    synthetic manifest cannot unlock real physics
+ok    synthetic manifest cannot unlock a real Arm N job
 ok    failed witness retires the old manifest
 ok    export-isa before rings is refused
 ok    export-isa --synthetic is refused
 ok    export-isa writes all 15 + 26 ISA circuits and submits nothing
+ok    export-isa --job armN writes the 30 Arm N ISA circuits and submits nothing
 ok    a submission records its ring, backend, instance field and the sha256 of the ISA circuits it sent
 ok    a second real submission of a submitted job is refused before anything is written
 ok    a second --fake submission of a recorded job is refused too
+ok    a real Arm N submission goes through the submission guard (nothing pinned -> refused)
 ok    export-isa never rewrites a submitted job's ISA circuits
 ok    rings refuses to change the ring after the witness job
 ok    rings refuses to change the backend after the witness job
 ok    validate refuses witness counts from another ring
 ok    validate refuses witness counts from another backend
 ok    physics on another ring than the witness's is refused
+ok    Arm N on another ring than the witness's is refused
 ok    physics on another backend than the witness's is refused
+ok    Arm N on another backend than the witness's is refused
 ok    export-isa refuses a --fake backend other than the one rings recorded
 ok    rings after the witness job keeps the ranking recorded before it
 ok    synthetic witness counts never replace a recorded job's
@@ -52,5 +64,36 @@ ok    rings refuses a ring or backend change once witness counts are here, with 
 ok    fetch of a local job that wrote no counts is refused
 ok    validate does not rewrite the manifest a physics job was submitted on
 ok    synthetic physics counts never replace a recorded job's
+ok    validate does not rewrite the manifest an Arm N job was submitted on
+ok    a second Arm N submission is refused before anything is written
+ok    synthetic Arm N counts never replace a recorded job's
+ok    analyze-armN refuses an Arm N job from another ring than the witness job's
+ok    analyze-armN refuses an Arm N job from another backend than the witness job's
+ok    validate keeps the manifest of an Arm N submission that may have reached IBM
+ok    an Arm N job on an unverified manifest is refused
+ok    analyze-armN on an unverified manifest is refused
+ok    a real Arm N submission of a circuit that differs from the bundle is refused before anything is written
+ok    pins that do not match under another qiskit are blamed on the exporter
+ok    synthetic Arm N counts for a circuit that differs from the bundle are refused
+ok    an interrupted real submission leaves a pending marker and no job record
+ok    a submission that may have reached IBM is not sent again
+ok    fetch of a submission that may have reached IBM says where to look
+ok    export-isa keeps the circuits of a submission that may have reached IBM, and says so
+ok    rings keeps the ring of a witness submission that may have reached IBM
+ok    a completed real submission is recorded and clears its marker
+ok    fetch keeps a job that another command recorded while it waited
+ok    fetch of a job this folder does not record is refused
+ok    fetch refuses results that are not the recorded job's, and writes nothing
+ok    fetch of a job that ended without results records it and writes no counts
+ok    a declined yes sends nothing and leaves no marker
+ok    a submission whose job another command recorded while it waited for yes sends nothing
+ok    a job another command recorded during a submission is not overwritten
+ok    resolve-pending needs exactly one of --id and --none
+ok    resolve-pending --id records the job found in IBM's list and drops the marker
+ok    resolve-pending without a marker is refused
+ok    resolve-pending --none drops the marker
+ok    synthetic witness counts never replace those of a submission that may have reached IBM
+ok    synthetic Arm N counts never replace those of a submission that may have reached IBM
 ok    an interrupted local job is not recorded
-runner guards: PASS (55/55)
+ok    the folder of an interrupted local job can be used again
+runner guards: PASS (98/98)
