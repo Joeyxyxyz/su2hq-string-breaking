@@ -31,7 +31,7 @@ regime").
 | Couplings | g = 2, m = 1 | g = 2, m = 1 | **Same** |
 | String | links 6, 7, 8 (walls at x = 5, 8) | links 6, 7, 8 | **Same** |
 | Ansatz | Eq. (3): two layers, even links first, exp(+i Σ[θ₀P0YP0 + θ₁P1YP1]), 2 parameters | The same (`ansatz_layer`, `par_first=0`) | **Same** |
-| Angles | SC²-VQE maximises the average fidelity of the vacuum and 2L single-meson states (Eq. 7). At L = 6 (12 sites) the optimum is θ ≈ (0.17869, 0.10590). The paper only plots it (Figs. 6–7). θ₀ and θ₁ here are Eq. (3)'s coefficients of P0YP0 and P1YP1; Figs. 6–7 call them θ₁ and θ₂. The paper does not state the correspondence; recomputing Eq. (7) fixes it. | Arm A (0.116298, 0.248276) and arm B (0.178684, 0.105872) | Arm B is the paper's point (Δ < 3×10⁻⁵). Arm A is not in the paper. Labelling A "reproduction" and B "improvement" is an **error** (§2). |
+| Angles | SC²-VQE maximises the average fidelity of the vacuum and 2L single-meson states (Eq. 7). At L = 6 (12 sites) the digitized optimum is θ ≈ (0.17869, 0.10590). The paper only plots it (Figs. 6–7). θ₀ and θ₁ here are Eq. (3)'s coefficients of P0YP0 and P1YP1; Figs. 6–7 call them θ₁ and θ₂. The paper does not state the correspondence; recomputing Eq. (7) fixes it. | Arm A (0.116298, 0.248276) and arm B (0.178684, 0.105872) | Arm B is the paper's point (Δ < 3×10⁻⁵). Arm A is not in the paper. Labelling A "reproduction" and B "improvement" is an **error** (§2). |
 | Trotter | Eq. (11), second order: K_o(dt/2) K_e(dt/2) (E+m)(dt) K_e K_o, K_o first, dt = 0.5 | Eq. (11), K_o first, dt = 0.5. Adjacent half-steps of consecutive steps are merged, which is exact. | **Equivalent:** the same unitary per step, verified. |
 | Measurement | U†(θ) is applied before measuring, so the dressed vacuum maps back to about \|0…0⟩ and dressed mesons to localized excitations. The paper's quoted depths fit 16n + 12, which on reconstruction counts U and U†. | **No U†(θ).** Bits are measured in the strong-coupling basis right after the Trotter steps. | **Error**, relative to reproducing the paper (§3) |
 | Observable | Vacuum-subtracted ⟨P0,xP1,x+1 + P1,xP0,x+1⟩ per site; meson number ½Σ_x | The same operator and subtraction, measured without U† | The same definition in a different frame, so the numbers differ (§3) |
@@ -39,28 +39,29 @@ regime").
 | Gate set | CNOT and 1-qubit rotations. Each kinetic term is a 4-CNOT block with all targets on the middle qubit (Fig. 12). Diagonal part: Z and ZZ rotations, CNOT depth 4. | The same 4-CX Gray-code block (`_ladder`) and the same diagonal layer (Rz, RZZ = CX·Rz·CX), transpiled to CZ, RZ, SX, X | **Same** block design |
 | 2Q depth | Quoted: 204 at n = 12 and 428 at n = 26 (12 qubits), 172 at n = 10 (104 qubits). The paper states block depths of 6 per fused K_o–K_e pair and 4 for E + m, with U built the same way. It does not say whether its totals count U and U†. Reconstructed here: the totals fit 16n + 12, i.e. U (6) + 16 per step + U† (6). | 12 + 16n **without** U†: 44, 76, 108, 140, 172 at n = 2..10. Verified after transpiling 1:1 onto the ring, also on FakeMarrakesh's coupling map. | The same number at each n, from different bookkeeping (§4). On the reconstruction, round 1 spends the paper's budget without the un-preparation. |
 | 2Q count | Quoted: 8944 at N = 104, n = 10. Reconstructed: N(8n + 6). | N(8n + 6): 264..1032 CZ on 12 qubits | **Same**, on the reconstruction |
-| Device | `ibm_torino`, IBM Heron r1, 133 qubits | `ibm_marrakesh` by default, Heron r2, 156 qubits | Same family, different device |
-| Layout | Random site-to-qubit assignment per circuit, keeping ring connectivity | One best-calibrated 12-cycle; a ring with any qubit at readout error ≥ 5% is ranked last | **Simplification:** device-specific errors are not averaged out |
+| Device | `ibm_torino`; the paper says only "IBM's Heron" | `ibm_marrakesh` by default | Same family, different device. The FakeTorino and FakeMarrakesh configurations in qiskit-ibm-runtime 0.51.0 give Heron r1 with 133 qubits and Heron r2 with 156. |
+| Layout | Random site-to-qubit assignment per circuit, keeping ring connectivity | One best-calibrated 12-cycle. The refined runner also ranks last any ring with a qubit at readout error ≥ 5%. | **Simplification:** device-specific errors are not averaged out |
 | Twirling, shots | Pauli twirling, 80 twirls × 8000 shots per time slice (640,000; the paper does not say whether per circuit) | SamplerV2 gate and measurement twirling (randomizations "auto"), 8000 shots per circuit | **Simplification:** 80× fewer shots per circuit if the paper's count is per circuit |
 | Readout | TREX | Measurement twirling plus tensored pair inversion from cal_0/cal_1 | Comparable |
 | Dynamical decoupling | XY4 | XY4 | **Same** |
 | Mitigation | ODR. The reference circuit runs the first half of the steps backward and the second half forward: the same depth, with a known output. The rescaling is per observable, as in Farrell, Illa, Ciavarella, Savage, PRX Quantum 5, 020315 (2024) (Ref. [34] of arXiv v2); the paper does not say which operator it rescaled. | "ODR-lite": a mirror runs all n steps forward and then their inverse (double depth). Every site of both arms is rescaled by √P(0…0) of the arm-A string mirror, floored at 0.05. | **Simplification.** Biased under local noise (§5, REPORT.md §5). |
-| Controls | — | Witness suite (register and bit-order proof), mirrors, scrambled control | **Addition.** The witness suite is a real gain in rigour. The scrambled control is weak (REPORT.md §3). |
+| Controls | none | Witness suite (register and bit-order proof), mirrors, scrambled control | **Addition.** The witness suite is a real gain in rigour. The scrambled control is weak (REPORT.md §3). |
 | Success claim | Accurate up to about t = 6 (CNOT depth 204), by the paper's own account (12 qubits) | Pre-registered: within 3σ at x = 5..8 for every t ≤ 3, raw or rescaled | The paper's own data fail this rule at t = 2 and 3 (§6) |
 
 ## 2. The angles
 
 The paper prints no angles. It plots its SC²-VQE optimum against lattice size in Figs. 6–7, and the
-average fidelity in Fig. 5. That fidelity falls slowly with size: 0.99900 at L = 3, 0.99885 at
-L = 6.
+average fidelity in Fig. 5. That fidelity falls slowly with size: 0.99900 at L = 3 and 0.99885 at
+L = 6 (digitized).
 
 `checks/paper_compare.py` maximises Eq. (7) itself at L = 2..6, using exact vacuum and
 single-meson eigenstates of Eq. (2). It recovers the paper's points to within 1×10⁻⁵ in θ (worst 9.2×10⁻⁶) and 2×10⁻⁷ in O(L). The θ
 residual reflects how flat O is near its maximum: at L = 6, O at the paper's plotted θ is within
-2×10⁻¹⁰ of the recomputed optimum. The digitized values themselves are good to about 10⁻⁸. The 2×10⁻⁷ residual in O is the same at
-the paper's own plotted θ, so neither the angles nor the digitization explain it. It points to a
-small difference in how O is evaluated, which the paper does not specify in enough detail to pin
-down. At L = 6, four different starting points, arm A
+2×10⁻¹⁰ of the recomputed optimum. The digitized values themselves are good to about 10⁻⁸, the
+residual of reader A's fit to the axis ticks (`notes/research-2026-11-04/figdata_section.md`).
+The 2×10⁻⁷ residual in O is the same at the paper's own plotted θ, so neither the angles nor the
+digitization explains it. It points to a small difference in how O is evaluated, which the paper
+does not specify in enough detail to pin down. At L = 6, four different starting points, arm A
 among them, converge to the same optimum θ* = (0.17868776, 0.10589499), where O = 0.9988539
 (`results/checks/paper_compare.json`, `sc2vqe`).
 
@@ -71,7 +72,7 @@ among them, converge to the same optimum θ* = (0.17868776, 0.10589499), where O
   * Its vacuum fidelity at 12 sites is 0.957, against 0.99986 for arm B.
   * In the paper's own metric its average fidelity is 0.960 at L = 6, falling from 0.988 at
     L = 2. Arm B's is 0.9988539, within 2×10⁻¹⁰ of the optimum.
-  * Its P1YP1 angle θ₁ = 0.248 is large where the paper's (Fig. 7's θ₂) is ≈ 0.106. P1YP1 acts only where both neighbours
+  * Its P1YP1 angle θ₁ = 0.248 is large where the paper's (Fig. 7's θ₂, digitized) is ≈ 0.106. P1YP1 acts only where both neighbours
     are excited, which in the vacuum is rare and inside the string is everywhere. So θ₁ barely
     changes the vacuum energy but strongly dresses the string.
 
@@ -103,8 +104,9 @@ Test: simulate both protocols exactly and compare with the paper's published "Cl
 Simulation" column, Tables I–XIII (t = 1..13, 156 numbers).
 
 The last two columns treat the published column as if it were sampled. The first is the χ²/dof
-the residuals would have at 8000 shots per circuit; the second is the shot count at which they
-would have χ²/dof = 1.
+the residuals would have at 8000 shots per circuit, allowing for the 4-decimal rounding of the
+published values. The second is the shot count at which they would have χ²/dof = 1, without that
+allowance.
 
 | Protocol and angles | max \|Δ\| | rms | χ²/dof at 8000 shots | ML shots |
 |---|---|---|---|---|
@@ -140,8 +142,8 @@ boundary values sit near 0.96, against the paper's ≈ 0.99.
 
 `candidates/round1b/` is the experiment with the paper's protocol: U†, the paper's angles, and
 the paper-style mitigation circuits. Its circuits, read back from their QASM, reproduce its
-reference values, and its reference values reproduce the paper's classical column as above
-(`results/candidate/candidate_check.json`).
+reference values. Its reference values reproduce the paper's classical column over t = 1..6 to
+max 0.0070, rms 0.0019 (`results/candidate/candidate_check.json`).
 
 ## 4. Depth: the same number from different constructions
 
@@ -155,17 +157,17 @@ Both cost 16 two-qubit layers per Trotter step, by different routes:
   and an 8-deep U: 12 + 16n, with no U†.
 
 Round 1b keeps round 1's construction and adds U† (8 deep), giving 20 + 16n
-(`results/candidate/candidate_check.json`). Combining both tricks would give about 14 per step;
-this was not implemented (REPORT.md, open questions).
+(`results/candidate/candidate_check.json`). Combining both tricks might give about 14 per step.
+That is an estimate. It was not implemented or verified (REPORT.md, open questions).
 
 ## 5. Mitigation
 
 The paper's ODR reference circuit has the physics circuit's own structure and depth, with a known
 output. Each observable is rescaled by its own measured decay. Round 1's mirror doubles the depth
-and uses one global number, the 12-qubit return probability, for every site of both arms.
-√P_return equals the decay of a local observable only under global depolarizing noise, which is
-exactly the model of the bundle's `--synthetic` rehearsal. The fake-backend comparison is in
-REPORT.md §5.
+and uses one global number, the square root of the 12-qubit return probability, for every site
+of both arms. √P_return equals the decay of a local observable only under global depolarizing
+noise, which is exactly the model of the bundle's `--synthetic` rehearsal. The fake-backend
+comparison is in REPORT.md §5.
 
 ## 6. The success criterion against the reference's own data
 
@@ -186,11 +188,14 @@ classical column, the max |z| is 1.9, 6.6 and 4.9 at t = 1, 2, 3: the same verdi
 What this does and does not show:
 * **It counts in units of the run's own error.** The rule measures deviations in units of the
   run's statistical error. The paper's error bars come from its bootstrap over 640,000 shots per
-  time slice, so they are small, and its own data fail.
-* **Round 1's errors are larger.** Round 1 would be judged with its own errors. In the
-  FakeMarrakesh rehearsal its rescaled (ODR-lite) error at x = 8 is 0.0135 at t = 2 and 0.021 at
-  t = 3, mainly because ODR-lite divides by √P_return. Against those errors the paper's
-  deviations, 0.028 and 0.039, would give |z| ≈ 2 and could pass.
+  time slice. At x = 5..8 for t ≤ 3 they are 0.004–0.012. Against them the paper's own data fail.
+  Round 1's raw 8000-shot errors at those sites in the FakeMarrakesh rehearsal are about the same
+  size, 0.004–0.007.
+* **Round 1's rescaled errors are larger.** Round 1 would be judged with its own errors. In the
+  FakeMarrakesh rehearsal, arm A's rescaled (ODR-lite) error at x = 8 is 0.0135 at t = 2 and 0.021
+  at t = 3, mainly because ODR-lite divides by √P_return. Arm B's are similar, 0.014 and 0.019.
+  Against those errors the paper's deviations, 0.028 and 0.039, would give |z| ≈ 2 and could pass.
+  Against arm A's raw errors there, 0.0062 and 0.0073, they would give |z| 4.5 and 5.4 and fail.
 * **So it is not a reproduction test.** A 3σ rule therefore does not say whether a run reproduces
   the reference; its strictness depends on the shot count and the mitigation.
 * **The recommendation.** An absolute tolerance set from the reference's achieved accuracy
@@ -199,9 +204,13 @@ What this does and does not show:
 ## 7. Other institutional experiments (context)
 
 A research pass (`notes/research-2026-11-04/survey.md`) checked every paper citing the reference: 56 records on INSPIRE and 39 on
-Semantic Scholar, plus arXiv searches as of 2026-11-04. It found **no independent reproduction**
-of these heavy-quark SU(2) circuits. The closest comparators below were checked against arXiv
-metadata, and each is relevant for a different reason:
+Semantic Scholar, plus arXiv searches as of 2026-11-04. The INSPIRE and arXiv responses are saved.
+Semantic Scholar was read through WebFetch, and its response is not saved. The pass found
+**no independent reproduction** of these heavy-quark SU(2) circuits.
+
+The closest comparators are below, each relevant for a different reason. Their authors, titles and
+journal references were checked against the saved arXiv and INSPIRE metadata. Their devices,
+depths and mitigation come from the survey's reading of each paper's text, which is not kept here.
 
 | Work | Platform | Why it matters here |
 |---|---|---|
@@ -216,9 +225,10 @@ metadata, and each is relevant for a different reason:
 
 **Related public code.**
 * **The repository.** `github.com/zhiyaol/string-breaking` describes itself as a simulation of this
-  model with SC²-VQE "under the guidance of Dr. Anthony Ciavarella". GitHub's API gives it no
-  licence, created 2024-04-25 and last pushed 2025-02-26. The paper does not cite it, though its
-  acknowledgements thank Zhiyao Li.
+  model with SC²-VQE under Ciavarella's guidance. GitHub's API gave it no licence, created
+  2024-04-25 and last pushed 2025-02-26, as read on 2026-11-04
+  (`notes/research-2026-11-04/physics_audit.md`, R10). Neither the page nor the API response is
+  kept here. The paper does not cite it, though its acknowledgements thank Zhiyao Li.
 * **How it differs.** A research pass (reader B) read it. Its parameters differ from the paper's 12-qubit
   run (angles [0.1781, 0.10], dt = 0.7, ibm_kyoto). It is therefore context, not the paper's code.
 * **Use here.** Nothing from it was used or run, and it carries no licence for reuse.

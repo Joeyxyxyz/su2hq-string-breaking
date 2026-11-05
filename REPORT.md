@@ -1,7 +1,8 @@
 # SU(2) heavy-quark string breaking, round 1: reproduction, comparison and refinement
 
 Working copy of 2026-11-04 for the round-1 bundle received by Joey Messina
-(`su2hq_round1_bundle.zip`, sha256 `8a8e5ba2…`; the bundle names no author). Everything here is
+(`su2hq_round1_bundle.zip`, sha256 `8a8e5ba2…`; the bundle names no author). The refinements,
+checks and this report were produced with Claude Code under Joey's direction. Everything here is
 classical simulation on a laptop. **No quantum hardware was used.** Hashes, versions and the run
 receipt are in `results/`, and `./verify.sh` re-checks them.
 
@@ -20,21 +21,23 @@ to compare two state-preparation angle sets ("arms"). It consists of:
 * Its circuits, read back from QASM, produce its reference values.
 * An independent sparse-matrix model of the paper's Hamiltonian reproduces those values to
   5×10⁻⁷.
-* Its circuit depths (44–172 two-qubit layers, mirrors 344) hold on the real Heron r2 coupling
-  map.
+* Its circuit depths (44–172 two-qubit layers, mirrors 88–344) hold on ibm_marrakesh's real
+  coupling map (Heron r2), from qiskit-ibm-runtime's FakeMarrakesh snapshot.
 
 **What does not.** Three things, in order of weight:
 
 1. *It is not the paper's measurement.* The paper undoes the state preparation, applying U†(θ)
    before measuring. Round 1 does not, so its predicted profiles are not the paper's for either
-   arm. Up to 0.04 at the string walls for arm A, and up to 0.17 in the interior for arm B.
+   arm. They differ by up to 0.04 at the string walls for arm A, and by up to 0.17 in the interior
+   for arm B.
 2. *The arms are mislabelled.* Arm B, called the "improvement", is the paper's own SC²-VQE optimum
    at 12 sites. Arm A, called the "reproduction", is not a point the paper reports. It is the
    angle pair that best fits the classical-simulation column of the paper's Tables I–V under
    round 1's no-U† protocol. Every starting point tried reaches it, to 3×10⁻⁷ (rms 0.016).
 3. *The pre-registered pass rule fails the paper's own published hardware data.* Applied with the
    paper's own error bars, it fails at t = 2 and 3. Because it counts deviations in units of the
-   run's statistical error, its strictness depends on the shot count (COMPARISON.md §6).
+   run's statistical error, its strictness depends on the error bars, and so on the shot count and
+   the mitigation (COMPARISON.md §6).
 
 The bundle's install steps also could not run on this Ubuntu 26.04 laptop, and parts of its
 analysis did not compute what its pre-registration says.
@@ -48,16 +51,19 @@ differs chiefly in four places:
 * fewer shots: 8000 per circuit against the paper's 640,000 per time slice, which is 80× fewer if
   that count is per circuit (the paper does not say).
 
-It also stops at t = 5 where the paper goes to t = 13, targets a different device (Heron r2, not
-r1) and uses a different readout correction. COMPARISON.md classifies each difference.
+It also stops at t = 5 where the paper goes to t = 13, and uses a different readout correction.
+It targets a different device: Heron r2, not r1, according to qiskit-ibm-runtime 0.51.0's
+fake-backend configurations. COMPARISON.md classifies each difference.
 
 **What was done.**
 * The bundle runs on Ubuntu without sudo, from one command, with hash-pinned dependencies and
   hashed outputs.
 * The runner's hardware path is exercised offline on a fake Heron backend.
-* It now has guards against a paid instance and against stale state.
+* Its submission path now refuses an unpinned, mismatched or paid instance, an unreadable plan and
+  a confirmation that is not typed. It records each job's ring and circuits (§6).
 * It evaluates the pre-registered rules where the text is definite: sites x = 5..8, t ≤ 3, 3σ,
-  and the witness criterion. Where the text is not definite, it labels the reading it takes:
+  and the witness criterion. Where the text is not definite, it takes a reading. The runner's
+  results label the two scrambled-control readings, and this report states all four:
   * raw or rescaled, taken per time;
   * χ²/dof < 3 for "~ O(1)";
   * the draft amendment's boundary score;
@@ -86,28 +92,29 @@ bundle. That round 1 has not been run on hardware is for Joey to confirm.
 
 **Toolchain:** Qiskit, qiskit-ibm-runtime (≥ 0.40) and NumPy; no Aer.
 
-**Claims it makes:** the depths 44/76/108/140/172 and 344, block identities exact to 1e-12,
-"paper-parity depth" (428/26 ≈ 16.5 per step), "accuracy to ~204 on the same processor family",
-the identity of the two arms, and the shot and QPU budget.
+**Claims it makes:** the depths 44/76/108/140/172 and 344 for the t = 5 mirror, block identities
+exact to 1e-12, "paper-parity depth" (428/26 ≈ 16.5 per step), "accuracy to ~204 on the same
+processor family", the identity of the two arms, and the shot and QPU budget.
 
 ## 2. Reproduction
 
-Commands are in `run.sh`; outputs are in `results/asis/` and `results/refined/`.
+Commands are in `run.sh`; outputs are in `results/asis/`, `results/refined/` and, for the QASM
+replay and the independent model, `results/checks/`.
 
 | Claim or property | Result |
 |---|---|
 | The bundle regenerates from its code | **Yes.** 45/45 files byte-identical (qiskit 2.6.1, numpy 2.5.4, CPython 3.14.4) |
 | Kinetic and ansatz blocks equal their closed forms | **Yes.** Worst entry difference 3.3×10⁻¹⁶ |
 | Full circuit equals the engine (N = 8, 3 steps) | **Yes.** 4.9×10⁻¹⁶ |
-| 2Q depths after transpiling to CZ on a 12-ring | **Yes.** 44/76/108/140/172 at t = 1..5; mirror 344; CZ counts 264..1032. The same holds on FakeMarrakesh's real coupling map: every one of the 41 circuits transpiles to its expected cost |
+| 2Q depths after transpiling to CZ on a 12-ring | **Yes.** 44/76/108/140/172 at t = 1..5; the t = 5 mirror 344; CZ counts 264..1032. The same holds on FakeMarrakesh's real coupling map: every one of the 41 circuits transpiles to its expected cost |
 | The shipped QASM reproduces `reference.json` | **Yes.** To the file's 6-decimal rounding (max 4.98×10⁻⁷). Mirrors return to \|0…0⟩ with probability 1. |
 | Independent model of Eq. (2) and Eq. (11) reproduces `reference.json` | **Yes.** 4.98×10⁻⁷ (`checks/exact_model.py`, no shared code) |
 | Measurement-manifest self-tests | **Yes** |
 | `run_on_ibm.py all --synthetic` runs end to end | **Yes**, but the rehearsal is circular. Its noise model, global depolarizing, is exactly the model ODR-lite inverts, so the rescaled columns agree by construction. |
 | The install steps of `README_RUN.md` | **No.** Ubuntu 26.04's python3 has no pip and no ensurepip. PEP 668 blocks system installs. `python` does not exist, and the indented heredoc breaks when pasted. Fixed without sudo (`env/bootstrap_venv.sh`). |
-| The pre-registered analysis | **Not as written.** The code maximised \|z\| over all 12 sites instead of x = 5..8, never produced a PASS/FAIL, did not compute the "boundary-structure score", and enforced a 15% witness tolerance where the text says 5%. The witness and physics criteria are now evaluated as written, and the two undefined scrambled-control terms get labelled operational definitions. The original numbers are unchanged on identical counts (542/542 fields). |
-| "paper-parity depth" and "accuracy to ~204" | **Partly.** Per Trotter step, both circuits cost 16. "428/26 = 16.5" misreads the bookkeeping. The paper gives only totals, which fit 428 = 16 × 26 + 12. On this reconstruction the 12 is U plus U†, which round 1 lacks. The paper's 204 (t ≈ 6) was reached on ibm_torino (Heron r1) with U†, same-depth ODR, layout randomisation and 640,000 shots per time slice. It is not headroom for round 1's protocol. |
-| Shot budget "15 × 2000 + 26 × 8000 ~ 240k" | **Slightly off.** 13 × 2000 + 2 × 8000 + 26 × 8000 = 250,000. IBM's quick formula gives about 1.5 min of QPU time, but IBM states it for jobs without advanced error mitigation, and the runner enables twirling and dynamical decoupling. |
+| The pre-registered analysis | **Not as written.** The code maximised \|z\| over all 12 sites instead of x = 5..8, never produced a PASS/FAIL, did not compute the "boundary-structure score", and enforced a 15% witness tolerance where the text says 5%. The witness criterion is now evaluated as written, and the physics criterion where its text is definite (x = 5..8, t ≤ 3, 3σ). Where the text is not definite, a reading is taken: raw or rescaled per time, the mirror return to \|0…0⟩ (Amendment 1, A1), χ²/dof < 3 for "~ O(1)", and the draft amendment's boundary score. The runner's results label the last two. The original numbers are unchanged on identical counts (542/542 fields). |
+| "paper-parity depth" and "accuracy to ~204" | **Partly.** Per Trotter step, both circuits cost 16. "428/26 = 16.5" misreads the bookkeeping. The paper states block depths (6 per fused K_o–K_e pair, 4 for E + m) and totals, which fit 428 = 16 × 26 + 12. It does not say whether its totals count U and U†. On this reconstruction the 12 is U plus U†, which round 1 lacks. The paper's 204 (t ≈ 6) was reached on ibm_torino (Heron r1 according to qiskit-ibm-runtime's FakeTorino configuration) with U†, same-depth ODR, layout randomisation and 640,000 shots per time slice. It is not headroom for round 1's protocol. |
+| Shot budget "15 × 2000 + 26 × 8000 ~ 240k" | **Slightly off.** 13 × 2000 + 2 × 8000 + 26 × 8000 = 250,000. IBM's quick formula gives about 1.5 min of QPU time, but IBM states it for jobs without advanced error mitigation, and the runner enables twirling and dynamical decoupling. The formula and its caveat are from IBM's guide "Estimate job run time", read on 2026-11-04 and not saved here (URL in `notes/research-2026-11-04/code_audit.md`). |
 
 ## 3. Independent checks of the physics
 
@@ -122,18 +129,20 @@ Commands are in `run.sh`; outputs are in `results/asis/` and `results/refined/`.
     arm A and 0.99999 for arm B.
   * The total is 0.957 (A) and 0.99986 (B) at 12 sites, and 0.943 and 0.99981 at 16.
   * The energy density error is 1.6×10⁻² (A) against 5.8×10⁻⁵ (B).
-  * The only minimum of ⟨H⟩ in |θ| ≤ 0.8 is at (0.1775, 0.048). Arm B is near it; arm A is not.
+  * The only minimum of ⟨H⟩ in |θ| ≤ 0.8 is at (0.1775, 0.048). At 12 sites, arm B's energy is
+    2.1×10⁻⁴ above it, although its second angle is 0.06 larger. Arm A's is 0.19 above it.
   * (`results/checks/exact_model.json`)
 * **The paper's own optimisation, redone.** Maximising the paper's average fidelity (Eq. 7), with
-  exact vacuum and single-meson eigenstates at L = 2..6, recovers the paper's plotted optimum
+  exact vacuum and single-meson eigenstates at L = 2..6, recovers the paper's plotted optimum (digitized)
   (Figs. 5–7) to within 1×10⁻⁵ in θ and 2×10⁻⁷ in O.
   * At L = 6, every starting point, arm A included, converges to θ* = (0.17868776, 0.10589499).
   * Arm B scores O = 0.9988539, essentially the optimum.
   * Arm A scores 0.960, and its score falls with L: 0.988 at L = 2.
 * **The scrambled control.**
   * Its exact profile is about 0.5 at every site, the value of a maximally mixed state.
-  * With the runner's own analysis and its "OK if χ²/dof < 3" rule, 8000 shots and 1% readout
-    error, it labels devices OK at these rates (`results/checks/scrambled_power.json`):
+  * With a re-implementation of the runner's analysis and its "OK if χ²/dof < 3" rule, 8000 shots
+    and 1% readout error, it labels devices OK at these rates (`results/checks/scrambled_power.json`,
+    100 trials each):
 
     | Depolarizing fraction | Labelled OK |
     |---|---|
@@ -168,7 +177,7 @@ See COMPARISON.md. In brief:
 * **Wrong in the pre-registration:**
   * the arm labels;
   * arm A's consistency with Fig. 5: its average fidelity falls from 0.988 to 0.960 over
-    L = 2..6, while Fig. 5's optimum stays at 0.9987–0.9990;
+    L = 2..6, while Fig. 5's optimum stays at 0.9987–0.9990 (digitized);
   * the mirror target;
   * the shot arithmetic.
 * **The pass rule on the paper's own data:** with the paper's error bars it gives PASS at t = 1
@@ -180,12 +189,14 @@ See COMPARISON.md. In brief:
 *Figure 1.* Vacuum-subtracted charge profile at t = 1, 2, 3 for four series:
 * the paper's published classical column (points);
 * the paper's protocol simulated exactly with the paper's angles (blue);
-* round 1's arm A (orange) and arm B (aqua), both without U†.
+* round 1's arm A (orange) and arm B (green), both without U†.
 
 ![Meson number against time](results/figures/fig2_meson_number.png)
 
 *Figure 2.* Meson number ½ Σ_x D_x against t. The paper's ibm_torino points carry the table
-errors added in quadrature, which ignores correlations between sites.
+errors added in quadrature, which ignores correlations between sites. The paper's own Fig. 14
+plots bootstrap errors for the same quantity. Digitized, they are 0.7 to 3.4 times the bars drawn
+here, and larger at 10 of the 13 times (`notes/research-2026-11-04/reader_B_digitized/`).
 
 ## 5. Rehearsal on a fake Heron r2 noise model (simulation, not a hardware prediction)
 
@@ -195,19 +206,24 @@ errors added in quadrature, which ignores correlations between sites.
   with qiskit-ibm-runtime 0.51.0.
 * **Ring:** the runner chose `[11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]` (mean CZ error
   0.0020, mean readout error 0.0076).
-* **Circuits:** transpiled as the runner does, to 2Q depths 44..172, and the mirrors to 344.
+* **Circuits:** transpiled as the runner does, to 2Q depths 44..172, and the mirrors to twice that
+  (88..344).
 * **Simulation:** exact density matrices with qiskit-aer 0.18.2, sampling seed 20261104, at the
-  pre-registered shot counts.
+  bundle's shot counts: 2000 for each witness circuit and 8000 for every other circuit, 250,000 in
+  all.
 
-**What the noise model leaves out.** Local mode ignores twirling and dynamical decoupling. The
-noise model comes from the snapshot: gate depolarizing, thermal relaxation during gates, and
-readout error. It has no crosstalk, leakage, drift or idle-qubit decay. This is a plausibility
+**The noise model.** Local mode ignores twirling and dynamical decoupling. The
+noise model is the one qiskit-ibm-runtime 0.51.0 builds from the snapshot: gate depolarizing,
+thermal relaxation during gates, and readout error. It adds relaxation only on explicit delays,
+which these circuits do not contain. It has no crosstalk, leakage or drift. This is a plausibility
 check of the analysis on realistic local noise, not a prediction of today's device.
 
 **Round 1.** The refined runner (`run_on_ibm.py all --fake FakeMarrakesh`) produced the numbers
-below. With `./run.sh --with-asis-noise`, as in the recorded run, the as-received runner
-(`checks/noise_rehearsal.py`) also runs on the same seeds. `results/noise/asis_vs_refined.json`
-records whether their counts are byte-identical.
+below. With `./run.sh --with-asis-noise`, as in the recorded run, the as-received runner also runs
+through the same fake-backend rehearsal, on the same seeds. `checks/noise_rehearsal.py` drives it
+and replaces only its backend and job lookup. Their witness and physics counts are byte-identical,
+and the two analyses agree exactly on all 542 fields the as-received one writes
+(`results/noise/asis_vs_refined.json`).
 * **Witness.** PASS, including the pre-registered criterion: every modal outcome is correct and
   the worst readout error is 2.8%.
 * **Mirror return** (readout-corrected), t = 1..5: 0.40, 0.21, 0.12, 0.070, 0.042.
@@ -227,8 +243,10 @@ classical column, at the same sites.
 
 * **ODR-lite overshoots.** Rescaled boundary values come out at 1.2 to 3.0, where the physical
   maximum is 1. The 12-qubit return probability decays much faster than a 2-site observable: at
-  t = 1, √P_return is 0.63, while the per-site decay factors at x = 5..8 are 0.78–0.89. This is the
-  failure mode predicted for ODR-lite under local noise. The synthetic rehearsal could not show it,
+  t = 1, √P_return is 0.63, while the per-site decay factors at x = 5..8 are 0.78–0.89. The audit
+  passes predicted this failure mode from a toy model with local two-qubit noise
+  (`notes/research-2026-11-04/physics_audit.md`, §2(j); `code_audit.md`, A1). The synthetic
+  rehearsal could not show it,
   because its noise model is the one ODR-lite inverts exactly.
 * **Per-site rescaling helps.** Taking each site's decay from the same mirror circuits gives
   deviations 2–4× smaller than raw and 5–9× smaller than ODR-lite. It is still 6–14σ from exact.
@@ -236,11 +254,14 @@ classical column, at the same sites.
   is correct; that is the value expected for a decohered device. Its boundary score is
   0.0002 ± 0.0048: no spurious string structure, so the null test does its job.
 
-**Round 1b (candidate).** This uses the same fake backend, ring, transpiler settings and seed,
-with two changes from round 1 (`results/candidate/fake_marrakesh_rehearsal.json`):
+**Round 1b (candidate).** This uses the same fake backend, ring, transpiler settings and seed.
+It differs from round 1 in four ways (`results/candidate/fake_marrakesh_rehearsal.json`; the circuits
+are listed in `candidates/round1b/bundle/inventory.json`):
 * the paper's protocol: U† before measurement, and the paper's angles;
 * paper-style ODR: same-depth backward/forward reference circuits, with per-site rescaling of
-  Z_x Z_x+1.
+  Z_x Z_x+1;
+* one arm, times t = 1..6, and the readout calibration in the physics job;
+* no scrambled control.
 
 | t | 2Q depth | raw | paper-style ODR (max \|z\|) | paper's ibm_torino (published) |
 |---|---|---|---|---|
@@ -251,31 +272,41 @@ with two changes from round 1 (`results/candidate/fake_marrakesh_rehearsal.json`
 | 5 | 180 | 0.62 | 0.059 (2.1) | 0.086 |
 | 6 | 212 | 0.67 | 0.073 (3.1) | 0.114 |
 
-* **Mitigation brings it to the paper's scale.** The paper's mitigation cuts the deviation 10–20×
-  from raw, to the same size as the paper's published hardware deviations. This is on a simulated
-  noise model, without twirling, dynamical decoupling or layout randomisation.
-* **It passes at t ≤ 2 and fails at t = 3.** At t ≤ 2 it is within both the pre-registered 3σ (with
-  its own 8000-shot errors) and the proposed 0.04 tolerance. At t = 3 it fails both, at one site:
-  x = 7, 0.060 off (about 4σ).
+* **Paper-style ODR brings it to the paper's scale.** It cuts the largest deviation 8–11× from raw
+  at t ≤ 3 (6–11× over t = 1..6), to within about a factor of 2 of the paper's published hardware
+  deviations. This is on a simulated noise model, without twirling, dynamical decoupling, TREX
+  (twirled readout error extinction) or layout randomisation.
+* **It passes at t ≤ 2 and fails at t = 3.** At t ≤ 2 it is within the proposed 0.04 tolerance. It
+  is also within 3σ of exact with its own 8000-shot ODR errors. The 3σ pass does not mean it is
+  closer to exact than the paper's data. At t = 2 its largest deviation, 0.033 at x = 7, has an ODR
+  error of 0.013 (z 2.6). The paper's largest deviation at t = 2 is smaller, 0.028 at x = 8. Its
+  error there is 0.004, so it fails the same rule (|z| 7.0). At t = 3 round 1b fails both, at one
+  site: x = 7, 0.060 off (about 4σ).
 * **The remaining error is not symmetric.** At t = 3, x = 6 reads 0.627 and x = 7 reads 0.717,
-  against an exact 0.657 for both. Site-dependent noise on one fixed ring breaks the reflection
-  symmetry. The paper randomised the site-to-qubit assignment per circuit, which averages this
-  out. Averaging the mirror sites x = 6, 7 here gives 0.672, 0.015 off. Neither is implemented
-  (open question 6).
+  against an exact 0.657 for both. Before ODR the two sites agree, at 0.437 and 0.438, so the
+  difference enters through the per-site ODR factors. Site-dependent noise on this one ring is the
+  most likely cause. No run here isolates it. The paper randomised the site-to-qubit assignment
+  per circuit, which would average site-dependent noise. Averaging the reflection-related sites x = 6
+  and 7 here gives 0.672, 0.015 off. Neither is implemented in the analysis, and layout randomisation was not
+  simulated (open question 6).
 * **The meson number.** With ODR it tracks the exact value within 0.06 for t ≤ 5, and is 0.11 low
   at t = 6.
 
 **Reading.** On this simulated noise model, round 1 as pre-registered fails its own criterion,
 and its pre-registered mitigation makes the numbers worse, not better. Round 1b, with the paper's
-protocol and mitigation, reaches the paper's level of agreement for t ≤ 2. At t = 3 it misses at
-one site, where the paper's layout randomisation would probably help. The last column of the
-table is real hardware data from a different protocol and device. It is there for scale only.
+protocol and paper-style ODR, has largest deviations 1.6 and 1.2 times the paper's published ones
+at t = 1 and 2. At t = 3 it fails at one site, where the paper's layout randomisation might help (open
+question 6). The last column of the table is real hardware data from a different protocol and
+device. It is there for scale only.
 
 ![Rehearsal accuracy at x = 5..8](results/figures/fig3_rehearsal.png)
 
 *Figure 3.* Largest deviation from exact at x = 5..8 on the FakeMarrakesh snapshot, simulation
-only. Round 1 is shown raw, with ODR-lite and with per-site rescaling; round 1b with paper-style ODR.
-The paper's published ibm_torino deviations are drawn for scale.
+only, for arm A (left) and arm B (right). Round 1 is shown raw (orange), with ODR-lite (green) and
+with per-site rescaling (yellow, dashed). Round 1b with paper-style ODR (blue) is the same in both
+panels. Here the colours mark the method, not the arm as in Figures 1 and 2. For scale, the black
+points are the paper's published ibm_torino data against its own classical column: real hardware,
+not simulation.
 
 ## 6. Refinements
 
@@ -286,19 +317,50 @@ its README. In outline:
   `verify.sh`, paths independent of the current directory.
 * **The hardware path:**
   * `--fake` local rehearsal through the real submission code;
-  * a guard against paid plans and unpinned or mismatched instances;
-  * ring and transpiled-depth assertions;
-  * ISA circuits kept;
-  * stale-manifest protection;
+  * a submission guard for real hardware (below);
+  * the ring checked against the backend's coupling map as soon as it is set, and every circuit's
+    transpiled cost asserted;
+  * the ISA circuits written before the prompt, and the job's record in `session.json` holding its
+    ring, backend, instance and the sha256 of every ISA file sent;
+  * `export-isa`, which writes the ISA circuits of both jobs without submitting, and never rewrites
+    those of a job already recorded;
+  * a second submission of a recorded job refused, in rehearsals too: a new attempt needs a new
+    `--workdir`;
+  * stale-manifest protection: a failed witness retires the verified manifest. Once a witness job is
+    recorded, `rings` refuses to change the ring or backend, and `validate` and `submit-physics`
+    refuse a witness job from another ring or backend. `analyze` refuses without a verified
+    manifest;
+  * `--instance` taking only a CRN, and rehearsals refused in `hardware_run/` and below;
+  * `fetch` recording each job's metrics, usage and timestamps, and saying when a usage of 0 may
+    mean IBM has not finished counting;
   * a hidden-prompt `save-account`.
 
-  Twenty offline tests cover:
-  * the plan and instance guard, with a stubbed typed confirmation;
-  * the ring and depth checks;
-  * the manifest and rehearsal protections;
-  * `export-isa`, which writes the ISA circuits without submitting.
+  The guard refuses a submission:
+  * unless a CRN is pinned, and both the service's active instance and the backend's own instance,
+    where the job is sent, can be read and equal it;
+  * if the plan cannot be read (including the "unknown" that qiskit-ibm-runtime 0.51 reports when
+    its catalog lookup fails), unless `--allow-unverified-plan` is given after checking the plan by
+    hand;
+  * if the plan is not Open or the pricing is known and not free, unless `--allow-paid-plan`, which must never
+    be passed for this experiment;
+  * unless the "yes" comes from a terminal. Piped input is refused; the check is only that standard
+    input is a terminal. No flag skips the prompt.
 
-  save-account itself is not exercised.
+  Neither plan flag lifts the other's refusal.
+
+  Forty-five offline tests (`checks/runner_guards_test.py`) cover:
+  * each refusal of the guard;
+  * the ring and transpiled-cost checks;
+  * the refusals in `hardware_run/`;
+  * the manifest protections: R2, R3, and a failed witness retiring the manifest;
+  * `export-isa`;
+  * the record of a local fake-backend submission: the ring, backend, instance and ISA sha256 are
+    recorded; a second submission is refused, real or `--fake`; `export-isa` leaves the submitted
+    circuits alone; `rings` refuses a ring or backend change after the witness job; and `validate`
+    and `submit-physics` refuse a hand-edited ring or backend.
+
+  The tests block socket connections, sends and name lookups, and their IBM service is a stub that fails loudly if reached. Each
+  refusal case checks which refusal fired. save-account itself is not exercised.
 * **The analysis:**
   * the pre-registered verdicts, as written where the text is definite;
   * the witness criterion as written;
@@ -309,17 +371,20 @@ its README. In outline:
 
 ## 7. Open questions
 
-1. How well does ODR-lite, or the paper's ODR, work on the real device's noise? Only hardware can
+1. How well does ODR-lite, or paper-style ODR, work on the real device's noise? Only hardware can
    answer this; the rehearsal gives a model-dependent expectation.
-2. Which angles did the paper load on hardware? It does not say. The L = 6 optimum reproduces its
-   classical column, which is strong but indirect evidence.
+2. Which angles did the paper load for its 12-qubit hardware run? It does not say. For the 104-site
+   run it used the extrapolated angles. Finite-size angles near the L = 6 optimum reproduce its
+   12-site classical column, and the L = 5, 6 and 7 angles fit about equally well. That is indirect
+   evidence, and it does not single out L = 6.
 3. Was the paper's classical column sampled? Its residuals against an exact simulation are
-   consistent with about 10⁴ shots per circuit, but the paper does not say.
+   consistent with about 1.3×10⁴ shots per circuit, but the paper does not say.
 4. Can depth go below 16 per step? Combining round 1's half-step merging with the paper's CNOT
    cancellation suggests about 14. This was not implemented or verified.
 5. Does the Open Plan currently offer `ibm_marrakesh` or `ibm_torino`? This needs Joey's account.
 6. Would per-circuit layout randomisation, the paper's technique, or reflection-symmetry averaging
-   remove the site asymmetry seen in the round-1b rehearsal at t ≥ 3? Neither is implemented.
+   remove the site asymmetry seen in the round-1b rehearsal? There x = 7 reads high from t = 1 and
+   fails at t = 3. Neither is implemented.
 
 ## 8. Claim register
 
@@ -332,5 +397,5 @@ its README. In outline:
 | VERIFIED (in simulation) | Under global depolarizing noise, the scrambled control's χ² rule cannot distinguish a working device from a heavily depolarized one. It does catch gross mislabelling. |
 | VERIFIED | Arm A is the least-squares fit, without U†, to the classical-simulation column of the paper's Tables I–V. All four starts tried reach (0.116298, 0.248276) to 3×10⁻⁷, at rms 0.016. With U†, the best fit, reached from two of the four starts, is (0.178388, 0.105618) at rms 0.0020, next to arm B. The other two starts stop at a worse local minimum, (0.081, 0.107), rms 0.0036 (`results/checks/arm_a_origin.json`). |
 | INFERRED | The paper's classical column is a finite-shot simulation of about 1.3×10⁴ shots per circuit. Its residuals against the exact protocol have χ²/dof = 1 at that count; the paper does not say. |
-| PREDICTED (simulation only) | On the FakeMarrakesh snapshot, round 1 fails its pre-registered rule for both arms at every t ≤ 3. ODR-lite overshoots, giving values up to 3.0 where the maximum is 1. Round 1b, with the paper's protocol and ODR, is within 0.022 and 0.033 at t = 1 and 2, and 0.060 off at t = 3 (one site). |
+| SIMULATED (FakeMarrakesh noise model; not a hardware prediction) | On the FakeMarrakesh snapshot, round 1 fails its pre-registered rule for both arms at every t ≤ 3. ODR-lite overshoots, giving values up to 3.0 where the maximum is 1. Round 1b, with the paper's protocol and paper-style ODR, is 0.022 and 0.033 off at t = 1 and 2. At t = 3 it fails both the 3σ rule and the proposed 0.04 tolerance, at one site (x = 7, 0.060 off). |
 | OPEN | Everything that needs hardware. |

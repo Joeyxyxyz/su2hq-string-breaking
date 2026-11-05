@@ -14,19 +14,20 @@ statement in the documents that cites them can be checked. They are not peer rev
 | `survey.md` | Literature survey of related hardware experiments, with the citation checks |
 | `figdata_section.md`, `tables_section.md` | Reader A's notes on the digitized figure data and the tables |
 | `reader_A_tools/`, `reader_A_outputs/` | Reader A's scripts (a whitelist QASM parser and simulator, statistics checks) and their outputs |
-| `reader_B_scripts/`, `reader_B_digitized/` | Reader B's scripts, including the PDF vector digitizer, and the digitized values of Figs. 1–7, 10, 11, 13, 14 and 16 |
+| `reader_B_scripts/`, `reader_B_digitized/` | Reader B's scripts, including the PDF vector digitizer, and the digitized values of Figs. 1–7, 9–11, 13, 14 and 16 |
 | `auditor_C_scripts/`, `auditor_C_outputs/` | Auditor C's scripts and outputs: `fit_frames.out` (the arm-A fit), `compare_tables.out`, `overlap_check.out` (Fig. 5), `odr_lite_noise*` |
-| `literature_metadata/` | The arXiv-API, INSPIRE and Semantic Scholar responses the survey's citation checks rest on, and the small query scripts |
+| `literature_metadata/` | The arXiv-API and INSPIRE responses the survey's citation checks rest on, the Crossref record of the paper, the paper's arXiv abstract page for v2 (`arxiv_abs_2411.05915v2.html`, saved for its licence line during review round 2, at 2026-11-05 02:03 UTC), and the small query scripts. The Semantic Scholar count was read through WebFetch and is not saved. |
 
 **Not copied** (licensing or size):
 * the PDFs and TeX sources of the paper and of the other papers;
 * full-text dumps of the paper;
 * the contents of the unlicensed repository `zhiyaol/string-breaking`;
-* web pages;
+* web pages, except the arXiv abstract page listed above;
 * a 0.7 MB probability dump that the scripts regenerate.
 
-The paper's tables used in this working copy are in `reference_paper/`, under CC BY 4.0. The
-figure values digitized here come from the paper's CC BY 4.0 figures and are attributed to it.
+The paper's tables used in this working copy are in `reference_paper/`, under CC BY 4.0;
+`reference_paper/SOURCE.md` gives the evidence for that licence. The figure values digitized here
+come from the paper's figures, under the same licence, and are attributed to it.
 
 **Absolute paths.** The scripts and notes refer to the session's temporary scratch directory
 (`/tmp/claude-1000/.../scratchpad/research/`), where they ran. Relative to this folder, that

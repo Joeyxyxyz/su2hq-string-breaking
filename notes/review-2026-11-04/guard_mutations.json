@@ -1,0 +1,230 @@
+{
+ "active != pinned": {
+  "fails": [
+   "active instance differs from pinned -> refused",
+   "active instance cannot be read -> refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "backend instance": {
+  "fails": [
+   "backend belongs to another instance -> refused",
+   "backend reports no instance -> refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "terminal only": {
+  "fails": [
+   "piped input, not a terminal -> refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "typed yes": {
+  "fails": [
+   "typed anything but yes -> not submitted"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "unknown = unread": {
+  "fails": [
+   "plan reads 'unknown' (qiskit-ibm-runtime 0.51's unreadable plan) -> refused as unreadable",
+   "unreadable plan with --allow-unverified-plan -> submit",
+   "unreadable plan with --allow-paid-plan alone -> still refused as unreadable"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "unread refusal": {
+  "fails": [
+   "instance listing fails -> refused as unreadable",
+   "plan reads 'unknown' (qiskit-ibm-runtime 0.51's unreadable plan) -> refused as unreadable",
+   "unreadable plan with --allow-paid-plan alone -> still refused as unreadable"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "nothing pinned": {
+  "fails": [
+   "nothing pinned in session.json (even with an active default) -> refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "paid refusal": {
+  "fails": [
+   "pay-as-you-go plan -> refused as not Open",
+   "an Open plan name with paid pricing -> refused as not Open",
+   "paid plan with --allow-unverified-plan alone -> refused as not Open"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "paid by pricing": {
+  "fails": [
+   "an Open plan name with paid pricing -> refused as not Open"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "check_ring": {
+  "fails": [
+   "ring with an uncoupled pair is refused",
+   "11-qubit ring is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "cost check": {
+  "fails": [
+   "a transpiled cost other than expected is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "second submission refused": {
+  "fails": [
+   "a second real submission of a submitted job is refused before anything is written",
+   "a second --fake submission of a recorded job is refused too"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "export keeps submitted": {
+  "fails": [
+   "export-isa never rewrites a submitted job's ISA circuits"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "export-isa synthetic": {
+  "fails": [
+   "export-isa --synthetic is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "export-isa needs rings": {
+  "fails": [
+   "export-isa before rings is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "R3 no manifest": {
+  "fails": [
+   "physics without a verified manifest is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "R2 manifest origin": {
+  "fails": [
+   "synthetic manifest cannot unlock real physics"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "physics ring and backend": {
+  "fails": [
+   "physics on another ring or backend than the witness's is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "validate ring and backend": {
+  "fails": [
+   "validate refuses witness counts from another ring or backend"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "rings keeps ring and backend": {
+  "fails": [
+   "rings refuses to change the ring after the witness job",
+   "rings refuses to change the backend after the witness job"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "analyze needs manifest": {
+  "fails": [
+   "analyze without a verified manifest is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "failed witness retires": {
+  "fails": [
+   "failed witness retires the old manifest"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "hardware_run subfolders": {
+  "fails": [
+   "rehearsal into a subfolder of hardware_run/ is refused",
+   "--fake into hardware_run/ is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "fake also refused in hardware_run": {
+  "fails": [
+   "--fake into hardware_run/ is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "instance must be a CRN": {
+  "fails": [
+   "--instance must be a CRN, not a name"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "fetch needs --job": {
+  "fails": [
+   "fetch without --job is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "'all' only offline": {
+  "fails": [
+   "'all' without --synthetic or --fake is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ }
+}

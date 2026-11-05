@@ -1,0 +1,995 @@
+{
+ "review": "su2hq round-1 working copy, adversarial review, round 3 (2026-11-04)",
+ "process": "Five Claude Code reviewers, read-only, one lens each (consistency; facts in the text changed in round 2; code against the documents; final code; framing, style and regression against round 2). One Claude Code verifier per lens re-derived every finding.",
+ "lenses": [
+  {
+   "lens": "consistency",
+   "found": {
+    "findings": [
+     {
+      "id": "C1",
+      "file": "README.md",
+      "line": "43-46",
+      "quote": "It fails if the recorded run started or\nended with uncommitted code changes, or if code was committed during it. It also fails if the code",
+      "problem": "\"Code\" here means the receipt's fixed list of code paths, and that list includes as-received/ and reference_paper/. So the document reference_paper/SOURCE.md counts as code. It was edited this round and is not committed yet. If it is still uncommitted when the planned re-run starts, the receipt's start state is dirty. If it is edited or committed after the re-run, verify.sh step 5 fails. README never says which paths count as code. CHANGES.md:31 says only \"the code paths\", without listing them.",
+      "evidence": "run.sh:54 and checks/make_receipt.py:22: CODE_PATHS=\"code checks env run.sh verify.sh as-received reference_paper\". RUN_RECEIPT.json git.code_paths is the same string. In this review, ./verify.sh printed: \"FAIL  code since the run: results/ is stale: these code paths changed since commit b89d9c71c7cd: [... 'reference_paper/SOURCE.md', 'run.sh', 'verify.sh']\". git status shows \" M reference_paper/SOURCE.md\".",
+      "severity": "imprecise",
+      "fix": "README.md:43-46: \"It fails if the recorded run started or ended with uncommitted changes in the code paths, or if any of them was committed during it. The code paths are `code/`, `checks/`, `env/`, `run.sh`, `verify.sh`, `as-received/` and `reference_paper/`, so they include `reference_paper/SOURCE.md`. It also fails if they now differ from the receipt's commit, untracked files included.\""
+     },
+     {
+      "id": "C2",
+      "file": "README.md",
+      "line": "41-42",
+      "quote": "`verify.sh` re-derives every listed hash and checks the verdicts and numbers that REPORT.md\nstates.",
+      "problem": "This reads as if every verdict and number in REPORT.md is checked. verify.sh step 5 checks a fixed subset. CHANGES.md:31 describes the same script more exactly: \"checks the main verdicts and numbers REPORT.md states\".",
+      "evidence": "verify.sh:125-202 checks the receipt, inputs, environment, the 45/45 regeneration, the unitary and manifest self-tests, the depths, the guard count, the QASM replay, the independent model, arm A's origin, the round-1b replay, the paper's PASS/FAIL/FAIL, the scrambled-control 0.96/0.20, the round-1 verdicts, the round-1b t <= 3 numbers and the as-received/refined match. It does not check, for example, REPORT §5's round-1 table (0.20/0.19 ...), the mirror returns (0.40 ... 0.042), χ²/dof 4.6, the meson gap 3.744983 or the 0.0070/0.0021 fit. For paper_compare it checks only that the section exists (verify.sh:150).",
+      "severity": "imprecise",
+      "fix": "README.md:41-42: \"`verify.sh` re-derives every listed hash and checks the main verdicts and numbers that REPORT.md states.\""
+     },
+     {
+      "id": "C3",
+      "file": "COMPARISON.md",
+      "line": "196",
+      "quote": "at t = 3, mainly because ODR-lite divides by √P_return. Arm B's are similar, 0.014 and 0.019.",
+      "problem": "The ODR-lite error is exactly the raw error divided by √P_return, so \"mainly\" wrongly suggests another contribution. DECISIONS item 3 and Amendment C3 state the same cause with \"because\".",
+      "evidence": "code/run_on_ibm.py:632: `err = np.array(r[\"err\"]) / f`, with f = max(0.05, √P_return). results/noise/fake_marrakesh_results.json, arm A at x = 8: raw err 0.0062 (t = 2) and 0.0073 (t = 3), f 0.458 and 0.350, giving 0.0135 and 0.0208. DECISIONS.md:62: \"because ODR-lite divides by √P_return\". PREREGISTRATION_AMENDMENT_1.md:114: the same. FACTS_SHEET.md §3: \"ODR-lite divides by √P_return, which multiplies the errors by 1.6, 2.2 and 2.9\".",
+      "severity": "imprecise",
+      "fix": "COMPARISON.md:196: \"at t = 3, because ODR-lite divides by √P_return. Arm B's are similar, 0.014 and 0.019.\""
+     },
+     {
+      "id": "C4",
+      "file": "REPORT.md",
+      "line": "373",
+      "quote": "consistent with about 10⁴ shots per circuit, but the paper does not say.",
+      "problem": "The same inferred shot count is given as 1.3×10⁴ in two other places in REPORT.md and in COMPARISON.md. DECISIONS item 1(c) also says \"~10⁴\" (K16's merged text; facts sheet §3 gives no shot count, so aligning it breaks no canonical number).",
+      "evidence": "REPORT.md:167 \"about 1.3×10⁴ shots per circuit\". REPORT.md:391 \"about 1.3×10⁴ shots per circuit\". COMPARISON.md:134 \"about 1.3×10⁴ samples per circuit\". COMPARISON.md:113 gives ML shots 13,073. results/checks/paper_compare.json: paper_protocol_theta_paperL6 t1to13 ml_shots_if_sampled = 13073.0. The receipt's candidate_round1b ml_shots_if_sampled = 13039 (t = 1..6). DECISIONS.md:30 \"~10⁴-shot sample\".",
+      "severity": "minor",
+      "fix": "REPORT.md:373: \"consistent with about 1.3×10⁴ shots per circuit, but the paper does not say.\" Optionally DECISIONS.md:30: \"the column being a sample of about 1.3×10⁴ shots per circuit, which is an inference.\""
+     },
+     {
+      "id": "C5",
+      "file": "DECISIONS.md",
+      "line": "117",
+      "quote": "before going on. A recorded usage of 0 means IBM was still counting. `fetch` then says to",
+      "problem": "This states as certain what the facts sheet, REPORT §6, CHANGES, the checklist and the runner's own message all hedge.",
+      "evidence": "FACTS_SHEET.md:68-69: \"If job.usage() reads 0, fetch says that IBM may not have finished counting\". code/run_on_ibm.py:358-359 prints \"usage reads 0: IBM may not have finished counting it\". REPORT.md:328-329: \"a usage of 0 may mean IBM has not finished counting\". CHANGES.md:47 and code/make_bundle.py:239-240, 251-252: \"may not have finished counting\".",
+      "severity": "minor",
+      "fix": "DECISIONS.md:117: \"before going on. A recorded usage of 0 may mean that IBM has not finished counting. `fetch` then says to run it again in a few minutes.\""
+     },
+     {
+      "id": "C6",
+      "file": "REPORT.md",
+      "line": "286-287",
+      "quote": "per circuit, which would average site-dependent noise. Averaging the mirror sites x = 6, 7 here\ngives 0.672, 0.015 off.",
+      "problem": "Everywhere else in REPORT.md, \"mirror\" means the echo circuits: \"Mirror return\", \"per-site mirror (exploratory)\", \"the mirrors to twice that\". So \"mirror sites\" can be read as sites of the mirror circuits. Open question 6 and Amendment D5 name the same operation differently.",
+      "evidence": "REPORT.md:377: \"reflection-symmetry averaging\". PREREGISTRATION_AMENDMENT_1.md:159-160 (D5): \"averaging over the reflection-related sites\". REPORT.md:228, 235 and 209 use \"mirror\" for the echo circuits. results/candidate/fake_marrakesh_rehearsal.json t = 3: odr x = 6 0.6273, x = 7 0.717, mean 0.672.",
+      "severity": "minor",
+      "fix": "REPORT.md:286-287: \"Averaging the reflection-related sites x = 6 and 7 here gives 0.672, 0.015 off.\""
+     },
+     {
+      "id": "C7",
+      "file": "REPORT.md",
+      "line": "366",
+      "quote": "1. How well does ODR-lite, or the paper's ODR, work on the real device's noise? Only hardware can",
+      "problem": "The rehearsal that gives the \"model-dependent expectation\" ran this project's paper-style ODR, which is its reading of Ref. [34] because the paper does not say which operator it rescaled. Facts sheet K1 says to call it \"paper-style ODR\". REPORT §5, DECISIONS and the Amendment use that name.",
+      "evidence": "FACTS_SHEET.md:8-10 (K1): \"Say \"paper-style ODR\", never \"the paper's mitigation\"\". REPORT.md:258 and 272 say \"paper-style ODR\". DECISIONS.md:89-91 say the per-site rescaling is \"this project's reading of the paper's Ref. [34]\". PREREGISTRATION_AMENDMENT_1.md:148-149: \"The paper does not say which operator it rescaled.\"",
+      "severity": "minor",
+      "fix": "REPORT.md:366: \"1. How well does ODR-lite, or paper-style ODR, work on the real device's noise? Only hardware can\""
+     },
+     {
+      "id": "C8",
+      "file": "notes/research-2026-11-04/README.md",
+      "line": "19 (with 3-5)",
+      "quote": "the paper's arXiv abstract page for v2 (`arxiv_abs_2411.05915v2.html`, saved on 2026-11-05 at 02:03 UTC for its licence line)",
+      "problem": "Lines 3-5 say the folder holds the research passes' notes, \"produced on 2026-11-04 by separate Claude Code research passes\". This page was not saved by those passes. It was fetched while review round 2 was applied, and its date is in UTC, so it falls on 2026-11-05. README.md:61 makes the same attribution (\"outputs of the research passes\").",
+      "evidence": "FACTS_SHEET.md:170-172 (round 2) introduces the saved page. The round-2 critic C2 (review_round2.json) says \"The arXiv page was not saved\". git status shows the file as untracked (\"??\"), while the rest of notes/ is tracked. Its mtime is 2026-11-04 18:09 -0800, against 09:44 for the other notes. The scratch fetch with the same sha256 a5e016ef… (scratchpad/patches/meta/arxiv_abs_2411.05915v2.html) is dated 2026-11-04 18:03:24 -0800, which is 2026-11-05 02:03 UTC.",
+      "severity": "minor",
+      "fix": "notes/research-2026-11-04/README.md:19, the parenthesis: \"(`arxiv_abs_2411.05915v2.html`, saved for its licence line during review round 2, at 2026-11-05 02:03 UTC)\""
+     }
+    ],
+    "checked_ok": [
+     "Guard-test count: REPORT \"Forty-one\" and CHANGES \"41\" / \"at least 41\" match checks/runner_guards_test.py (41/41 PASS in my offline run, TMPDIR in scratch) and verify.sh GUARD_CASES = 41. The facts sheet's 40 predates the 41st case. The review README's \"Twenty\" is round 1's count (results/refined/runner_guards.json at b89d9c7).",
+     "Round-1b numbers in REPORT §5 table and bullets, the claim register, DECISIONS 1(c) and 3, and the review README all match results/candidate/fake_marrakesh_rehearsal.json and facts sheet §3: 0.022/0.033/0.060/0.097/0.059/0.073, z 2.5/2.6/4.0/5.5/2.1/3.1, raw 0.23–0.67, torino 0.014–0.114, 8–11× and 6–11×, factor 1.6 and about 2, depths 52–212. Also 0.627, 0.717, 0.657, 0.437, 0.438, 0.672, 0.015, ODR error 0.013 (z 2.6), the paper's 0.004 (|z| 7.0), and meson number within 0.06 / 0.11 low at t = 6.",
+     "Round-1 rehearsal: all 30 table values, mirror returns 0.40…0.042, √P 0.63, per-site 0.78–0.89, overshoot 1.2–3.0, 2–4× / 5–9× / 6–14σ, χ²/dof 4.6, boundary 0.0002 ± 0.0048, witness 2.8%, ring and mean errors 0.0020/0.0076, snapshot 2025-02-26, seed 20261104. All re-derived from results/noise/*.",
+     "K3 numbers are identical in Amendment C3, DECISIONS item 3 and COMPARISON §6: 0.004–0.012, 0.004–0.007, 1.6–2.9, 0.0135/0.021, 0.0062/0.0073, |z| 4.5/5.4 and about 2. The REPORT summary states no numbers. K11's 0.98–0.99 and 264–648 CZ are in DECISIONS and B1.",
+     "The paper's-data rule (PASS/FAIL/FAIL; 2.4/7.0/4.9 at x = 6/8/8; 1.9/6.6/4.9 against exact; 0.039) is consistent across REPORT §4, COMPARISON §1/§6, Amendment C3 and DECISIONS. It matches paper_compare.json prereg_on_paper and the tables JSON.",
+     "Fit and protocol numbers match results/checks/paper_compare.json: 156 values max 0.0070 rms 0.0021, ML 13,073, L5/L7 rows, 4–14× worse, five times in rms, |z| 2.2/1.9, 0.041/0.016 and 0.171/0.045 (t ≤ 5), 0.071/0.171 to t = 13, round 1b t = 1..6 rms 0.0019. Arm-origin numbers match arm_a_origin.json (four starts, 3×10⁻⁷, rms 0.016; U† fit from two starts, (0.081, 0.107) rms 0.0036).",
+     "SC²-VQE numbers: θ*, O = 0.9988539, arm B within 3×10⁻⁵ and 2×10⁻¹⁰, arm A 0.960/0.988, worst θ residual 9.2×10⁻⁶, O residual 2×10⁻⁷, Fig. 5 0.99900/0.99885 and 0.9987–0.9990 (digitized), arm B 0.99869…0.99885. Exact-model numbers: 0.15 at t = 4–5, 0.306/0.154, 0.99631/0.99999, 0.957/0.99986, 0.943/0.99981, 1.6×10⁻²/5.8×10⁻⁵, minimum (0.1775, 0.048), 2.1×10⁻⁴ and 0.19, meson gap 3.744983.",
+     "Calibration-error inflation ×1.27–1.34 / ×1.11 / ×1.20 agrees in DECISIONS 4, Amendment B4 and CHANGES §3. Scrambled power is 96%/76%/20%, and the mislabel χ² is 39,627 (\"tens of thousands\").",
+     "QPU and shot arithmetic agree in REPORT §2, Amendment A2, DECISIONS 7/9 and the checklist: 250,000; 17 s / 75 s (42,000 / 208,000 executions); about 1.5 min; about 6 s for 16,000; 22 / 90 min; 39 distinct circuits and 26 in the physics job (candidates/round1b/bundle/inventory.json).",
+     "Timings 2 h 10 min, 25 min and 55 min (README, checklist, run.sh header) are consistent with the receipt's stage seconds and local_seconds 3127 s, as K9 decided.",
+     "Guard and evidentiary-chain behaviour in README, REPORT §6, CHANGES §2, the checklist and the review README matches code/run_on_ibm.py. This covers pin/active/backend-instance refusals, unreadable plan incl. \"unknown\", \"pricing that is known and not free\", neither flag lifting the other's refusal, tty-only yes, second submission refused, ISA written before the prompt, isa_sha256, export-isa rules, ring retirement, validate/submit-physics ring checks, --instance CRN only, and hardware_run/ refusals.",
+     "run.sh, verify.sh and checksums.sh descriptions match the scripts. This covers CHECKSUMS coverage (tracked files outside results/ plus results/SHA256SUMS), steps 1/2/5, --allow-partial, --network, the --quick/--with-asis-noise refusal, the inputs stop, path cutting, the failing-guard stop and the receipt's none/unknown outside its own repository.",
+     "Every cross-reference resolves to the right place: DECISIONS items 3, 5, 7, 9, 11, 12, 13; REPORT §2, §3, §5, §6, open questions 4 and 6; COMPARISON §2–§6; Amendment A1, A3, B2, C2, C3, C4, D2, D1–D5 status; checklist step 0, step 1, \"REPORT.md section 2\".",
+     "Paper references check against main.tex/main.bbl: Eq. (2), (3), (7), (11); Figs. 5–7, 12, 13, 14; Tables I–V, I–III, I–XIII, XIV–XVIII; Ref. [34] = PRX Quantum 5, 020315; 114 references + 1 footnote; \"IBM's Heron\"; depth 6 and 4; 204/428/172/8944; U† before measurement; Trotterization in the Tables appendix.",
+     "The review README's counts match review_round1.json and review_round2.json: round 1 19/13/5/1, 35/32/3/0, 17/12/5/0, 23/15/8/0, 93 and 17; round 2 table rows, 28 verifier additions, 14 critic findings, 17 conflicts, 22 external claims; the facts sheet is included.",
+     "Provenance checks: the SOURCE.md sha256 a5e016ef… matches the saved page, which carries the CC BY 4.0 link, and the v1/v2 dates match. The eScholarship CC BY 4.0 note and Crossref's 98 references with the APS licence are in the notes. The tarball pin 131cd01d… matches extract_paper_tables.py, and the zip sha256 matches. 53 files, 47 wheels, the versions in env/pip-freeze.txt, the bundle date 2026-07-21 and the received date 2026-11-04 are all confirmed.",
+     "Bundle regeneration statements (45/45 as received; only README_RUN.md differs; inventory.json identical) agree with verify.sh step 3 (44/45 differing only README_RUN.md) and bundle_vs_shipped.json. 542/542 fields hold in both comparison files.",
+     "The comparators table matches survey.md. INSPIRE 56 and Semantic Scholar 39 match. The GitHub dates and angles match physics_audit.md R10. Digitized values and outside sources are labelled where they appear. DECISIONS item 13's personal-data list matches the tracked files that name the user (as-received/SHA256SUMS, notes/; results/ is to be regenerated)."
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "C1",
+      "verdict": "confirmed",
+      "reason": "The problem is real. run.sh and make_receipt.py use a fixed list of code paths that includes as-received and reference_paper. verify.sh step 5 reads that list from the receipt. So the document reference_paper/SOURCE.md counts as code, and it is modified in the working tree now. No document lists the code paths: README says only \"code\", and CHANGES.md:31 says \"the code paths\". If SOURCE.md is uncommitted when the re-run starts, the start state is dirty. If it is edited after the run, \"code since the run\" fails. Both are traps README does not mention. The proposed fix is accurate. The corrected fix below only tightens \"any of them was committed\" and states plainly that one document is included.",
+      "evidence": "run.sh:54 and checks/make_receipt.py:22: CODE_PATHS=\"code checks env run.sh verify.sh as-received reference_paper\". results/RUN_RECEIPT.json git.code_paths is the same string. verify.sh:194 calls code_changed_since(g[\"head_at_start\"], g.get(\"code_paths\")...). run.sh:59 sets CODE_DIRTY from `git status --porcelain -- $CODE_PATHS | wc -l`, and verify.sh:185 requires \"0\". I ran ./verify.sh with TMPDIR set to the scratch folder. It printed \"FAIL  code since the run: results/ is stale: these code paths changed since commit b89d9c71c7cd: [... 'reference_paper/SOURCE.md', 'run.sh', 'verify.sh']\". git status: \" M reference_paper/SOURCE.md\". Grepping every document for \"code path\" finds only CHANGES.md:31 (\"the code paths now differ\"), and no document lists the paths.",
+      "corrected_fix": "README.md:43-46: \"It fails if the recorded run started or ended with uncommitted changes in the code paths, or if a change to any of them was committed during it. The code paths are `code/`, `checks/`, `env/`, `run.sh`, `verify.sh`, `as-received/` and `reference_paper/`. They include a document, `reference_paper/SOURCE.md`. It also fails if the code paths now differ from the receipt's commit, untracked files included.\" Optional, CHANGES.md:31: \"...or if the code paths (`code/`, `checks/`, `env/`, `run.sh`, `verify.sh`, `as-received/`, `reference_paper/`) now differ from the receipt's commit, untracked files included.\""
+     },
+     {
+      "id": "C2",
+      "verdict": "confirmed",
+      "reason": "verify.sh step 5 checks a fixed subset of REPORT.md's verdicts and numbers, so \"checks the verdicts and numbers that REPORT.md states\" overclaims. CHANGES.md:31 already says \"the main verdicts and numbers\". The round-2 apply logs show why the two differ. The README agent kept the facts sheet's wording. The CHANGES agent applied framing:F25's \"main\". One detail of the evidence is wrong. verify.sh does more with paper_compare than check that the section exists. Lines 154-155 also check prereg_rule_on_paper_hardware = PASS/FAIL/FAIL, which the reviewer's own list includes. The fix is right.",
+      "evidence": "verify.sh:130-179 checks the receipt command, inputs, environment, booleans for regeneration, self-tests and replay, depths [44,76,108,140,172,344], the guard count, the independent model < 1e-6, arm A origin, round 1b replay/theta/depth, paper PASS/FAIL/FAIL (155), scrambled 0.96/0.20 (157), round-1 verdicts (160-163), round-1b 0.022/0.033/0.06 and z (170) and as-is = refined counts (177). Nothing checks REPORT.md:237-241 (0.20/0.19 ...), :228 (0.40 ... 0.042), :250 (χ²/dof 4.6), :160 (3.744983) or :165 (0.0070/0.0021). CHANGES.md:31: \"checks the main verdicts and numbers REPORT.md states\". The apply logs (review2/apply/README.md.log.md and CHANGES.md.log.md) record framing:F25 applied with different wording in each file."
+     },
+     {
+      "id": "C3",
+      "verdict": "refuted",
+      "reason": "The ODR-lite error is exactly the raw error divided by f, but \"mainly\" is still accurate for the comparison this bullet makes. Bullet 1 sets the paper's error bars against round 1's raw errors as \"about the same size\". Bullet 2's \"Round 1's rescaled errors are larger\" and \"Round 1 would be judged with its own errors\" contrast round 1's errors with the paper's bars. Against the paper's bars at x = 8, the excess has two factors: the division, and the raw error itself, which differs from the paper's (1.55x at t = 2). So the division is the main factor, not the only one. DECISIONS:61-62 and Amendment C3:113-114 compare with \"the raw ones\" explicitly, and there \"because\" is exact. They make a different comparison, so they do not conflict. The round-1 verifier PF-01 introduced \"mainly because\" in exactly this sense (\"not from the shot count\"). Round-2 verifiers called it right. Neither wording is wrong, so no edit is needed.",
+      "evidence": "code/run_on_ibm.py:628-632: f = max(0.05, np.sqrt(mret[n])); err = np.array(r[\"err\"]) / f. results/noise/fake_marrakesh_results.json, arm A, x = 8: raw err 0.00620 (n = 4) and 0.00728 (n = 6), f 0.4579 and 0.3501, giving 0.01354 and 0.02078. Arm B: 0.01427 and 0.01855. main.tex Table II, x = 8: \"0.96 ± 0.004\". Table III, x = 8: \"0.959 ± 0.008\". So 0.01354/0.004 = 3.39 = 1.55 (raw/paper) × 2.18 (1/f) at t = 2, and 0.02078/0.008 = 2.60 = 0.91 × 2.86 at t = 3. review_round1.json:1167 (PF-01): \"The larger rescaled sigma comes from ODR-lite dividing by sqrt(P_return) (0.458, 0.350), not from the shot count\", with the corrected fix \"mainly because ODR-lite divides by √P_return\"."
+     },
+     {
+      "id": "C4",
+      "verdict": "confirmed",
+      "reason": "REPORT.md gives the same inferred shot count two ways. Two places say about 1.3×10⁴, and open question 3 says about 10⁴. COMPARISON says 1.3×10⁴. This is a difference in precision, not a contradiction, so minor is the right severity. The text at REPORT.md:373 dates from before round 2 and was not touched. The optional DECISIONS edit changes K16's merged text, but K16 points to facts sheet §3 for its numbers, and §3 gives no shot count. So it breaks no binding number. Both fixes are right.",
+      "evidence": "REPORT.md:166-167 \"about 1.3×10⁴ shots per circuit\". REPORT.md:391 \"about 1.3×10⁴ shots per circuit\". REPORT.md:373 \"consistent with about 10⁴ shots per circuit\" (the same at HEAD:REPORT.md:317). COMPARISON.md:113 \"13,073\" and :134 \"about 1.3×10⁴ samples per circuit\". results/checks/paper_compare.json, paper_protocol_theta_paperL6: ml_shots_if_sampled 13073.04 (t1to13), 13035.63 (t1to6), 13211.0 (t1to3). Receipt candidate_round1b.vs_paper_classical.ml_shots_if_sampled 13039.3. DECISIONS.md:30 \"~10⁴-shot sample\", the same as the critic's K16 resolution text in review_round2.json."
+     },
+     {
+      "id": "C5",
+      "verdict": "confirmed",
+      "reason": "DECISIONS.md:117 states as certain what the runner and every other document hedge. In qiskit-ibm-runtime 0.51, usage() returns 0 while IBM's usage status is pending. Otherwise it returns qpu_charge_time_seconds. So a 0 is a likely sign of an unfinished count, not proof of one. The facts sheet, which binds how the code is described, says \"may not have finished counting\". The DECISIONS agent applied facts_decisions:F6's \"means\" wording instead. The fix is right.",
+      "evidence": "code/run_on_ibm.py:358-359: \"usage reads 0: IBM may not have finished counting it.\" .venv/.../qiskit_ibm_runtime/runtime_job_v2.py:403-410: `if usage.get(\"status\", \"pending\") == \"pending\": return 0` / `return usage.get(\"qpu_charge_time_seconds\")`. FACTS_SHEET.md:68-69: \"fetch says that IBM may not have finished counting\". code/make_bundle.py:239-240 and 251-252, REPORT.md:328-329 and CHANGES.md:47 all say \"may\". The apply log review2/apply/DECISIONS.md.log.md: \"facts_decisions:F6 -> applied (item 9: a usage of 0 means IBM was still counting...)\"."
+     },
+     {
+      "id": "C6",
+      "verdict": "confirmed",
+      "reason": "This is a real, minor ambiguity, and round 2 introduced it. At HEAD the bullet said that site-dependent noise \"breaks the reflection symmetry\" just before \"Averaging the mirror sites\", which made the word clear. Round 2 replaced that sentence, so nothing in the bullet now says reflection. Elsewhere REPORT uses \"mirror\" only for the echo circuits, including the \"per-site mirror (exploratory)\" column a few lines up in the same section. So \"mirror sites\" can be read as per-site mirror values. Open question 6 and Amendment D5 use reflection wording. The numbers are right. The fix is right.",
+      "evidence": "REPORT.md:286: \"Averaging the mirror sites x = 6, 7 here\". HEAD:REPORT.md:261-263: \"Site-dependent noise on one fixed ring breaks the reflection symmetry. ... Averaging the mirror sites x = 6, 7 here gives 0.672\". REPORT.md:23, 69, 89, 94, 108, 109, 173, 180, 208, 228, 235 (\"per-site mirror (exploratory)\"), 248 and 361 all use \"mirror\" for the echo circuits. REPORT.md:377: \"reflection-symmetry averaging\". PREREGISTRATION_AMENDMENT_1.md:159-160: \"averaging over the reflection-related sites\". results/candidate/fake_marrakesh_rehearsal.json, t = 3: odr x = 6 0.6273 and x = 7 0.717, mean 0.6722, exact 0.6572, so 0.015 off."
+     },
+     {
+      "id": "C7",
+      "verdict": "confirmed",
+      "reason": "Open question 1 says the rehearsal gives an expectation for \"the paper's ODR\". The rehearsal ran this project's per-site reading of it, which REPORT calls \"paper-style ODR\" everywhere else. The documents keep the two apart on purpose, because the paper does not say which operator it rescaled. A hardware run of round 1b would also test paper-style ODR. COMPARISON.md:165 rightly uses \"the paper's ODR\" for the paper's own method, but here the claim is about what was simulated. The fix is right.",
+      "evidence": "REPORT.md:366: \"How well does ODR-lite, or the paper's ODR, work on the real device's noise? ... the rehearsal gives a model-dependent expectation\". REPORT.md:258, 263, 272, 294 and 303 say \"paper-style ODR\". FACTS_SHEET.md:10 (K1): \"Say \"paper-style ODR\", never \"the paper's mitigation\"\". DECISIONS.md:89-91: \"this project's reading of the paper's Ref. [34]\". PREREGISTRATION_AMENDMENT_1.md:148-149: \"The paper does not say which operator it rescaled.\""
+     },
+     {
+      "id": "C8",
+      "verdict": "confirmed",
+      "reason": "The folder README says its contents were produced on 2026-11-04 by the research passes. The abstract page was not. It was fetched into the session scratchpad while review round 2 was being applied, then copied into notes/. Line 19 gives its UTC time but not who saved it, so it reads as a research-pass output with a different date. The review README itself counts saving this page among round 2's corrections. README.md:61 makes the same broad attribution. The proposed fix for line 19 is right. The corrected fix adds an optional README.md:61 edit.",
+      "evidence": "ls --full-time: arxiv_abs_2411.05915v2.html 2026-11-04 18:09:33 -0800, against 09:44:31 for the other files in literature_metadata/. git status shows it untracked (\"??\"). notes/research was committed in d26c2f8. scratchpad/patches/meta/arxiv_abs_2411.05915v2.html has the same sha256, a5e016ef935f…378a3, and is dated 2026-11-04 18:03:24 -0800, which is 2026-11-05 02:03:24 UTC. In review_round2.json, critic finding on SOURCE.md:5-6 says \"The arXiv page was not saved\" and suggests keeping a copy in notes/. notes/review-2026-11-04/README.md:114-115 (round 2): \"The arXiv listing's licence line is saved in notes/research-2026-11-04/literature_metadata/\". FACTS_SHEET.md:170-172 introduces the saved page.",
+      "corrected_fix": "notes/research-2026-11-04/README.md:19, the parenthesis: \"(`arxiv_abs_2411.05915v2.html`, saved for its licence line during review round 2, at 2026-11-05 02:03 UTC)\". Optional, README.md:61: \"The working notes, scripts and outputs of the research passes (paper readings, audits, survey, digitized figure values) that the documents cite. The arXiv abstract page in `literature_metadata/` was saved later, in review round 2\"."
+     }
+    ]
+   }
+  },
+  {
+   "lens": "facts",
+   "found": {
+    "findings": [
+     {
+      "id": "FF1",
+      "file": "DECISIONS.md",
+      "line": "155-156 (item 13)",
+      "quote": "git-ignored. It would also publish the personal and account details below. Decide before\n    pushing which to publish and which to redact.",
+      "problem": "A public GitHub push publishes the whole git history, not only the tracked files of the last commit. The list leaves out what only the history carries: every commit's author and committer name and e-mail address, and older file versions that hold this machine's path, user name included. Redacting the current files, which is what the item suggests, does not remove any of these.",
+      "evidence": "git log --format='%an <%ae> | %cn <%ce>': all 22 commits carry Joey's name and e-mail address as author and committer. git grep -l joeyxyxyz over git rev-list --all: env/pip-freeze.txt in 19 commits (c4137eb..156996f; e.g. f6f20a6:env/pip-freeze.txt line 22 \"pip @ file:///run/media/joeyxyxyz/Seagate%20Portable%20Drive/math/quantum/su2hq_round1/.cache/wheels/...\"; bb3a70a changed it to <repo>). Five result files (results/asis/bundle_vs_shipped.json, results/refined/bundle_vs_shipped.json, results/figures.log, results/noise/fake_marrakesh.log, results/refined/run_on_ibm_all_synthetic.log) carry the path in 5 commits, from b7b363c. e10b149 tracks .venv and .cache as symlinks to \"/run/media/joeyxyxyz/Seagate Portable Drive/math/quantum/su2hq_round1/.venv\" and \".../.cache\".",
+      "severity": "imprecise",
+      "fix": "After the CRN bullet (after \"breaks its hash.\"), add:\n    * **The git history.** A push publishes every commit, not only the current files. Every\n      commit names you, with your e-mail address, as author and committer. Older commits also hold\n      this machine's paths, user name included: `env/pip-freeze.txt` before bb3a70a, the `results/`\n      of b7b363c, and the `.venv` and `.cache` symlinks of e10b149. Redacting the current files does\n      not remove them. Decide on them before the first push."
+     },
+     {
+      "id": "FF2",
+      "file": "README.md",
+      "line": "41-42",
+      "quote": "`verify.sh` re-derives every listed hash and checks the verdicts and numbers that REPORT.md\nstates.",
+      "problem": "verify.sh checks the main verdicts and a handful of REPORT's numbers, not all of them. As written, a reader takes every number in REPORT.md as machine-checked. CHANGES.md:31 states the scope correctly (\"checks the main verdicts and numbers REPORT.md states\").",
+      "evidence": "verify.sh:125-203 (step 5) checks the depths [44, 76, 108, 140, 172, 344], the model difference < 1e-6, scrambled-control 0.96/0.20, PASS/FAIL/FAIL on the paper's data, the round-1 rehearsal verdicts, round-1b 0.022/0.033/0.06 with z <= 3 / > 3, the guard count and the counts identity. Nothing checks, for example, REPORT.md:129 (0.957, 0.99986), :131-132 (2.1×10⁻⁴, 0.19), :165 (0.0070, 0.0021), :197 (0.7 to 3.4), :228 (mirror returns), :237-241 (the round-1 table) or :283 (0.437, 0.438).",
+      "severity": "imprecise",
+      "fix": "`verify.sh` re-derives every listed hash and checks the main verdicts and numbers that REPORT.md\nstates."
+     },
+     {
+      "id": "FF3",
+      "file": "REPORT.md",
+      "line": "293-295",
+      "quote": "protocol and paper-style ODR, comes within a factor of 1.6 of the paper's published deviations for\nt ≤ 2.",
+      "problem": "At t = 1 the ratio is 1.64, so the stated bound of 1.6 does not hold. The table's rounded values (0.022/0.014 = 1.57) hide this.",
+      "evidence": "results/candidate/fake_marrakesh_rehearsal.json, by_time \"1.0\": odr_max_abs_dev_sites_5to8 0.022404667, paper_ibm_torino_max_abs_dev_sites_5to8 0.0137, ratio 1.635. by_time \"2.0\": 0.0332849 / 0.0281 = 1.18. The FACTS_SHEET §3 canonical ratios are \"1.6, 1.2\" (rounded).",
+      "severity": "minor",
+      "fix": "Round 1b, with the paper's\nprotocol and paper-style ODR, has deviations 1.6 and 1.2 times the paper's published ones at t = 1\nand 2."
+     },
+     {
+      "id": "FF4",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "94-96",
+      "quote": "ODR-lite's division by √P_return makes them larger. The amendment, DECISIONS, COMPARISON and\n  REPORT now say so with the same numbers.",
+      "problem": "REPORT.md gives none of these numbers. Its summary says only that the rule's strictness depends on the error bars, the shot count and the mitigation, and points to COMPARISON.md §6. It does not say that round 1's raw errors are about the paper's size, or that ODR-lite alone makes them larger.",
+      "evidence": "REPORT.md:36-39: \"Because it counts deviations in units of the run's statistical error, its strictness depends on the error bars, and so on the shot count and the mitigation (COMPARISON.md §6).\" grep of REPORT.md finds no \"0.004–0.012\", \"0.004–0.007\", \"1.6–2.9\" or \"4.5 and 5.4\". These numbers are at COMPARISON.md:191-198, DECISIONS.md:58-63 and PREREGISTRATION_AMENDMENT_1.md:109-115.",
+      "severity": "minor",
+      "fix": "ODR-lite's division by √P_return makes them larger. The amendment, DECISIONS and COMPARISON now\n  say so with the same numbers. REPORT's summary says that the rule depends on the error bars, and\n  points to COMPARISON §6."
+     },
+     {
+      "id": "FF5",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "30-31",
+      "quote": "verifiers' corrected fixes where they gave one. Round 2 checked all 93 against the text and\nfound 17 that had not been fully applied; they were applied in round 2.",
+      "problem": "The round-2 record puts the 17 in two groups: findings that still had a residual problem, and findings whose problem came back in new text. \"Had not been fully applied\" misdescribes the second group. Their fixes were applied, and later text undid them.",
+      "evidence": "notes/review-2026-11-04/review_round2.json, reviewer_reports.framing, \"REGRESSION SUMMARY\": \"I checked 93 round-1 findings ... 76 are fixed in the current text. - 17 still have a residual problem, or the problem came back in new text\".",
+      "severity": "minor",
+      "fix": "verifiers' corrected fixes where they gave one. Round 2 checked all 93 against the text. It found 17\nthat were not fully fixed, or whose problem came back in new text, and acted on them in round 2."
+     }
+    ],
+    "checked_ok": [
+     "Ran git diff b7b363c -- '*.md' code/make_bundle.py (10 files) and traced every added or changed factual line. Also checked code/paper_protocol.py's changed docstring (block depths stated, totals not), which is consistent.",
+     "Round-1b rehearsal (results/candidate/fake_marrakesh_rehearsal.json): largest deviations 0.0224/0.0333/0.0597/0.0971/0.0587/0.0729; max |z| 2.46/2.64/3.95/5.51/2.11/3.14; raw 0.227..0.669. raw/ODR 10.2, 10.8, 7.8, 5.6, 10.5, 9.2 gives 8–11× at t ≤ 3 and 6–11× over t = 1..6. ODR/paper ratios 1.64, 1.18, 1.53, 2.12, 0.68, 0.64 give 'about a factor of 2'.",
+     "Round 1b at t = 2: x = 7 deviation 0.033 with ODR error 0.0126 (z 2.64). At t = 3: x = 6 0.627, x = 7 0.717, exact 0.657, raw 0.4370/0.4379, mean of x = 6,7 0.6721 (0.015 off). Only x = 7 fails both 3σ and 0.04 at t = 3. x = 7 reads high from t = 1 (+0.022). The meson number is within 0.054 for t ≤ 5 and 0.110 low at t = 6.",
+     "Paper's ibm_torino tables: errors at x = 5..8, t ≤ 3 are 0.004–0.012. Deviations at x = 8 are 0.0281 (err 0.004, z −7.03) and 0.0391 (z −4.89). t = 1 max |z| 2.36. Largest deviation for t ≤ 3 is 0.039, so 0.04 is 0.039 rounded up.",
+     "Round-1 rehearsal: raw errors at x = 5..8, t ≤ 3 are 0.0043–0.0074 for both arms. ODR-lite/raw error ratios are 1.576, 2.184, 2.856 (= 1/√P_return). Arm A at x = 8: raw 0.0062/0.0073, ODR-lite 0.0135/0.0208. Arm B ODR-lite 0.0143/0.0185. |z| is 4.53/5.37 raw and 2.08/1.88 ODR-lite. ODR-lite deviations at t ≤ 3 are 0.399–1.093, per-site 0.0465–0.2008. ODR-lite/raw is 1.98–3.48. Per-site factors at t = 1 are 0.78–0.89.",
+     "Energy landscape at 12 sites: minimum −1.5451922; arm B −1.5449840 (2.08×10⁻⁴ above); arm A −1.3582203 (0.187 above). Second-angle difference 0.057.",
+     "Fig. 14 bootstrap half-widths (reader_B_digitized csv) against the quadrature bars of Fig. 2 (make_figures.py): ratio 0.73–3.38, larger at 10 of 13 times. Fig. 14 plots ½Σ_x, with the classical line at 1.1071 at t = 1.",
+     "Candidate vs paper's classical column over t = 1..6: max 0.00704, rms 0.00195. Round 1 references vs paper t = 1..5: arm A 0.0412 at x = 5 (a wall), arm B 0.1707 at x = 7 (interior). The L = 5/6/7 angles' rms are 0.0023/0.0021/0.0020.",
+     "Run timings (RUN_RECEIPT.json and rehearsal logs): each fake rehearsal took about 3144 s (about 52 min). The full run without as-received noise is about 7700 s (about 2 h 08 min). --quick is about 24 min, and make_figures skips Fig. 3 without rehearsal files.",
+     "QPU arithmetic: 42,000 and 208,000 executions give 16.7 s and 74.8 s (about 1.5 min). 16,000 cal shots give 5.6 s. Round 1b at 640,000 per slice: 6 slices give 22.4 min, 24 circuits give 89.6 min. The 250,000-shot total is right.",
+     "Guard tests: ran checks/runner_guards_test.py offline with TMPDIR in scratch: 41/41 PASS. Each documented case exists (no --yes; --instance CRN only; all without --synthetic/--fake; fetch without --job; hardware_run refusals; R2/R3; export-isa; evidentiary-chain cases). Sockets are blocked and the service is stubbed. verify.sh GUARD_CASES = 41.",
+     "run_on_ibm.py: the guard's order and conditions match README, REPORT §6, CHANGES and the checklist (pinned CRN; active and backend instance must equal it, unreadable is refused; 'unknown' plan is unreadable; paid if not Open or pricing known and not free; flags independent; tty-only yes). ISA is written before SamplerV2 is imported. A second real submission is refused. The job record holds id, names, backend, ring, isa_sha256 and submitted_utc. A usage-0 message exists. Rings retire the manifest. validate and submit-physics check the ring. --instance must be crn:. Rehearsals are refused in and below hardware_run. analyze reads manifest_verified.json, the two counts files and bundle/reference.json.",
+     "qiskit-ibm-runtime 0.51.0 source: Account.list_instances sets plan/pricing 'unknown' on catalog failure. base_primitive sends runtime_options['instance'] = backend._instance. job.usage() returns 0 while usage status is pending. FakeTorino is Heron r1 with 133 qubits, FakeMarrakesh Heron r2 with 156 (snapshot 2025-02-26). The fake noise model has gate errors with thermal relaxation, readout error, and RelaxationNoisePass on Delay only. The ISA files in runs/fake_marrakesh contain no delay.",
+     "SciPy 1.18.1 eigsh with rng=None draws from OS entropy, so the exact_model fix claim holds. The compare_results NaN handling and the make_figures docstring change are as described.",
+     "As-received claims: the --instance help named 'preContinua3'; there was no prompt; the job record held only id and names; no ISA; the failed witness report was cut at 2000 chars and not saved; menu paths and 'queue time doesn't burn QPU minutes' are in as-received README_RUN.md. The zip has 53 members dated 2026-07-21. ~/Downloads/quantum mtimes are 2026-11-04. SHA256SUMS line 1 names /home/joeyxyxyz. Two instance names are in the bundle and quoted in review_round1/2.json.",
+     "Licence evidence: arxiv_abs_2411.05915v2.html sha256 a5e016ef…a3 matches. It links creativecommons.org/licenses/by/4.0/ titled 'Rights to this article'. The scratch original was written 2026-11-04 18:03:24 PST = 2026-11-05 02:03 UTC. v1 is 8 Nov 2024, v2 10 Feb 2025. Crossref licence is the APS default with 98 references. eScholarship CC BY 4.0 is recorded in paper_extract_A.md:24. Ref. [34] in main.bbl is farrell2023scalable (PRX Quantum 5, 020315).",
+     "Paper TeX: XY4, per-circuit qubit-assignment randomisation, TREX, 80 twirls × 8000, ODR backward/forward, CNOT depth 6 per fused pair and 4 for E + m, 204/428/172 = 16n + 12, extrapolated angles for the 104-site run, only 'IBM's Heron' in the abstract, acknowledgement of Zhiyao Li. PREREGISTRATION.md quotes 'Pauli-twirled ODR with forward-backward reference (round 2 if needed)' and 'chi^2/dof vs its exact profile ~ O(1)'.",
+     "Literature metadata: INSPIRE total 56. No Semantic Scholar response is saved (the s2srch/s3srch files are arXiv searches). All eight comparators' arXiv IDs are in the saved arXiv/INSPIRE files. physics_audit.md R10 has the GitHub dates and licence. code_audit.md:476-477 has both IBM guide URLs. figdata_section.md gives tick-fit residuals <= 1e-8.",
+     "Review record counts: round 1 is 94 findings with 93 confirmed or partly confirmed. Round 2 counts per reviewer match review_round2.json (14/11/22/28/20; evidence and fix splits as tabled). Verifier extras total 28; the critic has 14 findings, 17 conflicts and 22 external claims. Round 2 reviewed f6f20a6. At f6f20a6 the guard treated 'unknown' as paid, run.sh died silently without git and ran on after a failed as-received check, and checksums.sh could hash stdin.",
+     "Scripts: run.sh, verify.sh and checksums.sh match their descriptions (refusals, rel(), receipt fields at start and end, <repo> in pip-freeze, steps 1/2/5, --allow-partial, read-only git use). Ran ./verify.sh read-only with TMPDIR in scratch: git status unchanged, and the failures are only the known ones (no CHECKSUMS.sha256, 20 guard cases, code changed since b89d9c7). bash -n passes on all three. The checklist's hardware_run hashing command works on a scratch folder (sha256sum -c OK).",
+     "Figure colours in checks/make_figures.py: blue = paper protocol / round 1b, orange = arm A or raw, #1baf7a green = arm B or ODR-lite, #eda100 yellow dashed = per-site, black points = paper. Fig. 3 has panels arm A left and arm B right.",
+     "Inventories: the round-1 physics job has 26 circuits with no cal. Round 1b's job_P has 24 physics/reference circuits plus cal_0/cal_1, n = 2..12, no scrambled circuit. Shots are witness 2000, cal 8000, physics 8000. Depths are 52..212 for round 1b, and mirrors 88..344 via expected_cost and the FakeMarrakesh test.",
+     "Five current result files carry this machine's path. All five are logs passed through rel() or JSON written from relative arguments, so the CHANGES claim holds for the planned re-run."
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "FF1",
+      "verdict": "confirmed",
+      "reason": "I reproduced all of the evidence. The repository has no remote and one branch, main, and all 22 commits are reachable from it. A push of main therefore publishes the whole history. All 22 commits name Joey Messina <jmessina666@gmail.com> as author and committer. That address appears in no file of any commit, and in no commit message, so the push would publish it for the first time. env/pip-freeze.txt holds this machine's absolute path, user name included, in 19 commits (c4137eb to 156996f); bb3a70a changed it to <repo>. results/ was first committed in b7b363c and is unchanged up to babf05a; its five files hold the path. e10b149, 0a25b90 and b89d9c7 track .venv and .cache as symlinks to the absolute path, and 3265c8e removed them. Item 13 lists none of this, and no document mentions the history, commit metadata or a rewrite. 'Decide ... which to redact' implies that editing the current files is enough, and it is not. This is not only the known results/ item: re-running regenerates results/, but it leaves the old versions in b7b363c to babf05a. The history has one more piece the fix leaves out. Older versions of code/make_bundle.py (c9c3d2d to d26c2f8) name both IBM instances, and older code/run_on_ibm.py (c9c3d2d to f6f20a6) names one. The current files carry neither name outside as-received/ and the review record. The proposed fix is accurate. Its last sentences say only that the paths cannot be redacted afterwards, but this holds for any file, including a hardware_run/session.json committed later.",
+      "evidence": "git log --format='%an <%ae> | %cn <%ce>': 22 of 22 commits 'Joey Messina <jmessina666@gmail.com>' for both. git remote -v: empty; git branch -a: '* main'. No file in any commit matches 'jmessina|gmail' (git grep over git rev-list --all). f6f20a6:env/pip-freeze.txt:22 'pip @ file:///run/media/joeyxyxyz/Seagate%20Portable%20Drive/math/quantum/su2hq_round1/.cache/wheels/pip-26.3-py3-none-any.whl#sha256=...'; bb3a70a:env/pip-freeze.txt:22 'pip @ file://<repo>/.cache/wheels/...'. results/ holds 0 files before b7b363c and 54 from it; git diff b7b363c babf05a -- results/ is empty. e10b149 ls-tree: '120000 blob ... .venv' -> '/run/media/joeyxyxyz/Seagate Portable Drive/math/quantum/su2hq_round1/.venv' (and .cache). f6f20a6:code/run_on_ibm.py:709 '\"e.g. preContinua3 -- never the paygo one)\"'. 'Continum2t' is in code/make_bundle.py in 10 commits. DECISIONS.md:151-167 has no mention of the history.",
+      "corrected_fix": "After the CRN bullet (after \"breaks its hash.\"), add:\n    * **The git history.** A push publishes every commit, not only the current files. Every\n      commit names you, with your e-mail address, as author and committer. Older commits also hold\n      this machine's paths, user name included: `env/pip-freeze.txt` before bb3a70a, the `results/`\n      of b7b363c, and the `.venv` and `.cache` symlinks of e10b149. Older versions of `code/` name\n      the two instances. Redacting a file now does not remove its older versions. Decide on the\n      history before the first push."
+     },
+     {
+      "id": "FF2",
+      "verdict": "confirmed",
+      "reason": "verify.sh step 5 checks a fixed set of verdicts and numbers, not everything REPORT.md states. It does not check the §3 fidelities (0.957, 0.99986), the energy offsets (2.1×10⁻⁴, 0.19), the 0.0070/0.0021 fit of the classical column, the Figure 2 range (0.7 to 3.4), the mirror returns, the round-1 rehearsal table, or the 0.437/0.438 values. It also skips two verdicts that REPORT states: the §5 witness PASS (2.8%) and the scrambled control's INVESTIGATE (χ²/dof 4.6). verify.sh never mentions the witness or the mirrors, and it checks the scrambled-power table only at p = 0.5 and 1.0. CHANGES.md:31 qualifies the scope with 'main'. Round 2's fix verifier for framing:F25 asked for 'main verdicts'. The README agent used the facts sheet's wording instead ('applied as the facts sheet has it'), so README overclaims and disagrees with CHANGES. The same overclaim stands at notes/review-2026-11-04/README.md:51-52 and in verify.sh's header comments, which the proposed fix leaves untouched. I ran ./verify.sh (TMPDIR in scratch). Its only failures are the known ones: CHECKSUMS.sha256 missing, the 20 guard cases, and stale code paths.",
+      "evidence": "README.md:41-42 '`verify.sh` re-derives every listed hash and checks the verdicts and numbers that REPORT.md states.' CHANGES.md:31 '`verify.sh` re-derives every listed hash and checks the main verdicts and numbers REPORT.md states.' verify.sh:132-179 checks only receipt/inputs/environment, regenerates, unitary, depths [44, 76, 108, 140, 172, 344], manifest, refined bundle, analysis equality, guards >= 41, QASM replay, model < 1e-6, arm A, round 1b replay, paper PASS/FAIL/FAIL, scrambled 0.96/0.20, round-1 verdicts, round-1b 0.022/0.033/0.06 with z, and the counts identity. grep -i 'witness|mirror|INVESTIGATE' verify.sh: no match. notes/review-2026-11-04/README.md:51-52 '`verify.sh` now checks the verdicts the report states.' verify.sh:2 '# Re-derive every hash this working copy cites, and check the verdicts and numbers REPORT.md states'; verify.sh:18 '#   5. results/RUN_RECEIPT.json: the verdicts and numbers the report states, and that results/ was'. apply/README.md.log.md: 'framing:F25 -> applied as the facts sheet has it'.",
+      "corrected_fix": "README.md:41-42, as proposed:\n`verify.sh` re-derives every listed hash and checks the main verdicts and numbers that REPORT.md\nstates.\nThe same claim elsewhere, notes/review-2026-11-04/README.md:51-52: replace \"`verify.sh` now checks the\n  verdicts the report states.\" with \"`verify.sh` now checks the\n  main verdicts the report states.\"\nOptional, code comments (verify.sh is a code path, which the planned re-run covers): verify.sh:2 \"# Re-derive every hash this working copy cites, and check the verdicts and numbers REPORT.md states\" -> \"# Re-derive every listed hash, and check the main verdicts and numbers REPORT.md states\"; verify.sh:18 \"#   5. results/RUN_RECEIPT.json: the verdicts and numbers the report states, and that results/ was\" -> \"#   5. results/RUN_RECEIPT.json: the main verdicts and numbers the report states, and that results/ was\"."
+     },
+     {
+      "id": "FF3",
+      "verdict": "confirmed",
+      "reason": "I re-derived the ratios from the rehearsal JSON and the paper's TeX. At t = 1 the paper's largest deviation at x = 5..8 is at x = 7: Table I gives 0.1347 classical against 0.121 on ibm_torino, so 0.0137. Round 1b's is 0.0224047, a ratio of 1.635. At t = 2 the ratio is 0.0332849/0.0281 = 1.185. 'Within a factor of 1.6' states an upper bound, and 1.635 exceeds it. As a value, 1.6 is the correctly rounded ratio, the facts sheet's canonical '1.6, 1.2', but as a bound it is rounded the wrong way. The table's 0.022/0.014 = 1.57 hides this. Severity minor is right; this is at the rounding margin. The proposed fix gives the ratios as values, which is accurate. It is incomplete, though. The same bound, rounded down, appears twice more: REPORT.md:392 and DECISIONS.md:32-33 say 'within 0.022 and 0.033', for 0.0224 and 0.0333.",
+      "evidence": "results/candidate/fake_marrakesh_rehearsal.json by_time '1.0': odr_max_abs_dev_sites_5to8 0.022404667330567285, paper_ibm_torino_max_abs_dev_sites_5to8 0.0137; '2.0': 0.033284891284744655, 0.0281. main.tex Table I (t=1.0): '7 & 0.1347 & 0.121$ \\pm $0.006'; Table II (t=2.0): '8 & 0.9881 & 0.96$ \\pm $0.004'. FACTS_SHEET.md:133 '1.6, 1.2, 1.5, 2.1, 0.7, 0.6 times'. REPORT.md:392 '...is within 0.022 and 0.033 at t = 1 and 2.' DECISIONS.md:32-33 'At x = 5..8 it is within 0.022 and 0.033 of exact at t = 1 and 2'.",
+      "corrected_fix": "REPORT.md:293-295: replace \"Round 1b, with the paper's\nprotocol and paper-style ODR, comes within a factor of 1.6 of the paper's published deviations for\nt ≤ 2.\" with \"Round 1b, with the paper's\nprotocol and paper-style ODR, has largest deviations 1.6 and 1.2 times the paper's published ones\nat t = 1 and 2.\"\nThe same rounded-down bound appears twice more:\nREPORT.md:392: \"is within 0.022 and 0.033 at t = 1 and 2.\" -> \"is 0.022 and 0.033 off at t = 1 and 2.\"\nDECISIONS.md:32-33: \"At x = 5..8 it is within 0.022 and\n       0.033 of exact at t = 1 and 2,\" -> \"At x = 5..8 it is 0.022 and\n       0.033 off at t = 1 and 2,\""
+     },
+     {
+      "id": "FF4",
+      "verdict": "confirmed",
+      "reason": "REPORT.md does not state any of the K3 numbers. Its summary (36-39) says only that the rule's strictness depends on the error bars, the shot count and the mitigation, and it points to COMPARISON §6. It does not say that round 1's raw errors are about the paper's size, or that ODR-lite makes them larger. This text is framing:F6's corrected text, which K3 chose for the REPORT summary, and it carries no numbers. The review record's 'and REPORT now say so with the same numbers' is therefore false. I recomputed the other three documents' numbers from results/ and they agree. The paper's ibm_err at x = 5..8 for t ≤ 3 is 0.004-0.012. Round 1's raw errors are 0.0043-0.0074. Arm A's x = 8 raw errors are 0.0062 and 0.0073, and its rescaled errors 0.0135 and 0.0208. The factors 1/√P_return are 1.576, 2.184 and 2.856 (1.6-2.9). The |z| values are 4.53 and 5.36 against the raw errors, and 2.08 and 1.88 against the rescaled ones. So the proposed fix's 'The amendment, DECISIONS and COMPARISON now say so with the same numbers' holds. Its paraphrase 'the rule depends on the error bars' is slightly loose: REPORT says the rule's strictness does.",
+      "evidence": "REPORT.md:36-39: 'Because it counts deviations in units of the run's statistical error, its strictness depends on the error bars, and so on the shot count and the mitigation (COMPARISON.md §6).' grep of REPORT.md finds no '0.004–0.012', '0.004–0.007', '1.6–2.9', '4.5', '5.4' or '≈ 2'. COMPARISON.md:189-198, DECISIONS.md:57-63 and PREREGISTRATION_AMENDMENT_1.md:109-115 carry the numbers. results/noise/fake_marrakesh_results.json per_arm A n=4/6 x=8: err 0.0062/0.0073, rescale_factor 0.458/0.350. FACTS_SHEET.md:13-16 (K3: 'framing:F6 to the REPORT summary'). Round-2 framing F6 fix text has no numbers.",
+      "corrected_fix": "  ODR-lite's division by √P_return makes them larger. The amendment, DECISIONS and COMPARISON now\n  say so with the same numbers. REPORT's summary says that the rule's strictness depends on the\n  error bars, and points to COMPARISON §6."
+     },
+     {
+      "id": "FF5",
+      "verdict": "confirmed",
+      "reason": "The round-2 record describes the 17 as findings that 'still have a residual problem, or the problem came back in new text'. Its per-finding notes show both kinds. Round-2 F10 is 'paper:PF-11 recurs in new text'. PF-11's fix was applied to Amendment D2 in d26c2f8 and is still there. The overclaim then came back in text added later: b7223dd introduced \"the paper's mitigation\" in DECISIONS 1(c) and the REPORT Reading. For cases like this, 'had not been fully applied' is wrong. The fix was applied, and new text brought the problem back elsewhere. The finding's 'later text undid them' is slightly loose for the same reason, since the fix itself stayed in place. Its proposed text is accurate, though. 'Acted on them' is also more accurate than 'they were applied'. framing:F24 was applied as 'DOI: to be added', which still does not identify the record. framing:F2's file, CHECKSUMS.sha256, is still a hand-off step. The 93 and 17 counts check: 35+18+17+23 = 93, and 17 IDs are listed.",
+      "evidence": "notes/review-2026-11-04/review_round2.json reviewer_reports.framing: 'I checked 93 round-1 findings: framing 35, facts 18 (F19 was refuted and skipped), paper 17, usability 23. - 76 are fixed in the current text. - 17 still have a residual problem, or the problem came back in new text'; F10 '- file: DECISIONS.md:26-29; also REPORT.md:269-271. paper:PF-11 recurs in new text.' PREREGISTRATION_AMENDMENT_1.md:147-149 (D2) has the PF-11 fix, also present at d26c2f8:127-129. git log -S\"the paper's mitigation\" -- DECISIONS.md REPORT.md: b7223dd. apply/DECISIONS.md.log.md:25 'framing:F24 -> applied as the task notes asked (\"DOI: to be added\")'."
+     }
+    ]
+   }
+  },
+  {
+   "lens": "code_vs_docs",
+   "found": {
+    "findings": [
+     {
+      "id": "CV1",
+      "file": "CHANGES.md",
+      "line": "48",
+      "quote": "A real physics job needs a manifest from this session's own witness job on this backend.",
+      "problem": "The code ties the witness job to the ring, not to the backend. After the witness job, `rings --backend <another Heron r2> --ring <same ring>` keeps the verified manifest, because only a ring change retires it. submit-physics then refuses and points at the manifest. Re-running validate on the old witness counts passes, because validate compares only rings, and it writes a manifest for the new backend. submit-physics then submits physics to a device whose register and readout the witness never tested, with the old device's cal_0/cal_1. The checklist (code/make_bundle.py:222-226) and REPORT.md:325-326 name only the ring.",
+      "evidence": "code/run_on_ibm.py:448-450 (validate compares job_witness['ring'] only); :821-829 (submit-physics: ring check, then man.device == session backend and witness id in man.notes; job_witness['backend'] is never compared); :877-883 (cmd_rings retires the manifest only when the ring changes, then writes backend=a.backend). The ring [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18] is a coupled 12-cycle on FakeMarrakesh, FakeFez and FakeKingston (not FakeTorino). Scratch probe (service stubbed, FakeKingston as the backend object, submit() replaced): validate -> manifest device ibm_marrakesh; rings --backend ibm_kingston --ring <same> -> session backend ibm_kingston, job_witness backend ibm_marrakesh, manifest kept; submit-physics -> \"REFUSED (R2): the verified manifest is not from this session's own witness job on ibm_kingston\"; validate again -> manifest device ibm_kingston; submit-physics -> reached submit('physics', 26 circuits).",
+      "severity": "error",
+      "fix": "Code patch (tested in scratch: the probe now stops at validate, and all 41 guard tests still pass; saved as /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/find_code_vs_docs/backend_patch.diff):\n--- a/code/run_on_ibm.py\n+++ b/code/run_on_ibm.py\n@@ do_validate, after the ring check @@\n+    if \"job_witness\" in s and s[\"job_witness\"].get(\"backend\") != s.get(\"backend\"):\n+        raise SystemExit(f\"REFUSED: the witness counts are from backend {s['job_witness'].get('backend')}, not \"\n+                         f\"the current backend {s.get('backend')}; a new backend needs a new witness job, in a new --workdir\")\n@@ submit-physics, after the ring check @@\n+        if \"job_witness\" in s and s[\"job_witness\"].get(\"backend\") != s.get(\"backend\"):\n+            raise SystemExit(f\"REFUSED (R2): the witness job ran on {s['job_witness'].get('backend')}, not the \"\n+                             f\"current backend {s.get('backend')}; a new backend needs a new witness job, in a new --workdir\")\n@@ cmd_rings @@\n-    if s.get(\"ring\") not in (None, ring) and _p(\"manifest_verified.json\").exists():\n+    new_backend = name if a.fake else a.backend\n+    if ((s.get(\"ring\") not in (None, ring) or s.get(\"backend\") not in (None, new_backend))\n+            and _p(\"manifest_verified.json\").exists()):\n         _p(\"manifest_verified.json\").rename(...)\n-        print(\" the ring changed: manifest_verified.json was retired, so physics stays locked \"\n+        print(\" the ring or backend changed: manifest_verified.json was retired, so physics stays locked \"\n-    s.update(ring=ring, backend=name if a.fake else a.backend)\n+    s.update(ring=ring, backend=new_backend)\nThen the checklist (code/make_bundle.py:222-226): \"The ring and the backend must not change after the witness job. If rings changes either, with or without --ring, any verified manifest is retired (renamed). validate and submit-physics then refuse a witness job from another ring or backend. A new ring or backend needs a new witness job, fetch and validate, in a new --workdir (step 0).\" REPORT.md:326 and CHANGES.md:45: \"refuse another ring\" -> \"refuse another ring or backend\". A guard case for it would make 42 cases; then raise GUARD_CASES in verify.sh and the counts in REPORT.md §6 and CHANGES.md §2."
+     },
+     {
+      "id": "CV2",
+      "file": "REPORT.md",
+      "line": "354-355",
+      "quote": "The tests block sockets, and their IBM service is a stub that fails loudly if reached. Each\n  refusal case checks which refusal fired.",
+      "problem": "The case \"there is no --yes flag\" does not check which refusal fired. refusal() turns every exception into a string and the case only tests `is not None`. With a --yes flag added to the parser, submit-witness fails on a missing session key and the case still passes. A case that reached the IBM service stub would also pass, so the stub does not fail loudly there. CHANGES.md:50 and the test docstring (lines 4-5) make the same claim.",
+      "evidence": "checks/runner_guards_test.py:192 `refusal(lambda: R.main([\"submit-witness\", \"--yes\", ...])) is not None`; :106-115 refusal() returns \"unexpected {type}: {e}\" for any non-SystemExit exception. Scratch mutant with `ap.add_argument(\"--yes\", action=\"store_true\")`: the call returns \"unexpected KeyError: 'backend'\" and the case passes (first block 18/18). On the real code it returns \"2\" with \"unrecognized arguments: --yes\" on stderr.",
+      "severity": "imprecise",
+      "fix": "Test patch (keeps 41 cases; the mutant now fails, the real code passes; saved in guards_test_patch.diff in the scratch folder):\n-    cases[\"there is no --yes flag\"] = refusal(lambda: R.main([\"submit-witness\", \"--yes\", \"--workdir\", str(tmp)])) is not None\n+    err, sys.stderr = sys.stderr, io.StringIO()     # argparse prints its refusal here\n+    try:\n+        cases[\"there is no --yes flag\"] = (\n+            refusal(lambda: R.main([\"submit-witness\", \"--yes\", \"--workdir\", str(tmp)])) == \"2\"\n+            and \"unrecognized arguments: --yes\" in sys.stderr.getvalue())\n+    finally:\n+        sys.stderr = err"
+     },
+     {
+      "id": "CV3",
+      "file": "REPORT.md",
+      "line": "344-345",
+      "quote": "Forty-one offline tests (`checks/runner_guards_test.py`) cover:\n  * each refusal of the guard;",
+      "problem": "The paid-plan refusal has two triggers, in the code and in the documents: a plan that is not Open, and pricing that is known and not free. The only cases that reach it use plans that trigger both at once, so deleting either trigger leaves every case passing. CHANGES.md:51 makes the same claim.",
+      "evidence": "code/run_on_ibm.py:267-268 (paid = not-Open plan OR known non-free pricing); checks/runner_guards_test.py:166-167 uses Svc(\"crn:o\", \"pay-as-you-go\", \"paid\") and :188-191 Svc(\"crn:p\", \"premium\", \"paid\"). Scratch mutants: paid = plan check only -> 18/18 pass; paid = pricing check only -> 18/18 pass. README.md:87 and the checklist (code/make_bundle.py:201) state the pricing condition.",
+      "severity": "minor",
+      "fix": "Test patch (keeps 41 cases; both mutants fail it, the real code passes):\n-    cases[\"pay-as-you-go plan -> refused as not Open\"] = \"not the Open Plan\" in guard(\n-        \"crn:o\", Svc(\"crn:o\", \"pay-as-you-go\", \"paid\"))[1]\n+    cases[\"plan not Open, or pricing known and not free -> refused as not Open\"] = all(\n+        \"not the Open Plan\" in guard(\"crn:o\", sv)[1] for sv in (\n+            Svc(\"crn:o\", \"pay-as-you-go\", \"paid\"), Svc(\"crn:o\", \"open\", \"paid\"), Svc(\"crn:o\", \"pay-as-you-go\", \"free\")))"
+     },
+     {
+      "id": "CV4",
+      "file": "CHANGES.md",
+      "line": "44",
+      "quote": "A pipe or a script cannot stand in for the typed confirmation.",
+      "problem": "The guard only checks that standard input is a terminal. A program that runs the runner under a pseudo-terminal can answer the prompt itself.",
+      "evidence": "code/run_on_ibm.py:272-275 (sys.stdin.isatty(), then input().strip() == \"yes\"). Scratch probe with a stubbed service and backend: `printf 'yes\\n' | python probe` -> \"REFUSED: the confirmation must be typed at a terminal; piped input is not accepted\"; `printf 'yes\\n' | script -qec \"python probe\" /dev/null` -> the guard accepts and would submit.",
+      "severity": "imprecise",
+      "fix": "\"A pipe cannot stand in for the typed confirmation. The check is only that standard input is a terminal, so a program that drives a terminal, such as script or expect, still can.\""
+     },
+     {
+      "id": "CV5",
+      "file": "REPORT.md",
+      "line": "61-62",
+      "quote": "* Its submission path now refuses an unpinned, mismatched or paid instance, an unreadable plan and\n  a confirmation that is not typed.",
+      "problem": "The code refuses a confirmation that does not come from a terminal. It cannot tell whether the answer was typed (see CV4).",
+      "evidence": "code/run_on_ibm.py:272-275; the script(1) probe in CV4.",
+      "severity": "minor",
+      "fix": "\"* Its submission path now refuses an unpinned, mismatched or paid instance, an unreadable plan and a confirmation that does not come from a terminal.\""
+     },
+     {
+      "id": "CV6",
+      "file": "README.md",
+      "line": "65",
+      "quote": "`./checksums.sh` writes it as the last step of a hand-off, after the last commit and on a clean tree.",
+      "problem": "checksums.sh leaves CHECKSUMS.sha256 uncommitted and says to commit it on its own afterwards. README and CHANGES end the hand-off at writing it. Followed as written, CHECKSUMS.sha256 stays untracked, so a deposit of every tracked file (DECISIONS item 13) or a pushed repository would lack the file this table lists.",
+      "evidence": "checksums.sh:2-4 \"Run it after the last commit of a hand-off, on a clean tree, then commit CHECKSUMS.sha256 on its own.\"; checksums.sh:10 excludes CHECKSUMS.sha256 from its clean-tree check, so it can be committed afterwards; DECISIONS.md:153 \"The deposit would be every tracked file\"; CHANGES.md:32 \"The script is the last step of a hand-off, after the last commit.\"",
+      "severity": "imprecise",
+      "fix": "README.md:65: \"`./checksums.sh` writes it after the last commit of a hand-off, on a clean tree. Then commit `CHECKSUMS.sha256` on its own. `./verify.sh` step 1 fails until it exists and is current.\" CHANGES.md:32: replace \"The script is the last step of a hand-off, after the last commit.\" with \"The script runs after the last commit of a hand-off. `CHECKSUMS.sha256` is then committed on its own.\""
+     },
+     {
+      "id": "CV7",
+      "file": "verify.sh",
+      "line": "54",
+      "quote": "good \"CHECKSUMS.sha256 lists exactly the tracked files (results/ through results/SHA256SUMS)\"",
+      "problem": "Nothing checks that results/SHA256SUMS lists every file in results/. A tracked file in results/ that results/SHA256SUMS omits is hashed nowhere. Step 1 still reports that the tracked files are listed, and step 4 (line 83) that every result file hashes as listed. README.md:65 says results/SHA256SUMS \"covers the rest of results/\".",
+      "evidence": "verify.sh:52-55 adds results/SHA256SUMS by name and drops every other results/ path; :83 checks only the listed files. Scratch clone: committed results/extra.txt, wrote CHECKSUMS.sha256 with checksums.sh's own pipeline (lines 17-22), ran ./verify.sh: \"ok CHECKSUMS.sha256 lists exactly the tracked files (results/ through results/SHA256SUMS)\" and \"ok every result file hashes as listed (53 files)\", with 54 files in results/ besides SHA256SUMS.",
+      "severity": "minor",
+      "fix": "Patch after verify.sh:84 (tested in the scratch clone: FAIL with the extra file, ok without it; saved as verify_patch.diff in the scratch folder):\n+if [ -f results/SHA256SUMS ] && [ \"$(cd results && find . -type f ! -name SHA256SUMS | LC_ALL=C sort)\" = \"$(cut -c67- results/SHA256SUMS | LC_ALL=C sort)\" ]; then\n+  good \"results/: no file there that results/SHA256SUMS does not list\"\n+else bad \"results/ holds files that results/SHA256SUMS does not list\"; fi"
+     },
+     {
+      "id": "CV8",
+      "file": "code/make_bundle.py",
+      "line": "274-275",
+      "quote": "Then commit them; whom to share them with is your decision. Do the same for\nthe folder of any new attempt.",
+      "problem": "Once hardware_run/ is committed, CHECKSUMS.sha256 no longer lists every tracked file. ./verify.sh step 1 then fails until ./checksums.sh is run again and its output committed. The checklist ends at the commit.",
+      "evidence": "verify.sh:52-55 compares git ls-files with the listed paths and fails with \"CHECKSUMS.sha256 is stale against the tracked files (rerun ./checksums.sh)\"; README.md:65; checksums.sh:2-4.",
+      "severity": "minor",
+      "fix": "\"Then commit them; whom to share them with is your decision. Do the same for the folder of any new attempt. Then run ./checksums.sh and commit CHECKSUMS.sha256 on its own. Otherwise ./verify.sh step 1 fails.\""
+     },
+     {
+      "id": "CV9",
+      "file": "code/make_bundle.py",
+      "line": "209-210",
+      "quote": "A new attempt goes\ninto a new --workdir, which keeps the evidence of the first.",
+      "problem": "The checklist does not say where the new --workdir should go, and its only --workdir examples are under runs/. git ignores runs/, so step 4's \"commit them\" fails for an attempt kept there.",
+      "evidence": ".gitignore:4 \"runs/\"; code/make_bundle.py:278 and :282 (--workdir runs/synthetic, --workdir runs/fake). Scratch clone: `git add runs/attempt2` -> \"The following paths are ignored by one of your .gitignore files: runs\", exit 1. hardware_run_2/ is not ignored.",
+      "severity": "minor",
+      "fix": "\"A new attempt goes into a new --workdir, for example hardware_run_2, which keeps the evidence of the first. Do not put it under runs/: git ignores that folder, so step 4 could not commit it.\""
+     },
+     {
+      "id": "CV10",
+      "file": "README.md",
+      "line": "44-45",
+      "quote": "It also fails if the code\nnow differs from the receipt's commit, untracked files included.",
+      "problem": "\"The code\" here means the receipt's code paths, and they include documents: reference_paper/SOURCE.md, the checklist template in code/make_bundle.py, verify.sh and env/. Editing any of them after the final run makes ./verify.sh report \"results/ is stale\", and only a full re-run fixes it. README does not say so.",
+      "evidence": "run.sh:54 and checks/make_receipt.py:22 CODE_PATHS=\"code checks env run.sh verify.sh as-received reference_paper\"; verify.sh:194-200. ./verify.sh today lists 'reference_paper/SOURCE.md' among the \"code paths changed since commit b89d9c71c7cd\". That file differs from HEAD only by this round's uncommitted document edit.",
+      "severity": "minor",
+      "fix": "\"It also fails if a code path now differs from the receipt's commit, untracked files included. The code paths are `code/`, `checks/`, `env/`, `run.sh`, `verify.sh`, `as-received/` and `reference_paper/`. So an edit to `reference_paper/SOURCE.md` or to the checklist in `code/make_bundle.py` after the run also needs a new run.\""
+     },
+     {
+      "id": "CV11",
+      "file": "README.md",
+      "line": "41-42",
+      "quote": "`verify.sh` re-derives every listed hash and checks the verdicts and numbers that REPORT.md\nstates.",
+      "problem": "verify.sh checks a selection of REPORT.md's verdicts and numbers, not all of them. CHANGES.md:31 says \"the main verdicts and numbers\".",
+      "evidence": "verify.sh:125-179 checks the receipt mode, inputs, environment, booleans for the bundle and self-checks, the 2Q depth list, the model difference < 1e-6, PASS/FAIL/FAIL on the paper's data, 0.96/0.20, the round-1 FAIL verdicts, round-1b 0.022/0.033/0.060 and their z, the guard count and the code state. Not checked, for example: REPORT.md:228 (mirror return 0.40, 0.21, 0.12, 0.070, 0.042), :250-252 (chi2/dof 4.6, boundary 0.0002 ± 0.0048), :164-165 (max 0.0070, rms 0.0021), :127-129 (fidelities), the table at :235-241.",
+      "severity": "imprecise",
+      "fix": "\"`verify.sh` re-derives every listed hash and checks the main verdicts and numbers that REPORT.md states.\""
+     },
+     {
+      "id": "CV12",
+      "file": "code/run_on_ibm.py",
+      "line": "450",
+      "quote": "f\"the current ring {s.get('ring')}; run submit-witness again on this ring\")",
+      "problem": "validate's refusal tells Joey to run submit-witness again. In the same --workdir a second real witness submission is refused, and the checklist says a new ring needs a new --workdir.",
+      "evidence": "code/run_on_ibm.py:310-314 (a second real submission of a recorded job is refused); code/make_bundle.py:225-226 \"A new ring needs a new witness job, fetch and validate, in a new --workdir (step 0).\"",
+      "severity": "minor",
+      "fix": "Replace with: f\"the current ring {s.get('ring')}; a new ring needs a new witness job, in a new --workdir\") . Guard case 40 still matches \"the witness counts are from ring\". Tested in scratch together with CV1-CV3: 41/41 pass."
+     },
+     {
+      "id": "CV13",
+      "file": "checks/make_receipt.py",
+      "line": "84",
+      "quote": "\"stage_seconds_note\": \"receipt: seconds until this file was written; the hashing that follows is not counted\",",
+      "problem": "run.sh takes the receipt stage's seconds before it starts make_receipt.py. So the figures are counted, but the receipt script itself (its imports, pip freeze and git calls) is not. The note says the seconds run until the file was written.",
+      "evidence": "run.sh:176-180: make_figures.py runs, then T_JSON is built with receipt = SECONDS - T[receipt], then make_receipt.py runs with it.",
+      "severity": "minor",
+      "fix": "\"stage_seconds_note\": \"receipt: seconds from the start of the receipt stage until make_receipt.py started (the figures); this script and the hashing that follows are not counted\","
+     },
+     {
+      "id": "CV14",
+      "file": "CHANGES.md",
+      "line": "50",
+      "quote": "Sockets are blocked, and the IBM service is a stub that fails loudly if reached.",
+      "problem": "The test replaces only socket.socket.connect and socket.create_connection. Name lookups (socket.getaddrinfo), connect_ex and sendto are not blocked. REPORT.md:354 and the test docstring (line 3) make the same claim.",
+      "evidence": "checks/runner_guards_test.py:29-30.",
+      "severity": "minor",
+      "fix": "CHANGES.md:50: \"Outgoing socket connections are blocked, and the IBM service is a stub that fails loudly if reached.\" REPORT.md:354: \"The tests block outgoing socket connections, and their IBM service is a stub that fails loudly if reached.\""
+     },
+     {
+      "id": "CV15",
+      "file": "env/bootstrap_venv.sh",
+      "line": "12",
+      "quote": "# Nothing outside the venv and .cache/ is written; no sudo, no system packages.",
+      "problem": "pip writes its cache to ~/.cache/pip. The two pip install commands do not pass --no-cache-dir.",
+      "evidence": "env/bootstrap_venv.sh:53 and :56 (no --no-cache-dir). ~/.cache/pip/http-v2 holds 46 files written at 2026-11-04 10:28, the minute .venv was built (.venv/pyvenv.cfg 10:27:56, site-packages/qiskit 10:28:21).",
+      "severity": "minor",
+      "fix": "Add --no-cache-dir to the pip install commands on lines 53 and 56. Or change the comment: \"# Nothing outside the venv and .cache/ is written except pip's own cache, ~/.cache/pip; no sudo, no system packages.\""
+     },
+     {
+      "id": "CV16",
+      "file": "code/run_on_ibm.py",
+      "line": "22-23",
+      "quote": "Network commands need qiskit-ibm-runtime and a saved account; --fake and --synthetic\nneed neither.",
+      "problem": "--fake needs qiskit-ibm-runtime, for its fake_provider and local-mode SamplerV2. Only the account is not needed. Lines 20-21 also give hardware_run as the default workdir, but a rehearsal defaults to runs/.",
+      "evidence": "code/run_on_ibm.py:213 (from qiskit_ibm_runtime import fake_provider), :318 (SamplerV2), :753-754 (rehearsal default runs/synthetic or runs/fake_NAME).",
+      "severity": "minor",
+      "fix": "Lines 20-23: \"State (session.json, counts, manifest, results) lives in --workdir (default <repo>/hardware_run, or <repo>/runs/synthetic and <repo>/runs/fake_NAME for a rehearsal); the bundle is read from --bundle (default <repo>/bundle). Network commands need qiskit-ibm-runtime and a saved account; --fake needs qiskit-ibm-runtime but no account, and --synthetic needs neither.\""
+     }
+    ],
+    "checked_ok": [
+     "Guard (code/run_on_ibm.py:222-275) against README.md:75-88, REPORT.md:332-342, CHANGES.md:44 and the checklist (make_bundle.py:189-205): no pin, active instance differs or is unreadable, backend _instance differs or is missing, unreadable plan (None or 'unknown') unless --allow-unverified-plan, not Open or known non-free pricing unless --allow-paid-plan, neither flag lifts the other, non-tty stdin refused, exact 'yes' after strip, no skip flag. All match.",
+     "qiskit-ibm-runtime 0.51.0 claims, checked in .venv: list_instances sets plan and pricing to 'unknown' when the catalog lookup fails (accounts/account.py:300-309); jobs go to backend._instance (qiskit_runtime_service.py:1118); usage() returns 0 while pending (runtime_job_v2.py:385-409); SamplerV2 is deprecated since 0.50.0 and mixed shots since 0.48.0 (sampler.py:85-132); save_account writes ~/.qiskit/qiskit-ibm.json.",
+     "checks/runner_guards_test.py has 41 cases. Run here offline (TMPDIR in scratch): PASS 41/41, temporary folders removed. verify.sh GUARD_CASES = 41; REPORT, CHANGES and the docs all say 41 / Forty-one. Every other refusal case checks its own message.",
+     "submit/export-isa/fetch: a second real submission is refused before anything is written; ISA files are written before the prompt and the SamplerV2 import; the job record has id, names, backend, ring, submitted_utc, local_fake and isa_sha256; export-isa refuses before rings and with --synthetic or a synthetic session, never rewrites a recorded job's folder, and needs the service through get_backend; fetch requires --job, records metrics, usage and fetched_utc, and prints the usage-0 message.",
+     "rings/validate/submit-physics: --ring goes through check_ring; ring_candidates holds the top 5; rings with readout >= 5% rank last; a ring change retires the manifest; validate and submit-physics refuse another ring; a failed witness retires the manifest; witness_report.json is written pass or fail; the R3 and R2 device and witness-id checks; --instance takes only a CRN; rehearsals are refused in hardware_run/ and below and default to runs/; save-account uses getpass and chmod 600 and pins the CRN.",
+     "run.sh: refuses --quick with --with-asis-noise; the inputs stage checks the hashes and unlisted files before any as-received code runs; rel() cuts the absolute path from every log; compare_trees now gets relative paths, so the re-run's JSON names relative paths; a failing guard test stops the run with a message; compare_results stops the run on unequal counts; Figure 3 is skipped under --quick (make_figures.py:104-106); the receipt records seconds in STAGES order, git fields only at the top of its own repo, the <repo> pip URL (env/pip-freeze.txt matches) and its mode from asis_vs_refined.json. bash -n passes on all four scripts.",
+     "Timings: README's 2 h 10 min, 25 min and +55 min, and the checklist's 55 min, are consistent with the b89d9c7 receipt (checks 1366 s, candidate 3148 s, noise 6307 s) and with fake session local_seconds 17.3 + 3127.1.",
+     "verify.sh run here: read-only (.git/index mtime and git status unchanged). Steps 2-5 behave as CHANGES.md:31 says; it fails today only on the known items (no CHECKSUMS.sha256, 20 old guard cases, stale code paths). --allow-partial logic checked. The --network path was re-run offline with system python3 on the cached tarball: the tables are byte-identical to reference_paper/. CHECKSUMS.sha256 written by checksums.sh's pipeline in a scratch clone passes step 1 under uutils sha256sum 0.10.0 on Ubuntu 26.04.1.",
+     "checksums.sh: refuses outside its own repo top and on a dirty tree, writes atomically, uses xargs -r and appends results/SHA256SUMS, matching README.md:65 and CHANGES.md:32 apart from CV6.",
+     "env/bootstrap_venv.sh: Linux x86_64 and 3.14 check, --without-pip, sha256-checked pip wheel, --require-hashes --only-binary, 47 hashed wheels (README and CHANGES say 47).",
+     "Checklist walk-through in a scratch clone (Ubuntu 26.04.1, uutils): the working-tree template generates README_RUN.md byte-identically; the rest of the bundle is 44/45 identical; `$PY -I code/run_on_ibm.py all --synthetic --workdir runs/synthetic` runs in 16 s and prints WITNESS PASS and verdicts; the step-4 hash command works and verifies; 42,000/208,000 executions give 17 s/75 s; 250,000 shots; validate and analyze read only the files the fallback note names.",
+     "COMPARISON/Amendment/DECISIONS code descriptions: the ODR-lite floor 0.05 on sqrt(P_return); the boundary score definition and 3-sigma rule; the err_with_calibration and per-site exploratory columns; the as-received chi2 < 3 print and 15% tolerance; DECISIONS item 7's 6 s, item 9's 39 and 26 circuits, item 8's command, item 13's .gitignore claim (no remote configured).",
+     "CHANGES.md module claims: fast_engine.py and measurement_manifest.py are byte-identical to as-received; circuits_v2.py differs only by the sys.path block; the as-received runner had no prompt, no ring or cost check, recorded only id and names, and printed chi2 < 3 'OK'.",
+     "REPORT §5 set-up: snapshot 2025-02-26, the ring and its mean errors 0.0020/0.0076, the witness worst readout 2.8%, mirror return values, chi2 4.6 and boundary 0.00015 ± 0.0048 match results/noise; noise_rehearsal.py replaces get_backend and job lookup only (its rings stage calls the as-received find_rings); candidate_rehearsal uses the same ring, transpiler settings and seed via be.run (no twirling or DD).",
+     "No absolute or home paths in code, checks, env, scripts or the six main documents (git grep); the five result files with this machine's path are the known ones and are fixed for the re-run by rel() and the relative compare_trees arguments."
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "CV1",
+      "verdict": "confirmed",
+      "reason": "I reproduced it. Nothing compares the witness job's backend with the session backend. So after a witness on one backend, `rings --backend <another Heron r2> --ring <same ring>` keeps the verified manifest. submit-physics then refuses, but running validate again relabels the old witness for the new backend, and physics reaches submit() on a device the witness never tested. CHANGES.md:48 (\"on this backend\") is false as things stand. The reviewer's code patch is right: I tested it, and it also carries CV12's message. Its document pointers are partly wrong, though. CHANGES.md:45 does not contain \"refuse another ring\". That phrase is at REPORT.md:326, REPORT.md:352 and CHANGES.md:57, and CHANGES.md:45's ring-tie sentences also need the backend. The guard case was not written, so I wrote and tested one.",
+      "evidence": "code/run_on_ibm.py:448 compares only job_witness['ring'] with s['ring']. :821-829: submit-physics checks the ring, then man.device == s['backend'] and the witness id in man.notes; it never reads job_witness['backend']. :877 retires the manifest only on a ring change, and :882 then writes backend=a.backend. The ring [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18] is a coupled 12-cycle on FakeAachen, FakeBoston, FakeFez, FakeKingston, FakeMarrakesh and FakePittsburgh, but not on FakeTorino.\n\nMy probe (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code_vs_docs/scripts/probe_cv1.py) stubs the service and has get_backend return FakeMarrakesh/FakeKingston renamed ibm_marrakesh/ibm_kingston. job_witness is recorded as submit() records it. Results:\n- validate: 'manifest device=ibm_marrakesh'.\n- rings --backend ibm_kingston --ring <same>: 'session backend=ibm_kingston ... job_witness.backend=ibm_marrakesh manifest device=ibm_marrakesh'.\n- submit-physics: \"REFUSED (R2): the verified manifest is not from this session's own witness job on ibm_kingston (manifest device 'ibm_marrakesh')\".\n- validate: 'WITNESS PASS', and the manifest device is now ibm_kingston.\n- submit-physics: \"submit() reached with: [('physics', 26, 'ibm_kingston')]\".\n\nWith the reviewer's patch:\n- rings prints 'the ring or backend changed: manifest_verified.json was retired'.\n- submit-physics gives 'REFUSED (R3)'.\n- validate gives 'REFUSED: the witness counts are from backend ibm_marrakesh, not the current backend ibm_kingston'.\n- A hand-restored old manifest meets 'REFUSED (R2): the witness job ran on ibm_marrakesh, not the current backend ibm_kingston'.\n- Guard tests: 41/41.",
+      "corrected_fix": "Code: apply the reviewer's patch (run_on_ibm.py, which includes CV12) plus one guard case. Both are in /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code_vs_docs/cv1_backend_full.diff. Tested results:\n- 42/42 on the patched code.\n- 41/42 on the current code (the new case fails).\n- 42/42 with the CV2, CV3 and CV14 test patches added (all_code_fixes.diff in the same folder).\n\nAdd the case at the end of run_cases, after the try/finally that restores R.submit:\n    w5 = tmpdir()\n    s5 = json.loads((w4 / \"session.json\").read_text())\n    s5[\"ring\"] = s5[\"job_witness\"][\"ring\"]             # back on the witness job's own ring\n    (w5 / \"session.json\").write_text(json.dumps(s5))\n    shutil.copy(w4 / \"witness_counts.json\", w5)\n    R.main([\"validate\", \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w5)])\n    unlocked5 = (w5 / \"manifest_verified.json\").exists()\n    R._STATE[\"backend_obj\"] = None                     # get_backend keeps the first fake backend it builds\n    R.main([\"rings\", \"--fake\", \"FakeKingston\", \"--ring\", \",\".join(map(str, good)), \"--workdir\", str(w5)])\n    cases[\"changing the backend after the witness retires the manifest, and validate refuses it\"] = (\n        unlocked5 and not (w5 / \"manifest_verified.json\").exists()\n        and refused_with(lambda: R.main([\"validate\", \"--fake\", \"FakeKingston\", \"--workdir\", str(w5)]),\n                         \"the witness counts are from backend\"))\n\nDocuments:\n- code/make_bundle.py:222-226: \"The ring and the backend must not change after the witness job. If rings changes either, with or without --ring, any verified manifest is retired (renamed). validate and submit-physics then refuse a witness job from another ring or backend. A new ring or backend needs a new witness job, fetch and validate, in a new --workdir (step 0).\"\n- CHANGES.md:45: replace from \"The ring is tied to the witness job.\" through \"differs from the current ring.\" with \"The ring and the backend are tied to the witness job. If `rings` changes either after a manifest was verified, `manifest_verified.json` is retired (renamed), so physics stays locked until a new witness job and `validate`. `validate` refuses witness counts from a ring or backend other than the current one. `submit-physics` refuses when the witness job's ring or backend differs from the current one.\"\n- CHANGES.md:57: \"a ring change retiring the manifest, and `validate` and `submit-physics` refusing another ring.\" -> \"a ring change and a backend change each retiring the manifest, `validate` refusing another ring or backend, and `submit-physics` refusing another ring.\"\n- REPORT.md:325-326: \"a failed witness or a ring change retires the verified manifest, and `validate` and `submit-physics` refuse another ring;\" -> \"a failed witness or a change of ring or backend retires the verified manifest, and `validate` and `submit-physics` refuse another ring or backend;\"\n- REPORT.md:351-352: \"a ring change retires the manifest, and `validate` and `submit-physics` refuse another ring.\" -> \"a ring change and a backend change each retire the manifest, `validate` refuses another ring or backend, and `submit-physics` another ring.\"\n- Counts: verify.sh:91 \"GUARD_CASES = 41\" -> \"GUARD_CASES = 42\"; REPORT.md:344 \"Forty-one\" -> \"Forty-two\"; CHANGES.md:50 \"41 offline tests\" -> \"42 offline tests\"; CHANGES.md:31 \"(at least 41, equal to the receipt's)\" -> \"(at least 42, equal to the receipt's)\".\n\nCHANGES.md:48 is then true as written."
+     },
+     {
+      "id": "CV2",
+      "verdict": "confirmed",
+      "reason": "The --yes case only checks that something other than a normal return happened. A mutant that accepts --yes passes it. So does a case that reaches the IBM service stub, because refusal() turns the stub's AssertionError into a string. The claims at REPORT.md:354-355, CHANGES.md:50 and the test docstring (lines 4-5) are false for this case. The reviewer's test patch is correct and tested.",
+      "evidence": "checks/runner_guards_test.py:192: `refusal(...) is not None`. :106-115: refusal() returns 'unexpected {type}: {e}' for any other exception. Probe on the real code: refusal() returns '2', and stderr contains 'unrecognized arguments: --yes'. Mutant with ap.add_argument('--yes', action='store_true'): it returns \"unexpected KeyError: 'backend'\" with the test's session {'instance': 'crn:p'}. With a backend in session.json it returns 'unexpected AssertionError: a case reached the IBM service: the guard test must stay offline'. The original test on that mutant: 'runner guards: PASS (41/41)'. With the reviewer's test patch: real code 41/41; mutant 'FAIL  there is no --yes flag' (40/41)."
+     },
+     {
+      "id": "CV3",
+      "verdict": "confirmed",
+      "reason": "The paid refusal fires on either of two conditions. Every case that reaches it meets both at once, so removing either condition goes unnoticed. That contradicts the docstring's \"removing one check cannot hide behind another\". It also weakens \"each refusal of the guard\" for a refusal that README.md:87 and the checklist describe as two conditions. The reviewer's test patch is correct: tested on the real code and on both mutants.",
+      "evidence": "code/run_on_ibm.py:267-268: paid = (plan read and not Open) or (pricing known and not free). checks/runner_guards_test.py:166-167 use Svc('crn:o', 'pay-as-you-go', 'paid'), and :188-191 use Svc('crn:p', 'premium', 'paid'). Mutant 'plan check only': PASS (41/41). Mutant 'pricing check only': PASS (41/41). With the reviewer's patch: real code 41/41; both mutants 'FAIL  plan not Open, or pricing known and not free -> refused as not Open' (40/41)."
+     },
+     {
+      "id": "CV4",
+      "verdict": "confirmed",
+      "reason": "The guard tests only that stdin is a terminal. A pseudo-terminal from script(1) feeds a piped 'yes' and the guard accepts it, so \"a script cannot stand in\" is overstated. The proposed text is accurate.",
+      "evidence": "code/run_on_ibm.py:272-275 (sys.stdin.isatty(), then input().strip() == 'yes'). My probe (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code_vs_docs/scripts/probe_tty.py) runs the real _confirm_submission with a stubbed Open-plan service and backend:\n- `printf 'yes\\n' | python probe` gives 'GUARD REFUSED: REFUSED: the confirmation must be typed at a terminal; piped input is not accepted'.\n- `printf 'yes\\n' | script -qec \"python probe\" /dev/null` gives 'GUARD ACCEPTED: submission would go ahead (isatty=True)'."
+     },
+     {
+      "id": "CV5",
+      "verdict": "confirmed",
+      "reason": "This is the same mechanism as CV4, in the summary. The code refuses an answer that does not come from a terminal. It cannot tell whether the answer was typed. Minor; the fix is accurate.",
+      "evidence": "REPORT.md:61-62 \"a confirmation that is not typed\"; code/run_on_ibm.py:272-275. The script(1) probe in CV4 is accepted."
+     },
+     {
+      "id": "CV6",
+      "verdict": "confirmed",
+      "reason": "checksums.sh's own instructions end with committing CHECKSUMS.sha256 on its own, and both scripts are built for that commit. README.md:65 and CHANGES.md:32 stop at writing the file. Followed as written, the file stays untracked. A deposit of every tracked file, or a fresh clone, then lacks it, and verify.sh step 1 fails there. The facts sheet's K10 wording dropped the commit step that round 2's verifiers had kept. The fix is right, and the same omission is in the review record.",
+      "evidence": "checksums.sh:2-4 \"Run it after the last commit of a hand-off, on a clean tree, then commit CHECKSUMS.sha256 on its own.\" checksums.sh:10 leaves CHECKSUMS.sha256 out of its clean-tree check, and verify.sh:52 leaves it out of the tracked list. In a scratch clone, after committing CHECKSUMS.sha256 alone, step 1 stays 'ok ... lists exactly the tracked files'. DECISIONS.md:153: \"The deposit would be every tracked file\". verify.sh:44: 'CHECKSUMS.sha256 missing'. notes/review-2026-11-04/README.md:51: \"`checksums.sh` now writes it, as the last step of a hand-off.\"",
+      "corrected_fix": "Keep the reviewer's fix:\n- README.md:65: \"`./checksums.sh` writes it after the last commit of a hand-off, on a clean tree. Then commit `CHECKSUMS.sha256` on its own. `./verify.sh` step 1 fails until it exists and is current.\"\n- CHANGES.md:32: \"The script runs after the last commit of a hand-off. `CHECKSUMS.sha256` is then committed on its own.\"\n\nAlso fix notes/review-2026-11-04/README.md:51: \"`checksums.sh` now writes it, as the last step of a hand-off.\" -> \"`checksums.sh` now writes it after the last commit of a hand-off, and it is then committed on its own.\""
+     },
+     {
+      "id": "CV7",
+      "verdict": "confirmed",
+      "reason": "I reproduced it. A tracked file in results/ that results/SHA256SUMS does not list is hashed nowhere. Both step 1 and step 4 still print ok. Step 2 has the matching check for as-received/, so the gap is specific to results/. The reviewer's patch is correct and tested.",
+      "evidence": "verify.sh:52-55 adds results/SHA256SUMS by name and drops every other results/ path. :83 checks only the files listed.\n\nScratch clone: I committed results/extra.txt and wrote CHECKSUMS.sha256 with checksums.sh's pipeline (lines 17-22, replicated; the script itself was not run). results/ then held 54 files besides SHA256SUMS, with 53 listed. verify.sh printed 'ok    CHECKSUMS.sha256 lists exactly the tracked files (results/ through results/SHA256SUMS)' and 'ok    every result file hashes as listed (53 files)'.\n\nWith the reviewer's patch: 'FAIL  results/ holds files that results/SHA256SUMS does not list' with the extra file, and 'ok    results/: no file there that results/SHA256SUMS does not list' without it. bash -n passes. The real repository's results/ (53 files) passes the new comparison."
+     },
+     {
+      "id": "CV8",
+      "verdict": "confirmed",
+      "reason": "I reproduced it. Once CHECKSUMS.sha256 exists, committing hardware_run/ as step 4 says makes verify.sh step 1 fail. The checklist ends at that commit. Minor: verify.sh's own message says to rerun ./checksums.sh. The fix is right.",
+      "evidence": "Scratch clone with CHECKSUMS.sha256 committed. I ran step 4 as written (hash hardware_run/, then commit it). verify.sh step 1 then printed: 'FAIL  CHECKSUMS.sha256 is stale against the tracked files (rerun ./checksums.sh):' with '> hardware_run/SHA256SUMS' and '> hardware_run/session.json'. code/make_bundle.py:264-275 ends with \"Then commit them ... Do the same for the folder of any new attempt.\""
+     },
+     {
+      "id": "CV9",
+      "verdict": "confirmed",
+      "reason": "Real. runs/ is git-ignored, and the checklist's only --workdir examples are under runs/. Evidence of an attempt kept there cannot be committed: `git add runs/...` fails, and `git add -A` skips it without a word. The reviewer's example, hardware_run_2, is committable, but it is a sibling of hardware_run/. The rehearsal guard covers only hardware_run/ and folders below it, so that example gives up the protection README.md:64 describes. A folder below hardware_run/ keeps it.",
+      "evidence": ".gitignore:4: 'runs/'. code/make_bundle.py:278 and :282 (--workdir runs/synthetic, --workdir runs/fake). In a scratch clone, `git add runs/attempt2` printed 'The following paths are ignored by one of your .gitignore files: runs' and exited 1, and `git check-ignore -v` gave '.gitignore:4:runs/'. hardware_run_2 is not ignored. code/run_on_ibm.py:755-757 refuses rehearsals only when the workdir is hardware_run or below it, and guard case 27 covers a subfolder.",
+      "corrected_fix": "code/make_bundle.py:209-210: \"A new attempt goes into a new --workdir below hardware_run/, for example hardware_run/attempt_2. That keeps the evidence of the first, and rehearsals are refused there too. Do not put it under runs/: git ignores that folder, so step 4 could not commit it.\""
+     },
+     {
+      "id": "CV10",
+      "verdict": "confirmed",
+      "reason": "The receipt's code paths include reference_paper/ (SOURCE.md is a document), verify.sh and env/. A document-only edit to SOURCE.md after the final run makes verify.sh report that results/ is stale, and README.md does not say so. Today's verify output shows exactly this. The fix text is accurate.",
+      "evidence": "run.sh:54 and checks/make_receipt.py:22: CODE_PATHS='code checks env run.sh verify.sh as-received reference_paper'. results/RUN_RECEIPT.json git.code_paths has the same list. verify.sh:194-200. ./verify.sh today: \"FAIL  code since the run: results/ is stale: these code paths changed since commit b89d9c71c7cd: [..., 'reference_paper/SOURCE.md', ...]\". `git diff --stat b89d9c7 HEAD -- reference_paper/` is empty. `git diff --stat HEAD -- reference_paper/` shows only SOURCE.md (14 lines changed), this round's document edit."
+     },
+     {
+      "id": "CV11",
+      "verdict": "confirmed",
+      "reason": "verify.sh checks a selection of REPORT.md's verdicts and numbers, not all of them. CHANGES.md:31 already says \"main\". The same overstatement is in the review record, and in verify.sh's own comments.",
+      "evidence": "verify.sh:125-179 check:\n- the receipt mode, inputs and environment;\n- the bundle and self-check booleans;\n- the 2Q depths and the model difference < 1e-6;\n- PASS/FAIL/FAIL on the paper's data, and 0.96/0.20;\n- the round-1 FAIL verdicts, round-1b 0.022/0.033/0.060 and their z;\n- the guard count and the code state.\n\nNot checked:\n- REPORT.md:228, mirror return 0.40, 0.21, 0.12, 0.070, 0.042;\n- :250-252, chi2/dof 4.6 and 0.0002 ± 0.0048;\n- :164-165, max 0.0070 and rms 0.0021 (verify.sh:150 checks only 'paper_compare section in the receipt');\n- :127-129, the fidelities;\n- the table at :235-241.\n\nnotes/review-2026-11-04/README.md:51-52: \"`verify.sh` now checks the verdicts the report states.\" verify.sh:2 and :18 say the same.",
+      "corrected_fix": "README.md:41-42: \"`verify.sh` re-derives every listed hash and checks the main verdicts and numbers that REPORT.md states.\" Also notes/review-2026-11-04/README.md:51-52: \"`verify.sh` now checks the main verdicts the report states.\" Optionally, verify.sh:2 and :18 can say \"the main verdicts and numbers\". That edit is to a code path, so only together with the planned re-run."
+     },
+     {
+      "id": "CV12",
+      "verdict": "confirmed",
+      "reason": "On hardware, following validate's advice in the same --workdir leads to submit()'s refusal of a second witness submission. The checklist says a new ring needs a new --workdir. The message misleads only on real hardware, because --fake allows the resubmission. The replacement is right, and case 40 still matches it.",
+      "evidence": "code/run_on_ibm.py:450: \"run submit-witness again on this ring\". :310-314: 'REFUSED: session.json already records a witness job ... A new attempt goes in a new --workdir'. This applies only when not --fake (:311). code/make_bundle.py:225-226. With the replacement, which is part of cv1_backend_full.diff, the combined guard run passes 42/42, case 40 included."
+     },
+     {
+      "id": "CV13",
+      "verdict": "confirmed",
+      "reason": "run.sh fixes the receipt stage's seconds before make_receipt.py starts. So the figures are counted, but the receipt script's own imports, pip freeze and git calls before it writes the file are not. The note says otherwise. The gap is small, about 1.5-2 s. The proposed note is accurate.",
+      "evidence": "run.sh:176 runs make_figures.py. :178 sets receipt = SECONDS - T[receipt], and only then :180 starts make_receipt.py. checks/make_receipt.py:63-64 imports numpy, scipy, qiskit, qiskit_aer and qiskit_ibm_runtime and runs pip freeze, and :182 writes RUN_RECEIPT.json. Measured here: the imports take 1.34 s and `pip freeze --all` 0.22 s."
+     },
+     {
+      "id": "CV14",
+      "verdict": "confirmed",
+      "reason": "Only socket.socket.connect and socket.create_connection are replaced. Name lookups, connect_ex and sendto still work, so \"Sockets are blocked\" overstates. The proposed \"Outgoing socket connections are blocked\" is still wrong: connect_ex makes an outgoing connection, and it is not blocked. Either name the two calls, or block more. A stricter block passes all 41 cases.",
+      "evidence": "checks/runner_guards_test.py:29-30. Loopback-only probe with exactly those two patches (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code_vs_docs/scripts/probe_sock.py):\n- connect: 'blocked';\n- connect_ex returned 0, so it connected;\n- UDP sendto delivered b'x';\n- socket.getaddrinfo is not patched and resolves.\n\nWith connect_ex, sendto, sendmsg and getaddrinfo also blocked, the guard tests pass 41/41 (cv14_socket.diff in the same folder).",
+      "corrected_fix": "Either (a), documents only:\n- CHANGES.md:50: \"Sockets are blocked, and\" -> \"Socket connections through `connect` and `create_connection` are blocked, and\".\n- REPORT.md:354: \"The tests block sockets, and\" -> \"The tests block socket connections through `connect` and `create_connection`, and\".\n- checks/runner_guards_test.py:3: \"Sockets are blocked and\" -> \"socket.connect and socket.create_connection are blocked, and\".\n\nOr (b), code. Replace runner_guards_test.py:29-30 with:\nsocket.socket.connect = socket.socket.connect_ex = _no_network\nsocket.socket.sendto = socket.socket.sendmsg = _no_network\nsocket.create_connection = socket.getaddrinfo = _no_network\nThis is tested at 41/41 and saved as /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code_vs_docs/cv14_socket.diff. Then write \"Socket connections, sends and name lookups are blocked\" in CHANGES.md:50, REPORT.md:354 and the docstring.\n\nIn both cases, \"fails loudly if reached\" is true only with CV2's test patch."
+     },
+     {
+      "id": "CV15",
+      "verdict": "confirmed",
+      "reason": "pip writes its HTTP cache to ~/.cache/pip, which is outside both the venv and the repository's .cache/. It did so while this venv was being built. Either proposed fix works. A third option keeps the comment true and keeps caching: pass --cache-dir \"$ROOT/.cache/pip\" on lines 53 and 56.",
+      "evidence": "env/bootstrap_venv.sh:53 and :56 have no --no-cache-dir or --cache-dir. PIP_CACHE_DIR and XDG_CACHE_HOME are unset, and no pip.conf exists. pip's USER_CACHE_DIR is /home/joeyxyxyz/.cache/pip. 46 files under ~/.cache/pip/http-v2 have mtimes of 10:28:01-10:28:06 on 2026-11-04. That is between .venv/pyvenv.cfg (10:27:56) and site-packages/qiskit (10:28:21), and no file there is later."
+     },
+     {
+      "id": "CV16",
+      "verdict": "confirmed",
+      "reason": "--fake imports qiskit-ibm-runtime, both for the fake backend and for SamplerV2's local mode. Only the account is unneeded. Rehearsals also default to runs/, not hardware_run/. The proposed docstring is accurate.",
+      "evidence": "code/run_on_ibm.py:213 `from qiskit_ibm_runtime import fake_provider` (get_backend in --fake mode). :318 `from qiskit_ibm_runtime import SamplerV2` (submit, also under --fake). :753-754: the rehearsal default workdir is runs/synthetic or runs/fake_NAME. :20-23 is the docstring as it stands."
+     }
+    ]
+   }
+  },
+  {
+   "lens": "code",
+   "found": {
+    "findings": [
+     {
+      "id": "C1",
+      "file": "code/run_on_ibm.py",
+      "line": "821",
+      "quote": "        if \"job_witness\" in s and s[\"job_witness\"].get(\"ring\") != s.get(\"ring\"):",
+      "problem": "The chain ties the witness job's ring to the physics job, but not its backend. Say that after the witness job you run `rings --backend <another Heron> --ring <the same ring>`. check_ring accepts it. session.json's backend changes. Nothing is retired, because the ring list is the same, and neither ring check fires. validate then writes a manifest for the new device from the first device's witness counts, because make_manifest takes s['backend'] (line 451). submit-physics then passes R2: the manifest device equals the session backend, and the witness id is in the notes. So physics runs on qubits the witness never tested. analyze then corrects its readout with the other device's cal_0 and cal_1 (lines 510-513), which exist only in the witness job. CHANGES.md:48 says the opposite: 'A real physics job needs a manifest from this session's own witness job on this backend.'",
+      "evidence": "Offline scratch run, /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/find_code/scripts/demo_backend_switch.py, on a clone at babf05a. It takes a fake witness job relabelled ibm_marrakesh, with get_backend and submit stubbed and no service. After `rings --backend ibm_kingston --ring 11,12,13,14,15,19,35,34,33,32,31,18`: 'session backend: ibm_kingston | witness job backend: ibm_marrakesh | manifest still present: True'. The first submit-physics is refused ('manifest device ibm_marrakesh'). validate then writes 'manifest after validate 2: ibm_kingston'. The next submit-physics gives 'reached submit: [('physics', 'ibm_kingston')]'. In qiskit-ibm-runtime 0.51.0, FakeMarrakesh, FakeKingston, FakeFez and FakeAachen have identical coupling maps.",
+      "severity": "error",
+      "fix": "Code patch. Tested in a scratch copy: guard test 41/41, the demo is refused, synthetic results unchanged. Full hunks: /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/find_code/runner_fix2.diff.\nIn do_validate, replace lines 448-450 with:\n    w = s.get(\"job_witness\")\n    if w is not None and (w.get(\"ring\"), w.get(\"backend\")) != (s.get(\"ring\"), s.get(\"backend\")):\n        raise SystemExit(f\"REFUSED: the witness counts are from ring {w.get('ring')} on {w.get('backend')}, not \"\n                         f\"the current ring {s.get('ring')} on {s.get('backend')}. Go back to them with rings \"\n                         \"--backend and --ring, or start a new attempt in a new --workdir\")\nIn submit-physics, replace lines 821-823 with:\n        w = s.get(\"job_witness\")\n        if w is not None and (w.get(\"ring\"), w.get(\"backend\")) != (s.get(\"ring\"), s.get(\"backend\")):\n            raise SystemExit(f\"REFUSED (R2): the witness job ran on ring {w.get('ring')} on {w.get('backend')}, \"\n                             f\"not the current ring {s.get('ring')} on {s.get('backend')}. Go back to them with \"\n                             \"rings --backend and --ring, or start a new attempt in a new --workdir\")\nIn cmd_rings, replace lines 877-882 with:\n    new_backend = name if a.fake else a.backend\n    if (s.get(\"ring\") is not None and (s.get(\"ring\"), s.get(\"backend\")) != (ring, new_backend)\n            and _p(\"manifest_verified.json\").exists()):\n        _p(\"manifest_verified.json\").rename(\n            _p(f\"manifest_verified.json.retired-{time.strftime('%Y%m%dT%H%M%S')}\"))\n        print(\" the ring or backend changed: manifest_verified.json was retired, so physics stays locked. \"\n              \"Go back with rings --backend and --ring, then validate, or start a new attempt in a new --workdir\")\n    s.update(ring=ring, backend=new_backend)\nDocuments. In CHANGES.md:45, change 'If `rings` changes the ring after a manifest was verified' to 'If `rings` changes the ring or the backend after a manifest was verified'. In the same row, change '`validate` refuses witness counts from a ring other than the current one. `submit-physics` refuses when the witness job's ring differs from the current ring.' to '`validate` refuses witness counts from a ring or backend other than the current one. `submit-physics` refuses when the witness job's ring or backend differs from the current one.' In the checklist, code/make_bundle.py:222-225, change 'The ring must not change after the witness job. If rings changes it then, with or without --ring, any verified manifest is retired (renamed). validate and submit-physics then refuse a witness job from another ring.' to 'The ring and the backend must not change after the witness job. If rings changes either then, with or without --ring, any verified manifest is retired (renamed). validate and submit-physics then refuse a witness job from another ring or backend.'"
+     },
+     {
+      "id": "T1",
+      "file": "checks/runner_guards_test.py",
+      "line": "192",
+      "quote": "    cases[\"there is no --yes flag\"] = refusal(lambda: R.main([\"submit-witness\", \"--yes\", \"--workdir\", str(tmp)])) is not None",
+      "problem": "This case passes on any SystemExit, and on any crash. Suppose --yes were accepted. main() would go on to load_session()['backend']. The session in tmp holds only the last guard() pin, {'instance': 'crn:p'}. The KeyError comes back from refusal() as 'unexpected KeyError', which is not None, so the case still passes. It cannot fail. CHANGES.md:50-51 says that each refusal case checks which refusal fired, and lists 'the refusals of `--yes`'.",
+      "evidence": "Mutation in a scratch copy: `ap.add_argument(\"--yes\", action=\"store_true\")` added to run_on_ibm.py after the --seed argument. checks/runner_guards_test.py still prints 'ok    there is no --yes flag' and 'runner guards: PASS (41/41)'. With the replacement below, the mutant fails ('FAIL  there is no --yes flag', 40/41) and the real code passes 41/41.",
+      "severity": "imprecise",
+      "fix": "Replace line 192 with:\n    err, real_err = io.StringIO(), sys.stderr\n    sys.stderr = err\n    try:\n        yes = refusal(lambda: R.main([\"submit-witness\", \"--yes\", \"--workdir\", str(tmp)]))\n    finally:\n        sys.stderr = real_err\n    cases[\"there is no --yes flag\"] = yes == \"2\" and \"unrecognized arguments: --yes\" in err.getvalue()\nThe case count stays 41. The hunk is in /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/find_code/test_fix.diff."
+     },
+     {
+      "id": "C2",
+      "file": "code/run_on_ibm.py",
+      "line": "311",
+      "quote": "    if done and not _STATE[\"fake\"]:",
+      "problem": "In --fake mode, a second submission of a recorded tag goes ahead. But export_isa still skips writing (lines 299-301), because job_<tag> exists. After a ring change, the new job runs the new ring's circuits while isa_qasm_<tag>/ keeps the old ring's files. The new record's isa_sha256 then hashes those old files. The log says 'already submitted as job ...; isa_qasm_witness/ is left as it is' and then submits. This contradicts the docstring (lines 290-292): the folder 'holds the circuits that were sent, and their sha256 is in job_<tag>'. Only rehearsals are affected. run.sh is not, because it removes runs/fake_marrakesh first.",
+      "evidence": "/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/find_code/scripts/demo_fake_resubmit.py runs: rings --fake FakeMarrakesh; submit-witness --fake; rings --fake FakeMarrakesh --ring 7,8,9,10,11,18,31,30,29,28,27,17; submit-witness --fake. Output: 'job ids differ: True | record ring == r2: True', 'record isa_sha256 == files on disk: True', 'record isa_sha256 == circuits actually run (ring r2): False'.",
+      "severity": "minor",
+      "fix": "In submit(), replace lines 310-311 with the following (the refusal after it is unchanged):\n    s = load_session()\n    done = s.get(f\"job_{tag}\")\n    if done and _STATE[\"fake\"]:      # a --fake rehearsal run again here: the new job replaces the old\n        del s[f\"job_{tag}\"]          # record, and export_isa rewrites the circuits it runs\n        save_session(s)\n        done = None\n    if done:\nTested in scratch: the demo then prints 'record isa_sha256 == circuits actually run (ring r2): True', and the guard test passes 41/41."
+     },
+     {
+      "id": "T2",
+      "file": "checks/runner_guards_test.py",
+      "line": "166",
+      "quote": "    cases[\"pay-as-you-go plan -> refused as not Open\"] = \"not the Open Plan\" in guard(\n        \"crn:o\", Svc(\"crn:o\", \"pay-as-you-go\", \"paid\"))[1]",
+      "problem": "The not-Open refusal has two triggers (run_on_ibm.py:267-268). One is a plan name without 'open'. The other is a pricing that is known and not free. Every case that expects this refusal uses a non-Open plan and a paid pricing together. So either trigger can be deleted, and all 41 cases still pass. Both triggers are documented: CHANGES.md:44 says 'a plan that is not Open, or pricing that is known and not free', and the checklist says the same.",
+      "evidence": "Two scratch mutants of run_on_ibm.py:267-268. m1 keeps only `paid = (not unread and \"open\" not in str(plan).lower())`. m2 keeps only `paid = bool(pricing and str(pricing).lower() not in (\"free\", \"unknown\"))`. Both give 'runner guards: PASS (41/41)'. With the replacement below, both fail (40/41) and the real code passes 41/41.",
+      "severity": "minor",
+      "fix": "Replace lines 166-167 with:\n    cases[\"plan not Open, or pricing known and not free -> refused as not Open\"] = all(\n        \"not the Open Plan\" in guard(\"crn:o\", svc)[1] for svc in (\n            Svc(\"crn:o\", \"pay-as-you-go\", \"paid\"), Svc(\"crn:o\", \"pay-as-you-go\", \"unknown\"),\n            Svc(\"crn:o\", \"open\", \"paygo\")))\nThe case count stays 41."
+     },
+     {
+      "id": "C3",
+      "file": "code/run_on_ibm.py",
+      "line": "450",
+      "quote": "                         f\"the current ring {s.get('ring')}; run submit-witness again on this ring\")",
+      "problem": "In a real session, the runner refuses this advice: submit() refuses a second witness job in the same workdir (lines 310-314). The submit-physics refusal (line 823) and the rings message (lines 880-881) also point to a new witness job. None of them says there is a way back that costs no QPU time: run rings with the witness job's ring, then validate. The checklist (code/make_bundle.py:222-226) does not say it either. So after a rings re-run that moves the ring, for example once a recalibration changes the best ring, it looks as if a new witness job is needed.",
+      "evidence": "/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/find_code/scripts/demo_ring_message.py, with a stubbed backend and no service. After `rings --backend ibm_marrakesh --ring <second candidate>`, validate prints 'REFUSED: the witness counts are from ring [11, 12, ...], not the current ring [7, 8, ...]; run submit-witness again on this ring'. submit-witness then prints 'REFUSED: session.json already records a witness job (d1witnessjob), and isa_qasm_witness/ holds its circuits. A new attempt goes in a new --workdir, ...'.",
+      "severity": "minor",
+      "fix": "Use the messages in finding C1's patch, which change lines 449-450, 822-823 and 880-881. Without C1, line 450 alone becomes: f\"the current ring {s.get('ring')}. Go back to it with rings --ring, or start a new attempt in a new --workdir\"). In the checklist, code/make_bundle.py:225, add after 'witness job from another ring.' ('another ring or backend.' with C1): 'To go back, run rings with the witness job's backend and ring (job_witness in session.json), then validate. That uses no QPU time.'"
+     },
+     {
+      "id": "C4",
+      "file": "code/run_on_ibm.py",
+      "line": "500",
+      "quote": "    man = MeasurementManifest.from_json(_p(\"manifest_verified.json\").read_text())",
+      "problem": "rings now retires manifest_verified.json whenever the ring changes (lines 877-881), also after the physics job. analyze then stops with a FileNotFoundError traceback. It should refuse, and say how to recover.",
+      "evidence": "Scratch, from the clone's code: `run_on_ibm.py all --synthetic --workdir W`, then `rings --fake FakeMarrakesh --workdir W`, which prints ' the ring changed: manifest_verified.json was retired ...'. Then `analyze --synthetic --workdir W` ends with 'FileNotFoundError: [Errno 2] No such file or directory: '.../manifest_verified.json''. physics_counts.json and manifest_verified.json.retired-20261104T191637 are still in W.",
+      "severity": "minor",
+      "fix": "At the top of analyze(), before line 500, insert:\n    if not _p(\"manifest_verified.json\").exists():\n        raise SystemExit(\"REFUSED: no verified manifest. If rings retired it, go back to the witness job's \"\n                         \"ring and backend with rings --backend and --ring, run validate, then analyze\")\nTested in scratch: the same sequence then ends with this refusal."
+     },
+     {
+      "id": "S1",
+      "file": "run.sh",
+      "line": "54",
+      "quote": "CODE_PATHS=\"code checks env run.sh verify.sh as-received reference_paper\"",
+      "problem": "reference_paper/ holds SOURCE.md, a document that no code reads. Any edit to SOURCE.md after the run makes verify.sh fail 'code since the run' with 'results/ is stale ... Re-run ./run.sh --with-asis-noise', a re-run of more than two hours. An uncommitted edit at the start of a run counts as a changed code path, and 'code at the start of the run' fails. SOURCE.md is one of the documents edited in this round.",
+      "evidence": "./verify.sh on the repository today prints 'FAIL  code since the run: results/ is stale: these code paths changed since commit b89d9c71c7cd: [..., 'reference_paper/SOURCE.md', 'run.sh', 'verify.sh']'. The only file under reference_paper/ that code reads is ciavarella2025_appendixB_tables.json (checks/paper_compare.py:44, checks/candidate_check.py:31, checks/candidate_rehearsal.py:142, checks/make_figures.py:58). The arXiv tarball's pin is in checks/extract_paper_tables.py:26 (SRC_SHA256), not in SOURCE.md. checks/make_receipt.py:22 holds the same list.",
+      "severity": "minor",
+      "fix": "run.sh:54: CODE_PATHS=\"code checks env run.sh verify.sh as-received reference_paper/ciavarella2025_appendixB_tables.json\"\nchecks/make_receipt.py:22: CODE_PATHS = \"code checks env run.sh verify.sh as-received reference_paper/ciavarella2025_appendixB_tables.json\"   # same list as run.sh\nverify.sh takes the list from the receipt, so it needs no change."
+     },
+     {
+      "id": "C5",
+      "file": "code/run_on_ibm.py",
+      "line": "329",
+      "quote": "    s[f\"job_{tag}\"] = dict(id=job.job_id(), names=names, backend=backend.name, ring=ring,\n                           submitted_utc=_utc(), local_fake=bool(_STATE[\"fake\"]),",
+      "problem": "The job record does not name the instance the job was sent to. The only record is the pin at the top of session.json, and --instance rewrites that pin at the start of any command (lines 767-771), even one that is then refused. Say you run `submit-physics --instance crn:B`. Nothing then records that the witness job went to crn:A, and `fetch --job witness` would ask crn:B for it.",
+      "evidence": "Scratch session with instance crn:A and a recorded job_witness. After `submit-witness --instance crn:B --workdir W`, the top-level instance reads crn:B and job_witness has no instance field. The command then stopped at the service, because no account is saved here. In qiskit-ibm-runtime 0.51, a job goes to backend._instance (base_primitive.py:190-191), and RuntimeJobV2.instance returns self._backend._instance. The round-2 corrected fix for F5 in notes/review-2026-11-04/review_round2.json asked to store 'the ring, backend, instance and {name: sha256} of the ISA files in job_<tag>'.",
+      "severity": "minor",
+      "fix": "In the record at lines 329-331, add after the first line:\n                           instance=getattr(backend, \"_instance\", None),\nOn a fake backend this is None. Tested: guard test 41/41. Documents: in the checklist, code/make_bundle.py:266, 'id, ring, usage and the sha256 of every ISA file sent' becomes 'id, ring, instance, usage and the sha256 of every ISA file sent'. In CHANGES.md:47, 'holds its id, the circuit names, the backend, the ring, the sha256' becomes 'holds its id, the circuit names, the backend, the ring, the instance it was sent to, the sha256'."
+     }
+    ],
+    "checked_ok": [
+     "Ran checks/runner_guards_test.py offline with -I -B and TMPDIR in scratch. Result: 'runner guards: PASS (41/41)' in 43 s, and the temporary folders were removed. The repository's git status and .git/index mtime were the same before and after.",
+     "Checked the submission guard against qiskit-ibm-runtime 0.51.0's source. A SamplerV2 job goes to backend._instance: base_primitive.py:190-191, and QiskitRuntimeService._run picks that instance's api client. active_instance() returns the active client's instance. list_instances() lowercases plan and pricing, and sets both to 'unknown' when the catalog lookup fails. The guard refuses that unless --allow-unverified-plan is given. The QISKIT_FUNCTIONS_EXPERIMENTAL listing (plan 'plan') is refused as not Open.",
+     "No submission path skips the guard. SamplerV2 is used only in submit(). With --fake, get_backend always returns the fake backend. --fake '' falls through to the guarded real path. 'all' needs --synthetic or --fake. A second real submission is refused before export_isa writes anything.",
+     "The rehearsal refusal in main() uses resolve(), so it covers symlinks and subfolders of hardware_run/. The drive is ntfs3 and case-sensitive here (HARDWARE_RUN does not exist), so no differently cased path reaches hardware_run/.",
+     "The physics numbers are unchanged. In a scratch clone at babf05a, the refined synthetic rehearsal reproduces results/refined/results_synthetic.json exactly, apart from the provenance block. On the fake-backend path the changes are bookkeeping only: the same transpile, seeds and sampler, and no extra simulator call.",
+     "checks/exact_model.py: with the fixed v0, the N = 14 and 16 rows differ from results/checks/exact_model.json by at most 1.1e-14. Three runs gave bitwise-identical values. SciPy 1.18.1 seeds eigsh from default_rng(None) when v0 is None (arpack.py:363 and 578), as the new comment says.",
+     "checks/compare_results.py: equal NaNs now count as a difference of 0, and a NaN or infinite difference counts as inf. Before, a NaN difference was silently skipped. results/ has no NaN or Infinity.",
+     "checks/make_receipt.py: the venv's `pip freeze --all`, with the <repo> substitution, equals env/pip-freeze.txt byte for byte. In a scratch clone the receipt's git fields read '0' and [], and mode and command agree.",
+     "run.sh: bash -n passes. rel() cuts the checkout's path when the path holds spaces, brackets, '*' and '&', and also from a last line without a newline. git rev-parse --show-toplevel returns the resolved path, so the comparison with pwd -P works through a symlink. Outside its own repository it records none / unknown. The inputs file-set check matches all 53 names (cut -c67- on './' names). A failing guard test stops the run. --quick together with --with-asis-noise is refused. Stage seconds are sorted in run order.",
+     "Two JSON result files still name this machine's path: results/asis/bundle_vs_shipped.json and results/refined/bundle_vs_shipped.json. Both took it from b89d9c7's absolute AR. AR has been relative since f6f20a6, so the re-run will write relative paths there.",
+     "verify.sh: it is read-only (the index mtime did not change), and every sha256sum -c reads /dev/null. In a scratch clone after checksums.sh, step 1's tracked-vs-listed check passes (345 files). A copy nested in another repository gets info lines. code_changed_since uses only ls-tree, ls-files and hash-object. On the repository it fails only on the known items: CHECKSUMS.sha256 missing, the old 20 guard cases, and stale code paths.",
+     "checksums.sh (tested in a scratch clone and in a nested copy): it refuses a folder that is not the top of its own repository (exit 2) and a dirty tree. It writes through mktemp and mv, and it lists results/SHA256SUMS.",
+     "The README_RUN template in code/make_bundle.py matches the code on these points: the refusal list, 'Neither flag lifts the other's refusal', the second-submission rule, the usage-0 note, the export-isa description, the shot counts (2000 per witness circuit, 8000 per calibration and physics circuit, 42,000 and 208,000 executions), and the command that hashes hardware_run. The only gap is the backend point of finding C1.",
+     "The new Figure 3 docstring in checks/make_figures.py matches what is plotted: round 1b with paper-style ODR, and the paper's ibm_torino deviations. There is no round-1b raw series.",
+     "code/paper_protocol.py's working-tree edit changes only a docstring. Nothing writes that docstring into candidates/round1b/bundle.",
+     "Side effect, reverted. The C5 demonstration ran one real-mode command: submit-witness --instance, in a scratch workdir, from the scratch clone's code. qiskit-ibm-runtime found no saved account and stopped before any network access. It did create ~/.qiskit/qiskit-ibm.json containing '{}' (created 2026-11-04 19:22:40), and I removed that file and the empty ~/.qiskit folder. qiskit's plugin loader also refreshed its cache in ~/.cache/python-entrypoints, as every qiskit run does. Nothing in the repository or under as-received/ was written, and IBM was not contacted."
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "C1",
+      "verdict": "confirmed",
+      "reason": "I reproduced this on the real (non --fake) path, with stubs and no service. A witness job is recorded on ibm_marrakesh. Then `rings --backend ibm_kingston --ring <same ring>` passes check_ring, because the coupling maps are identical. It changes session.json's backend and retires nothing, because run_on_ibm.py:877 compares only the ring. The first submit-physics is refused by the device check (826-829). But validate checks only the ring (448). It rewrites the manifest with device = s['backend'] (451), and the witness job id goes into its notes (462). The next submit-physics then reaches submit() on the other device. So CHANGES.md:48 ('a manifest from this session's own witness job on this backend') is false on this path, and analyze would correct readout with the other device's cal_0/cal_1 (510-513). There is a likelier accidental route too. If the witness ran on another device, `rings --ring <same ring>` without --backend switches the backend to the default ibm_marrakesh (732, 882). The proposed patch closes the hole. The proposed document edits leave two lines describing the ring alone.",
+      "evidence": "Script: /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code/scripts/c1_backend_switch.py, run on a scratch clone at babf05a. Output: 'session backend: ibm_kingston | job_witness backend: ibm_marrakesh | ring unchanged: True | manifest still present: True | retired files: []'; 'submit-physics 1: SystemExit: REFUSED (R2): the verified manifest is not from this session's own witness job on ibm_kingston (manifest device 'ibm_marrakesh')'; 'manifest 2 device: ibm_kingston | notes: physical ring [11, ...]; ...; witness job d1witnessjob'; 'submit() calls: [('physics', 'fake_kingston', 26)]'. scripts/cmaps.py with qiskit-ibm-runtime 0.51.0: FakeKingston, FakeFez and FakeAachen '== FakeMarrakesh coupling map: True' (176 edges each); FakeTorino False. With the proposed patch (var/fixC1, var/fixAll): rings prints ' the ring or backend changed: manifest_verified.json was retired ...'; validate gives 'REFUSED: the witness counts are from ring [...] on ibm_marrakesh, not the current ring [...] on ibm_kingston...'; guard test 'PASS (41/41)'; `all --synthetic` gives identical witness and physics counts, and results.json differs only in provenance/analyzed_utc, inputs_sha256/manifest_verified.json (verified_at) and runner_sha256.",
+      "corrected_fix": "Code: the patch as proposed (do_validate 448-450, submit-physics 821-823, cmd_rings 877-882). Documents: as proposed for CHANGES.md:45 and code/make_bundle.py:222-225. Two more lines still describe the ring alone. REPORT.md:325-326, '* stale-manifest protection: a failed witness or a ring change retires the verified manifest, and `validate` and `submit-physics` refuse another ring;' becomes '* stale-manifest protection: a failed witness or a change of ring or backend retires the verified manifest, and `validate` and `submit-physics` refuse another ring or backend;'. code/make_bundle.py:225-226, 'A new ring needs a new witness job, fetch and validate, in a new --workdir (step 0).' becomes 'A new ring or backend needs a new witness job, fetch and validate, in a new --workdir (step 0).' Rewrap the checklist to its 75-80 character width. The test lists (CHANGES.md:57, REPORT.md:350-352) stay as they are, because the patch adds no backend case. Adding one would change the count of 41 in CHANGES.md:50 and REPORT.md:344."
+     },
+     {
+      "id": "T1",
+      "verdict": "confirmed",
+      "reason": "The case accepts any SystemExit and any exception that refusal() turns into 'unexpected ...'. In a mutant that accepts --yes, main() reaches load_session()['backend'] in a session that holds only the last guard() pin. The KeyError comes back as a string, which is not None, so the case still passes. With a backend in the session, the stubbed service's AssertionError would pass it too. The case therefore cannot detect the mutation it exists for. CHANGES.md:50-51, REPORT.md:354-355 and the test's own docstring (runner_guards_test.py:4-5) say that each refusal case checks which refusal fired. The proposed replacement is correct: argparse exits with code 2 and writes 'unrecognized arguments: --yes' to sys.stderr, which the patch captures.",
+      "evidence": "Mutant var/mutT1 (`ap.add_argument(\"--yes\", action=\"store_true\")` after --seed): 'ok    there is no --yes flag', 'runner guards: PASS (41/41)'. scripts/t1_mech.py: mutant, session {'instance'} -> 'unexpected KeyError: 'backend''; with backend and ring -> 'unexpected AssertionError: reached the IBM service'. Real code -> 'SystemExit(2)', stderr 't1_mech.py: error: unrecognized arguments: --yes'. With the proposed replacement: mutant 'FAIL  there is no --yes flag', 'FAIL (40/41)'; real code 'PASS (41/41)'."
+     },
+     {
+      "id": "C2",
+      "verdict": "confirmed",
+      "reason": "In --fake mode, submit() lets a second submission of a recorded tag go ahead (311). export_isa then skips writing, because job_<tag> exists (299-301), but it still returns and submits the circuits of the current ring. The new record therefore pairs ring r2 with the sha256 of r1's files. This contradicts the docstring (290-292). It affects only rehearsals run again in the same workdir after a ring change. run.sh:82 removes runs/fake_marrakesh first, so the deposited results are not affected. The proposed fix removes the old --fake record first, so export_isa rewrites the folder. It leaves the real-path refusal and export-isa unchanged.",
+      "evidence": "Script: /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code/scripts/c2_fake_resubmit.py (rings --fake; submit-witness --fake; rings --ring 7,8,9,10,11,18,31,30,29,28,27,17; submit-witness --fake). Log: 'witness: already submitted as job e7ae03df-...; isa_qasm_witness/ is left as it is', then 'submitted witness: job_id=4d2ae5dc-...'. 'record ring == r2: True', 'record isa_sha256 == files on disk: True', 'files on disk == ring r1 circuits: True', 'record isa_sha256 == circuits run (ring r2): False'. With the proposed fix (var/fixC2): 'files on disk == ring r1 circuits: False', 'record isa_sha256 == circuits run (ring r2): True', guard test 'PASS (41/41)'."
+     },
+     {
+      "id": "T2",
+      "verdict": "confirmed",
+      "reason": "The not-Open refusal has two triggers (run_on_ibm.py:267-268). The two cases that expect it (lines 166 and 190) both use a non-Open plan with pricing 'paid', so neither trigger is pinned on its own. CHANGES.md:44, REPORT.md:338 and the checklist (make_bundle.py:201) document both triggers. The proposed three-service case kills both single-trigger mutants and passes on the real code.",
+      "evidence": "Mutant var/mutT2a (only `paid = (not unread and \"open\" not in str(plan).lower())`): 'PASS (41/41)'. Mutant var/mutT2b (only `paid = bool(pricing and str(pricing).lower() not in (\"free\", \"unknown\"))`): 'PASS (41/41)'. With the proposed case: mutT2a and mutT2b each give 'FAIL  plan not Open, or pricing known and not free -> refused as not Open', 'FAIL (40/41)'. The real code with both test fixes gives 'PASS (41/41)'. No document quotes the old case name; grep finds it only in checks/runner_guards_test.py:166."
+     },
+     {
+      "id": "C3",
+      "verdict": "confirmed",
+      "reason": "In a real session, validate's advice is refused. After rings moves the ring, validate says 'run submit-witness again on this ring', and submit() then refuses a second witness job in the same workdir (310-314). The rings message (880-881) and the submit-physics refusal (823) mention only a new witness job. The checklist (make_bundle.py:222-226) does the same. None of them mentions the way back, which uses no QPU time. That way back works: rings --ring <witness ring>, then validate, then analyze. The proposed wording without C1, 'Go back to it with rings --ring', reads as going back to the current ring. CHANGES.md:45 also says physics stays locked 'until a new witness job and `validate`', which omits the way back.",
+      "evidence": "Script: /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code/scripts/c3c4_ring_back.py (stubbed backend, no service). After 'rings --ring r2': 'validate 2: SystemExit: REFUSED: the witness counts are from ring [11, 12, ...], not the current ring [7, 8, ...]; run submit-witness again on this ring'; 'submit-witness: SystemExit: REFUSED: session.json already records a witness job (d1witnessjob), and isa_qasm_witness/ holds its circuits. A new attempt goes in a new --workdir, ...'; 'rings --ring r1 (way back): returned', 'WITNESS PASS', 'validate 3: returned', 'analyze 3: returned'. The corrected messages below give guard test 'PASS (41/41)' both with C1 (var/fixC1C3) and without it (var/fixC3only).",
+      "corrected_fix": "With C1 (recommended), use these three messages in C1's patch. They say what to go back to and that validate follows. do_validate:\n        raise SystemExit(f\"REFUSED: the witness counts are from ring {w.get('ring')} on {w.get('backend')}, not \"\n                         f\"the current ring {s.get('ring')} on {s.get('backend')}. To use them, go back to \"\n                         \"that ring and backend with rings --backend and --ring, then validate. Otherwise \"\n                         \"start a new attempt in a new --workdir\")\nsubmit-physics:\n            raise SystemExit(f\"REFUSED (R2): the witness job ran on ring {w.get('ring')} on {w.get('backend')}, \"\n                             f\"not the current ring {s.get('ring')} on {s.get('backend')}. To use it, go back \"\n                             \"to that ring and backend with rings --backend and --ring, then validate. \"\n                             \"Otherwise start a new attempt in a new --workdir\")\ncmd_rings:\n        print(\" the ring or backend changed: manifest_verified.json was retired, so physics stays locked. \"\n              \"To unlock it, go back to the witness job's ring and backend with rings --backend and --ring, \"\n              \"then validate. Otherwise start a new attempt in a new --workdir\")\nWithout C1, replace line 450 with:\n                         f\"the current ring {s.get('ring')}. To use them, go back to ring \"\n                         f\"{s['job_witness'].get('ring')} with rings --ring, then validate. Otherwise start a \"\n                         \"new attempt in a new --workdir\")\nChecklist, code/make_bundle.py:226: after 'in a new --workdir (step 0).' add, as proposed: 'To go back, run rings with the witness job's backend and ring (job_witness in session.json), then validate. That uses no QPU time.' CHANGES.md:45: 'so physics stays locked until a new witness job and `validate`.' becomes 'so physics stays locked. Going back to the witness job's ring and backend with `rings`, then `validate`, unlocks it. So does a new attempt in a new `--workdir`.'"
+     },
+     {
+      "id": "C4",
+      "verdict": "confirmed",
+      "reason": "rings retires manifest_verified.json whenever the ring changes (877-881), also after a physics job. analyze then opens the file unconditionally (500) and stops with a FileNotFoundError traceback instead of a refusal. The counts and the retired manifest are kept, so nothing is lost. Recovery by going back to the witness ring and running validate works. The proposed check gives a clean refusal and changes nothing else.",
+      "evidence": "Script /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code/scripts/c3c4_ring_back.py: after a recorded physics job, 'rings --ring r2' prints ' the ring changed: manifest_verified.json was retired ...'; 'STATE manifest present: False | retired: 1 | physics_counts kept: True'; 'analyze 2: FileNotFoundError: [Errno 2] No such file or directory: '.../manifest_verified.json''. The finding's own sequence (all --synthetic, rings --fake FakeMarrakesh, analyze --synthetic, in scratch/tmp/c4w) ends with the same FileNotFoundError. With the proposed check (var/fixC4): 'analyze 2: SystemExit: REFUSED: no verified manifest. If rings retired it, go back to the witness job's ring and backend with rings --backend and --ring, run validate, then analyze'; after going back, 'analyze 3: returned'."
+     },
+     {
+      "id": "S1",
+      "verdict": "confirmed",
+      "reason": "CODE_PATHS takes in the whole of reference_paper/. That folder holds two tracked files, and the only one that code reads is the tables JSON. SOURCE.md is a document, and it is edited in this round. A later edit to it makes verify.sh fail 'code since the run', which asks for a full re-run (the receipt shows about 3 h). An uncommitted edit at the start of a run makes 'code at the start of the run' fail. The arXiv pin lives in checks/extract_paper_tables.py:26, not in SOURCE.md. This is not just the known staleness of results/: it is how the path list is defined. The narrowed list works with git status and ls-tree. verify.sh takes the list from the receipt, so it needs no change.",
+      "evidence": "./verify.sh today (TMPDIR in scratch): 'FAIL  code since the run: results/ is stale: these code paths changed since commit b89d9c71c7cd: [..., 'reference_paper/SOURCE.md', 'run.sh', 'verify.sh']'. `git ls-files reference_paper`: SOURCE.md, ciavarella2025_appendixB_tables.json. The readers are only of the JSON: checks/paper_compare.py:44, checks/candidate_check.py:31, checks/candidate_rehearsal.py:142, checks/make_figures.py:58, verify.sh:209. No .py or .sh file names SOURCE.md. In a scratch clone with SOURCE.md edited: 'dirty old list: 1  new list: 0'. With the tables JSON edited: 'new list: 1'. bash -n passes on run.sh with the new line, and make_receipt.py parses. The receipt's git.code_paths is 'code checks env run.sh verify.sh as-received reference_paper' (verify.sh:194 reads it)."
+     },
+     {
+      "id": "C5",
+      "verdict": "confirmed",
+      "reason": "job_<tag> (329-331) does not say which instance the job went to. The only record is the top-level pin. --instance rewrites the pin before any command runs (767-771), even one that is then refused. After that, nothing in session.json names the instance the witness job used. In qiskit-ibm-runtime 0.51 a job goes to backend._instance, and the guard requires that to equal the pin. So recording getattr(backend, '_instance', None) records the right CRN. A service pinned to another CRN holds only that instance's API client (qiskit_runtime_service.py:280). Its job() falls back only over those clients (1186-1203), so fetch would probably not find the earlier job. The proposed fix works. But it puts the CRN into each job record as well, and DECISIONS.md item 13 tells Joey only about the pinned copy.",
+      "evidence": "Script: /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_code/scripts/c5_instance.py, with a session pinned to crn:A and a recorded job_witness. 'fetch -> SystemExit: fetch needs --job witness or --job physics | pin now: crn:B | job_witness keys: ['backend', 'id', 'isa_sha256', 'local_fake', 'names', 'ring', 'submitted_utc']'. 'submit-witness -> AssertionError: reached the IBM service | pin now: crn:C'. In the pinned 0.51.0: base_primitive.py:190-191 'if \"instance\" not in runtime_options and isinstance(self._backend, IBMBackend): runtime_options[\"instance\"] = self._backend._instance'; runtime_job_v2.py:231-233 'return self._backend._instance'. The fake backends have no _instance attribute. With the fix (var/fixAll), a --fake job record holds 'instance': None, and the guard test gives 'PASS (41/41)'. In review_round2.json, F5's reproduce-lens corrected fix asks for 'the ring, backend, instance and {name: sha256}'; the fix-lens version that was applied has no instance.",
+      "corrected_fix": "Code and the two document edits as proposed. Also DECISIONS.md:164-165, because the CRN would then be in each job record as well as in the pin. 'Once committed, it puts `session.json` and the CRN pinned there into the deposit.' becomes 'Once committed, it puts `session.json` into the deposit. The CRN is pinned there and recorded with each job.' In the checklist, adding 'instance, ' makes code/make_bundle.py:266 86 characters long, so rewrap lines 265-268 to the template's width."
+     }
+    ]
+   }
+  },
+  {
+   "lens": "framing",
+   "found": {
+    "findings": [
+     {
+      "id": "R1",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "38-39",
+      "quote": "With round 1's rehearsal errors the same deviations would sit near |z| ≈ 2. The documents now",
+      "problem": "Regression of round-2 framing:F1 (confirmed). Its fix verifier named this sentence (then lines 31-32) for correction, and the K15 rewrite of this README left it unchanged. The sentence is false for round 1's raw 8000-shot errors: against them the paper's x = 8 deviations give |z| 4.5 and 5.4 and fail. Only the ODR-lite errors give |z| ≈ 2. 'The documents now say this' is no longer true either, because DECISIONS item 3, Amendment C3 and COMPARISON §6 now say the raw-error case fails. The README's own round-2 bullet (lines 93-96) contradicts it. The guard bullet beside it got a 'see below' pointer, but this one did not.",
+      "evidence": "review_round2.json, verification framing/fix F1, same_text_elsewhere: \"notes/review-2026-11-04/README.md:31-32 'With round 1's rehearsal errors the same deviations would sit near |z| ≈ 2.' should become 'With round 1's rescaled (ODR-lite) rehearsal errors the same deviations would sit near |z| ≈ 2; against its raw errors they would fail.'\" FACTS_SHEET.md §3: \"Against round 1's raw errors they give |z| 4.5 and 5.4 (arm A), so they would fail; against the ODR-lite errors |z| ≈ 2 (2.1, 1.9)\". DECISIONS.md:59-63 and PREREGISTRATION_AMENDMENT_1.md:111-115 state the raw-error failure. facts_comparison fix F1 suggested leaving the round-1 record as a dated record, but the passage is written in the present tense ('The documents now say this').",
+      "severity": "imprecise",
+      "fix": "Replace \"With round 1's rehearsal errors the same deviations would sit near |z| ≈ 2. The documents now say this, and recommend an absolute tolerance.\" with \"With round 1's rescaled (ODR-lite) rehearsal errors the same deviations would sit near |z| ≈ 2. Against its raw errors they would fail, as round 2 found; see below. The documents now recommend an absolute tolerance.\""
+     },
+     {
+      "id": "R2",
+      "file": "README.md",
+      "line": "41-42",
+      "quote": "`verify.sh` re-derives every listed hash and checks the verdicts and numbers that REPORT.md",
+      "problem": "Partial regression of round-2 framing:F25 (confirmed; round-1 usability:F09). verify.sh checks a fixed subset of what REPORT.md states, so 'the verdicts and numbers that REPORT.md states' still reads as all of them. CHANGES.md:31 says 'the main verdicts and numbers'. README.md:41, REPORT.md:6 ('re-checks them'), notes/review-2026-11-04/README.md:51-52 and the verify.sh header (lines 2 and 18) do not. verify.sh:2 also claims 'every hash this working copy cites'. Until this is fixed, the review README's 'they were applied in round 2' (line 31) is not true of usability:F09.",
+      "evidence": "verify.sh:149-150 only checks that a paper_compare section exists ('paper comparison present'), so REPORT.md:165's 'max deviation 0.0070, rms 0.0021' is never checked. verify.sh:157 checks the scrambled-control rates only at p = 0.5 and 1.0, not REPORT.md:149's 76% at 0.75. verify.sh:172 prints round 1b at t = 4..6 as info only. No check reads REPORT §3's Trotter error, fidelities or energies. review_round2.json framing fix F25: corrected README text 'checks the main verdicts REPORT.md states'; for verify.sh:2, \"'Every listed hash' is accurate\"; REPORT.md:5-6 'should become ... re-checks the listed hashes and the main verdicts'.",
+      "severity": "imprecise",
+      "fix": "README.md:41-42: \"`verify.sh` re-derives every listed hash and checks the main verdicts and numbers that REPORT.md states.\" REPORT.md:5-6: \"Hashes, versions and the run receipt are in `results/`. `./verify.sh` re-derives the listed hashes and checks the main verdicts and numbers.\" notes/review-2026-11-04/README.md:51-52: \"`verify.sh` now checks the main verdicts the report states.\" verify.sh:2 -> \"# Re-derive every listed hash, and check the main verdicts and numbers REPORT.md states\"; verify.sh:18 -> \"#   5. results/RUN_RECEIPT.json: the main verdicts and numbers the report states, and that results/ was\""
+     },
+     {
+      "id": "R3",
+      "file": "code/run_on_ibm.py",
+      "line": "13 (also 661)",
+      "quote": "PREREGISTRATION.md verdicts evaluated as written",
+      "problem": "Regression of round-2 framing:F9 (confirmed). Its fix verifier listed this docstring and the comment heading the verdict block for 'evaluated as written where the text is definite', to be changed before the final re-run. The code commits after f6f20a6 left both unchanged. The physics verdict takes readings where the pre-registration is not definite (raw or rescaled per time, mirror return to |0…0⟩), as REPORT §2 and §6 and CHANGES §3 now say.",
+      "evidence": "review_round2.json framing fix F9 same_text_elsewhere: \"code/run_on_ibm.py:11-12 (docstring 'PREREGISTRATION.md verdicts evaluated as written') and :628 (comment 'evaluated as written'), both to become 'evaluated as written where the text is definite'. These are code comments, so change them before the final re-run.\" They are now code/run_on_ibm.py:13 and :661. Lines 668-671 compute the per-time 'raw_ok or resc_ok'. REPORT.md:357: 'the pre-registered verdicts, as written where the text is definite'.",
+      "severity": "minor",
+      "fix": "Patch before the planned re-run. code/run_on_ibm.py:13: '                   PREREGISTRATION.md verdicts evaluated as written' -> '                   PREREGISTRATION.md verdicts, as written where the text is definite'. code/run_on_ibm.py:661: '    # ---------------- the pre-registered verdicts, evaluated as written' -> '    # ---------------- the pre-registered verdicts, as written where the text is definite'"
+     },
+     {
+      "id": "R4",
+      "file": "code/paper_protocol.py",
+      "line": "20 (also checks/candidate_rehearsal.py:7)",
+      "quote": "  3. Error-mitigation reference circuits as the paper describes them (Sec. IV.B, Ref. [34]):",
+      "problem": "Regression of round-2 framing:F27 (confirmed). The fix verifier listed this docstring and checks/candidate_rehearsal.py:7 to gain 'of arXiv v2', because the journal version, which the documents cite first, numbers its references differently. DECISIONS item 6 and Amendment D2 were fixed, but these two docstrings were not. paper_protocol.py's docstring is already being edited in this working tree (the F28 change at lines 14-17).",
+      "evidence": "review_round2.json framing fix F27 same_text_elsewhere: \"code/paper_protocol.py:19 '(Sec. IV.B, Ref. [34])' and checks/candidate_rehearsal.py:7 'as in its Ref. [34]' should add 'of arXiv v2'. Both are code docstrings, so change them before the final re-run.\" main.bbl from the pinned tarball: the 34th of 115 \\bibitem is farrell2023scalable. reference_paper/SOURCE.md:38-39: Crossref lists 98 references against 114 in arXiv v2.",
+      "severity": "minor",
+      "fix": "Patch before the planned re-run. code/paper_protocol.py:20: '(Sec. IV.B, Ref. [34]):' -> '(Sec. IV.B, Ref. [34] of arXiv v2):'. checks/candidate_rehearsal.py:7: 'as in its Ref. [34]):' -> 'as in its Ref. [34] of arXiv v2):'"
+     },
+     {
+      "id": "R5",
+      "file": "DECISIONS.md",
+      "line": "144-145",
+      "quote": "12. **Licence.** For the refinements, checks and documents: Apache-2.0, as in your Zenodo record of\n    2026-10-29 (DOI: to be added)?",
+      "problem": "Residual of round-2 framing:F24 (confirmed). The fix verifier rejected a placeholder, but the applied text has one. It sits in a file that item 13 puts in the public deposit. The facts sheet does not cover F24, so the item stays open until the DOI is filled in or the reference is cut.",
+      "evidence": "review_round2.json framing fix F24 corrected_fix: \"replace 'Apache-2.0, as in your 2026-10-29 Zenodo record?' with 'Apache-2.0?'. If Joey gives the record's DOI before DECISIONS.md is published, write instead 'Apache-2.0, as in your Zenodo record of 2026-10-29 (DOI <the real DOI>)?'. Do not publish a placeholder.\" The DECISIONS apply log says: applied 'as the task notes asked (\"DOI: to be added\"); the fix verifier preferred \"Apache-2.0?\" with no placeholder'.",
+      "severity": "minor",
+      "fix": "Replace \"Apache-2.0, as in your Zenodo record of 2026-10-29 (DOI: to be added)?\" with \"Apache-2.0?\". Once Joey gives the DOI, write instead \"Apache-2.0, as in your Zenodo record of 2026-10-29 (DOI <the DOI>)?\""
+     },
+     {
+      "id": "F1",
+      "file": "REPORT.md",
+      "line": "245-246",
+      "quote": "failure mode predicted for ODR-lite under local noise. The synthetic rehearsal could not show it,",
+      "problem": "The sentence does not say who made the prediction. It was this working copy's own audit passes, using a toy model with stochastic two-qubit Pauli noise. Without attribution it reads as an established or published result.",
+      "evidence": "notes/research-2026-11-04/physics_audit.md:36-38 ('In a toy model with local Pauli noise it over-corrects D_x by a factor of 1.6-3.8') and :207-218 (§2(j): p = 0.003 after every CX, 200 trajectories). notes/research-2026-11-04/code_audit.md:72 and :96 (finding A1). REPORT.md cites no source for the prediction.",
+      "severity": "minor",
+      "fix": "Replace \"This is the failure mode predicted for ODR-lite under local noise.\" with \"The audit passes predicted this failure mode from a toy model with local Pauli noise (`notes/research-2026-11-04/physics_audit.md`, §2(j); `code_audit.md`, A1).\""
+     },
+     {
+      "id": "F2",
+      "file": "REPORT.md",
+      "line": "3-4",
+      "quote": "Working copy of 2026-11-04 for the round-1 bundle received by Joey Messina\n(`su2hq_round1_bundle.zip`, sha256 `8a8e5ba2…`; the bundle names no author). Everything here is",
+      "problem": "REPORT.md never says who made the refinements, the checks and the report itself. Only README.md says they were produced with Claude Code. REPORT.md is the findings document, and it is the one most likely to be read or cited on its own. CHANGES.md, which lists the refinements, does not say either.",
+      "evidence": "grep -i claude REPORT.md CHANGES.md finds no match. README.md:109-110: 'The refinements, checks and write-up of 2026-11-04 were produced with Claude Code under Joey's direction.'",
+      "severity": "minor",
+      "fix": "After \"(`su2hq_round1_bundle.zip`, sha256 `8a8e5ba2…`; the bundle names no author).\" insert \"The refinements, checks and this report were produced with Claude Code under Joey's direction.\" Optionally add to the end of CHANGES.md's first paragraph: \"The changes were made with Claude Code under Joey's direction.\""
+     },
+     {
+      "id": "F3",
+      "file": "PREREGISTRATION_AMENDMENT_1.md",
+      "line": "161-162",
+      "quote": "Neither is\nimplemented in the analysis code.",
+      "problem": "The scope is wrong for one of the two options. Layout randomisation is not implemented anywhere: the runner and the round-1b rehearsal use one fixed ring with a 1:1 layout, and no run simulated it. 'In the analysis code' suggests it exists somewhere else. The reflection average is computed by hand in REPORT §5. REPORT §5 and open question 6 state this plainly.",
+      "evidence": "grep -i 'reflect|randomi' over code/ and checks/ finds only the checklist text at code/make_bundle.py:296. checks/candidate_rehearsal.py:4: 'initial_layout = ring'. COMPARISON.md:43: 'One best-calibrated 12-cycle'. REPORT.md:287-288: 'Neither is implemented in the analysis, and layout randomisation was not simulated (open question 6)'. REPORT.md:379: 'Neither is implemented.'",
+      "severity": "minor",
+      "fix": "Replace \"Neither is implemented in the analysis code.\" with \"Neither is implemented. The runner uses one fixed ring, and REPORT.md §5 computes the site average by hand.\""
+     },
+     {
+      "id": "F4",
+      "file": "DECISIONS.md",
+      "line": "155-156",
+      "quote": "git-ignored. It would also publish the personal and account details below. Decide before",
+      "problem": "Item 13 is about pushing to a public GitHub repository, but its list of personal details leaves out the git history. Every commit records Joey's name and personal e-mail address as author and committer, and a push publishes them with the history.",
+      "evidence": "git log --format='%an <%ae> | %cn <%ce>' | sort | uniq -c: all 22 commits carry the same name and personal e-mail address in both fields. DECISIONS.md:157-167 list only the user name and paths, the instance names and the CRN.",
+      "severity": "minor",
+      "fix": "Add a bullet after the CRN bullet: \"* **Your e-mail address.** Every commit records your name and e-mail address as author and committer. A push publishes them with the history.\""
+     },
+     {
+      "id": "F5",
+      "file": "README.md",
+      "line": "44-45",
+      "quote": "It also fails if the code\nnow differs from the receipt's commit, untracked files included.",
+      "problem": "'The code' here means the receipt's code paths, and those include reference_paper/, as-received/ and env/. So editing reference_paper/SOURCE.md, a document this round edits, makes verify fail until results/ is regenerated. The README does not say so. Any later fix to SOURCE.md made after the planned re-run would trip this.",
+      "evidence": "run.sh:54 and checks/make_receipt.py:22: CODE_PATHS=\"code checks env run.sh verify.sh as-received reference_paper\". ./verify.sh, run here with TMPDIR in scratch, lists 'reference_paper/SOURCE.md' among the 'code paths changed since commit b89d9c71c7cd'.",
+      "severity": "minor",
+      "fix": "Replace \"It also fails if the code now differs from the receipt's commit, untracked files included.\" with \"It also fails if any file under the receipt's code paths (`code/`, `checks/`, `env/`, `run.sh`, `verify.sh`, `as-received/`, `reference_paper/`) now differs from the receipt's commit, untracked files included. So an edit to `reference_paper/SOURCE.md` needs a new run.\""
+     },
+     {
+      "id": "S1",
+      "file": "PREREGISTRATION_AMENDMENT_1.md",
+      "line": "65-67",
+      "quote": "fidelity to be about 0.98–0.99 after 264–648 CZ (about 0.98 with the rehearsal's raw errors, about",
+      "problem": "This new text (K11) is one 38-word sentence plus a two-clause parenthetical, far over the documents' 20-word target.",
+      "evidence": "PREREGISTRATION_AMENDMENT_1.md:65-67. FACTS_SHEET.md §5: 'Short sentences, one idea each, about 20 words.'",
+      "severity": "minor",
+      "fix": "\"Raw agreement within 3σ at the boundary sites would need the observable's fidelity to be about 0.98–0.99 after 264–648 CZ. With the rehearsal's raw errors the figure is about 0.98. With the smaller errors of a run near agreement it is about 0.99.\""
+     },
+     {
+      "id": "S2",
+      "file": "CHANGES.md",
+      "line": "31",
+      "quote": "Step 5's checks include the round-1 rehearsal verdict at every t ≤ 3, the round-1b numbers (0.022, 0.033, 0.060; within 3σ at t ≤ 2, not at t = 3), the guard count (at least 41, equal to the receipt's) and the installed-package check.",
+      "problem": "This new sentence is 44 words long and has a semicolon inside a parenthesis, more than twice the documents' target length.",
+      "evidence": "CHANGES.md:31. FACTS_SHEET.md §5 style rule.",
+      "severity": "minor",
+      "fix": "\"Step 5 checks the round-1 rehearsal verdict at every t ≤ 3. It checks the round-1b numbers: 0.022, 0.033 and 0.060, within 3σ at t ≤ 2 and not at t = 3. It also checks the guard count, at least 41 and equal to the receipt's, and the installed-package check.\""
+     },
+     {
+      "id": "S3",
+      "file": "REPORT.md",
+      "line": "133",
+      "quote": "  * (`results/checks/exact_model.json`)",
+      "problem": "A bare source label stands as a list item. It is a fragment, and it gives the source for the bullets above it.",
+      "evidence": "REPORT.md:126-133, the 'The arms.' list.",
+      "severity": "minor",
+      "fix": "\"  * These numbers are in `results/checks/exact_model.json`.\""
+     },
+     {
+      "id": "S4",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "86-87",
+      "quote": "The critic added 14, and listed 17 conflicts between\nproposed fixes and 22 claims that rest on outside sources.",
+      "problem": "The sentence parses as 17 conflicts between proposed fixes and 22 claims. The record has two separate lists: 17 conflicts between fixes, and 22 claims that rest on outside sources.",
+      "evidence": "review_round2.json critic_counts: {findings 14, conflicts 17, external_claims 22}. FACTS_SHEET.md §1 (K1-K17 are conflicts between fixes) and §4 (claims resting on outside sources).",
+      "severity": "minor",
+      "fix": "\"The critic added 14. It also listed 17 conflicts between proposed fixes, and 22 claims that rest on outside sources.\""
+     }
+    ],
+    "checked_ok": [
+     "Regression, all 94 round-2 findings verified as confirmed or partly (facts_report 14, facts_comparison 11, facts_decisions 21 plus F13 via K11, framing 28, code 20) were checked against the apply logs and the current text or code. Each is applied or made moot by the facts sheet, except the residuals reported as R1-R5. K1-K17 are applied as decided. Critic findings C1-C14 are applied (C11 was already fine). The code fixes B1-B3, F1-F8 and M1-M7 are in HEAD (run.sh, verify.sh, checksums.sh, make_receipt.py, runner_guards_test.py, run_on_ibm.py, compare_results.py, exact_model.py).",
+     "No em-dash in README, REPORT, COMPARISON, DECISIONS, the amendment, CHANGES, SOURCE.md, the two notes READMEs or the README_RUN template ('—' count 0). The only ' -- ' runs are in make_bundle.py's docstring and the byte-fixed PREREG template.",
+     "K3 numbers are identical in Amendment C3, DECISIONS item 3 and COMPARISON §6, and the REPORT summary carries the K3 wording: 0.004-0.012, 0.004-0.007, |z| 4.5 and 5.4 for arm A, 1.6-2.9x, |z| ≈ 2; arm B's 0.014 and 0.019 in COMPARISON.",
+     "Round-1b numbers recomputed from results/candidate/fake_marrakesh_rehearsal.json: 0.022/0.033/0.060, z 2.46/2.64/3.95, raw/ODR 10.2/10.8/7.8/5.6/10.5/9.2, x6/x7 raw 0.437/0.438 and ODR 0.627/0.717, ODR error 0.0126 at x = 7, t = 2, and the meson number within 0.06 for t ≤ 5 and 0.11 low at t = 6. They match REPORT §5, DECISIONS 1(c) and 3 and the claim register.",
+     "Figure 2 caption recomputed from reader_B_digitized/Fig14lower: the bootstrap-to-quadrature ratio is 0.73-3.38 and larger at 10 of 13 times. Figure 3 caption colours and series match checks/make_figures.py (raw orange, ODR-lite green, per-site yellow dashed, round 1b blue, black ibm_torino against the classical column). Figure 1 arm B is green.",
+     "Guard tests: 41/41 pass offline (run here with TMPDIR in scratch). The case list matches REPORT §6 and CHANGES §2, and verify.sh's GUARD_CASES is 41. The guard as described in README, REPORT §6, CHANGES and the README_RUN template matches run_on_ibm.py:222-275: 'unknown' plan unreadable, pricing 'known and not free', isatty, backend._instance, neither flag lifting the other's refusal, the second-submission refusal, the ring checks and the subfolder refusal.",
+     "As-received runner (read only): submit() overwrote job_<tag>, and rings changed the ring with no check, so CHANGES.md:45-46 ('In the bundle as received ...') holds.",
+     "Simulation against hardware: README:7-8, REPORT:5, the §5 heading, the SIMULATED register row and the Reading paragraph keep simulation and the paper's hardware data apart. Round 1b's t = 3 failure is called a failure in REPORT §5, the register and DECISIONS 1(c) and 3. The layout-randomisation remedy is hedged everywhere ('might help', 'would average', not implemented, not simulated).",
+     "Labels: 16n + 12 and U + U† are marked as reconstruction (COMPARISON §1/§3/§4, REPORT §2, D1, paper_protocol.py docstring), the sampled classical column as inference, and the digitized values as digitized (COMPARISON §1/§2, A3, REPORT §3/§4/Fig. 2). Outside sources are labelled: IBM guides, the FakeTorino/FakeMarrakesh configurations, GitHub API, Semantic Scholar, menu paths and 'queue time'. No mutation-test count appears, and nothing is said about the re-run's outcome.",
+     "Credit: the bundle names no author (README, REPORT, DECISIONS 11). Ciavarella's paper and data are credited (README, REPORT, COMPARISON, SOURCE.md). Claude Code is named in README:109-110, DECISIONS 10, COMPARISON:9-12, SOURCE.md:33 and both notes READMEs. The review README says no reviewer was an independent human.",
+     "Licence evidence: the saved arxiv_abs_2411.05915v2.html has sha256 a5e016ef…, as SOURCE.md states, and carries the CC BY 4.0 link titled 'Rights to this article'. Its scratch original was written 2026-11-05 02:03:24 UTC, matching 'fetched 02:03 UTC'. Crossref lists the APS default (vor) and AM licences and 98 references. The notes record CC BY 4.0 on the eScholarship copy.",
+     "Paper TeX: ODR is in Sec. IV.B (Quantum Simulation). Ref. [34] of v2 is farrell2023scalable. The abstract says 'IBM's Heron quantum computer ibm_torino'. Layout randomisation is per circuit with connectivity kept. The 104-site run used the extrapolated angles.",
+     "The review README counts table and text match review_round2.json counts and critic_counts (28 verifier extras; 14/17/22). Its facts sheet is byte-identical to FACTS_SHEET.md, and 'OS entropy' for ARPACK is supported by code_fix EXTRA 3.",
+     "DECISIONS item 13's personal-data list matches a grep of tracked files for the user name and the two instance names. env/pip-freeze.txt now has <repo>, and the --instance help names no instance.",
+     "Not a finding: the documents cite two untracked files (arxiv_abs html, review_round2.json). checksums.sh refuses while any untracked file exists, so a hand-off cannot skip committing them.",
+     "./verify.sh (TMPDIR in scratch) fails only on the known items: no CHECKSUMS.sha256, the 20-case guard results, and results/ stale against the code. bash -n passes on run.sh, verify.sh, checksums.sh and env/bootstrap_venv.sh. The edited code/make_bundle.py and code/paper_protocol.py parse. Nothing in the repository was written. Scratch work is in /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/find_framing."
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "R1",
+      "verdict": "confirmed",
+      "reason": "The sentence holds only for the ODR-lite errors. Against round 1's raw errors the paper's x = 8 deviations fail. DECISIONS 3, Amendment C3 and COMPARISON §6 now say that, so the present-tense \"The documents now say this\" is wrong. The K15 rewrite put the guard bullet in the past tense and added \"see below\", but left this bullet alone. The round-1 section is not kept as a dated record anyway: other bullets in it were updated to current wording. One flaw in the proposed fix: \"as round 2 found\" is inaccurate. Round 1's own verifiers had already computed the raw-error failure, and the documents only took it in after round 2. Related, same file: lines 95-96 say REPORT now gives \"the same numbers\", but REPORT gives none of them.",
+      "evidence": "notes/review-2026-11-04/README.md:38-39 (quoted). results/noise/fake_marrakesh_results.json, per_arm.A at x = 8: err 0.00620 (n = 4) and 0.00728 (n = 6); rescale_factor 0.45788 and 0.35011; rescaled err 0.01354 and 0.02078. Paper deviations 0.0281 and 0.0391 give |z| 4.53 and 5.37 against raw errors and 2.08 and 1.88 against rescaled. DECISIONS.md:59-61, PREREGISTRATION_AMENDMENT_1.md:111-113 and COMPARISON.md:198 now state the raw failure. review_round2.json framing fix F1 same_text_elsewhere names this sentence. review_round1.json verify:paper PF-01: 'With unamplified errors, paper-level deviations would give |z| 4.5 to 5.4 (FAIL)'. verify:facts F04: 'raw fails only at x = 8, with |z| 4.3 to 6.0'. The HEAD versions of C3, DECISIONS 3 and COMPARISON §6 do not mention the raw failure. README:95-96 says 'The amendment, DECISIONS, COMPARISON and REPORT now say so with the same numbers.', but grep finds none of 0.004–0.012, 0.004–0.007, 1.6–2.9 or 4.5/5.4 in REPORT.md (its summary item 3, lines 36-39, is qualitative).",
+      "corrected_fix": "notes/review-2026-11-04/README.md:38-39: replace \"With round 1's rehearsal errors the same deviations would sit near |z| ≈ 2. The documents now say this, and recommend an absolute tolerance.\" with \"With round 1's rescaled (ODR-lite) rehearsal errors the same deviations would sit near |z| ≈ 2. Against its raw errors they would fail. Round 1's verifiers computed both, but the documents kept only the first until round 2; see below. The documents now recommend an absolute tolerance.\" Same file, lines 95-96: replace \"The amendment, DECISIONS, COMPARISON and REPORT now say so with the same numbers.\" with \"The amendment, DECISIONS and COMPARISON now say so with the same numbers. REPORT's summary points to COMPARISON §6.\""
+     },
+     {
+      "id": "R2",
+      "verdict": "confirmed",
+      "reason": "verify.sh checks a fixed subset of REPORT's verdicts and numbers, so \"checks the verdicts and numbers that REPORT.md states\" overclaims. CHANGES.md:31 already says \"main\". The README took its wording from the facts sheet's description of step 5, but that description is imprecise too. REPORT.md:6 says verify.sh \"re-checks\" the versions, but it only reads the receipt's recorded pip-freeze flag. verify.sh:2 says \"every hash this working copy cites\", yet the receipt's lock, pip-freeze and as-received SHA256SUMS hashes are never re-derived.",
+      "evidence": "README.md:41-42; CHANGES.md:31 'checks the main verdicts and numbers REPORT.md states'; REPORT.md:5-6 'and `./verify.sh` re-checks them'; verify.sh:2 and :18. verify.sh:149-150 only checks that paper_compare is present, so REPORT.md:165 and :387 'max 0.0070, rms 0.0021' are never checked. verify.sh:157 checks only p = 0.5 and 1.0, not REPORT.md:149's 76% at 0.75. verify.sh:172 prints t = 4..6 as info. Nothing checks REPORT §3 (Trotter error, fidelities, energies). results/RUN_RECEIPT.json holds environment.lock_sha256, pip_freeze_sha256 and inputs.as_received_sha256sums_sha256, and verify.sh reads none of them. review_round2.json framing fix F25 corrected_fix: 'checks the main verdicts', \"'Every listed hash' is accurate\". apply/README.md.log.md: F25 'applied as the facts sheet has it'. run.sh:54: verify.sh is a receipt code path.",
+      "corrected_fix": "README.md:41-42: \"`verify.sh` re-derives every listed hash and checks the main verdicts and numbers that REPORT.md states.\" REPORT.md:5-6: \"Hashes, versions and the run receipt are in `results/`. `./verify.sh` re-derives the listed hashes and checks the main verdicts and numbers.\" notes/review-2026-11-04/README.md:51-52: \"`verify.sh` now checks the main verdicts the report states.\" verify.sh:2: \"# Re-derive every listed hash, and check the main verdicts and numbers REPORT.md states\". verify.sh:18-19: \"#   5. results/RUN_RECEIPT.json: the main verdicts and numbers the report states, and that\" / \"#      results/ was made by the code in this working tree\". verify.sh is one of the receipt's code paths (run.sh:54), so commit the header change before the planned re-run, or ./verify.sh fails 'code since the run'."
+     },
+     {
+      "id": "R3",
+      "verdict": "confirmed",
+      "reason": "Both code texts still say the pre-registered verdicts are 'evaluated as written'. The code takes readings where the text is not definite: raw or rescaled is decided per time, and the mirror target is all zeros, not 'the string basis state'. REPORT and CHANGES now say so. The round-2 fix verifier listed these two lines, and none of the three code commits changed them. The patch only touches a docstring and a comment. No document cites run_on_ibm.py's hash, and bundle/ holds no copy of it.",
+      "evidence": "code/run_on_ibm.py:13 'PREREGISTRATION.md verdicts evaluated as written'; :661 '# ---------------- the pre-registered verdicts, evaluated as written'; :668-671 'raw_ok or resc_ok' per t; :601-602 'ideal return = all zeros'. bundle/PREREGISTRATION.md:24-25 'return probability to the string basis state', :34 'raw or rescaled D_x agrees'. REPORT.md:114 'the physics criterion where its text is definite'; REPORT.md:357; CHANGES.md:67 'read per time (the pre-registration does not say)'. review_round2.json framing fix F9 same_text_elsewhere names :11-12 and :628 (now :13 and :661). Documents cite no sha256 of the file (grep), and bundle/ holds only PREREGISTRATION.md, README_RUN.md, inventory.json, qasm/ and reference.json."
+     },
+     {
+      "id": "R4",
+      "verdict": "refuted",
+      "reason": "The premise is false. The saved Crossref record shows that the journal version numbers its references exactly as arXiv v2 does. Journal citation [34] is the same paper as v2's [34]: Farrell, Illa, Ciavarella, Savage, PRX Quantum 5, 020315. 'Ref. [34]' in the two docstrings is therefore correct for either version, and adding 'of arXiv v2' fixes nothing. The '98 references' is the subset Crossref holds, not a different numbering. This also undercuts the inference in reference_paper/SOURCE.md:38-39 ('98 against 114 ... so its text may differ'), which round 2 relied on.",
+      "evidence": "notes/research-2026-11-04/literature_metadata/crossref.json: key 'PhysRevD.111.054501Cc34R1' has DOI 10.1103/PRXQuantum.5.020315. main.bbl bibitem 34 is farrell2023scalable, with the same DOI. The keys run from Cc1 to Cc115, and v2 has 115 bibitems. At all 82 numbers where both sides carry a DOI, journal number n is the same paper as v2's bibitem n (0 mismatches). Cc111-Cc115 are Qiskit, IBM ibm_torino, Viola 1999, the footnote 'This is necessary for determining the phase of the staggered mass term.' and Tong 2022, as v2's 111-115 are. The 17 numbers missing from Crossref (12, 13, 32, 41-47, 59, 66, 67, 69, 80, 92, 100) are exactly the v2 entries without a DOI (98 + 17 = 115). code/paper_protocol.py:7 already names both the PRD and arXiv:2411.05915v2. Script: /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review3/verify_framing/refmap2.py"
+     },
+     {
+      "id": "R5",
+      "verdict": "confirmed",
+      "reason": "Item 12 has a placeholder in a file the deposit would include. The round-2 fix verifier ruled a placeholder out. The placeholder was deliberate: the critic's E20 proposed it, and the apply agent followed task notes. The facts sheet never decided it, and the apply log itself lists it as something to resolve before publication. It is not among this review's known and planned items, so it stays open. The proposed fix matches the verifier's corrected fix.",
+      "evidence": "DECISIONS.md:144-145 'Apache-2.0, as in your Zenodo record of 2026-10-29 (DOI: to be added)?'. review_round2.json framing fix F24 corrected_fix: \"... 'Apache-2.0?' ... Do not publish a placeholder.\" critic.external_claims E20 fix: \"framing:F24's text: '... (DOI: to be added)?'\". FACTS_SHEET.md has no F24 or E20 entry. apply/DECISIONS.md.log.md:25 'applied as the task notes asked' and :58 'must be filled, or cut to \"Apache-2.0?\", before DECISIONS.md is published'. DECISIONS.md:153 'The deposit would be every tracked file'."
+     },
+     {
+      "id": "F1",
+      "verdict": "confirmed",
+      "reason": "REPORT says 'predicted' without saying by whom. The prediction is this working copy's own: two Claude Code audit passes ran toy models with local Pauli or depolarising noise after each CX. No document cites them for it. The documents' rule is to label inferences and simulations. The proposed attribution and both pointers check out.",
+      "evidence": "REPORT.md:243-247 cites no source. notes/research-2026-11-04/physics_audit.md:36-38: 'In a toy model with local Pauli noise it over-corrects D_x by a factor of 1.6-3.8'. physics_audit.md:207-218 (§2(j)): two-qubit Pauli error p = 0.003 after every CX, 200 trajectories, over-correction ×1.6-3.8. code_audit.md:72 and :96-131 (A1): two-qubit depolarising error after every CX-equivalent; 'the rescaled column overshoots: D_5 comes out at 1.5-2.1'. COMPARISON.md §5 and Amendment C4 give the argument but no source."
+     },
+     {
+      "id": "F2",
+      "verdict": "partly",
+      "reason": "REPORT.md and CHANGES.md do not say who made the refinements, the checks and the report. A reader of REPORT alone would not learn that Claude Code agents did the work, so the gap is real. But 'Only README.md says they were produced with Claude Code' overstates. DECISIONS says Claude Code prepared the working copy, COMPARISON names the Claude Code research passes, and both notes READMEs say the work was done by Claude Code agents. The proposed sentence is accurate and matches README's wording.",
+      "evidence": "grep -i claude finds nothing in REPORT.md or CHANGES.md. README.md:109-110 says it. So do DECISIONS.md:136 ('Claude Code, which prepared this working copy'), COMPARISON.md:9-11 ('Two separate Claude Code research passes'), notes/research-2026-11-04/README.md:3-5 and notes/review-2026-11-04/README.md:3-5."
+     },
+     {
+      "id": "F3",
+      "verdict": "confirmed",
+      "reason": "Layout randomisation is not implemented anywhere, so limiting the statement to 'the analysis code' suggests it exists elsewhere. The round-1 runner and the round-1b rehearsal both fix one ring as the layout for every circuit. The x = 6, 7 average exists only as a figure in REPORT's prose. Both round-2 verifiers' texts ended 'Neither is implemented' or 'Not implemented'. The proposed fix names only 'the runner', but D5 is about round 1b, which has no runner, only a rehearsal.",
+      "evidence": "PREREGISTRATION_AMENDMENT_1.md:158-162. grep -i 'randomi|reflect' over code/ and checks/ finds only code/make_bundle.py:296 (checklist text). code/run_on_ibm.py:180 and checks/candidate_rehearsal.py:83 both call transpile(..., initial_layout=ring). The value 0.672 appears in no results file; REPORT.md:286-288 states it in prose and says 'Neither is implemented in the analysis, and layout randomisation was not simulated'. REPORT.md:379 'Neither is implemented.' review_round2.json: facts_comparison fix F6 and framing fix F16 corrected fixes.",
+      "corrected_fix": "Replace \"Neither is implemented in the analysis code.\" with \"Neither is implemented. The runner and the round-1b rehearsal both use one fixed ring, and REPORT.md §5 averages x = 6 and 7 by hand.\""
+     },
+     {
+      "id": "F4",
+      "verdict": "confirmed",
+      "reason": "Item 13 lists the personal details a push would publish, but it misses the git history, which a push also publishes. Every commit carries Joey's name and personal e-mail address. The history also keeps local paths that the user-name bullet misses: e10b149 tracked .venv and .cache as absolute symlinks, older env/pip-freeze.txt versions held a file:// path, and the five result files stay in b7b363c after the re-run. Item 13's other bullets each give the cost of redacting. This one should too: rewriting the history changes every commit hash, including those the documents and the receipt cite, and verify.sh would then fail.",
+      "evidence": "git log: all 22 commits carry one name and personal e-mail address as both author and committer, plus a Co-Authored-By Claude trailer. No document mentions the address. DECISIONS.md:157-167 list only user name and paths, instance names and the CRN. git ls-tree e10b149: .venv and .cache are mode 120000 symlinks to '/run/media/<user>/Seagate Portable Drive/math/quantum/su2hq_round1/...'. c4137eb:env/pip-freeze.txt:22: 'pip @ file:///run/media/<user>/...'. git grep at HEAD: results/asis/bundle_vs_shipped.json, results/figures.log, results/noise/fake_marrakesh.log, results/refined/bundle_vs_shipped.json and results/refined/run_on_ibm_all_synthetic.log name the path. README.md:55 and CHANGES.md:5 cite c9c3d2d. RUN_RECEIPT.json git.head_at_start; verify.sh:194-200 compares the tree with that commit.",
+      "corrected_fix": "Add a bullet after the CRN bullet: \"* **The git history.** Every commit records your name and e-mail address as author and committer. Older commits also keep local paths: `e10b149` tracked `.venv` and `.cache` as symlinks to this drive's absolute paths, and earlier versions of `env/pip-freeze.txt` and of five result files name the checkout's path. A push publishes the whole history. Rewriting it changes every commit hash, including those that the documents and `results/RUN_RECEIPT.json` cite.\""
+     },
+     {
+      "id": "F5",
+      "verdict": "confirmed",
+      "reason": "verify.sh compares all of the receipt's code paths, which include as-received/, env/ and reference_paper/, not just code. Editing reference_paper/SOURCE.md, a document, makes verify fail until a full new run. The README's 'the code' does not tell a reader that. The sentence before it ('uncommitted code changes', 'code was committed') has the same scope, so the fix should cover both sentences.",
+      "evidence": "run.sh:54 and checks/make_receipt.py:22: CODE_PATHS = 'code checks env run.sh verify.sh as-received reference_paper'. results/RUN_RECEIPT.json git.code_paths is the same list. verify.sh:185-200. My ./verify.sh run (TMPDIR in scratch) failed 'code since the run' with 'reference_paper/SOURCE.md' among the changed paths. git status: reference_paper/SOURCE.md modified this round. CHANGES.md:31 and FACTS_SHEET §2 say 'code paths'.",
+      "corrected_fix": "README.md:43-45: replace \"It fails if the recorded run started or ended with uncommitted code changes, or if code was committed during it. It also fails if the code now differs from the receipt's commit, untracked files included.\" with \"It fails if the recorded run started or ended with uncommitted changes under the receipt's code paths, or if any were committed during it. The code paths are `code/`, `checks/`, `env/`, `run.sh`, `verify.sh`, `as-received/` and `reference_paper/`. It also fails if any file under them now differs from the receipt's commit, untracked files included. So an edit to `reference_paper/SOURCE.md` needs a new run.\""
+     },
+     {
+      "id": "S1",
+      "verdict": "confirmed",
+      "reason": "This is new text from this round. It is 38 words, counting the 18-word parenthetical, which breaks the binding style rule for this round's edits. Its numbers are right. The split fix keeps K11's 'about 0.98–0.99' and both bases.",
+      "evidence": "PREREGISTRATION_AMENDMENT_1.md:64-67; the diff shows it replaced 'fidelity to be ≥ 0.99 after 264–648 CZ'. FACTS_SHEET.md §5: 'Short sentences, one idea each, about 20 words.' review_round2.json facts_decisions F13: 0.977–0.987 with the rehearsal's raw errors (fix verifier) and 0.988–0.993 for a run near agreement (evidence verifier)."
+     },
+     {
+      "id": "S2",
+      "verdict": "confirmed",
+      "reason": "This sentence is new this round. It runs to about 41 words plus symbols, with a semicolon inside a parenthesis, which breaks the binding style rule. The proposed split drops 'include', so it reads as the full list of step 5's checks. Step 5 checks much more than this, which is exactly the overclaim R2 is about. The corrected text keeps the list marked as partial.",
+      "evidence": "CHANGES.md:31 (new in the diff). FACTS_SHEET.md §5. verify.sh:125-200 also checks the receipt, inputs, bundle regeneration, depths, QASM replay and more. verify.sh:91 GUARD_CASES = 41 and :142-145 require len == the receipt's count. The guard test run here printed 'runner guards: PASS (41/41)'.",
+      "corrected_fix": "CHANGES.md:31: replace \"Step 5's checks include the round-1 rehearsal verdict at every t ≤ 3, the round-1b numbers (0.022, 0.033, 0.060; within 3σ at t ≤ 2, not at t = 3), the guard count (at least 41, equal to the receipt's) and the installed-package check.\" with \"Step 5's checks include the round-1 rehearsal verdict at every t ≤ 3 and the installed-package check. They include the round-1b numbers: 0.022, 0.033 and 0.060, within 3σ at t ≤ 2 and not at t = 3. They include the guard count too: at least 41, and equal to the receipt's.\""
+     },
+     {
+      "id": "S3",
+      "verdict": "refuted",
+      "reason": "This is a formatting preference on old text. The source-label sub-bullet predates this round, and this round changed only the bullet above it. It misleads no one, and no binding rule covers it: the length rule governs sentences, and the facts sheet says not to rewrite passages that no finding touches.",
+      "evidence": "HEAD:REPORT.md:126 already reads '  * (`results/checks/exact_model.json`)'. This round's diff changes only the energy-minimum bullet (K14, now REPORT.md:131-132). FACTS_SHEET.md §5: 'do not rewrite passages no finding touches'."
+     },
+     {
+      "id": "S4",
+      "verdict": "confirmed",
+      "reason": "'listed 17 conflicts between proposed fixes and 22 claims that rest on outside sources' reads most naturally as conflicts between the fixes and the 22 claims. In fact the record holds two separate lists: 17 conflicts between fixes, and 22 claims that rest on outside sources. A reader can come away with a wrong fact about the record. The proposed split is right.",
+      "evidence": "notes/review-2026-11-04/README.md:86-87. review_round2.json critic_counts {findings 14, conflicts 17, external_claims 22}. critic.conflicts K1-K17 are conflicts between fixes, for example K3 'facts_comparison:F1, framing:F1, ...'. critic.external_claims E1-E22 are a separate list ('rests_on', 'labelled')."
+     }
+    ]
+   }
+  }
+ ]
+}
