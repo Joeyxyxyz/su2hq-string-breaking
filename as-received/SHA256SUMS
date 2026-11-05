@@ -55,3 +55,13 @@ a74e556a5d501d4ddb0b62117fd10518f44d68b35c38e415bd034239bd89711c  ./su2hq_round1
 0784774cf47a8914a6ff11eae014344340fa72a5fc29dabc6f1ba248d8885a48  ./su2hq_round1_bundle/su2hq_round1/measurement_manifest.py
 e877a6912e8167d0cb47e84a5136c62b4b5b438f08876736bca1915745a9379d  ./su2hq_round1_bundle/su2hq_round1/run_on_ibm.py
 8a8e5ba25df07500b9f90cebfd1c724132b46b63a03b1a91b798e7fc063d4fa4  ./su2hq_round1_bundle.zip
+# armN/ (round 2, "Arm N") was copied 2026-11-05 from ~/Downloads/quantum/armN with cp -a. Its loose files
+# armN.py, make_bundle_armN.py, PREREGISTRATION_armN.md and README_armN.md are byte-identical to their copies
+# inside su2hq_armN_bundle.zip, which run.sh extracts into runs/ (checks/extract_zip.py) rather than keeping a
+# second copy here. As of 2026-11-05, su2hq_round1_bundle.zip is no longer in ~/Downloads/quantum (not removed
+# by this work); the copy here is the one received on 2026-11-04.
+941023b23da9e9dcec749567ae6f5705943fc333522bc55932dea3bb89337f6d  ./armN/PREREGISTRATION_armN.md
+d59b303806d29221f9eea1080e7752bba6bd540c754745f44089ea93ad5270d2  ./armN/README_armN.md
+c19ab99abb9dad6de563caba7895a2bbce6a3a0cf6a650ee94c0efa16f289c1f  ./armN/armN.py
+142ce7b541d8837eba1acd2db45c3030cf384379797ef2e3d14d040115922508  ./armN/make_bundle_armN.py
+bafcd07cd46a4ae445b4c33b9afc6ac0ca136fdd1ba74980b5da072763a3d3da  ./armN/su2hq_armN_bundle.zip
