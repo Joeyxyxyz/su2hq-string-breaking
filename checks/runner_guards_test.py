@@ -1,7 +1,7 @@
 """runner_guards_test.py -- the refined runner's safety guards, tested offline with stubs.
 
-No network, no IBM account, nothing submitted to IBM. Sockets are blocked and the IBM service is a
-stub that fails loudly if a case reaches it unexpectedly. Each refusal case checks which refusal
+No network, no IBM account, nothing submitted to IBM. Socket connections, sends and name lookups
+are blocked, and the IBM service is a stub that fails loudly if a case reaches it unexpectedly. Each refusal case checks which refusal
 fired, so that removing one check cannot hide behind another. The fake-backend cases run small
 local jobs on qiskit-aer, in temporary folders that are removed when every case passes.
 
@@ -26,8 +26,9 @@ def _no_network(*args, **kwargs):
     raise OSError("network access is blocked in runner_guards_test.py")
 
 
-socket.socket.connect = _no_network
-socket.create_connection = _no_network
+socket.socket.connect = socket.socket.connect_ex = _no_network
+socket.socket.sendto = socket.socket.sendmsg = _no_network
+socket.create_connection = socket.getaddrinfo = _no_network
 
 
 def _no_service():
@@ -165,6 +166,8 @@ def run_cases():
     cases["piped input, not a terminal -> refused"] = "typed at a terminal" in guard("crn:o", OPEN, tty=False)[1]
     cases["pay-as-you-go plan -> refused as not Open"] = "not the Open Plan" in guard(
         "crn:o", Svc("crn:o", "pay-as-you-go", "paid"))[1]
+    cases["an Open plan name with paid pricing -> refused as not Open"] = "not the Open Plan" in guard(
+        "crn:o", Svc("crn:o", "open", "paid"))[1]
     two = [dict(crn="crn:o", plan="open", pricing_type="free"), dict(crn="crn:x", plan="open", pricing_type="free")]
     cases["active instance differs from pinned -> refused"] = guard(
         "crn:o", Svc("crn:x", "open", "free", listing=two))[1].startswith("REFUSED: the service would use 'crn:x'")
@@ -189,7 +192,13 @@ def run_cases():
         "crn:p", Svc("crn:p", "premium", "paid"), allow_paid=True) == ("submit", "")
     cases["paid plan with --allow-unverified-plan alone -> refused as not Open"] = "not the Open Plan" in guard(
         "crn:p", Svc("crn:p", "premium", "paid"), allow_unverified=True)[1]
-    cases["there is no --yes flag"] = refusal(lambda: R.main(["submit-witness", "--yes", "--workdir", str(tmp)])) is not None
+    err, real_err = io.StringIO(), sys.stderr
+    sys.stderr = err
+    try:
+        yes = refusal(lambda: R.main(["submit-witness", "--yes", "--workdir", str(tmp)]))
+    finally:
+        sys.stderr = real_err
+    cases["there is no --yes flag"] = yes == "2" and "unrecognized arguments: --yes" in err.getvalue()
     cases["'all' without --synthetic or --fake is refused"] = refused_with(
         lambda: R.main(["all", "--workdir", str(tmp)]), "only for offline rehearsal")
     cases["--instance must be a CRN, not a name"] = refused_with(
@@ -241,6 +250,8 @@ def run_cases():
     w1 = tmpdir()
     cases["physics without a verified manifest is refused"] = refused_with(
         lambda: R.main(["submit-physics", "--workdir", str(w1)]), "REFUSED (R3)")
+    cases["analyze without a verified manifest is refused"] = refused_with(
+        lambda: R.main(["analyze", "--workdir", str(w1)]), "no verified manifest")
     w2 = tmpdir()
     R.main(["submit-witness", "--synthetic", "--workdir", str(w2)])
     R.main(["validate", "--workdir", str(w2)])
@@ -278,8 +289,9 @@ def run_cases():
     R.main(["submit-witness", "--fake", "FakeMarrakesh", "--workdir", str(w4)])
     job = json.loads((w4 / "session.json").read_text())["job_witness"]
     kept = isa_hashes(w4 / "isa_qasm_witness")
-    cases["a submission records its ring and the sha256 of the ISA circuits it sent"] = (
-        len(kept) == 15 and kept == job.get("isa_sha256") and job.get("ring") == good)
+    cases["a submission records its ring, backend, instance and the sha256 of the ISA circuits it sent"] = (
+        len(kept) == 15 and kept == job.get("isa_sha256") and job.get("ring") == good
+        and job.get("backend") == "fake_marrakesh" and "instance" in job)
     # Transpilation is deterministic, so a rewrite would reproduce the same bytes: mark one kept
     # file, and check that the mark survives what must not touch those files.
     marked = w4 / "isa_qasm_witness" / "all_zeros.qasm"
@@ -290,23 +302,35 @@ def run_cases():
         refused_with(lambda: R.submit(R.JOB_W, {nm: 10 for nm in R.JOB_W}, be, "witness"),
                      "REFUSED: session.json already records a witness job")
         and still_marked())
+    cases["a second --fake submission of a recorded job is refused too"] = (
+        refused_with(lambda: R.main(["submit-witness", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
+                     "REFUSED: session.json already records a witness job")
+        and still_marked())
     R.main(["export-isa", "--fake", "FakeMarrakesh", "--workdir", str(w4)])
     cases["export-isa never rewrites a submitted job's ISA circuits"] = (
         still_marked() and len(list((w4 / "isa_qasm_physics").glob("*.qasm"))) == 26)
     R.main(["validate", "--fake", "FakeMarrakesh", "--workdir", str(w4)])
-    unlocked = (w4 / "manifest_verified.json").exists()
-    R.main(["rings", "--fake", "FakeMarrakesh", "--ring", ",".join(map(str, other)), "--workdir", str(w4)])
-    cases["changing the ring after the witness retires the manifest"] = (
-        unlocked and not (w4 / "manifest_verified.json").exists()
-        and any(w4.glob("manifest_verified.json.retired-*")))
-    cases["validate refuses witness counts from another ring"] = refused_with(
+    before = json.loads((w4 / "session.json").read_text())
+    cases["rings refuses to change the ring after the witness job"] = (
+        refused_with(lambda: R.main(["rings", "--fake", "FakeMarrakesh", "--ring", ",".join(map(str, other)),
+                                     "--workdir", str(w4)]), "the ring and backend cannot change here")
+        and json.loads((w4 / "session.json").read_text()) == before)
+    cases["rings refuses to change the backend after the witness job"] = (
+        refused_with(lambda: R.main(["rings", "--fake", "FakeFez", "--ring", ",".join(map(str, good)),
+                                     "--workdir", str(w4)]), "the ring and backend cannot change here")
+        and json.loads((w4 / "session.json").read_text()) == before)
+    # a session.json edited by hand: validate and submit-physics check the witness job's ring and backend
+    edited = dict(before, ring=other)
+    (w4 / "session.json").write_text(json.dumps(edited))
+    cases["validate refuses witness counts from another ring or backend"] = refused_with(
         lambda: R.main(["validate", "--fake", "FakeMarrakesh", "--workdir", str(w4)]), "the witness counts are from ring")
-    (w4 / "manifest_verified.json").write_text(next(w4.glob("manifest_verified.json.retired-*")).read_text())
+    (w4 / "session.json").write_text(json.dumps(dict(before, backend="fake_fez")))
     real_submit, R.submit = R.submit, _no_submit       # a regression must fail fast, not run a job
     try:
-        cases["physics on a ring other than the witness's is refused"] = refused_with(
-            lambda: R.main(["submit-physics", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
-            "the witness job ran on ring")
+        cases["physics on another ring or backend than the witness's is refused"] = (
+            (w4 / "manifest_verified.json").exists()
+            and refused_with(lambda: R.main(["submit-physics", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
+                             "the witness job ran on ring"))
     finally:
         R.submit = real_submit
     return cases, temps

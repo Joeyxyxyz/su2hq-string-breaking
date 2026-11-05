@@ -10,17 +10,18 @@ run_on_ibm.py -- round-1 runner. Subcommands:
   validate         verify the manifest from witness counts (unlocks physics)
   submit-physics   physics job (REFUSES without a verified manifest, R2)
   analyze          readout-corrected, bootstrapped comparison vs reference, and the
-                   PREREGISTRATION.md verdicts evaluated as written
+                   PREREGISTRATION.md verdicts, evaluated where the text is definite
+                   (the readings taken where it is not are labelled)
   all --synthetic  entire flow offline with simulated counts (ideal circuits + global
                    depolarizing mix; NB this is the noise model ODR-lite inverts exactly)
   all --fake NAME  entire flow offline through the real submission path: NAME is a
                    qiskit-ibm-runtime fake backend (e.g. FakeMarrakesh, a calibration
                    snapshot), run in local testing mode on qiskit-aer. Nothing is sent to IBM.
 
-State (session.json, counts, manifest, results) lives in --workdir (default
-<repo>/hardware_run); the bundle is read from --bundle (default <repo>/bundle).
-Network commands need qiskit-ibm-runtime and a saved account; --fake and --synthetic
-need neither.
+State (session.json, counts, manifest, results) lives in --workdir (default <repo>/hardware_run,
+or <repo>/runs/synthetic and <repo>/runs/fake_NAME for a rehearsal); the bundle is read from
+--bundle (default <repo>/bundle). Network commands need qiskit-ibm-runtime and a saved account;
+--fake needs qiskit-ibm-runtime but no account, and --synthetic needs neither.
 
 Refined 2026-11-04 from the round-1 bundle as received; every change is listed in
 CHANGES.md at the repository root.
@@ -209,12 +210,12 @@ def get_service():
 
 def get_backend(name):
     if _STATE["fake"]:
-        if _STATE["backend_obj"] is None:
+        if _STATE["backend_obj"] is None or _STATE.get("backend_fake") != _STATE["fake"]:
             from qiskit_ibm_runtime import fake_provider
             be = getattr(fake_provider, _STATE["fake"])()
             # exact noisy simulation (12 active qubits) with a fixed sampling seed
             be.set_options(method="density_matrix", seed_simulator=_STATE["seed"])
-            _STATE["backend_obj"] = be
+            _STATE["backend_obj"], _STATE["backend_fake"] = be, _STATE["fake"]
         return _STATE["backend_obj"]
     return get_service().backend(name)
 
@@ -308,7 +309,7 @@ def export_isa(names, backend, tag):
 
 def submit(names, shots_map, backend, tag):
     done = load_session().get(f"job_{tag}")
-    if done and not _STATE["fake"]:
+    if done:
         raise SystemExit(f"REFUSED: session.json already records a {tag} job ({done.get('id')}), and "
                          f"isa_qasm_{tag}/ holds its circuits. A new attempt goes in a new --workdir, so "
                          f"that the evidence of this one is kept.")
@@ -327,6 +328,7 @@ def submit(names, shots_map, backend, tag):
     job = sampler.run(pubs)
     s = load_session()
     s[f"job_{tag}"] = dict(id=job.job_id(), names=names, backend=backend.name, ring=ring,
+                           instance=getattr(backend, "_instance", None),
                            submitted_utc=_utc(), local_fake=bool(_STATE["fake"]),
                            isa_sha256={nm: _sha256(_p(f"isa_qasm_{tag}") / f"{nm}.qasm") for nm in names})
     save_session(s)
@@ -445,9 +447,11 @@ def link_marginals_w(counts, man):
 
 def do_validate():
     s = load_session()
-    if "job_witness" in s and s["job_witness"].get("ring") != s.get("ring"):
-        raise SystemExit(f"REFUSED: the witness counts are from ring {s['job_witness'].get('ring')}, not "
-                         f"the current ring {s.get('ring')}; run submit-witness again on this ring")
+    w = s.get("job_witness")
+    if w is not None and (w.get("ring"), w.get("backend")) != (s.get("ring"), s.get("backend")):
+        raise SystemExit(f"REFUSED: the witness counts are from ring {w.get('ring')} on {w.get('backend')}, "
+                         f"not the current ring {s.get('ring')} on {s.get('backend')}. A new ring or "
+                         "backend needs a new witness job, in a new --workdir")
     man = make_manifest(s.get("backend", "?"), s.get("ring", list(range(N))))
     wc = json.loads(_p("witness_counts.json").read_text())
     res = {k: wc[k] for k in ["all_zeros"] + [f"walk_{k}" for k in range(N)]}
@@ -497,6 +501,8 @@ def _pair_correct(p4, eA, eB):
 
 
 def analyze(synthetic=False):
+    if not _p("manifest_verified.json").exists():
+        raise SystemExit("REFUSED: no verified manifest in this --workdir; run validate first (R2)")
     man = MeasurementManifest.from_json(_p("manifest_verified.json").read_text())
     if not man.verified:
         raise SystemExit("manifest not verified -- run validate first (R2)")
@@ -658,7 +664,7 @@ def analyze(synthetic=False):
                                 exact=ex.tolist(), chi2_per_dof=chi2,
                                 boundary_score=bscore, boundary_score_err=float(bb.std()))
 
-    # ---------------- the pre-registered verdicts, evaluated as written
+    # ---------------- the pre-registered verdicts, evaluated where the text is definite
     verdicts = {"criteria": "PREREGISTRATION.md (round 1), 'Pass criteria'", "arms": {}}
     for arm in ARMS:
         rows = {}
@@ -818,9 +824,11 @@ def main(argv=None):
         if not man.verified:
             raise SystemExit("REFUSED (R2): manifest present but unverified.")
         s = load_session()
-        if "job_witness" in s and s["job_witness"].get("ring") != s.get("ring"):
-            raise SystemExit(f"REFUSED (R2): the witness job ran on ring {s['job_witness'].get('ring')}, "
-                             f"not the current ring {s.get('ring')}; a new ring needs a new witness job")
+        w = s.get("job_witness")
+        if w is not None and (w.get("ring"), w.get("backend")) != (s.get("ring"), s.get("backend")):
+            raise SystemExit(f"REFUSED (R2): the witness job ran on ring {w.get('ring')} on {w.get('backend')}, "
+                             f"not the current ring {s.get('ring')} on {s.get('backend')}; a new ring or "
+                             "backend needs a new witness job, in a new --workdir")
         if not (a.synthetic or a.fake):
             wid = s.get("job_witness", {}).get("id")
             if (man.device != s.get("backend") or s.get("backend") in (None, "synthetic")
@@ -869,17 +877,17 @@ def cmd_rings(a):
             print(f"  score={sc:.4f} (2Q err {ge:.4f}, readout {re_:.4f})"
                   f": {cyc}")
         ring = top[0][3]
-        s = load_session()
+    s = load_session()
+    backend = name if a.fake else a.backend
+    w = s.get("job_witness")
+    if w is not None and (w.get("ring"), w.get("backend")) != (ring, backend):
+        raise SystemExit(f"REFUSED: this --workdir holds a witness job on ring {w.get('ring')} on "
+                         f"{w.get('backend')}; the ring and backend cannot change here. A new ring or "
+                         "backend needs a new witness job, in a new --workdir")
+    if not a.ring and w is None:    # the ranking that chose the ring; kept once a witness job exists
         s["ring_candidates"] = [dict(score=float(sc), err2q=float(ge), err_readout=float(re_),
                                      ring=cyc) for sc, ge, re_, cyc in top]
-        save_session(s)
-    s = load_session()
-    if s.get("ring") not in (None, ring) and _p("manifest_verified.json").exists():
-        _p("manifest_verified.json").rename(
-            _p(f"manifest_verified.json.retired-{time.strftime('%Y%m%dT%H%M%S')}"))
-        print(" the ring changed: manifest_verified.json was retired, so physics stays locked "
-              "until a new witness job and validate")
-    s.update(ring=ring, backend=name if a.fake else a.backend)
+    s.update(ring=ring, backend=backend)
     save_session(s)
     print(f"ring saved: {ring}")
 
