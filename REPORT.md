@@ -4,7 +4,8 @@ Working copy of 2026-11-04 for the round-1 bundle received by Joey Messina
 (`su2hq_round1_bundle.zip`, sha256 `8a8e5ba2…`; the bundle names no author). The refinements,
 checks and this report were produced with Claude Code under Joey's direction. Everything here is
 classical simulation on a laptop. **No quantum hardware was used.** Hashes, versions and the run
-receipt are in `results/`, and `./verify.sh` re-checks them.
+receipt are in `results/`. `./verify.sh` re-derives the listed hashes and checks the main verdicts
+and numbers.
 
 ## Summary
 
@@ -60,7 +61,8 @@ fake-backend configurations. COMPARISON.md classifies each difference.
   hashed outputs.
 * The runner's hardware path is exercised offline on a fake Heron backend.
 * Its submission path now refuses an unpinned, mismatched or paid instance, an unreadable plan and
-  a confirmation that is not typed. It records each job's ring and circuits (§6).
+  a confirmation that does not come from a terminal. It records each job's ring, backend, instance
+  and circuits (§6).
 * It evaluates the pre-registered rules where the text is definite: sites x = 5..8, t ≤ 3, 3σ,
   and the witness criterion. Where the text is not definite, it takes a reading. The runner's
   results label the two scrambled-control readings, and this report states all four:
@@ -325,11 +327,13 @@ its README. In outline:
   * `export-isa`, which writes the ISA circuits of both jobs without submitting, and never rewrites
     those of a job already recorded;
   * a second submission of a recorded job refused, in rehearsals too: a new attempt needs a new
-    `--workdir`;
+    `--workdir`. Synthetic counts never replace a recorded job's, a local `--fake` job is recorded
+    only once its counts are written, and `--fake` must name the backend that `rings` recorded;
   * stale-manifest protection: a failed witness retires the verified manifest. Once a witness job is
-    recorded, `rings` refuses to change the ring or backend, and `validate` and `submit-physics`
-    refuse a witness job from another ring or backend. `analyze` refuses without a verified
-    manifest;
+    recorded, or witness counts or a verified manifest are in the folder, `rings` refuses to change
+    the ring or backend. `validate` and `submit-physics` refuse a witness job from another ring or
+    backend, and `validate` does not rewrite the manifest a physics job was submitted on. `analyze`
+    refuses without a verified manifest;
   * `--instance` taking only a CRN, and rehearsals refused in `hardware_run/` and below;
   * `fetch` recording each job's metrics, usage and timestamps, and saying when a usage of 0 may
     mean IBM has not finished counting;
@@ -348,19 +352,23 @@ its README. In outline:
 
   Neither plan flag lifts the other's refusal.
 
-  Forty-five offline tests (`checks/runner_guards_test.py`) cover:
+  Fifty-five offline tests (`checks/runner_guards_test.py`) cover:
   * each refusal of the guard;
   * the ring and transpiled-cost checks;
   * the refusals in `hardware_run/`;
   * the manifest protections: R2, R3, and a failed witness retiring the manifest;
   * `export-isa`;
-  * the record of a local fake-backend submission: the ring, backend, instance and ISA sha256 are
-    recorded; a second submission is refused, real or `--fake`; `export-isa` leaves the submitted
-    circuits alone; `rings` refuses a ring or backend change after the witness job; and `validate`
-    and `submit-physics` refuse a hand-edited ring or backend.
+  * the record of a local fake-backend submission: the ring, backend and ISA sha256 are recorded,
+    with an instance field (empty on a fake backend); a second submission is refused, real or
+    `--fake`; `export-isa` leaves the submitted circuits alone and refuses another `--fake` backend;
+    `rings` keeps the ranking and refuses a ring or backend change after the witness job, and after
+    witness counts with no job; `validate` and `submit-physics` each refuse a hand-edited ring and
+    a hand-edited backend; synthetic counts never replace a recorded job's; an interrupted local job
+    is not recorded; `validate` keeps the manifest of a submitted physics job; and `fetch` refuses a
+    local job without counts.
 
-  The tests block socket connections, sends and name lookups, and their IBM service is a stub that fails loudly if reached. Each
-  refusal case checks which refusal fired. save-account itself is not exercised.
+  The tests block socket connections, sends and name lookups, and their IBM service is a stub that
+  fails loudly if reached. Each refusal case checks which refusal fired. save-account itself is not exercised.
 * **The analysis:**
   * the pre-registered verdicts, as written where the text is definite;
   * the witness criterion as written;

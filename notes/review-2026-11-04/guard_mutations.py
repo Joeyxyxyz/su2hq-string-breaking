@@ -1,9 +1,9 @@
-"""guard_mutations.py -- the mutation test of checks/runner_guards_test.py, as run in review rounds 2 and 3.
+"""guard_mutations.py -- the mutation test of checks/runner_guards_test.py, as run in review rounds 2 to 4.
 
 Usage: python3 -I guard_mutations.py <copy_dir> <venv_python>, where <copy_dir> holds copies of code/ and
 checks/ and a tmp/ folder. Each entry of M disables one check in code/run_on_ibm.py; the run must make a
 named case fail. A record of the review, not part of run.sh; the strings match the runner of commit
-<this commit>, and must be updated when the runner changes.
+962d1d9, and must be updated when the runner changes.
 """
 import json, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -43,6 +43,19 @@ M = {
  "instance must be a CRN": ('    if a.instance and not a.instance.startswith("crn:"):\n', F),
  "fetch needs --job": ("        if a.job is None:\n", "        if False:\n"),
  "'all' only offline": ("        if not (a.synthetic or a.fake):\n            raise SystemExit(\"'all' is only", "        if False:\n            raise SystemExit(\"'all' is only"),
+ 'paid by plan': ('    paid = ((not unread and "open" not in str(plan).lower())\n', '    paid = (False\n'),
+ "export backend = rings' backend": ('    if backend.name != s.get("backend"):\n', '    if False:\n'),
+ 'local job recorded after its counts': ('    if _STATE["fake"]:      # a local job runs here, and is recorded only once its counts are written\n        _write_counts(tag, job.result(), names)\n    s = load_session()', '    s = load_session()\n    s[f"job_{tag}"] = dict(id=job.job_id(), names=names, backend=backend.name, ring=ring)\n    save_session(s)\n    if _STATE["fake"]:\n        _write_counts(tag, job.result(), names)\n    s = load_session()'),
+ 'fetch refuses a local job without counts': ('        if not _p(f"{tag}_counts.json").exists():\n            raise SystemExit(f"REFUSED: the local fake-backend', '        if False:\n            raise SystemExit(f"REFUSED: the local fake-backend'),
+ "validate keeps the physics job's manifest": ('    if "job_physics" in s and _p("manifest_verified.json").exists():\n', '    if False:\n'),
+ "synthetic witness keeps a job's counts": ('            if "job_witness" in load_session():\n', '            if False:\n'),
+ "synthetic physics keeps a job's counts": ('            if "job_physics" in s:\n', '            if False:\n'),
+ 'rings binds counts without a job': ('    if w is None and held and (s.get("ring"), s.get("backend")) != (ring, backend):\n', '    if False:\n'),
+ 'validate: ring half only': ('    if w is not None and (w.get("ring"), w.get("backend")) != (s.get("ring"), s.get("backend")):\n        raise SystemExit(f"REFUSED: the witness counts', '    if w is not None and w.get("ring") != s.get("ring"):\n        raise SystemExit(f"REFUSED: the witness counts'),
+ 'validate: backend half only': ('    if w is not None and (w.get("ring"), w.get("backend")) != (s.get("ring"), s.get("backend")):\n        raise SystemExit(f"REFUSED: the witness counts', '    if w is not None and w.get("backend") != s.get("backend"):\n        raise SystemExit(f"REFUSED: the witness counts'),
+ 'physics: ring half only': ('        if w is not None and (w.get("ring"), w.get("backend")) != (s.get("ring"), s.get("backend")):\n            raise SystemExit(f"REFUSED (R2): the witness job ran', '        if w is not None and w.get("ring") != s.get("ring"):\n            raise SystemExit(f"REFUSED (R2): the witness job ran'),
+ 'physics: backend half only': ('        if w is not None and (w.get("ring"), w.get("backend")) != (s.get("ring"), s.get("backend")):\n            raise SystemExit(f"REFUSED (R2): the witness job ran', '        if w is not None and w.get("backend") != s.get("backend"):\n            raise SystemExit(f"REFUSED (R2): the witness job ran'),
+ 'rings keeps the ranking': ('    if not a.ring and w is None:    # the ranking', '    if not a.ring:    # the ranking'),
 }
 out = {}
 for name, (a, b) in M.items():

@@ -134,7 +134,7 @@ has been decided on Joey's behalf. What each choice still needs is stated with i
 10. **The IBM key.** You type it yourself into `code/run_on_ibm.py save-account`, at a hidden
     prompt. Do not paste it into chat, a file or a command.
     Claude Code, which prepared this working copy, has not handled it. Approve each hardware
-    submission explicitly; the runner also waits for a typed `yes`, and no flag skips that.
+    submission explicitly; the runner also waits for `yes` from a terminal, and no flag skips that.
 
 ## Publication (nothing has been created, pushed or uploaded)
 
@@ -168,8 +168,11 @@ has been decided on Joey's behalf. What each choice still needs is stated with i
       commit names you, with your e-mail address, as author and committer. Older commits also hold
       this machine's paths, user name included: `env/pip-freeze.txt` before bb3a70a, the `results/`
       of b7b363c, and the `.venv` and `.cache` symlinks of e10b149. Older versions of `code/` name
-      the two instances. Redacting a file now does not remove its older versions. Decide on the
-      history before the first push.
+      the two instances. Redacting a file now does not remove its older versions. Rewriting the
+      history changes the commit hashes. The documents cite some of them, such as `c9c3d2d`.
+      `./verify.sh` compares the tree with the commit that `results/RUN_RECEIPT.json` records, so
+      a clone of the rewritten history fails it until a new run. Decide on the history before the
+      first push.
 14. **Zenodo.** A metadata draft can be written when you decide items 1, 11 and 12. Upload only
     on your approval.
 

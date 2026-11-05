@@ -1,6 +1,6 @@
 # Adversarial review of the write-up, 2026-11-04
 
-The write-up was reviewed adversarially in two rounds before it was called done, following the
+The write-up was reviewed adversarially in four rounds before it was called done, following the
 standard of Joey's earlier deposits. Every reviewer, verifier and critic was a Claude Code agent
 working read-only. None is an independent human reviewer.
 
@@ -27,9 +27,9 @@ A separate verifier for each lens then tried to refute every finding.
 
 `review_round1.json` holds every finding, with its quote, evidence and proposed fix, and every
 verdict, with its reason. Most confirmed and partly confirmed findings were acted on, using the
-verifiers' corrected fixes where they gave one. Round 2 checked all 93 against the text and
-found 17 with a residual problem: some fixes had not been applied, and some problems had come back
-in new text. They were fixed in round 2.
+verifiers' corrected fixes where they gave one. Round 2 checked all 93 against the text. It
+found 17 that were not fully fixed, or whose problem had come back in new text, and acted on them.
+Round 3 found some of them still open, among them usability:F09 and usability:F18 (its R2 and R5).
 
 The main corrections were:
 
@@ -50,8 +50,8 @@ The main corrections were:
   `export-isa` now writes the hardware-ready circuits without submitting.
 * **Checkability.** The research notes the documents cite were only in a temporary scratch
   folder. They are now in `notes/research-2026-11-04/`. `CHECKSUMS.sha256` was listed but did not
-  exist; `checksums.sh` now writes it, as the last step of a hand-off. `verify.sh` now checks the
-  verdicts the report states.
+  exist; `checksums.sh` now writes it after the last commit of a hand-off, and it is then
+  committed on its own. `verify.sh` now checks the main verdicts the report states.
 * **Reconstructions and inferences.** The depth formula 16n + 12 and its U + U† reading are now
   labelled as reconstructions, since the paper does not say what its totals include. The sampling of the paper's
   classical column is labelled an inference. The "two independent readers" are named as AI
@@ -116,11 +116,6 @@ The main corrections were:
   configurations, on unsaved web pages or on file times are now labelled. The arXiv listing's
   licence line is saved in `notes/research-2026-11-04/literature_metadata/`.
 
-The guard tests were then mutation-tested in a scratch copy of the repository, after round 3's
-code changes. Each of 27 checks in the runner was disabled in turn, and every one of those changes
-made a named test case fail. The
-harness and its results are `guard_mutations.py` and `guard_mutations.json`.
-
 ## Round 3
 
 Round 3 reviewed the corrected documents and the final code with five lenses: consistency across
@@ -142,11 +137,48 @@ The main corrections were:
   physics job could run on another device. A ring change after the physics job also broke
   `analyze`. Now `rings` refuses to change either once a witness job is recorded, and `validate` and
   `submit-physics` check both.
-* **The tests.** The `--yes` case could not fail, and one trigger of the paid-plan refusal had no
-  case. Both are fixed, and the tests block every socket path.
+* **The tests.** The `--yes` case could not fail, and neither trigger of the paid-plan refusal had a
+  case of its own. The `--yes` case now checks argparse's refusal, and each trigger has its own case
+  (completed in round 4). The tests also block `connect_ex`, `sendto`, `sendmsg` and the name
+  lookups, besides `connect` and `create_connection`.
 * **Provenance.** Each job records the instance it was sent to. The code paths of the receipt are
-  now exactly what produces `results/`, so a document edit no longer counts as a code change.
+  now exactly what produces `results/`, so an edit to `reference_paper/SOURCE.md` no longer counts
+  as a code change. The checklist still does: it is written by `code/make_bundle.py`.
 * **Precision.** verify.sh checks the main numbers, not all of them, and the documents now say so.
-  Ratios that a rounded bound misstated are given exactly.
+  Ratios and deviations that a rounded bound misstated are now given as values.
 
 `review_round3.json` holds every finding and verdict.
+
+## Round 4
+
+Round 4 was a targeted pass over round 3's fixes and the runner's last changes, with three lenses:
+the documents against the final code (following the checklist through a failed witness, a new
+attempt and the manual fallback), whether every confirmed round-3 finding had been applied, and the
+runner's state machine. One verifier per lens re-derived every finding.
+
+| Lens | Findings | Confirmed / partly / refuted |
+|---|---|---|
+| documents against the code | 10 | 9 / 1 / 0 |
+| round-3 fixes applied | 20 | 20 / 0 / 0 |
+| the runner's state machine | 10 | 8 / 2 / 0 |
+
+The main corrections were:
+
+* **Witness counts without a job.** The new binding of ring and backend held only for a recorded
+  witness job. Counts run by hand, as in the manual fallback, left `rings` free to change the ring.
+  It now refuses once witness counts or a verified manifest are in the folder.
+* **The state machine.** Synthetic counts could replace a recorded job's. A `--fake` backend other
+  than the one `rings` recorded was accepted. An interrupted local job stayed recorded with no
+  counts, and `validate` could rewrite the manifest after the physics job. All four are refused or
+  fixed.
+* **The tests.** Each half of the ring and backend checks, the plan trigger of the paid-plan
+  refusal, the kept ring ranking and the new refusals each have a case: 55 in all.
+* **Unapplied round-3 fixes.** Twenty passages that round 3 had confirmed, but that were not or not
+  fully applied, are corrected.
+
+After round 4's code changes, the guard tests were mutation-tested in a scratch copy of the
+repository. Each of 40 checks in the runner was disabled or reduced in turn, including each half
+of the ring and backend checks, and every one of those changes made a named test case fail. The
+harness and its results are `guard_mutations.py` and `guard_mutations.json`.
+
+`review_round4.json` holds every finding and verdict.

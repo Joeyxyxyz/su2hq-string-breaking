@@ -36,5 +36,5 @@ are cross-checked by recomputing the SC²-VQE optimum from the paper's equations
 (`checks/paper_compare.py`, section `sc2vqe`).
 
 The journal's version of record could not be read, because the APS page returned HTTP 403. Crossref
-lists 98 references for it against 114 in arXiv v2, so its text may differ from v2. Nothing here
-depends on text that might differ.
+holds 98 of its references, numbered up to 115 as in arXiv v2, so the count does not show that its
+text differs. Nothing here depends on the journal's text.

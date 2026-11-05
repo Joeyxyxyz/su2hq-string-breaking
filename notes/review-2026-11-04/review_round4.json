@@ -1,0 +1,752 @@
+{
+ "review": "su2hq round-1 working copy, adversarial review, round 4 (2026-11-04)",
+ "process": "Three Claude Code reviewers, read-only, one lens each (the documents against the final code; whether round 3's confirmed fixes were applied; the runner's state machine). One Claude Code verifier per lens re-derived every finding.",
+ "lenses": [
+  {
+   "lens": "docs_vs_code",
+   "found": {
+    "findings": [
+     {
+      "id": "D1",
+      "file": "code/make_bundle.py",
+      "line": "309",
+      "quote": "  reached. It never rewrites the folder of a job that session.json records:\n  if the witness job went through, isa_qasm_witness/ keeps the circuits that",
+      "problem": "The manual fallback does not say that circuits run by hand are not recorded in session.json. So none of the protections the checklist gives 'the witness job' apply to them. After a witness run by hand, rings accepts a new ring (step 1 says 'rings then refuses'). export-isa then rewrites isa_qasm_witness/ and isa_qasm_physics/ for the new ring, and validate re-validates the old counts into a manifest that names the new ring. The circuits that actually ran, and the ring they ran on, are lost from the evidence without any refusal.",
+      "evidence": "code/run_on_ibm.py:300 `if f\"job_{tag}\" in s:` (export_isa keeps a folder only for a recorded job); :883 `if w is not None and (w.get(\"ring\"), w.get(\"backend\")) != (ring, backend):` (rings refuses only when a witness job is recorded); :451, the same condition in do_validate. Scratch run (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_docs_vs_code/work/manual2): the witness ISA files were exported, loaded with qiskit.qasm3.loads and run on Aer, with counts taken on ring [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]. Then `rings --fake FakeMarrakesh --ring 7,8,9,10,11,18,31,30,29,28,27,17` printed 'ring saved: [7, 8, 9, 10, 11, 18, 31, 30, 29, 28, 27, 17]'. export-isa changed isa_qasm_witness/walk_3.qasm from sha256 58a978f5... to 26d15b8c.... validate printed 'WITNESS PASS' and wrote manifest notes 'physical ring [7, 8, 9, 10, 11, 18, 31, 30, 29, 28, 27, 17]; link l -> ring[l]; subset measurement; witness job none (synthetic or manual counts)'.",
+      "severity": "imprecise",
+      "fix": "After '...keeps the circuits that ran.' insert: 'Circuits you run by hand are not recorded in session.json, so nothing ties their counts to the ring: rings accepts a new ring, export-isa rewrites both folders, and validate does not notice. Once you have run them, do not run rings or export-isa again in that --workdir. Keep your own record of each job's id, backend and ring.'"
+     },
+     {
+      "id": "D2",
+      "file": "README.md",
+      "line": "45",
+      "quote": "`checks/`, `env/`, `run.sh`, `as-received/` and the paper's tables in `reference_paper/`. It also\nfails if they now differ from the receipt's commit, untracked files included. A receipt from",
+      "problem": "The README states verify.sh's provenance failures without conditions, but some checks need git. The comparison with the receipt's commit and step 1's tracked-file check run only in a git checkout of this repository. A Zenodo deposit is downloaded without .git, and there both checks print info and do not fail, so a deposit whose code no longer matches results/ passes. A receipt that recorded no commit (a run outside its own repository) skips all the code-path checks with one info line. Line 66, 'step 1 fails until it exists and is current', has the same limit. verify.sh's own header says this; README does not.",
+      "evidence": "verify.sh:40 sets OWN_GIT=1 only when `git rev-parse --show-toplevel` equals `pwd -P`; :56 `else info \"no git repository here: cannot check that CHECKSUMS.sha256 lists every tracked file\"; fi`; :188-189 `if g.get(\"head_at_start\") in (None, \"none\"): print(\"info  the run recorded no commit (it ran outside its own git repository)\")` skips the start, during and since checks; :207-208 `print(\"info  no git repository here: cannot compare the receipt's commit with this working tree\")`; header lines 4-5 '(without git, or in a copy that is not the top of its own repository, they are reported, not checked)'. Scratch: ./verify.sh in a `git archive` export (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_docs_vs_code/export1) printed both info lines and no failure for either check. Its results/ are stale against the code (the same results failed 'code since the run' in a git clone).",
+      "severity": "imprecise",
+      "fix": "After '...untracked files included.' insert: 'That comparison, and step 1's check that `CHECKSUMS.sha256` lists every tracked file, need a git checkout of this repository. Without one, as in a downloaded archive, `verify.sh` prints them as `info` and does not fail. A receipt that recorded no commit gets `info` lines, not failures, for all of these code checks.'"
+     },
+     {
+      "id": "D3",
+      "file": "CHANGES.md",
+      "line": "31",
+      "quote": "It fails if the run started or ended with uncommitted changes in the code paths, if any were committed during the run, or if they now differ from the receipt's commit, untracked files included.",
+      "problem": "This is the same unconditional claim as README.md:45. Without a git checkout of this repository (a downloaded deposit), the comparison with the receipt's commit and step 1's tracked-file check are only reported. With a receipt that recorded no commit, all code-path checks are only reported.",
+      "evidence": "verify.sh:56, :188-189 and :207-208, as in D2; the scratch export run printed 'info  no git repository here: cannot compare the receipt's commit with this working tree'.",
+      "severity": "imprecise",
+      "fix": "After that sentence insert: 'Without a git checkout of this repository, as in a downloaded archive, the last check and step 1's tracked-file check are printed as info, not failed. A receipt that recorded no commit gets info lines for all of these checks.'"
+     },
+     {
+      "id": "D4",
+      "file": "code/make_bundle.py",
+      "line": "316",
+      "quote": "  bundle/reference.json. Run the physics circuits only after validate prints\n  PASS.",
+      "problem": "The fallback does not say that after a witness run by hand, the physics job cannot go back through the runner. validate writes 'witness job none (synthetic or manual counts)' into the manifest, and submit-physics on real hardware refuses a manifest that lacks this session's witness job id. A reader who runs the witness by hand and then finds SamplerV2 working again gets a refusal the checklist does not explain.",
+      "evidence": "code/run_on_ibm.py:466 `man.notes += f\"; witness job {s.get('job_witness', {}).get('id', 'none (synthetic or manual counts)')}\"`; :833-837 `wid = s.get(\"job_witness\", {}).get(\"id\")` ... `or not wid or wid not in man.notes): raise SystemExit(\"REFUSED (R2): the verified manifest is not from this session's own witness job ...\")`. This was read from the code. A real-mode submit-physics was not run, because the rules forbid network or IBM calls.",
+      "severity": "minor",
+      "fix": "Replace with: '  bundle/reference.json. Run the physics circuits only after validate prints\n  PASS. A witness run this way records no job id, so submit-physics then\n  refuses (R2): run the physics circuits by hand as well.'"
+     },
+     {
+      "id": "D5",
+      "file": "README.md",
+      "line": "78",
+      "quote": "    instance, the backend's own instance and the plan. It then waits for an answer from a terminal, and submits only on\n    exactly `yes`. Piped input is refused; the check is only that standard input is a terminal.",
+      "problem": "The runner strips spaces from the answer before it compares, so ' yes ' also submits. 'exactly' overstates the check.",
+      "evidence": "code/run_on_ibm.py:275 `if input(\"type yes to submit (this uses QPU time on that instance): \").strip() != \"yes\":`",
+      "severity": "minor",
+      "fix": "'It then waits for an answer from a terminal, and submits only on `yes`. Spaces around it are ignored, and any other answer cancels. Piped input is refused; the check is only that standard input is a terminal.'"
+     },
+     {
+      "id": "D6",
+      "file": "REPORT.md",
+      "line": "357",
+      "quote": "  * the record of a local fake-backend submission: the ring, backend, instance and ISA sha256 are\n    recorded; a second submission is refused, real or `--fake`; `export-isa` leaves the submitted",
+      "problem": "The test checks only that the job record has an instance key. On a fake backend its value is null, so a runner that always recorded null would still pass. Lines 359-360 also overstate the coverage: validate is tested only with a hand-edited ring, and submit-physics only with a hand-edited backend. CHANGES.md:58 has the same wording.",
+      "evidence": "checks/runner_guards_test.py:292-294 `... and job.get(\"backend\") == \"fake_marrakesh\" and \"instance\" in job)`; :323-326 `edited = dict(before, ring=other)` is the only validate case; :327 `dict(before, backend=\"fake_fez\")` is the only submit-physics case. A scratch --fake witness job (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_docs_vs_code/work/fake1/session.json) recorded 'instance': None.",
+      "severity": "minor",
+      "fix": "REPORT.md: '  * the record of a local fake-backend submission: the ring, backend and ISA sha256 are recorded, with an instance field (empty, since a fake backend has no instance); a second submission is refused, real or `--fake`; `export-isa` leaves the submitted circuits alone; `rings` refuses a ring or backend change after the witness job; `validate` refuses a hand-edited ring, and `submit-physics` a hand-edited backend.' CHANGES.md:58 likewise: 'the ring, backend and ISA sha256 recorded, with an instance field (empty on a fake backend); ...; and `validate` refusing a hand-edited ring, and `submit-physics` a hand-edited backend.'"
+     },
+     {
+      "id": "D7",
+      "file": "code/make_bundle.py",
+      "line": "237",
+      "quote": "It checks both the bit order (per-link marginals) and the pre-registered\ncriterion (every walk_k modal outcome is link k alone; per-link readout",
+      "problem": "The code's pre-registered check also requires the modal outcome of all_zeros to be all zeros. If it is not, validate fails and lists all_zeros among the 'modal mismatches'. The checklist names only walk_k, and so does CHANGES.md:66.",
+      "evidence": "code/run_on_ibm.py:425 `for name in [\"all_zeros\"] + [f\"walk_{k}\" for k in range(N)]:`; :428 `want = tuple(int(name == f\"walk_{l}\") for l in man.links)` (all zeros for all_zeros); :483 `bad = [c[\"circuit\"] for c in pre[\"modal_checks\"] if not c[\"modal_matches\"]]`.",
+      "severity": "minor",
+      "fix": "'criterion (the modal outcome of all_zeros is all zeros, and that of every walk_k is link k alone; per-link readout error < 5%).' In CHANGES.md:66: 'the modal outcome of all_zeros is all zeros and that of every walk_k is link k alone, and every link's readout error is < 5% (from cal_0/cal_1).'"
+     },
+     {
+      "id": "D8",
+      "file": "code/make_bundle.py",
+      "line": "286",
+      "quote": "    $PY -I code/run_on_ibm.py all --fake FakeMarrakesh --workdir runs/fake",
+      "problem": "Since 46b53e8, a second submission is refused in --fake mode too, so this command works once per folder. Run again in runs/fake, or after an interrupted run that left a job recorded, it stops at submit-witness. The checklist does not say so.",
+      "evidence": "code/run_on_ibm.py:311-315 `done = load_session().get(f\"job_{tag}\")` / `if done: raise SystemExit(...)`. Scratch: a second `all --fake FakeMarrakesh --workdir fake1` printed '--- submit-witness (FakeMarrakesh) ---', then 'REFUSED: session.json already records a witness job (f42265d3-ef14-4689-be42-32a340bbaaa7), and isa_qasm_witness/ holds its circuits. A new attempt goes in a new --workdir, so that the evidence of this one is kept.'",
+      "severity": "minor",
+      "fix": "After 'Local mode ignores twirling and dynamical decoupling.' add: 'A folder takes one rehearsal. Run it again there and submit-witness refuses, because session.json records the first job. Use a new --workdir, or delete runs/fake first.'"
+     },
+     {
+      "id": "D9",
+      "file": "CHANGES.md",
+      "line": "60",
+      "quote": "`save-account` itself is not exercised.",
+      "problem": "Line 50 says the §2 changes 'are covered by 45 offline tests', and names only save-account as not exercised. fetch on a job is not exercised either: neither the recording of metrics, usage and fetched_utc nor the message on a usage of 0 (row 47). The only fetch case is the refusal without --job, and fetch returns early for a local fake job.",
+      "evidence": "checks/runner_guards_test.py:247 `cases[\"fetch without --job is refused\"]` is the only fetch case; code/run_on_ibm.py:346-348 `if info.get(\"local_fake\"): print(f\"{tag}: local fake-backend job; counts were written at submission\"); return`.",
+      "severity": "minor",
+      "fix": "'`save-account` itself is not exercised, and neither is `fetch` on a real job: its metrics, usage and the message on a usage of 0.'"
+     },
+     {
+      "id": "D10",
+      "file": "README.md",
+      "line": "63",
+      "quote": "| `notes/review-2026-11-04/` | The record of the adversarial review of this working copy: every finding, verdict and fix (`review_round1.json`, `review_round2.json`), with a summary |",
+      "problem": "This is outside the code lens, but checked. The folder also holds review_round3.json and the guard-test mutation harness with its results, added in 15a34c5. The row names only rounds 1 and 2.",
+      "evidence": "`git ls-files notes/review-2026-11-04/` at HEAD lists README.md, guard_mutations.json, guard_mutations.py, review_round1.json, review_round2.json and review_round3.json. The commit message of 15a34c5 says 'The review record gains review_round2.json, review_round3.json and the guard-test mutation harness with its results.'",
+      "severity": "minor",
+      "fix": "'every finding, verdict and fix (`review_round1.json`, `review_round2.json`, `review_round3.json`), the guard-test mutation harness `guard_mutations.py` with its results in `guard_mutations.json`, and a summary'"
+     }
+    ],
+    "checked_ok": [
+     "Submission guard (code/run_on_ibm.py:223-276) against README.md:76-90, the checklist (make_bundle.py:189-205), REPORT.md:338-349 and CHANGES.md:44. All match: no pin, active instance differing or unreadable, backend instance differing or None, unread plan (none or 'unknown'), not Open or known non-free pricing, non-tty stdin, any answer but yes. Each flag lifts only its own refusal, and no skip flag exists. qiskit-ibm-runtime 0.51.0 in .venv sends the job to backend._instance (base_primitive.py:191), lists an unreadable plan as 'unknown' (accounts/account.py) and returns usage 0 until the count is complete (runtime_job_v2.py:385-390).",
+     "Guard test: 45 cases counted, and all pass at HEAD in a scratch clone (45/45, about 2 min; /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_docs_vs_code/work/guards.json). verify.sh GUARD_CASES = 45 and its check against the receipt's count. Each refusal case matches a message unique to its refusal. The cases match REPORT.md:351-363 and CHANGES.md:50-58, apart from D6 and D9. Its temporary folders were removed after the pass.",
+     "Job record (id, names, backend, ring, instance, submitted_utc, local_fake, isa_sha256). fetch adds metrics, usage and fetched_utc, prints the usage-0 message, and requires --job. These match CHANGES.md:47, REPORT.md:323-335 and checklist steps 2-4.",
+     "Binding to the witness job: rings refuses a change of ring or backend once a witness job is recorded, and validate and submit-physics compare ring and backend. analyze refuses without manifest_verified.json. A failed witness retires the manifest: in a scratch run, a cal_1 readout error of 10.85% gave 'WITNESS FAIL', a .retired-* file, and 'REFUSED (R3)' on submit-physics. A second submission is refused in --fake too (scratch). The real-path R2 check requires man.device = session backend and the witness id in man.notes.",
+     "export-isa needs rings first, refuses --synthetic and a synthetic session, writes 15 + 26 OpenQASM 3 files on physical qubits (no custom rzz), keeps a recorded job's folder, and transpiles against the backend, so it needs the account on real hardware. Checked by reading and by a --fake scratch run.",
+     "The manual fallback works end to end. Exported ISA files load with qiskit.qasm3.loads (creg c, 12 bits) and run on Aer with 2000/8000 shots. The counts merged into witness_counts.json and physics_counts.json, keyed by circuit name, give validate PASS and analyze a results.json. analyze reads only the manifest, the two count files and bundle/reference.json, as stated.",
+     "Rehearsals are refused in hardware_run/ and below. The defaults runs/synthetic and runs/fake_NAME hold, --instance accepts only a CRN, and its help names no instance. save-account uses a hidden prompt, chmods ~/.qiskit/qiskit-ibm.json to 0600, and pins the CRN in <workdir>/session.json, by default hardware_run/. A new attempt in hardware_run/attempt_2 with --instance gets its own pinned session. runs/ is git-ignored, and hardware_run/ and __pycache__ are handled as stated.",
+     "Checklist step 4, checked in a second scratch clone: the hash command (including a nested attempt_2 folder), the commit, ./checksums.sh and committing CHECKSUMS.sha256 give verify.sh step 1 'ok' for both of its checks. checksums.sh refuses outside its own repository and on a dirty tree, writes atomically, uses xargs -r, and covers results/ through results/SHA256SUMS.",
+     "Numbers: QPU formula 2 + 0.00035 x 42,000 = 16.7 s and x 208,000 = 74.8 s; 250,000 shots; 16,000 cal shots = 5.6 s; round 1b at 22.4 and 89.6 min; 2Q depth 12+16n, count 72+96n, mirrors doubled (44/76/108/140/172/344, 264..1032); 41 circuits (15 + 26); 53 as-received files; 45-file bundle; 47 hash-pinned wheels; round 1b inventory 39 files, job_P 26.",
+     "run.sh: refuses --quick with --with-asis-noise; the inputs stage stops before as-received code runs; a guard failure stops the run; compare_results stops the run on non-identical counts; CODE_PATHS is identical in run.sh and make_receipt.py and matches README/CHANGES; git fields read none/unknown outside the repository's own top level. The committed receipt's stage seconds support about 2 h 10 min, about 25 min (--quick) and about 55 min extra.",
+     "make_receipt.py: stage order, the mode string, the <repo> substitution in pip freeze, code_paths_changed_at_start/at_end, the committed-during-run diff and the guard count. verify.sh: read-only git calls (ls-files, ls-tree, hash-object without -w), steps 1-5 as described in CHANGES.md:31, --allow-partial, --network with curl.",
+     "env/bootstrap_venv.sh: refuses anything but Linux x86_64 with Python 3.14, uses venv --without-pip, a pip wheel checked against its sha256, --require-hashes --only-binary=:all:, and --no-cache-dir on both pip installs; pip --version and pip check do no self-version check.",
+     "DECISIONS.md items 1(b), 7, 8 (the backend listing command), 9, 10 and 13 (CRN in session.json and in each job record; hardware_run/ not git-ignored) match the code. CHANGES.md §3 field names (pass_t_le_3_raw_only and _rescaled_only, err_with_calibration, not_preregistered_with_calibration_errors, mirror_return_raw, mirror_site_factor, site_rescaled_exploratory, provenance hashes) and the 15% marginal suite (measurement_manifest.py:181-182) match the code. fast_engine.py and measurement_manifest.py are byte-identical to as-received.",
+     "Not counted as findings: bundle/README_RUN.md at HEAD is the old checklist, and results/ at HEAD has absolute paths and a stale receipt. Both come from the run before 60cc5d9/f6f20a6, and the run now in progress regenerates them."
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "D1",
+      "verdict": "confirmed",
+      "reason": "The runner protects only jobs that session.json records, and a job run by hand is never recorded. After a manual witness run, rings takes a new ring, export-isa rewrites both ISA folders, and validate certifies the old counts under a manifest that names the new ring. Nothing refuses. On this path step 1's 'rings then refuses' does not hold, and the fallback note does not say so. The proposed text is accurate. One caution: it edits code/make_bundle.py, and code/ is a code path (run.sh:55). If the fix goes in after the current run, verify.sh's 'code since the run' check fails, and bundle/README_RUN.md is stale until the next full run.",
+      "evidence": "Code: code/run_on_ibm.py:300 `if f\"job_{tag}\" in s:` (only a recorded job's folder is kept); :882-883 rings refuses only when job_witness is set; :450-451, the same test in do_validate; :455, the manifest takes s.get(\"ring\"). Reproduced in /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_docs_vs_code/work/d1 (scripts d1_manual.sh and run_by_hand.py in the folder above it). Steps: rings --fake FakeMarrakesh saved [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]; export-isa; the 15 witness ISA files were loaded with qiskit.qasm3.loads, run on AerSimulator and merged into witness_counts.json. session.json then had keys ['backend', 'ring', 'ring_candidates'], with no job. `rings --fake FakeMarrakesh --ring 7,8,9,10,11,18,31,30,29,28,27,17` printed 'ring saved: [7, 8, 9, 10, 11, 18, 31, 30, 29, 28, 27, 17]'. export-isa changed isa_qasm_witness/walk_3.qasm from 58a978f5... to 26d15b8c..., and isa_qasm_physics/A_mirror_n10.qasm from 6d78046c... (ring A) to 3b874370... (ring B). validate printed 'WITNESS PASS' and wrote notes 'physical ring [7, 8, 9, 10, 11, 18, 31, 30, 29, 28, 27, 17]; link l -> ring[l]; subset measurement; witness job none (synthetic or manual counts)'."
+     },
+     {
+      "id": "D2",
+      "verdict": "confirmed",
+      "reason": "README.md:43-46 states the code-path failures without conditions. In verify.sh, two checks run only when the folder is the top of its own git repository: the comparison with the receipt's commit, and step 1's check of the tracked files. A deposit of the tracked files (DECISIONS.md:152) has no .git, so there both checks print info and nothing fails. A receipt with no recorded commit skips the start, end/during and since checks behind one info line. The fix is right in substance, with two corrections. A no-commit receipt prints one info line, not several. And the condition should be stated in README:31's own words.",
+      "evidence": "verify.sh:40 sets OWN_GIT=1 only if `git rev-parse --show-toplevel` equals `pwd -P`; :51-56 put the tracked-file check under OWN_GIT, with `info \"no git repository here: cannot check that CHECKSUMS.sha256 lists every tracked file\"` otherwise; :188-189, a receipt whose head_at_start is none prints one info line and skips every code check; :199-208 run 'code since the run' only under own_git. Reproduced: ./checksums.sh in the scratch clone /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_docs_vs_code/clone, then `git archive HEAD` into .../verify_docs_vs_code/work/export with that CHECKSUMS.sha256 added. ./verify.sh in the export printed 'info  no git repository here: cannot check that CHECKSUMS.sha256 lists every tracked file' and 'info  no git repository here: cannot compare the receipt's commit with this working tree'. In the clone, the same results/ gave 'FAIL  code since the run: results/ is stale: these code paths changed since commit b89d9c71c7cd: ['checks/compare_results.py', ...'. The export's only FAIL was the unrelated old guard count (20/20 against at least 45).",
+      "corrected_fix": "README.md:46, after '...untracked files included.' insert: 'That comparison, and step 1's check that `CHECKSUMS.sha256` lists every tracked file, need this folder to be the top of its own git repository, as in a clone. In a downloaded archive, `verify.sh` prints them as `info` and does not fail. With a receipt that recorded no commit, it skips all of these code checks and prints one `info` line.'"
+     },
+     {
+      "id": "D3",
+      "verdict": "confirmed",
+      "reason": "CHANGES.md:31 has the same unconditional wording as README.md:45-46. It also says step 1 checks that CHECKSUMS.sha256 'lists exactly the tracked files', and that check too runs only in the repository's own git checkout. The proposed text says 'the last check', which is ambiguous, and 'info lines' where there is one.",
+      "evidence": "CHANGES.md:31: 'It fails if the run started or ended with uncommitted changes in the code paths, if any were committed during the run, or if they now differ from the receipt's commit, untracked files included.' verify.sh:51-56, :188-189 and :199-208, as in D2. The same scratch export run printed 'info  no git repository here: cannot compare the receipt's commit with this working tree'.",
+      "corrected_fix": "CHANGES.md:31, after '...untracked files included.' insert: 'Outside the top of its own git repository, as in a downloaded archive, the comparison with the receipt's commit and step 1's check of the tracked files are printed as info and do not fail. With a receipt that recorded no commit, all of these code checks are skipped with one info line.'"
+     },
+     {
+      "id": "D4",
+      "verdict": "confirmed",
+      "reason": "After a witness run by hand, the manifest names no job id, and real-mode submit-physics refuses it. The refusal comes before any service call. Its message, '(manifest device 'ibm_marrakesh')', names a device that matches the backend, so it does not explain itself, and the checklist is silent. The fallback text does imply running the physics circuits by hand too, so this is minor. The proposed sentence is accurate. It edits code/make_bundle.py, a code path; see D1.",
+      "evidence": "code/run_on_ibm.py:466 `man.notes += f\"; witness job {s.get('job_witness', {}).get('id', 'none (synthetic or manual counts)')}\"`; :832-837 refuse in real mode when `not wid or wid not in man.notes`. Reproduced offline (sockets blocked; get_service and submit stubbed) by .../verify_docs_vs_code/d4_physics_after_manual.py in /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_docs_vs_code/work/d4. Steps: rings, export-isa, the witness ISA files run by hand on Aer, session backend 'ibm_marrakesh'. validate printed WITNESS PASS with notes '...; witness job none (synthetic or manual counts)'. submit-physics with no --fake then raised 'REFUSED (R2): the verified manifest is not from this session's own witness job on ibm_marrakesh (manifest device 'ibm_marrakesh')'. Control: with job_witness id 'd4stubjobid' recorded and named in the notes, the same call passed every refusal and reached the stubbed service."
+     },
+     {
+      "id": "D5",
+      "verdict": "confirmed",
+      "reason": "The answer is stripped before it is compared, so blanks around 'yes' are accepted. Case still matters. 'exactly' is the only overstatement, and only README says it. The proposed fix says 'Spaces', but tabs are stripped too.",
+      "evidence": "code/run_on_ibm.py:275 `if input(\"type yes to submit (this uses QPU time on that instance): \").strip() != \"yes\":`. With the guard test's own stubs (checks/runner_guards_test.py guard(), workdir /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_docs_vs_code/work/d5), 'yes', '  yes  ' and '\\tyes' each returned ('submit', ''). 'Yes' and 'y' returned ('refused', 'not submitted'). A grep of the documents finds 'exactly' only at README.md:79.",
+      "corrected_fix": "README.md:78-79: '    instance, the backend's own instance and the plan. It then waits for an answer from a terminal, and submits only on\n    `yes`. Spaces or tabs around it are ignored, and any other answer cancels. Piped input is refused; the check is only that standard input is a terminal.'"
+     },
+     {
+      "id": "D6",
+      "verdict": "confirmed",
+      "reason": "The test checks only that an instance key exists, and on a fake backend its value is always None. validate is tested only with a changed ring, and submit-physics only with a changed backend. A mutation run confirms that all three gaps go undetected, while a positive control shows the test does catch a whole check being removed. The proposed wording is accurate. Changing the documents is better than adding tests: new tests would change the count of 45 that verify.sh:97 and the documents pin, and would change a code path (checks/).",
+      "evidence": "checks/runner_guards_test.py:292-294 end with `and \"instance\" in job)`; :323-326, the only validate case, sets `ring=other`; :327-333, the only submit-physics case, sets `backend=\"fake_fez\"`. FakeMarrakesh has no _instance attribute (hasattr False), so the job record holds None, as in .../work/d8/session.json: job_witness instance None. Mutation run (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_docs_vs_code/d6_mutate.py, copy in .../work/d6/mutated) with three changes at once: `instance=None` in the job record, validate comparing only the ring, submit-physics comparing only the backend. Result: 'runner guards: PASS (45/45)'. Positive control (.../positive_control.py), with validate's check disabled entirely: 'FAIL (44/45)' and 'FAIL  validate refuses witness counts from another ring or backend'."
+     },
+     {
+      "id": "D7",
+      "verdict": "confirmed",
+      "reason": "The problem is real and reachable. The fix is wrong in one respect: it puts the all_zeros condition inside 'the pre-registered criterion'. PREREGISTRATION.md names only walk_k, so the all_zeros check is an addition by the runner, and the documents should say so. Alternatively, drop all_zeros from the loop at run_on_ibm.py:425 so that the code matches 'as written'. That is a code change, though, and the current run would then be stale. The docstring at run_on_ibm.py:420-421 has the same wording. Editing it also changes a code path, so leave it until the next full run.",
+      "evidence": "code/run_on_ibm.py:425 `for name in [\"all_zeros\"] + [f\"walk_{k}\" for k in range(N)]:`; :428 `want` is all zeros for all_zeros; :483-486 print 'the pre-registered criterion failed: modal mismatches ...'. The pre-registration, code/make_bundle.py:133-135: 'every walk_k modal outcome decodes to link k alone; per-link readout error < 5%'. Reproduced by /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_docs_vs_code/d7_all_zeros.py (workdir .../work/d7). Walks and calibration were clean and synthetic. all_zeros was 4% all zeros and 8% each single-bit pattern, so every marginal was 0.08, under 0.15. validate printed 'marginal suite passed (bit_order=index_from_right) but the pre-registered criterion failed: modal mismatches ['all_zeros'], worst readout error 0.0067 (threshold 0.05)'.",
+      "corrected_fix": "code/make_bundle.py:237-239, after 'error < 5%).' insert 'It also requires the modal outcome of all_zeros to be all zeros, which the pre-registration does not state.' and rewrap. CHANGES.md:66, after '(from cal_0/cal_1).' insert 'It also requires the modal outcome of all_zeros to be all zeros, which the pre-registration does not state.' Optionally, PREREGISTRATION_AMENDMENT_1.md:94: 'the refined runner now enforces the pre-registered text, and also requires all_zeros to read all zeros.' The make_bundle.py edit changes a code path; see D1."
+     },
+     {
+      "id": "D8",
+      "verdict": "partly",
+      "reason": "The behaviour is confirmed: since 46b53e8, a second --fake rehearsal in the same folder stops at submit-witness. But 'The checklist does not say so' is too strong. The checklist's State paragraph states the general rule, though not where the rehearsal command is given. run.sh is not affected, because it deletes its rehearsal folder first. The proposed note is still useful and accurate. It edits code/make_bundle.py, a code path; see D1.",
+      "evidence": "code/run_on_ibm.py:311-315 refuse any recorded job. `git show 46b53e8` changed `if done and not _STATE[\"fake\"]:` to `if done:`. run.sh:83 runs `rm -rf ... runs/fake_marrakesh` before its own rehearsal. Reproduced in /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_docs_vs_code/work/d8: rings and submit-witness --fake, then `all --fake FakeMarrakesh` in the same folder. It printed 'ring saved: [11, 12, ...]' and '--- submit-witness (FakeMarrakesh) ---', then 'REFUSED: session.json already records a witness job (26821b96-3698-4270-be30-2dabfaaf6776), and isa_qasm_witness/ holds its circuits. A new attempt goes in a new --workdir, so that the evidence of this one is kept.' The general rule is already at code/make_bundle.py:208-209: 'A second submission of a job that session.json already records is refused.'"
+     },
+     {
+      "id": "D9",
+      "verdict": "confirmed",
+      "reason": "fetch on a real job is never exercised, so the finding is right. The fix is incomplete. Other parts of CHANGES §2 are not exercised either: the record of the candidate rings (row 47), the ISA circuits being written before the prompt (row 46), and the runs/ default for rehearsals (row 48). A mutation run with all of these changes still passes 45/45. So line 50's 'These are covered' also needs to be weakened.",
+      "evidence": "checks/runner_guards_test.py:247 is the only fetch case. No case mentions ring_candidates, metrics or usage, and every R.main call passes --workdir. code/run_on_ibm.py:346-348: fetch returns early for a local fake job. Mutation run (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_docs_vs_code/d9_mutate.py, copy in .../work/d6/mutated_d9) with four changes at once. First, rings never records ring_candidates (:887 made `if False:`). Second, export_isa moved after _confirm_submission (:316-318). Third, the rehearsal default changed from runs/ to REPO/elsewhere (:760). Fourth, fetch no longer records fetched_utc (:358). Result: 'runner guards: PASS (45/45)'. The positive control in D6 shows the test catches a whole check being removed.",
+      "corrected_fix": "CHANGES.md:50: 'Most of these are covered by 45 offline tests (`checks/runner_guards_test.py`).' CHANGES.md:60: '`save-account` itself is not exercised. Neither is `fetch` on a real job: its metrics, its usage and the message on a usage of 0. Nor are the record of the candidate rings, the writing of the ISA circuits before the prompt, or the `runs/` default of rehearsals.'"
+     },
+     {
+      "id": "D10",
+      "verdict": "confirmed",
+      "reason": "The folder holds round 3's record and the mutation harness, but the row names only rounds 1 and 2. The proposed row is correct for HEAD. The summary README in that folder is out of date in the same way: its line 3 still says two rounds. Round 4 will add another file, so wording without a count would stay correct longer.",
+      "evidence": "`git ls-files notes/review-2026-11-04/` at HEAD lists README.md, guard_mutations.json, guard_mutations.py, review_round1.json, review_round2.json and review_round3.json. notes/review-2026-11-04/README.md:124 has '## Round 3', and :152 '`review_round3.json` holds every finding and verdict.'; :119-122 describe guard_mutations.py and guard_mutations.json. Line 3 of the same file: 'The write-up was reviewed adversarially in two rounds before it was called done'.",
+      "corrected_fix": "README.md:63: '| `notes/review-2026-11-04/` | The record of the adversarial review of this working copy: every finding, verdict and fix, one file per round (`review_round1.json`, `review_round2.json`, `review_round3.json`), the guard-test mutation harness `guard_mutations.py` with its results in `guard_mutations.json`, and a summary in `README.md` |'. Also notes/review-2026-11-04/README.md:3: 'reviewed adversarially in three rounds'. Update both when round 4's file is added."
+     }
+    ]
+   }
+  },
+  {
+   "lens": "round3_applied",
+   "found": {
+    "findings": [
+     {
+      "id": "R4-T2",
+      "file": "checks/runner_guards_test.py",
+      "line": "167-168 (also notes/review-2026-11-04/README.md:145-146, guard_mutations.py:21-22, test docstring line 5)",
+      "quote": "    cases[\"pay-as-you-go plan -> refused as not Open\"] = \"not the Open Plan\" in guard(\n        \"crn:o\", Svc(\"crn:o\", \"pay-as-you-go\", \"paid\"))[1]",
+      "problem": "Round 3's T2 and CV3 (both confirmed) found that neither trigger of the paid-plan refusal had a case of its own. 46b53e8 added a case for the pricing trigger only (an Open plan with paid pricing). The plan trigger still has no case of its own, because this case's \"paid\" pricing fires the refusal by itself. That makes three statements false: the review record's \"one trigger of the paid-plan refusal had no case. Both are fixed\", the docstring's \"removing one check cannot hide behind another\", and the record's mutation paragraph, whose 27 checks have no plan-only entry.",
+      "evidence": "In a scratch copy of HEAD I replaced code/run_on_ibm.py:268 `    paid = ((not unread and \"open\" not in str(plan).lower())` with `    paid = (False`. Result: \"runner guards: PASS (45/45)\". guard_mutations.py:21-22 has \"paid refusal\" and \"paid by pricing\" but no plan-only entry. review_round3.json T2: \"So either trigger can be deleted, and all 41 cases still pass.\" With the patch below, the real code gives PASS (45/45). The plan-only mutant gives \"FAIL  pay-as-you-go plan, pricing not known -> refused as not Open\" (44/45). The pricing-only mutant gives \"FAIL  an Open plan name with paid pricing -> refused as not Open\" (44/45). The harness entry below is caught in the same way.",
+      "severity": "imprecise",
+      "fix": "Test patch. The count stays 45. It is saved as /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_round3_applied/mut/plan_trigger_case.diff:\n-    cases[\"pay-as-you-go plan -> refused as not Open\"] = \"not the Open Plan\" in guard(\n-        \"crn:o\", Svc(\"crn:o\", \"pay-as-you-go\", \"paid\"))[1]\n+    cases[\"pay-as-you-go plan, pricing not known -> refused as not Open\"] = \"not the Open Plan\" in guard(\n+        \"crn:o\", Svc(\"crn:o\", \"pay-as-you-go\", \"unknown\"))[1]\nIn guard_mutations.py, after \"paid by pricing\", add:\n \"paid by plan\": ('    paid = ((not unread and \"open\" not in str(plan).lower())\\n', \"    paid = (False\\n\"),\nThe harness diff is in .../mut/guard_mutations_additions.diff. For the record's lines 145-146, see R4-CV14. checks/ is a code path, so make the test change before the next run. Made after the run now in progress, it makes ./verify.sh fail \"code since the run\"."
+     },
+     {
+      "id": "R4-R2a",
+      "file": "REPORT.md",
+      "line": "6-7",
+      "quote": "classical simulation on a laptop. **No quantum hardware was used.** Hashes, versions and the run\nreceipt are in `results/`, and `./verify.sh` re-checks them.",
+      "problem": "Round 3's R2 (confirmed) gave a corrected sentence for this line, and it was not applied. verify.sh does not re-check the versions or the whole receipt. It reads the receipt's recorded pip-freeze flag and checks a fixed set of verdicts and numbers. README.md:41-42 and CHANGES.md:31 now say \"the main verdicts and numbers\", so the same rule is stated two ways. The record's round-3 summary also says \"the documents now say so\" (notes/review-2026-11-04/README.md:149), which is not yet true here.",
+      "evidence": "review_round3.json R2 corrected_fix: \"REPORT.md:5-6: \\\"Hashes, versions and the run receipt are in `results/`. `./verify.sh` re-derives the listed hashes and checks the main verdicts and numbers.\\\"\". verify.sh:137: `check(\"environment\", r[\"environment\"].get(\"pip_freeze_matches_env_file\"), ...)`. verify.sh:156 checks only that paper_compare is present. README.md:41-42: \"checks the main verdicts and numbers that REPORT.md states\".",
+      "severity": "imprecise",
+      "fix": "REPORT.md:6-7: \"classical simulation on a laptop. **No quantum hardware was used.** Hashes, versions and the run receipt are in `results/`. `./verify.sh` re-derives the listed hashes and checks the main verdicts and numbers.\" Optional, notes/review-2026-11-04/README.md:150: \"Ratios and deviations that a rounded bound misstated are now given as values.\" The values given are rounded (1.6, 1.2), so \"exactly\" is not right."
+     },
+     {
+      "id": "R4-FF2",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "53-54",
+      "quote": "  exist; `checksums.sh` now writes it, as the last step of a hand-off. `verify.sh` now checks the\n  verdicts the report states.",
+      "problem": "Two round-3 corrections to this sentence were not applied. FF2, CV11 and R2 (all confirmed) each gave \"`verify.sh` now checks the main verdicts the report states.\" CV6 (confirmed) gave \"`checksums.sh` now writes it after the last commit of a hand-off, and it is then committed on its own.\" As it stands, the line contradicts README.md:41-42 (\"the main verdicts and numbers\"), checksums.sh:3-4 (\"then commit CHECKSUMS.sha256 on its own\") and line 149 of the same file (\"the documents now say so\").",
+      "evidence": "review_round3.json FF2 and CV11 corrected_fix: \"notes/review-2026-11-04/README.md:51-52: ... `verify.sh` now checks the main verdicts the report states.\" R2 corrected_fix: the same. CV6 corrected_fix: \"Also fix notes/review-2026-11-04/README.md:51: \\\"`checksums.sh` now writes it, as the last step of a hand-off.\\\" -> \\\"`checksums.sh` now writes it after the last commit of a hand-off, and it is then committed on its own.\\\"\"",
+      "severity": "imprecise",
+      "fix": "Lines 53-54: \"  exist; `checksums.sh` now writes it after the last commit of a hand-off, and it is then committed on its own. `verify.sh` now checks the main verdicts the report states.\""
+     },
+     {
+      "id": "R4-CV6",
+      "file": "CHANGES.md",
+      "line": "32 (also README.md:66)",
+      "quote": "The script is the last step of a hand-off, after the last commit.",
+      "problem": "CV6 (confirmed) asked README.md and CHANGES.md to say that CHECKSUMS.sha256 is committed on its own after checksums.sh writes it. CHANGES.md:32 was not changed, so it still ends the hand-off at writing the file. README.md:66 added the commit but kept \"as the last step of a hand-off\", so it calls writing the file the last step and then adds a later one. The script and the checklist each say to commit the file on its own.",
+      "evidence": "checksums.sh:3-4: \"Run it after the last commit of a hand-off, on a clean tree, then commit CHECKSUMS.sha256 on its own.\" code/make_bundle.py:278-279: \"Then run ./checksums.sh and commit CHECKSUMS.sha256 on its own\". README.md:66: \"`./checksums.sh` writes it as the last step of a hand-off, after the last commit and on a clean tree, and it is then committed on its own.\" review_round3.json CV6 corrected_fix, for both README.md:65 and CHANGES.md:32.",
+      "severity": "imprecise",
+      "fix": "CHANGES.md:32: replace \"The script is the last step of a hand-off, after the last commit.\" with \"The script runs after the last commit of a hand-off. `CHECKSUMS.sha256` is then committed on its own.\" README.md:66: replace \"`./checksums.sh` writes it as the last step of a hand-off, after the last commit and on a clean tree, and it is then committed on its own.\" with \"`./checksums.sh` writes it after the last commit of a hand-off, on a clean tree. Then commit `CHECKSUMS.sha256` on its own.\""
+     },
+     {
+      "id": "R4-FF5",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "30-32",
+      "quote": "found 17 with a residual problem: some fixes had not been applied, and some problems had come back\nin new text. They were fixed in round 2.",
+      "problem": "FF5 (confirmed) asked for \"acted on them in round 2\", and its verifier explained why: some of the 17 were still not fixed after round 2. Round 3 found three of them still open, all recorded in review_round3.json. R5 is usability:F18 (the DOI placeholder), R2 is usability:F09 (the verify.sh claim) and R1 is this README's own |z| ≈ 2 sentence. So \"They were fixed in round 2\" is false. It is stronger than the \"they were applied\" that FF5 corrected. \"had not been applied\" also leaves out the fixes that were applied only in part.",
+      "evidence": "review_round3.json FF5 reason: \"'Acted on them' is also more accurate than 'they were applied'. framing:F24 was applied as 'DOI: to be added'...\" R5: \"Residual of round-2 framing:F24\". review_round2.json framing F24: \"usability:F18 was not fixed.\" R2: \"Until this is fixed, the review README's 'they were applied in round 2' (line 31) is not true of usability:F09.\" review_round2.json F25: \"usability:F09 is partly fixed.\"",
+      "severity": "imprecise",
+      "fix": "Replace \"Round 2 checked all 93 against the text and found 17 with a residual problem: some fixes had not been applied, and some problems had come back in new text. They were fixed in round 2.\" with \"Round 2 checked all 93 against the text. It found 17 that were not fully fixed, or whose problem had come back in new text, and acted on them. Round 3 found some of them still open, among them usability:F09 and usability:F18 (its R2 and R5).\""
+     },
+     {
+      "id": "R4-CV5",
+      "file": "REPORT.md",
+      "line": "62-63 (also DECISIONS.md:137)",
+      "quote": "* Its submission path now refuses an unpinned, mismatched or paid instance, an unreadable plan and\n  a confirmation that is not typed. It records each job's ring and circuits (§6).",
+      "problem": "CV5 (confirmed) was not applied. The runner refuses an answer that does not come from a terminal. It cannot tell whether the answer was typed. REPORT §6 (lines 346-347), README.md:78-79 and CHANGES.md:44 now say so, but this summary line still says \"not typed\". DECISIONS.md:137 uses the same wording: \"waits for a typed `yes`\".",
+      "evidence": "code/run_on_ibm.py:273-276: `sys.stdin.isatty()`, then `input(...).strip() != \"yes\"`. REPORT.md:346-347: \"Piped input is refused; the check is only that standard input is a terminal.\" CHANGES.md:44: \"...so a program that drives a terminal, such as script or expect, still can.\" review_round3.json CV5 fix: \"a confirmation that does not come from a terminal.\"",
+      "severity": "minor",
+      "fix": "REPORT.md:62-63: \"* Its submission path now refuses an unpinned, mismatched or paid instance, an unreadable plan and a confirmation that does not come from a terminal. It records each job's ring, backend, instance and circuits (§6).\" DECISIONS.md:136-137: \"Approve each hardware submission explicitly; the runner also waits for `yes` from a terminal, and no flag skips that.\""
+     },
+     {
+      "id": "R4-CV1t",
+      "file": "checks/runner_guards_test.py",
+      "line": "322-335",
+      "quote": "    cases[\"validate refuses witness counts from another ring or backend\"] = refused_with(\n        lambda: R.main([\"validate\", \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w4)]), \"the witness counts are from ring\")",
+      "problem": "The CV1/C1 fix makes validate and submit-physics compare both the ring and the backend with the witness job. The tests edit only the ring for validate and only the backend for submit-physics. Two mutants survive. In one, validate goes back to comparing only the ring, which is the comparison CV1 found. In the other, submit-physics checks only the backend. Both pass all 45 cases. CHANGES.md:58 and REPORT.md:359-360 say the tests cover \"`validate` and `submit-physics` refusing a hand-edited ring or backend\". The harness cannot see the gap, because it disables each whole check.",
+      "evidence": "Scratch mutants of HEAD. With validate's condition replaced by `w.get(\"ring\") != s.get(\"ring\")`: \"runner guards: PASS (45/45)\". With submit-physics's condition replaced by `w.get(\"backend\") != s.get(\"backend\")`: \"PASS (45/45)\". guard_mutations.py:33-36 (\"physics ring and backend\", \"validate ring and backend\") replace the whole `if` with `if False:`. With the patch below, the real code gives 45/45. The two mutants give \"FAIL  validate refuses witness counts from another ring or backend\" and \"FAIL  physics on another ring or backend than the witness's is refused\" (44/45 each). Combined with R4-T2's patch, the real code still gives 45/45, and seven mutations are each caught by a named case: the three new harness entries plus \"paid refusal\", \"paid by pricing\", \"validate ring and backend\" and \"physics ring and backend\".",
+      "severity": "minor",
+      "fix": "Replace lines 322-335 with the block below. The count stays 45. The patch is saved as .../mut/hand_edit_cases.diff, and both test patches together as .../mut/runner_guards_test_both.diff:\n    # a session.json edited by hand: validate and submit-physics check the witness job's ring and backend,\n    # each edited on its own, so that neither half of either check can be dropped unnoticed\n    edits = (dict(ring=other), dict(backend=\"fake_fez\"))\n\n    def after_edit(cmd, edit, text):\n        (w4 / \"session.json\").write_text(json.dumps(dict(before, **edit)))\n        return refused_with(lambda: R.main([cmd, \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w4)]), text)\n    cases[\"validate refuses witness counts from another ring or backend\"] = all(\n        [after_edit(\"validate\", e, \"the witness counts are from ring\") for e in edits])\n    real_submit, R.submit = R.submit, _no_submit       # a regression must fail fast, not run a job\n    try:\n        cases[\"physics on another ring or backend than the witness's is refused\"] = (\n            (w4 / \"manifest_verified.json\").exists()\n            and all([after_edit(\"submit-physics\", e, \"the witness job ran on ring\") for e in edits]))\n    finally:\n        R.submit = real_submit\nAdd \"validate checks the backend\" and \"physics checks the ring\" to guard_mutations.py, as in .../mut/guard_mutations_additions.diff. checks/ is a code path, so make the change before the next run."
+     },
+     {
+      "id": "R4-CV14",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "145-146",
+      "quote": "* **The tests.** The `--yes` case could not fail, and one trigger of the paid-plan refusal had no\n  case. Both are fixed, and the tests block every socket path.",
+      "problem": "The test blocks socket.socket.connect, connect_ex, sendto and sendmsg, socket.create_connection and socket.getaddrinfo. This is CV14's option (b). Other socket paths stay open. gethostbyname, gethostbyname_ex and gethostbyaddr still resolve names, and a connect through the C base class (`_socket.socket.connect`) still connects. CHANGES.md:50, REPORT.md:362 and the test docstring say what is blocked. This line claims more than they do. The first half of the bullet is also not yet true (see R4-T2).",
+      "evidence": "I probed system python3 with exactly the patches of runner_guards_test.py:29-31. socket.getaddrinfo is blocked, but socket.gethostbyname('localhost') returns 127.0.0.1, and gethostbyname_ex and gethostbyaddr also resolve. `_socket.socket.connect(s, addr)` followed by `s.send(b\"x\")` delivered b'x' over loopback.",
+      "severity": "minor",
+      "fix": "Lines 145-146, with R4-T2's patch applied: \"* **The tests.** The `--yes` case could not fail, and neither trigger of the paid-plan refusal had a case of its own. All three now have one. The tests also block `connect_ex`, `sendto`, `sendmsg` and `getaddrinfo`, besides `connect` and `create_connection`.\" Optional, for CHANGES.md:50, REPORT.md:362 and the docstring: \"Socket connections, sends and `getaddrinfo` lookups are blocked\"."
+     },
+     {
+      "id": "R4-S2",
+      "file": "CHANGES.md",
+      "line": "31",
+      "quote": "Step 5 checks the round-1 rehearsal verdict at every t ≤ 3 and the round-1b numbers (0.022, 0.033, 0.060; within 3σ at t ≤ 2, not at t = 3). It also checks the guard count (at least 45, equal to the receipt's) and the installed-package check.",
+      "problem": "S2 was applied against its verifier's correction. The verifier warned that dropping \"include\" makes the list read as all of step 5's checks, which is the overclaim R2 is about. The applied text drops it anyway. It also keeps the semicolon inside a parenthesis that S2 flagged. Step 5 checks much more than this list.",
+      "evidence": "review_round3.json S2 verdict: \"The proposed split drops 'include', so it reads as the full list of step 5's checks. Step 5 checks much more than this... The corrected text keeps the list marked as partial.\" verify.sh:131-185 also checks the receipt mode, inputs, the 45/45 regeneration, depths, the QASM replay, the independent model, arm A, the paper's PASS/FAIL/FAIL, scrambled 0.96/0.20 and as-received = refined.",
+      "severity": "minor",
+      "fix": "\"Step 5's checks include the round-1 rehearsal verdict at every t ≤ 3 and the installed-package check. They include the round-1b numbers: 0.022, 0.033 and 0.060, within 3σ at t ≤ 2 and not at t = 3. They include the guard count too: at least 45, and equal to the receipt's.\""
+     },
+     {
+      "id": "R4-F4",
+      "file": "DECISIONS.md",
+      "line": "171-172",
+      "quote": "      the two instances. Redacting a file now does not remove its older versions. Decide on the\n      history before the first push.",
+      "problem": "The git-history bullet uses FF1's corrected text but leaves out what framing:F4's corrected fix (confirmed) added: the cost of acting on the history. Rewriting it changes every commit hash. That includes the hashes the documents cite, c9c3d2d in README.md:56 and CHANGES.md:5, and bb3a70a, b7b363c and e10b149 in this bullet. It also includes the receipt's commit, which verify.sh compares the tree with. Item 13's other bullets each give the cost of redacting.",
+      "evidence": "review_round3.json F4 corrected_fix: \"...A push publishes the whole history. Rewriting it changes every commit hash, including those that the documents and `results/RUN_RECEIPT.json` cite.\" F4 reason: \"This one should too: rewriting the history changes every commit hash ... and verify.sh would then fail.\" verify.sh:111-115: code_changed_since returns None when `git ls-tree <commit>` fails. verify.sh:201-202 then fails with \"cannot compare commit\".",
+      "severity": "minor",
+      "fix": "Replace \"Redacting a file now does not remove its older versions. Decide on the history before the first push.\" with \"Redacting a file now does not remove its older versions. Rewriting the history changes every commit hash. The documents cite some of them, such as `c9c3d2d`, and `./verify.sh` compares the tree with the commit in `results/RUN_RECEIPT.json`, so it would then fail until a new run. Decide on the history before the first push.\""
+     },
+     {
+      "id": "R4-R3",
+      "file": "code/run_on_ibm.py",
+      "line": "13-14",
+      "quote": "                   PREREGISTRATION.md verdicts, evaluated where the text is definite\n                   (the readings taken where it is not are labelled)",
+      "problem": "R3's fix was \"as written where the text is definite\". The applied docstring adds a parenthesis that says every reading is labelled. results.json labels only the two scrambled-control readings. The per-time \"raw or rescaled\" reading and the |0…0⟩ mirror target have no label. REPORT.md and the checklist say only those two are labelled.",
+      "evidence": "code/run_on_ibm.py:668 builds `verdicts = {\"criteria\": \"PREREGISTRATION.md (round 1), 'Pass criteria'\", \"arms\": {}}`. Its only note is in the scrambled block at :696-701. In results/noise/fake_marrakesh_results.json the only \"note\" key is preregistered/scrambled/note. REPORT.md:65-66: \"The runner's results label the two scrambled-control readings, and this report states all four\". REPORT.md:115: \"The runner's results label the last two.\" code/make_bundle.py:251-252: \"labels the two scrambled-control terms\".",
+      "severity": "minor",
+      "fix": "Lines 13-14: \"                   PREREGISTRATION.md verdicts, evaluated where the text is definite\" / \"                   (results.json labels the two scrambled-control readings)\". code/ is a code path, so make the change before the next run."
+     },
+     {
+      "id": "R4-R2b",
+      "file": "verify.sh",
+      "line": "2, 18",
+      "quote": "# Re-derive every hash this working copy cites, and check the verdicts and numbers REPORT.md states",
+      "problem": "R2 (confirmed) gave new header lines. 60cc5d9 edited verify.sh at lines 17, 85-90 and 97 but left lines 2 and 18. verify.sh does not re-derive every hash the copy cites: the receipt's lock, pip-freeze and as-received SHA256SUMS hashes and SOURCE.md's page hash are not re-derived. It also checks only a fixed set of verdicts and numbers. Since 60cc5d9, verify.sh is no longer a code path, so this edit leaves the run's receipt valid.",
+      "evidence": "review_round3.json R2 corrected_fix: \"verify.sh:2: \\\"# Re-derive every listed hash, and check the main verdicts and numbers REPORT.md states\\\". verify.sh:18-19: ...\" run.sh:55: CODE_PATHS without verify.sh. verify.sh:18: \"#   5. results/RUN_RECEIPT.json: the verdicts and numbers the report states, and that results/ was\".",
+      "severity": "minor",
+      "fix": "verify.sh:2: \"# Re-derive every listed hash, and check the main verdicts and numbers REPORT.md states\". verify.sh:18: \"#   5. results/RUN_RECEIPT.json: the main verdicts and numbers the report states, and that results/ was\"."
+     },
+     {
+      "id": "R4-REC1",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "3",
+      "quote": "The write-up was reviewed adversarially in two rounds before it was called done, following the",
+      "problem": "The same file has sections for rounds 1, 2 and 3, and the commit that wrote this sentence (15a34c5) applies round 3's fixes. README.md:63 also lists only rounds 1 and 2 (see R4-REC2).",
+      "evidence": "notes/review-2026-11-04/README.md:7 \"## Round 1\", :63 \"## Round 2\", :124 \"## Round 3\", :152 \"`review_round3.json` holds every finding and verdict.\" The 15a34c5 message: \"The verified fixes of review round 2 ... and round 3 (51 findings, one verifier per lens)\".",
+      "severity": "minor",
+      "fix": "\"The write-up was reviewed adversarially in three rounds before it was called done, following the\""
+     },
+     {
+      "id": "R4-REC2",
+      "file": "README.md",
+      "line": "63",
+      "quote": "| `notes/review-2026-11-04/` | The record of the adversarial review of this working copy: every finding, verdict and fix (`review_round1.json`, `review_round2.json`), with a summary |",
+      "problem": "The folder also holds review_round3.json and the guard-test mutation harness with its results. All of them were added in 15a34c5, the same commit that added this row.",
+      "evidence": "`git ls-files notes/review-2026-11-04` lists README.md, guard_mutations.json, guard_mutations.py, review_round1.json, review_round2.json and review_round3.json. notes/review-2026-11-04/README.md:122 and :152 name them.",
+      "severity": "minor",
+      "fix": "\"| `notes/review-2026-11-04/` | The record of the adversarial review of this working copy: every finding, verdict and fix (`review_round1.json`, `review_round2.json`, `review_round3.json`), the guard-test mutation harness and its results (`guard_mutations.py`, `guard_mutations.json`), and a summary |\""
+     },
+     {
+      "id": "R4-REC3",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "119-122",
+      "quote": "The guard tests were then mutation-tested in a scratch copy of the repository, after round 3's\ncode changes. Each of 27 checks in the runner was disabled in turn, and every one of those changes",
+      "problem": "The paragraph describes work done after round 3's code changes, but it sits at the end of the Round 2 section, before round 3 is introduced. A reader of the Round 3 section does not see it. Its count changes to 30 with the entries from R4-T2 and R4-CV1t.",
+      "evidence": "Line 63 \"## Round 2\", lines 119-122, line 124 \"## Round 3\". guard_mutations.py:1: \"as run in review rounds 2 and 3\". All 27 strings of its M match the 46b53e8 runner exactly once.",
+      "severity": "minor",
+      "fix": "Delete lines 119-122. Before line 152 (\"`review_round3.json` holds every finding and verdict.\"), insert: \"After round 3's code changes, the guard tests were mutation-tested in a scratch copy of the repository. Each of 27 checks in the runner was disabled in turn, and every one of those changes made a named test case fail. The harness and its results are `guard_mutations.py` and `guard_mutations.json`.\" Write 30 once the three new entries are added and the harness is run again."
+     },
+     {
+      "id": "R4-S1doc",
+      "file": "notes/review-2026-11-04/README.md",
+      "line": "147-148",
+      "quote": "* **Provenance.** Each job records the instance it was sent to. The code paths of the receipt are\n  now exactly what produces `results/`, so a document edit no longer counts as a code change.",
+      "problem": "One document is still inside a code path: the hardware checklist is the README template in code/make_bundle.py. Including it is right, because results/ records the hash of the README_RUN.md it writes. But an edit to the checklist after the final run still makes verify.sh report results/ as stale. Round 3's CV10 named the checklist for this reason. README.md:43-46 lists code/ but does not say that the checklist is in it.",
+      "evidence": "code/make_bundle.py:162: `README = \"\"\"# How to run round 1 (Joey's checklist, Ubuntu)`. Lines 335-336 write it to README_RUN.md. run.sh:55: CODE_PATHS begins with \"code\". results/refined/bundle_vs_shipped.json sha256_actual[\"README_RUN.md\"] = 26220268…. review_round3.json CV10 fix: \"...or to the checklist in `code/make_bundle.py` after the run also needs a new run.\"",
+      "severity": "minor",
+      "fix": "\"* **Provenance.** Each job records the instance it was sent to. The code paths of the receipt are now exactly what produces `results/`, so an edit to `reference_paper/SOURCE.md` no longer counts as a code change. The checklist still does: it is written by `code/make_bundle.py`.\" Optional, README.md:46, after \"untracked files included.\": \"The checklist `bundle/README_RUN.md` is written by `code/make_bundle.py`, so an edit to it also needs a new run.\""
+     },
+     {
+      "id": "R4-C2",
+      "file": "code/make_bundle.py",
+      "line": "286-290",
+      "quote": "    $PY -I code/run_on_ibm.py all --fake FakeMarrakesh --workdir runs/fake\nRuns the real submission path (ring finder, transpiler, SamplerV2 options)",
+      "problem": "Round 3's code:C2 was settled in 46b53e8 by refusing a second submission in every mode. So this rehearsal now runs only once per folder. Run again into runs/fake, `rings` passes because the ring and backend are unchanged, and `submit-witness` then stops with \"REFUSED: session.json already records a witness job\". The checklist was rewritten in 60cc5d9, but it says this only for hardware (lines 208-209). REPORT.md and CHANGES.md say it holds in rehearsals too.",
+      "evidence": "code/run_on_ibm.py:310-315: the refusal has no --fake exception. :882-886: cmd_rings refuses only a change. checks/runner_guards_test.py:305-308: case \"a second --fake submission of a recorded job is refused too\". REPORT.md:327-328: \"a second submission of a recorded job refused, in rehearsals too: a new attempt needs a new `--workdir`\". CHANGES.md:46: the same.",
+      "severity": "minor",
+      "fix": "After line 290 (\"Local mode ignores twirling and dynamical decoupling.\"), add:\nAs on hardware, each job is submitted once per folder. To run the --fake\nrehearsal again, delete runs/fake first or pass a new --workdir.\ncode/ is a code path, so make the change before the next run."
+     },
+     {
+      "id": "R4-REC4",
+      "file": "notes/review-2026-11-04/guard_mutations.py",
+      "line": "6",
+      "quote": "<this commit>, and must be updated when the runner changes.",
+      "problem": "The committed harness has an unfilled placeholder in place of the commit whose runner its strings match. The working tree already carries the fix, uncommitted.",
+      "evidence": "`git log -- code/run_on_ibm.py`: the last change is 46b53e8. All 27 strings of M match HEAD's runner exactly once (checked). A read-only diff of the repository's working-tree copy against HEAD shows \"< <this commit>, ...\" against \"> 46b53e8, ...\".",
+      "severity": "minor",
+      "fix": "\"46b53e8, and must be updated when the runner changes.\" Commit the working-tree edit."
+     },
+     {
+      "id": "R4-CV1d",
+      "file": "CHANGES.md",
+      "line": "45",
+      "quote": "Physics would then run on qubits the witness never tested, and its readout correction would use another ring's cal_0 and cal_1.",
+      "problem": "This row now covers a backend change too. If the backend changes and the ring's qubit numbers stay the same, the readout correction would use another device's cal_0 and cal_1, not another ring's. Round 3's CV1 described this case as the old device's calibration.",
+      "evidence": "code/run_on_ibm.py:516-519: analyze takes e0 and e1 from cal_0 and cal_1 in witness_counts.json. The as-received run_on_ibm.py:346 runs `s.update(ring=ring, backend=a.backend)` with no check. review_round3.json CV1 problem: \"...with the old device's cal_0/cal_1.\"",
+      "severity": "minor",
+      "fix": "\"Physics would then run on qubits the witness never tested, and its readout correction would use the cal_0 and cal_1 of another ring or device.\""
+     },
+     {
+      "id": "R4-R4note",
+      "file": "reference_paper/SOURCE.md",
+      "line": "38-40",
+      "quote": "lists 98 references for it against 114 in arXiv v2, so its text may differ from v2. Nothing here",
+      "problem": "This one is outside the confirmed set. Round 3's R4 was refuted, but its verifier showed that this inference does not hold, and 15a34c5 edited SOURCE.md without changing it. The saved Crossref record numbers the journal's references Cc1 to Cc115, as arXiv v2's 115 entries are numbered, with 17 numbers missing. Its entry 114 is the same footnote as v2's [114]. So 98 is how many references Crossref holds, not the length of a different reference list.",
+      "evidence": "notes/research-2026-11-04/literature_metadata/crossref.json: reference-count 98. Keys run from PhysRevD.111.054501Cc1R1 to Cc115R1, with 12, 13, 32, 41-47, 59, 66, 67, 69, 80, 92 and 100 missing. Cc114R1 is unstructured: \"This is necessary for determining the phase of the staggered mass term.\" Cc34R1 has DOI 10.1103/PRXQuantum.5.020315. notes/research-2026-11-04/physics_audit.md:71: \"v2 main.bbl has 115 `\\bibitem` entries. One of them, `Note1`, is the REVTeX footnote ... it is entry #114\". review_round3.json R4 reason: \"This also undercuts the inference in reference_paper/SOURCE.md:38-39\".",
+      "severity": "minor",
+      "fix": "Lines 38-40: \"The journal's version of record could not be read, because the APS page returned HTTP 403. Crossref holds 98 of its references, numbered up to 115 as in arXiv v2, so the count does not show that its text differs. Nothing here depends on the journal's text.\""
+     }
+    ],
+    "checked_ok": [
+     "Method: I made a scratch clone at 15a34c5 (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_round3_applied/repo) and checked all 48 confirmed or partly confirmed round-3 findings against HEAD. The repository was only read: one plain file comparison, no git command. HEAD's unmodified guard test passes 45/45 in a scratch copy. Every mutant and patch run was in scratch, under /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_round3_applied/mut/.",
+     "consistency:C1, code_vs_docs:CV10 and framing:F5 are applied, adapted to code:S1. README.md:43-46 and CHANGES.md:29 list the same code paths as run.sh:55 and checks/make_receipt.py:22: code, checks, env, run.sh, as-received and the tables JSON. The two strings are equal. SOURCE.md and verify.sh are no longer code paths, so CV10's SOURCE.md example is moot.",
+     "consistency:C2, facts:FF2, code_vs_docs:CV11 and framing:R2: the README part is applied. README.md:41-42 says 'the main verdicts and numbers', as CHANGES.md:31 does. The parts still open are reported as R4-R2a, R4-FF2 and R4-R2b.",
+     "consistency:C4: REPORT.md:381 and DECISIONS.md:30 say about 1.3×10⁴, as REPORT.md:167-168 and :399 and COMPARISON.md:134 do. candidate_check.json gives ml_shots 13039, max 0.0070 and rms 0.0019, matching DECISIONS.md:29 and COMPARISON.md:146.",
+     "consistency:C5: DECISIONS.md:117 says 'may mean', as run_on_ibm.py:360-362, the checklist (make_bundle.py:240-243, :253-254), REPORT.md:334-335 and CHANGES.md:47 do.",
+     "consistency:C6 and C7: REPORT.md:289 says 'reflection-related sites x = 6 and 7'. Its 0.672 and 0.015 off follow from the rehearsal JSON (0.627 and 0.717, exact 0.657). REPORT.md:374 says 'paper-style ODR'.",
+     "consistency:C8: notes/research-2026-11-04/README.md:19 and README.md:62 say the abstract page was saved in review round 2. SOURCE.md:8's sha256 a5e016ef… matches the saved file, which links CC BY 4.0 as 'Rights to this article'.",
+     "facts:FF1: DECISIONS.md:167-172 is FF1's corrected text. framing:F4's cost-of-rewriting sentence is missing; see R4-F4.",
+     "facts:FF3 is applied in all three places: REPORT.md:296-298 ('1.6 and 1.2 times'), REPORT.md:400 and DECISIONS.md:32-33 ('0.022 and 0.033 off'). Recomputed: 0.0224/0.0137 = 1.64 and 0.0333/0.0281 = 1.18.",
+     "facts:FF4 and framing:R1: notes/review-2026-11-04/README.md:39-41 and :96-98 carry R1's corrected text. DECISIONS.md:57-63, Amendment C3 and COMPARISON §6 give the same numbers: 0.004–0.012, 0.004–0.007, 1.6–2.9, |z| 4.5 and 5.4, and 0.0135/0.021 against 0.0062/0.0073.",
+     "code_vs_docs:CV1 and code:C1 are applied with a different design. Once job_witness exists, rings refuses a ring or backend change (run_on_ibm.py:882-886). validate (:450-454) and submit-physics (:827-831) compare both. CHANGES.md:45, :48 and :58, REPORT.md:329-331 and :359-360 and the checklist (make_bundle.py:223-228) describe this design. No document still says that a ring change retires the manifest. CHANGES.md:48 ('on this backend') is now true.",
+     "Guard count: checks/runner_guards_test.py has 45 cases. This matches verify.sh:97 (GUARD_CASES = 45), REPORT.md:351 ('Forty-five'), CHANGES.md:50 ('45 offline tests') and CHANGES.md:31 ('at least 45'). guard_mutations.json has 27 completed entries, each caught by a named case.",
+     "code_vs_docs:CV2 and code:T1: the --yes case now requires argparse's exit '2' and 'unrecognized arguments: --yes' (runner_guards_test.py:195-201).",
+     "code_vs_docs:CV4: CHANGES.md:44 has the corrected sentence, and README.md:79 and REPORT.md:346-347 agree with it. CV7: verify.sh:85-90 checks that results/SHA256SUMS lists exactly the files in results/, as CHANGES.md:31 and verify.sh:17 say.",
+     "code_vs_docs:CV8 and CV9: checklist step 4 ends with checksums.sh and its separate commit (make_bundle.py:277-279). A new attempt goes below hardware_run/, which is the verifier's corrected version (:209-214).",
+     "code_vs_docs:CV12: the refusals of validate and submit-physics point to a new witness job in a new --workdir. Case 44 still matches. CV13: the stage_seconds_note in make_receipt.py:84-85 matches run.sh:177-181. CV15: both pip commands in env/bootstrap_venv.sh (:53, :56) pass --no-cache-dir, as CHANGES.md:26 says. CV16: run_on_ibm.py:21-24 is the proposed docstring.",
+     "code_vs_docs:CV14 option (b): runner_guards_test.py:29-31 also blocks connect_ex, sendto, sendmsg and getaddrinfo. The docstring, CHANGES.md:50 and REPORT.md:362 use the verifier's wording. Only the review record's 'every socket path' overclaims (R4-CV14).",
+     "code:C2 is moot: submit() now refuses a second submission in every mode (run_on_ibm.py:310-315), as CHANGES.md:46 and REPORT.md:327-328 say. The checklist gap is R4-C2. code:C3 is moot: rings can no longer move the ring or backend after the witness job, so no way back is needed.",
+     "code:C4: analyze refuses without a verified manifest (run_on_ibm.py:504-505). A new case covers it, and CHANGES.md:48 and :57 and REPORT.md:331-332 say so. code:C5: job records hold instance=getattr(backend, '_instance', None) (:331), as CHANGES.md:47, REPORT.md:323-324, the checklist (make_bundle.py:267-273) and DECISIONS.md:163-166 state.",
+     "framing:R3: the verdict-block comment (run_on_ibm.py:667) is fixed. The docstring's added parenthesis is reported as R4-R3. framing:R5: DECISIONS.md:144 reads 'Apache-2.0?' with no placeholder. framing:F1: REPORT.md:246-250 attributes the prediction to physics_audit.md §2(j) and code_audit.md A1. framing:F2: REPORT.md:4-5 and CHANGES.md:8 say who did the work. framing:F3: Amendment D5 (lines 161-163) is the corrected text. framing:S1: Amendment B1 (lines 65-68) is split as proposed. framing:S4: the review README's lines 88-89 are split as proposed.",
+     "The round-3 table in the review README (lines 131-137) matches review_round3.json: 7/0/1, 5/0/0, 16/0/0, 8/0/0 and 11/1/2. The round-2 table and '28 findings of their own' match review_round2.json counts and critic_counts (14, 17, 22).",
+     "Numbers in passages changed in 15a34c5 agree with results/ and with each other: round-1b gains of 8–11× (t ≤ 3) and 6–11× (t = 1..6); about a factor of 2 against the paper; x = 7 high from t = 1 (0.022, 0.033, 0.060); 0.437/0.438; DECISIONS.md 0.40–1.09 and 0.047–0.20; Amendment C4 2–3.5×; round-1b depths 20+16n; DECISIONS item 9's 17 s, 75 s, 22 min and 90 min; REPORT §5's 542 fields and byte-identical counts; the pre-registration's 'round 2 if needed' line.",
+     "Known and not reported: at HEAD, bundle/README_RUN.md is still the b7b363c checklist rather than the 60cc5d9 template. The committed results/ predate 46b53e8 and 60cc5d9: the receipt lists the old code paths, and five files hold absolute paths. The run in progress regenerates both."
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "R4-T2",
+      "verdict": "confirmed",
+      "reason": "Reproduced. The paid refusal fires on either of two triggers: a plan that is not Open, or pricing that is known and not free (code/run_on_ibm.py:268-269). 46b53e8 added a case for the pricing trigger only (an Open plan with paid pricing). The pay-as-you-go case still uses pricing 'paid', so it passes when the plan trigger is deleted. That makes two of the three statements false: the record's 'one trigger of the paid-plan refusal had no case. Both are fixed' (round 3 found that neither trigger had a case of its own) and the docstring's 'removing one check cannot hide behind another'. The third sub-claim is overstated. The mutation paragraph (README.md:119-122) is literally true, because all 27 listed mutations are caught. It is incomplete, since it has no plan-trigger entry, but it is not false. The proposed case and harness entry are correct, and the count stays at 45.",
+      "evidence": "Scratch copies of HEAD 15a34c5, run with /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_round3_applied/tools/mut.py (logs q1.log and q2.log in the same folder). Replacing runner line 268 `    paid = ((not unread and \"open\" not in str(plan).lower())` with `    paid = (False` under the HEAD test gives 'runner guards: PASS (45/45)'. With the proposed case, Svc(\"crn:o\", \"pay-as-you-go\", \"unknown\"):\n- real code: 'PASS (45/45)';\n- plan trigger removed: 'FAIL  pay-as-you-go plan, pricing not known -> refused as not Open' (44/45);\n- pricing trigger removed: 'FAIL  an Open plan name with paid pricing -> refused as not Open' (44/45);\n- whole paid refusal off: 42/45, with three named failures.\nnotes/review-2026-11-04/guard_mutations.json has 27 entries, each completed=True with named failures, and none for the plan trigger. review_round3.json T2: 'So either trigger can be deleted, and all 41 cases still pass.' The docstring is checks/runner_guards_test.py:4-5. checks is in CODE_PATHS (run.sh:55)."
+     },
+     {
+      "id": "R4-R2a",
+      "verdict": "confirmed",
+      "reason": "REPORT.md:6-7 still says that verify.sh 're-checks' the hashes, the versions and the receipt. verify.sh re-derives the listed hashes. For the versions it only reads the receipt's recorded pip-freeze flag, and it checks a fixed subset of the verdicts and numbers. Round 3's R2 (confirmed) gave this exact sentence as its corrected fix. README.md:41-42 and CHANGES.md:31 now say 'main', so the two documents state the rule differently. The record's line 149, 'the documents now say so', is therefore not yet true. The optional edit to line 150 is also right: REPORT.md:297 gives the ratios rounded ('1.6 and 1.2 times'), not exactly.",
+      "evidence": "REPORT.md:6-7: 'Hashes, versions and the run receipt are in `results/`, and `./verify.sh` re-checks them.'\nverify.sh:137: `check(\"environment\", r[\"environment\"].get(\"pip_freeze_matches_env_file\"), ...)`.\nverify.sh:156: `check(\"paper comparison present\", bool(pc), ...)`.\nverify.sh reads neither environment.lock_sha256 nor pip_freeze_sha256 from the receipt.\nreview_round3.json framing R2 corrected_fix: 'REPORT.md:5-6: \"Hashes, versions and the run receipt are in `results/`. `./verify.sh` re-derives the listed hashes and checks the main verdicts and numbers.\"'\nREADME.md:41-42: 'checks the main verdicts and numbers that REPORT.md states'."
+     },
+     {
+      "id": "R4-FF2",
+      "verdict": "confirmed",
+      "reason": "Lines 53-54 still read as they did before round 3. FF2, CV11 and R2 (all confirmed) each asked for 'checks the main verdicts the report states'. CV6's verifier asked for the wording about the commit. As written, the line contradicts README.md:41-42, checksums.sh:3-4 and line 149 of the same file. The proposed text combines both corrections.",
+      "evidence": "notes/review-2026-11-04/README.md:53-54: '`checksums.sh` now writes it, as the last step of a hand-off. `verify.sh` now checks the / verdicts the report states.'\nThe corrected_fix of FF2, CV11 and R2 in review_round3.json: '`verify.sh` now checks the main verdicts the report states.'\nCV6 corrected_fix: 'Also fix notes/review-2026-11-04/README.md:51: ... -> \"`checksums.sh` now writes it after the last commit of a hand-off, and it is then committed on its own.\"'\nchecksums.sh:3-4: 'then commit CHECKSUMS.sha256 on its own.'"
+     },
+     {
+      "id": "R4-CV6",
+      "verdict": "confirmed",
+      "reason": "CV6's fix reached README only in part, and CHANGES not at all. README now calls writing the file the last step of a hand-off, then adds a later commit. The proposed texts match CV6's corrected fix, and both scripts are built for that separate commit.",
+      "evidence": "CHANGES.md:32: 'The script is the last step of a hand-off, after the last commit.'\nREADME.md:66: '`./checksums.sh` writes it as the last step of a hand-off, after the last commit and on a clean tree, and it is then committed on its own.'\nchecksums.sh:3-4: 'Run it after the last commit of a hand-off, on a clean tree, then commit CHECKSUMS.sha256 on its own.'\nchecksums.sh:10 leaves CHECKSUMS.sha256 out of its clean-tree check.\ncode/make_bundle.py:278-279: 'Then run ./checksums.sh and commit / CHECKSUMS.sha256 on its own'.\nreview_round3.json CV6 corrected_fix names README.md:65 and CHANGES.md:32."
+     },
+     {
+      "id": "R4-FF5",
+      "verdict": "confirmed",
+      "reason": "Round 3 found residuals of the 17 still open after round 2. 'They were fixed in round 2' is therefore false, and it claims more than the 'they were applied' that FF5 corrected. The round-2 framing report files the 17 under its F1, F2, F5-F7, F9, F10, F12, F13, F15 and F22-F28. Round 3 then confirmed four residuals of them, not three as the finding says: R1 (of F1), R2 (of F25, usability:F09), R3 (of F9) and R5 (of F24, usability:F18). The proposed 'among them' wording holds either way. R5's placeholder was fixed in 15a34c5 (DECISIONS.md:144 'Apache-2.0?'), and the proposed past-tense sentence allows for that.",
+      "evidence": "notes/review-2026-11-04/README.md:30-32.\nreview_round2.json reviewer_reports.framing: '17 still have a residual problem, or the problem came back in new text: ... They are reported below as F1, F2, F5–F7, F9, F10, F12, F13, F15 and F22–F28.'\nIn the same report: F24 'usability:F18 was not fixed.'; F25 'usability:F09 is partly fixed.'; F9 'Regression of facts:F18 and framing:F07'.\nreview_round3.json framing, all confirmed: R1 'Regression of round-2 framing:F1'; R2 'Partial regression of round-2 framing:F25'; R3 'Regression of round-2 framing:F9'; R5 'Residual of round-2 framing:F24'.\nFF5 reason: \"'Acted on them' is also more accurate than 'they were applied'.\""
+     },
+     {
+      "id": "R4-CV5",
+      "verdict": "confirmed",
+      "reason": "CV5 (confirmed) was not applied. The summary still says the code refuses 'a confirmation that is not typed'. The code only tests that standard input is a terminal, as REPORT §6, README and CHANGES now say. The proposed REPORT text is accurate. Adding the backend and the instance matches §6 (lines 323-324) and the job record. The DECISIONS edit is harmless but optional: like the checklist's 'waits for you to type yes' (code/make_bundle.py:189-191), it tells Joey what to do rather than describing a check.",
+      "evidence": "REPORT.md:62-63: '... an unreadable plan and / a confirmation that is not typed. It records each job's ring and circuits (§6).'\ncode/run_on_ibm.py:273: `if sys.stdin is None or not sys.stdin.isatty():`.\ncode/run_on_ibm.py:275: `if input(...).strip() != \"yes\":`.\ncode/run_on_ibm.py:330-333: the job record holds backend, ring, instance and isa_sha256.\nREPORT.md:346-347: 'Piped input is refused; the check is only that standard input is a terminal.' README.md:78-79 says the same.\nDECISIONS.md:137: 'the runner also waits for a typed `yes`'."
+     },
+     {
+      "id": "R4-CV1t",
+      "verdict": "confirmed",
+      "reason": "Reproduced both surviving mutants and the patch. The tests edit only the ring for validate and only the backend for submit-physics. Either command can therefore lose the other half of its check while all 45 cases pass. The harness misses this because it disables each whole check. The proposed block edits each field on its own for both commands and keeps the count at 45. It passes on the real code and catches both mutants. With both test patches, each of the seven mutations the finding lists fails a named case.",
+      "evidence": "Scratch copies of HEAD (tools/mut.py, logs q1.log and q2.log in /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_round3_applied).\n- Validate condition replaced by `w.get(\"ring\") != s.get(\"ring\")`: the HEAD test gives 'runner guards: PASS (45/45)'.\n- Submit-physics condition replaced by `w.get(\"backend\") != s.get(\"backend\")`: 'PASS (45/45)'.\n- With the proposed block: the real code gives 'PASS (45/45)'. The two mutants give 'FAIL  validate refuses witness counts from another ring or backend' and 'FAIL  physics on another ring or backend than the witness's is refused' (44/45 each).\n- With both test patches: the real code gives 45/45. Seven mutants each fail a named case: plan trigger off, pricing trigger off, paid refusal off (42/45), validate checks the ring only, physics checks the backend only, the whole validate check off and the whole physics check off.\nCHANGES.md:58 and REPORT.md:359-360: '`validate` and `submit-physics` refuse a hand-edited ring or backend'. guard_mutations.py:33-36 replace the whole `if` with `if False:`."
+     },
+     {
+      "id": "R4-CV14",
+      "verdict": "confirmed",
+      "reason": "Reproduced. The test patches six socket attributes. gethostbyname, gethostbyname_ex and gethostbyaddr still resolve names, and the C base class's connect and sendto still work. 'The tests block every socket path' therefore claims too much. For the same reason, the other documents' 'name lookups are blocked' also claims too much, so the optional edit is worth making. One flaw in the proposed bullet: 'All three now have one' does not fit the --yes case. That case already existed; its fix was that it can now fail.",
+      "evidence": "checks/runner_guards_test.py:29-31. A loopback-only probe with exactly those patches (/tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_round3_applied/tools/sockprobe.py) gave:\n- socket.getaddrinfo: blocked;\n- socket.gethostbyname('localhost'): '127.0.0.1';\n- gethostbyname_ex, gethostbyaddr and _socket.getaddrinfo: all resolve;\n- _socket.socket.connect(s, addr) then s.send: '(None, 1)', and the server received [b'x'];\n- UDP _socket.socket.sendto: returned 1.\nnotes/review-2026-11-04/README.md:145-146: 'the tests block every socket path'. CHANGES.md:50, REPORT.md:362 and the test docstring (line 3) say 'name lookups'. The --yes case (runner_guards_test.py:195-201) now requires exit '2' and 'unrecognized arguments: --yes'.",
+      "corrected_fix": "Lines 145-146, once R4-T2's test patch is in: \"* **The tests.** The `--yes` case could not fail, and neither trigger of the paid-plan refusal had a case of its own. The `--yes` case now checks argparse's refusal, and each trigger has its own case. The tests also block `connect_ex`, `sendto`, `sendmsg` and `getaddrinfo`, besides `connect` and `create_connection`.\" Optional, in CHANGES.md:50, REPORT.md:362 and checks/runner_guards_test.py:3: replace \"name lookups\" with \"`getaddrinfo` lookups\". The docstring is in checks/, a code path, so change it before the next run."
+     },
+     {
+      "id": "R4-S2",
+      "verdict": "confirmed",
+      "reason": "The applied sentence is S2's original proposal, which S2's verifier had corrected, and it keeps the semicolon inside the parenthesis. The same row describes steps 1, 2 and 4 in full. Read alongside them, 'Step 5 checks X ... It also checks Y' looks like the full list, but step 5 checks much more. The proposed text is S2's corrected fix with the count updated to 45 (verify.sh:97).",
+      "evidence": "CHANGES.md:31: 'Step 5 checks the round-1 rehearsal verdict at every t ≤ 3 and the round-1b numbers (0.022, 0.033, 0.060; within 3σ at t ≤ 2, not at t = 3). It also checks the guard count (at least 45, equal to the receipt's) and the installed-package check.'\nreview_round3.json framing S2 verdict: \"The proposed split drops 'include', so it reads as the full list of step 5's checks.\"\nverify.sh:131-185 also check the receipt mode, the inputs, the 45/45 regeneration, the unitary checks, the depths, the manifest self-tests, the QASM replay, the independent model, arm A, the round-1b replay, PASS/FAIL/FAIL on the paper's data, 0.96/0.20 and as-received = refined.\nverify.sh:97: `GUARD_CASES = 45`."
+     },
+     {
+      "id": "R4-F4",
+      "verdict": "confirmed",
+      "reason": "F4's corrected fix (confirmed) ended with the cost of rewriting the history. The applied bullet leaves that out. A rewrite changes the commit hashes the documents cite. It also removes the receipt's commit, and verify.sh's 'code since the run' check fails when `git ls-tree` cannot find that commit. Two refinements. First, item 13's user-name bullet gives no cost either, so 'each give the cost' is not quite right. Second, verify.sh fails for certain in a clone of the rewritten history. The local repository may keep the old commits until they are pruned.",
+      "evidence": "DECISIONS.md:167-172 give no cost.\nreview_round3.json framing F4 corrected_fix: '... A push publishes the whole history. Rewriting it changes every commit hash, including those that the documents and `results/RUN_RECEIPT.json` cite.'\nverify.sh:111: `tree = git_out(\"ls-tree\", \"-r\", \"-z\", commit, ...)`. verify.sh:114-115 then return None, and verify.sh:201-202 print 'cannot compare commit'.\nREADME.md:56 and CHANGES.md:5 cite c9c3d2d.\nAll 25 commits carry one author e-mail, so rewriting it changes every hash.\nThe user-name bullet (DECISIONS.md:156-159) states no cost. Redacting the first line of as-received/SHA256SUMS would also trip verify.sh, because as-received is in CODE_PATHS (run.sh:55).",
+      "corrected_fix": "Replace \"Redacting a file now does not remove its older versions. Decide on the history before the first push.\" with \"Redacting a file now does not remove its older versions. Rewriting the history changes the commit hashes. The documents cite some of them, such as `c9c3d2d`. `./verify.sh` compares the tree with the commit that `results/RUN_RECEIPT.json` records, so a clone of the rewritten history fails it until a new run. Decide on the history before the first push.\""
+     },
+     {
+      "id": "R4-R3",
+      "verdict": "confirmed",
+      "reason": "The parenthesis says that every reading taken where the text is not definite is labelled. results.json labels only the two scrambled-control readings, in a single note. The per-time raw-or-rescaled reading and the |0…0⟩ mirror target have no label there; the mirror target appears only in a code comment. REPORT.md:65-66 and :115 and the checklist say that only those two are labelled. The proposed text is accurate.",
+      "evidence": "code/run_on_ibm.py:13-14.\n:668: `verdicts = {\"criteria\": \"PREREGISTRATION.md (round 1), 'Pass criteria'\", \"arms\": {}}`.\n:677: `v = \"PASS\" if (raw_ok or resc_ok) else \"FAIL\"`, with no note.\n:700-701: the only note.\n:607: the comment '... so ideal return = all zeros'.\nIn results/noise/fake_marrakesh_results.json at HEAD, the only note key is /preregistered/scrambled/note.\nREPORT.md:65-66: \"The runner's results label the two scrambled-control readings\". REPORT.md:115: \"The runner's results label the last two.\"\ncode/make_bundle.py:251-252: 'labels the / two scrambled-control terms'.\ncode is in CODE_PATHS (run.sh:55)."
+     },
+     {
+      "id": "R4-R2b",
+      "verdict": "confirmed",
+      "reason": "Round 3's R2 (confirmed) gave new text for both header lines. 60cc5d9 edited verify.sh elsewhere and left these two. Both claim too much: verify.sh does not re-derive every hash the copy cites, and it checks only a fixed set of verdicts and numbers. verify.sh is no longer a code path, so this edit leaves the receipt valid.",
+      "evidence": "verify.sh:2: '# Re-derive every hash this working copy cites, and check the verdicts and numbers REPORT.md states'.\nverify.sh:18: '#   5. results/RUN_RECEIPT.json: the verdicts and numbers the report states, and that results/ was'.\n`git show 60cc5d9 -- verify.sh` has hunks at lines 17, 85-90 and 97 only.\nverify.sh never reads the receipt's environment.lock_sha256, pip_freeze_sha256 or inputs.as_received_sha256sums_sha256, nor SOURCE.md:8's page hash.\nrun.sh:55 and checks/make_receipt.py:22: CODE_PATHS = 'code checks env run.sh as-received reference_paper/ciavarella2025_appendixB_tables.json'."
+     },
+     {
+      "id": "R4-REC1",
+      "verdict": "confirmed",
+      "reason": "The record has sections for three rounds, and the commit that holds this sentence applies round 3's fixes.",
+      "evidence": "notes/review-2026-11-04/README.md:3: 'reviewed adversarially in two rounds'. Section headings at :7 '## Round 1', :63 '## Round 2' and :124 '## Round 3'. The 15a34c5 commit message: 'The verified fixes of review round 2 ... and round 3 (51 findings, one verifier per lens), applied to ...'."
+     },
+     {
+      "id": "R4-REC2",
+      "verdict": "confirmed",
+      "reason": "The row leaves out four of the folder's six files. The proposed row lists all of them.",
+      "evidence": "README.md:63. `git ls-files notes/review-2026-11-04` lists README.md, guard_mutations.json, guard_mutations.py, review_round1.json, review_round2.json and review_round3.json. review_round2.json, review_round3.json and both guard_mutations files were added in 15a34c5. 15a34c5^:README.md has no such row, so 15a34c5 added it."
+     },
+     {
+      "id": "R4-REC3",
+      "verdict": "confirmed",
+      "reason": "The paragraph describes work done after round 3's code changes, but it sits at the end of the Round 2 section. The proposed move, and the count of 30 once the three entries are added, are both right.",
+      "evidence": "notes/review-2026-11-04/README.md: :63 '## Round 2'; :119-122 the paragraph, which says 'after round 3's code changes'; :124 '## Round 3'; :152 the closing line. guard_mutations.py:1: 'as run in review rounds 2 and 3'. Each of the 27 strings in M occurs exactly once in code/run_on_ibm.py at HEAD (checked with ast). The runner's last change is 46b53e8. 27 entries plus 'paid by plan', 'validate checks the backend' and 'physics checks the ring' make 30."
+     },
+     {
+      "id": "R4-S1doc",
+      "verdict": "confirmed",
+      "reason": "The record extends what holds for SOURCE.md to every document. The checklist template is in code/make_bundle.py, a code path, and results/ records the hash of the README_RUN.md it writes. An edit to the checklist after the run therefore still makes verify.sh report results/ as stale. Including the template in the code paths is right. 'One document' slightly undercounts: the pre-registration text (PREREG) is also in code/make_bundle.py. That text must stay byte-identical, though, so the checklist is the one that gets edited. The proposed record text is accurate. In the optional README sentence, 'an edit to it' should point at the template, because editing bundle/README_RUN.md alone does not trip the check. For example: \"The checklist `bundle/README_RUN.md` is written by `code/make_bundle.py`. Edit it there; that edit also needs a new run.\"",
+      "evidence": "notes/review-2026-11-04/README.md:147-148.\ncode/make_bundle.py:162: `README = \"\"\"# How to run round 1 (Joey's checklist, Ubuntu)`.\ncode/make_bundle.py:335-336 write README_RUN.md; :333-334 write PREREG.\nrun.sh:55: CODE_PATHS begins with 'code'.\nresults/refined/bundle_vs_shipped.json at HEAD: sha256_actual['README_RUN.md'] = 26220268e01c9b6c…, the sha256 of bundle/README_RUN.md at HEAD.\nverify.sh:200-206.\nreview_round3.json CV10 fix: '...or to the checklist in `code/make_bundle.py` after the run also needs a new run.'"
+     },
+     {
+      "id": "R4-C2",
+      "verdict": "confirmed",
+      "reason": "Reproduced. A second rehearsal into the same folder gets past rings and stops at submit-witness. The refusal names the remedy itself, so this is a usability gap, and minor is the right severity. The checklist's sentence at 208-209 is general in wording, but it sits in the hardware_run/ paragraph, and the rehearsal section gives a fixed folder. The --synthetic path records no job and can run again, so limiting the new lines to --fake is right.",
+      "evidence": "In a scratch workdir I ran rings --fake FakeMarrakesh and submit-witness --fake, then `all --fake FakeMarrakesh` into the same workdir (log: /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_round3_applied/c2/second_all.log). Output: '--- rings (FakeMarrakesh) --- ... ring saved: [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]', then '--- submit-witness (FakeMarrakesh) --- REFUSED: session.json already records a witness job (3d53c9bc-...)', rc=1.\ncode/run_on_ibm.py:310-315: no --fake exception. :882-886: rings refuses only a change of ring or backend.\ncode/make_bundle.py:286-290: `--workdir runs/fake`, with nothing about a second run.\nREPORT.md:327-328 and CHANGES.md:46: 'in rehearsals too'."
+     },
+     {
+      "id": "R4-REC4",
+      "verdict": "confirmed",
+      "reason": "The committed harness still has the placeholder, and the correct hash is in the working tree, uncommitted. notes/ is not a code path, so committing it does not touch the receipt.",
+      "evidence": "HEAD:notes/review-2026-11-04/guard_mutations.py:6: '<this commit>, and must be updated when the runner changes.' `git diff HEAD` on the repository's working tree shows '-<this commit>, ...' and '+46b53e8, ...'. `git log -- code/run_on_ibm.py`: the last change is 46b53e8. All 27 strings match HEAD's runner exactly once. run.sh:55 does not list notes."
+     },
+     {
+      "id": "R4-CV1d",
+      "verdict": "confirmed",
+      "reason": "Suppose the backend changes and the ring keeps its qubit numbers. The correction then uses calibration from another device on the same qubit numbers, not from another ring. The row now covers the backend case, and the fix covers both.",
+      "evidence": "CHANGES.md:45: 'In the bundle as received, a ring or backend changed after the witness job went into the physics job unchecked. Physics would then run on qubits the witness never tested, and its readout correction would use another ring's cal_0 and cal_1.'\ncode/run_on_ibm.py:516-519 take e0 and e1 from cal_0 and cal_1 in witness_counts.json.\nThe as-received su2hq_round1/run_on_ibm.py:346 runs `s.update(ring=ring, backend=a.backend)` with no check, and its :225-228 read cal_0 and cal_1 the same way."
+     },
+     {
+      "id": "R4-R4note",
+      "verdict": "confirmed",
+      "reason": "This finding is outside the confirmed set, so I checked it from the sources. The inference does not hold. The journal's references are numbered as v2's are, footnote included, so 98 is how many references Crossref holds, not the length of a different list. The proposed text is accurate. SOURCE.md is no longer a code path, so the edit does not affect the run.",
+      "evidence": "notes/research-2026-11-04/literature_metadata/crossref.json:\n- reference-count 98;\n- keys run from PhysRevD.111.054501Cc1R1 to Cc115R1;\n- 17 numbers are missing: 12, 13, 32, 41-47, 59, 66, 67, 69, 80, 92 and 100;\n- Cc114R1 is unstructured: 'This is necessary for determining the phase of the staggered mass term.';\n- Cc34R1 has DOI 10.1103/PRXQuantum.5.020315.\nI checked the pinned arXiv v2 tarball (sha256 131cd01d… matches) with /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_round3_applied/tools/bbl.py:\n- main.bbl has 115 \\bibitem entries, and #114 is Note1;\n- #34 is farrell2023scalable, with the same DOI as Cc34R1;\n- at all 82 numbers where both sides carry a DOI, they match (0 mismatches);\n- every missing Crossref number is a v2 entry without a DOI.\n15a34c5 edited SOURCE.md but left lines 38-40 unchanged."
+     }
+    ]
+   }
+  },
+  {
+   "lens": "runner_final",
+   "found": {
+    "findings": [
+     {
+      "id": "RF1",
+      "file": "code/run_on_ibm.py",
+      "line": "883",
+      "quote": "    if w is not None and (w.get(\"ring\"), w.get(\"backend\")) != (ring, backend):",
+      "problem": "46b53e8 replaced the manifest retirement on a ring change with a refusal that applies only when a witness job is recorded. The checklist's manual fallback (make_bundle.py:302-317) and synthetic counts leave witness counts with no recorded job. In that case rings changes the ring or the backend with no warning and keeps manifest_verified.json. export-isa then rewrites isa_qasm_witness/ (the circuits that ran by hand) for the new ring. analyze, or a --fake submit-physics, then uses a manifest and cal_0/cal_1 from another ring or backend. CHANGES.md:45 says the binding prevents exactly this. Before 46b53e8, the ring change retired the manifest.",
+      "evidence": "git show 46b53e8 removes `if s.get(\"ring\") not in (None, ring) and _p(\"manifest_verified.json\").exists():` and its rename to manifest_verified.json.retired-*. Line 883 tests job_witness only. Stubbed run at HEAD (scratch tools/seq.py, manual_real; service stub over FakeMarrakesh/FakeFez named ibm_marrakesh/ibm_fez, SamplerV2 stub): rings, export-isa, hand-written witness_counts.json, then validate PASS with notes 'witness job none (synthetic or manual counts)'. Next, `rings --ring <second ring>`: ok, 'manifest_verified.json still there: True | retired copies: []'. export-isa: '15 of 15 files changed' in isa_qasm_witness/. `rings --backend ibm_fez --ring <second ring>`: ok, 'session backend now: ibm_fez | manifest device still: ibm_marrakesh'. analyze: ok, results.json written. The same sequence on the runner of 46b53e8^ retired the manifest at the ring change ('manifest_verified.json.retired-20261104T203824'), and analyze stopped. Rehearsal variant (synth_then_fake): submit-witness --synthetic, validate, rings --fake FakeMarrakesh, then submit-physics --fake FakeMarrakesh. HEAD accepts it (job_physics on ring [11, ..., 18], manifest for ring [0, ..., 11]). 46b53e8^ refuses it (R3).",
+      "severity": "error",
+      "fix": "Code. In cmd_rings, after line 886 (the end of the witness-job refusal), insert:\n    held = [f for f in (\"witness_counts.json\", \"manifest_verified.json\") if _p(f).exists()]\n    if w is None and held and (s.get(\"ring\"), s.get(\"backend\")) != (ring, backend):\n        raise SystemExit(f\"REFUSED: this --workdir holds {' and '.join(held)} for ring {s.get('ring')} on \"\n                         f\"{s.get('backend')}, with no witness job recorded; the ring and backend cannot \"\n                         \"change here. A new ring or backend needs new witness counts, in a new --workdir\")\nGuard case, before `return cases, temps`:\n    w5 = tmpdir()\n    R.main([\"rings\", \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w5)])\n    (w5 / \"witness_counts.json\").write_bytes((w4 / \"witness_counts.json\").read_bytes())   # counts run by hand\n    cases[\"rings refuses a ring or backend change once witness counts are here, with no job recorded\"] = all(\n        refused_with(lambda: R.main([\"rings\", \"--fake\", fk, \"--ring\", \",\".join(map(str, rg)), \"--workdir\", str(w5)]),\n                     \"the ring and backend cannot change here\")\n        for fk, rg in ((\"FakeMarrakesh\", other), (\"FakeFez\", good)))\nChecklist, make_bundle.py:316-317: after \"Run the physics circuits only after validate prints PASS.\" add \"Once the witness circuits have run, do not run rings or export-isa again in this --workdir. No job is recorded in this path, so nothing else ties the ring to the circuits that ran.\" CHANGES.md:45: \"Once a witness job is recorded, `rings` refuses to change either in that `--workdir`.\" -> \"Once a witness job is recorded, or witness counts or a verified manifest are in the `--workdir`, `rings` refuses to change either there.\" REPORT.md:329-330 (across the line break): \"Once a witness job is recorded, `rings` refuses\" -> \"Once a witness job is recorded, or witness counts are in the folder, `rings` refuses\". Tested in a scratch copy: both sequences are refused at the ring change. The guard test passes 54/54 with every fix in this report. Disabling the new check, or reducing it to the ring alone, fails exactly this case."
+     },
+     {
+      "id": "RF2",
+      "file": "code/run_on_ibm.py",
+      "line": "798-799",
+      "quote": "        if a.synthetic:\n            _p(\"witness_counts.json\").write_text(json.dumps(synthesize(JOB_W)))",
+      "problem": "The rule of one submission per job does not hold for --synthetic. submit-witness --synthetic and submit-physics --synthetic (lines 838-839) never read the job records. They overwrite the counts of a recorded job: a --fake one, or a real one when the attempt is kept outside hardware_run/, where rehearsals are not refused. submit-witness --synthetic also sets the backend to \"synthetic\". rings then sets it back, and the new check allows that because the result matches the witness job. validate then passes on the synthetic counts and writes the real job's id into the manifest. That satisfies the R2 origin check of a real submit-physics. CHANGES.md:46 says a second submission of a recorded job is refused, in rehearsals too.",
+      "evidence": "Stubbed real attempt in a scratch folder at HEAD (tools/seq.py, synthetic_unlocks_real): rings, submit-witness, fetch --job witness. Then submit-witness --synthetic: ok, 'real witness counts replaced: True | backend: synthetic'. rings --backend ibm_marrakesh: ok. validate: ok. submit-physics: ok, 'real physics job recorded: True | manifest notes: ...witness job stubjob001'. In a --fake folder (synthetic_overwrites), the synthetic run replaced the recorded fake job's witness_counts.json. validate then passed with notes 'witness job stubjob004', and submit-physics --synthetic replaced the recorded physics job's counts.",
+      "severity": "error",
+      "fix": "Code. After line 798 insert:\n            if \"job_witness\" in load_session():\n                raise SystemExit(\"REFUSED: session.json records a witness job, and synthetic counts would \"\n                                 \"replace its counts. Rehearse in a new --workdir\")\nAfter line 838 insert:\n            if \"job_physics\" in s:\n                raise SystemExit(\"REFUSED: session.json records a physics job, and synthetic counts would \"\n                                 \"replace its counts. Rehearse in a new --workdir\")\nGuard cases, with session.json at `before`:\n    counts = (w4 / \"witness_counts.json\").read_bytes()\n    cases[\"synthetic witness counts never replace a recorded job's\"] = (\n        refused_with(lambda: R.main([\"submit-witness\", \"--synthetic\", \"--workdir\", str(w4)]),\n                     \"synthetic counts would replace its counts\") and (w4 / \"witness_counts.json\").read_bytes() == counts)\n    (w4 / \"witness_counts.json\").write_bytes(counts)\n    (w4 / \"session.json\").write_text(json.dumps(before))\nand, in RF5's folder w6:\n    cases[\"synthetic physics counts never replace a recorded job's\"] = (\n        refused_with(lambda: R.main([\"submit-physics\", \"--synthetic\", \"--workdir\", str(w6)]),\n                     \"synthetic counts would replace its counts\") and not (w6 / \"physics_counts.json\").exists())\nTested: both sequences are refused at the synthetic step. `all --synthetic` gives a results.json identical to HEAD's apart from provenance."
+     },
+     {
+      "id": "RF3",
+      "file": "checks/runner_guards_test.py",
+      "line": "322-335",
+      "quote": "    edited = dict(before, ring=other)",
+      "problem": "The validate case edits only the ring. The physics case edits only the backend (line 327). Both are named 'ring or backend'. So no case tests the backend half of validate's check or the ring half of submit-physics's check. Reverting validate to the ring-only check that round 3 found insufficient (C1) leaves all 45 cases passing. So does reducing submit-physics to a backend-only check. Before 46b53e8 the physics case changed the ring, so this coverage was lost. CHANGES.md:57 and REPORT.md:359-360 say the tests cover validate and submit-physics refusing a hand-edited ring or backend.",
+      "evidence": "Targeted mutations in scratch copies (tools/mutate.py), each followed by a run of the guard test. 'validate ring only (pre-46b53e8 form)' -> 'runner guards: PASS (45/45)'. 'physics backend only' -> PASS (45/45). For contrast, 'validate backend only' fails 'validate refuses witness counts from another ring or backend', and 'physics ring only (pre-46b53e8 form)' fails 'physics on another ring or backend than the witness's is refused'. At 46b53e8^ the case was 'physics on a ring other than the witness's is refused', run after rings --ring had changed the session ring.",
+      "severity": "error",
+      "fix": "Replace lines 322-335 with:\n    # a session.json edited by hand: validate and submit-physics check the witness job's ring and backend\n    hand = {\"ring\": dict(before, ring=other), \"backend\": dict(before, backend=\"fake_fez\")}\n    for k, edited in hand.items():\n        (w4 / \"session.json\").write_text(json.dumps(edited))\n        cases[f\"validate refuses witness counts from another {k}\"] = refused_with(\n            lambda: R.main([\"validate\", \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w4)]), \"the witness counts are from ring\")\n    real_submit, R.submit = R.submit, _no_submit       # a regression must fail fast, not run a job\n    try:\n        for k, edited in hand.items():\n            (w4 / \"session.json\").write_text(json.dumps(edited))\n            cases[f\"physics on another {k} than the witness's is refused\"] = (\n                (w4 / \"manifest_verified.json\").exists()\n                and refused_with(lambda: R.main([\"submit-physics\", \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w4)]),\n                                 \"the witness job ran on ring\"))\n    finally:\n        R.submit = real_submit\n    (w4 / \"session.json\").write_text(json.dumps(before))\nTested. validate ring-only now fails 'validate refuses witness counts from another backend'. Physics backend-only fails 'physics on another ring than the witness's is refused'. Removing either check fails both of its cases. With every case in this report the count is 54 (54/54 in scratch), so set verify.sh:97 to 'GUARD_CASES = 54', CHANGES.md:50 to '54 offline tests' and REPORT.md:351 to 'Fifty-four offline tests'. The full tested patch is /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_runner_final/out/all_fixes.diff."
+     },
+     {
+      "id": "RF4",
+      "file": "code/run_on_ibm.py",
+      "line": "298-299",
+      "quote": "    ring = s[\"ring\"]\n    tqs = transpiled_job(names, ring, backend)",
+      "problem": "With --fake, get_backend returns the backend named by this command's --fake and ignores session.json's backend (lines 212-219). Nothing compares the two, because the ring and backend checks compare session fields only. So submit-physics --fake FakeFez in a FakeMarrakesh folder runs physics on FakeFez. The two coupling maps are identical, so check_ring and the cost check pass. In a real attempt kept outside hardware_run/, a --fake physics command records a local physics job next to the real witness job. The real submit-physics is then refused in that folder, and a new folder needs a new witness job.",
+      "evidence": "Stubbed runs at HEAD (tools/seq.py). fake_backend_mismatch: rings, submit-witness and validate with --fake FakeMarrakesh, then submit-physics --fake FakeFez: ok, 'job_witness backend: fake_marrakesh | job_physics backend: fake_fez'. fake_in_real: real witness job, fetch and validate, then submit-physics --fake FakeMarrakesh: ok (job_physics local_fake True). The following submit-physics prints 'REFUSED: session.json already records a physics job'. FakeFez, FakeKingston and FakeAachen have FakeMarrakesh's coupling map (checked in .venv).",
+      "severity": "minor",
+      "fix": "After line 298 insert the check below. submit calls export_isa before the prompt, so it covers export-isa, submit-witness and submit-physics:\n    if backend.name != s.get(\"backend\"):\n        raise SystemExit(f\"REFUSED: this --workdir's backend is {s.get('backend')}, not {backend.name}. Pass \"\n                         \"the --fake NAME that rings used, or run rings for this backend in a new --workdir\")\nGuard case, with session.json at `before`:\n    cases[\"export-isa and submissions refuse a --fake backend other than rings'\"] = (\n        refused_with(lambda: R.main([\"export-isa\", \"--fake\", \"FakeFez\", \"--workdir\", str(w4)]),\n                     \"this --workdir's backend is fake_marrakesh, not fake_fez\") and still_marked())\nTested: both sequences are refused at the --fake step, and the stubbed real flow still runs to the end."
+     },
+     {
+      "id": "RF5",
+      "file": "code/run_on_ibm.py",
+      "line": "346-347",
+      "quote": "    if info.get(\"local_fake\"):\n        print(f\"{tag}: local fake-backend job; counts were written at submission\")",
+      "problem": "submit() records a --fake job before job.result() runs (lines 328-337). If the local simulation is interrupted, the job stays recorded with no counts. Ctrl-C during the physics job, which runs about 50 minutes, is enough. fetch then says the counts were written, and validate or analyze stops with a FileNotFoundError traceback. Since 46b53e8 a second --fake submission is refused, so that folder cannot be finished.",
+      "evidence": "Stubbed run at HEAD (tools/seq.py, fake_interrupted), with the job's result() raising KeyboardInterrupt: 'job_witness recorded: True | witness_counts.json: False'. fetch: 'witness: local fake-backend job; counts were written at submission'. validate: FileNotFoundError ...witness_counts.json. submit-witness --fake again: 'REFUSED: session.json already records a witness job'.",
+      "severity": "minor",
+      "fix": "After line 346 insert:\n        if not _p(f\"{tag}_counts.json\").exists():\n            raise SystemExit(f\"REFUSED: the local fake-backend {tag} job {info.get('id')} wrote no counts (it \"\n                             \"was interrupted), and a local job cannot be fetched. Rehearse again in a new --workdir\")\nGuard case. RF2 and RF6 also use its folder w6:\n    w6 = tmpdir()\n    for f in (\"witness_counts.json\", \"manifest_verified.json\"):\n        (w6 / f).write_bytes((w4 / f).read_bytes())\n    (w6 / \"session.json\").write_text(json.dumps(dict(before, job_physics=dict(\n        id=\"local-x\", names=list(R.JOB_P), backend=\"fake_marrakesh\", ring=good, local_fake=True))))\n    cases[\"fetch of a local job that wrote no counts is refused\"] = refused_with(\n        lambda: R.main([\"fetch\", \"--job\", \"physics\", \"--workdir\", str(w6)]), \"wrote no counts\")"
+     },
+     {
+      "id": "RF6",
+      "file": "code/run_on_ibm.py",
+      "line": "467",
+      "quote": "        _p(\"manifest_verified.json\").write_text(man.to_json())",
+      "problem": "validate rewrites manifest_verified.json every time it passes, including after the physics job. Joey may run it again then, for example together with step 2's fetch --job witness to update a usage that read 0. The manifest then gets a verified_at later than the physics submission and a new sha256. The folder no longer shows a manifest verified before physics. If analyze ran before, results.json's recorded hash of manifest_verified.json (lines 705-706) no longer matches the file.",
+      "evidence": "Stubbed real flow at HEAD (tools/seq.py, validate_after_physics): 'manifest verified_at before physics: 2026-11-05T04:34:51Z | physics submitted: 2026-11-05T04:34:57Z | manifest verified_at now: 2026-11-05T04:35:06Z | file hash changed: True'. The checklist (make_bundle.py:240-243) tells Joey to run fetch --job witness again when the usage reads 0.",
+      "severity": "minor",
+      "fix": "After line 454 (the end of validate's ring and backend refusal) insert:\n    if \"job_physics\" in s and _p(\"manifest_verified.json\").exists():\n        raise SystemExit(\"REFUSED: the physics job was submitted on this manifest_verified.json, so validate \"\n                         \"does not rewrite it; witness_report.json holds the witness verdict\")\nGuard case, in RF5's folder w6:\n    cases[\"validate does not rewrite the manifest a physics job was submitted on\"] = refused_with(\n        lambda: R.main([\"validate\", \"--workdir\", str(w6)]), \"validate does not rewrite it\")\nTested: the second validate is refused, and the manifest keeps its time and hash."
+     },
+     {
+      "id": "RF7",
+      "file": "checks/runner_guards_test.py",
+      "line": "314-321",
+      "quote": "    cases[\"rings refuses to change the ring after the witness job\"] = (",
+      "problem": "46b53e8 made rings keep the ranking that was recorded before the witness job (run_on_ibm.py:887). No case runs rings without --ring after the witness job. The static FakeMarrakesh snapshot would recompute the same ranking anyway. Changing line 887 back to `if not a.ring:` leaves all 45 cases passing.",
+      "evidence": "Mutation 'rings overwrites the ranking after the witness job' (`    if not a.ring and w is None:` -> `    if not a.ring:`) -> 'runner guards: PASS (45/45)'.",
+      "severity": "minor",
+      "fix": "Guard case, after the physics cases. The marker makes a rewrite visible:\n    (w4 / \"session.json\").write_text(json.dumps(dict(before, ring_candidates=[{\"kept\": True}])))\n    cases[\"rings after the witness job keeps the ranking recorded before it\"] = (\n        refusal(lambda: R.main([\"rings\", \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w4)])) is None\n        and json.loads((w4 / \"session.json\").read_text()).get(\"ring_candidates\") == [{\"kept\": True}])\n    (w4 / \"session.json\").write_text(json.dumps(before))\nTested: with this case, the mutation fails this case and no other."
+     },
+     {
+      "id": "RF8",
+      "file": "checks/runner_guards_test.py",
+      "line": "31",
+      "quote": "socket.create_connection = socket.getaddrinfo = _no_network",
+      "problem": "getaddrinfo is the only name lookup that is blocked. gethostbyname, gethostbyname_ex, gethostbyaddr and getnameinfo still resolve names. So 'Socket connections, sends and name lookups are blocked' (docstring line 3, CHANGES.md:50, REPORT.md:362) overstates, and so does the commit's 'every socket path blocked'.",
+      "evidence": "Loaded the test module in .venv and compared each attribute with _no_network. getaddrinfo is blocked. gethostbyname, gethostbyname_ex, gethostbyaddr and getnameinfo are 'NOT blocked'. send and sendall need a connected socket, and connect is blocked.",
+      "severity": "minor",
+      "fix": "After line 31 add:\nsocket.gethostbyname = socket.gethostbyname_ex = socket.gethostbyaddr = socket.getnameinfo = _no_network\nTested: 54/54 together with the other cases."
+     },
+     {
+      "id": "RF9",
+      "file": "code/make_bundle.py",
+      "line": "286-290",
+      "quote": "    $PY -I code/run_on_ibm.py all --fake FakeMarrakesh --workdir runs/fake",
+      "problem": "Since 46b53e8 a --fake job is submitted once per folder. If Joey runs this command a second time, or after an interrupted run of about 55 minutes, it stops at submit-witness with the second-submission refusal. The rehearsal section does not say so. Step 0's advice for a new attempt, a folder below hardware_run/, cannot be used, because rehearsals are refused there.",
+      "evidence": "Stubbed `all --fake FakeMarrakesh`, run twice into one folder at HEAD (tools/seq.py, all_twice). The second run stops with 'REFUSED: session.json already records a witness job (stubjob008), and isa_qasm_witness/ holds its circuits. A new attempt goes in a new --workdir...'. make_bundle.py:209-212 points new attempts below hardware_run/, where rehearsals are refused. run.sh:83 removes runs/fake_marrakesh first, so run.sh is not affected.",
+      "severity": "minor",
+      "fix": "After line 290, \"Local mode ignores twirling and dynamical decoupling.\", add: \"A rehearsal submits each job once per folder. To run it again, delete runs/fake first or give another --workdir under runs/.\""
+     },
+     {
+      "id": "RF10",
+      "file": "notes/review-2026-11-04/guard_mutations.py",
+      "line": "5-6",
+      "quote": "named case fail. A record of the review, not part of run.sh; the strings match the runner of commit\n<this commit>, and must be updated when the runner changes.",
+      "problem": "The committed harness names no commit, so a reader cannot tell which runner its 27 strings match.",
+      "evidence": "Line 6 at HEAD reads '<this commit>'. git diff 46b53e8 HEAD is empty for code/run_on_ibm.py and checks/runner_guards_test.py, and each of the 27 strings occurs once in HEAD's runner. The working tree already has this edit, uncommitted.",
+      "severity": "minor",
+      "fix": "\"<this commit>, and must be updated\" -> \"46b53e8, and must be updated\". If the runner fixes in this report are applied, name that commit instead and add their checks to M. Each of the 27 strings still occurs once in the patched runner."
+     }
+    ],
+    "checked_ok": [
+     "Baseline: a scratch clone of 15a34c5 (git clone --no-hardlinks), with HOME and TMPDIR in the scratch folder. checks/runner_guards_test.py passes 45/45 in 94 s. Nothing was written to the repository: git status of the code paths is unchanged, hardware_run/ is still empty and ~/.qiskit does not exist.",
+     "code/run_on_ibm.py and checks/runner_guards_test.py are unchanged between 46b53e8 and HEAD.",
+     "The 45 cases catch these mutations of 46b53e8's changes. The second-submission refusal limited to real jobs again (`if done and not _STATE[\"fake\"]`) fails 'a second --fake submission of a recorded job is refused too'. The fake-backend cache without its name key fails 'rings refuses to change the backend after the witness job'. Dropping the instance from the record fails the record case. A ring-only or backend-only rings check fails a rings case. A backend-only validate check and a ring-only physics check each fail their case. The --yes case now fails if a --yes flag is added, and 'an Open plan name with paid pricing' isolates the pricing trigger.",
+     "Stubbed normal hardware flow at HEAD: a service stub over FakeMarrakesh named ibm_marrakesh, instance crn:o, yes typed at a fake terminal, and a SamplerV2 stub. rings, submit-witness, fetch, validate, submit-physics and fetch run in order. A second submission is refused before anything is written. rings without --ring after the witness job keeps ring_candidates. rings --ring <other> and rings --backend ibm_fez are refused and leave session.json unchanged. Both records hold their id, backend ibm_marrakesh, the witness ring, instance crn:o and usage.",
+     "Real path: submit-witness and submit-physics take the backend from session.json, never from --backend. Once rings is locked after the witness job, only a hand edit can put real physics on another ring or backend than the witness job's. validate and submit-physics refuse such an edit. The R2 origin check refuses real physics after manual or synthetic counts, because no witness job id is recorded.",
+     "No real-path dead-end. After a failed witness or physics job, or a wrong ring or backend, Joey starts again in a new folder below hardware_run/ with a new witness job, as steps 0 and 1 of the checklist say. Every refusal names that way forward.",
+     "run.sh:83 removes runs/fake_marrakesh before the noise stage, and the synthetic rehearsals record no jobs. So the once-per-folder rule does not affect the deposited results.",
+     "FakeFez, FakeKingston and FakeAachen share FakeMarrakesh's coupling map, and FakeTorino does not. So the guard test's FakeFez case reaches the rings refusal, not check_ring.",
+     "The fake-backend cache is keyed by name, not by --seed. That matters only when one process calls main() several times with different seeds. `all` passes the same seed to every step.",
+     "--instance still pins before any command, even one that is then refused. But each job record now holds backend._instance, which the guard requires to equal the pin. qiskit-ibm-runtime 0.51's IBMBackend sets _instance (ibm_backend.py:166). Fake backends have none, so a rehearsal records None.",
+     "All proposed fixes were applied together in a second scratch clone. The guard test passes 54/54. Disabling any one new check fails exactly its named case (53/54). Removing the whole validate or physics check fails both of its cases. Each of the 27 strings of guard_mutations.py still occurs once. `all --synthetic` gives a results.json identical to HEAD's apart from provenance, and the stubbed normal flow still runs to the end. noise_rehearsal.py runs the as-received runner from runs/asis, and candidate_check.py and candidate_rehearsal.py call only find_rings, so the fixes do not touch them.",
+     "Scratch files: the tested patch is /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_runner_final/out/all_fixes.diff. The patched files are /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_runner_final/out/run_on_ibm.fixed.py and /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_runner_final/out/runner_guards_test.fixed.py. The harnesses are /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/find_runner_final/tools/seq.py, tools/mutate.py and tools/mutate_fix.py in that folder."
+    ]
+   },
+   "verdicts": {
+    "verdicts": [
+     {
+      "id": "RF1",
+      "verdict": "confirmed",
+      "reason": "Reproduced on a scratch copy with a stubbed service and SamplerV2. At HEAD, cmd_rings refuses a ring or backend change only when job_witness exists (run_on_ibm.py:882-886). With witness counts but no recorded job (the manual fallback, or synthetic counts), rings changes the ring and the backend silently and keeps manifest_verified.json. analyze then runs with the old ring's manifest and cal_0/cal_1, and the synthetic-then-fake rehearsal reaches a physics job. At 46b53e8^ the ring change retired the manifest. Severity error stands. The fallback is a documented path, and checklist step 1 (make_bundle.py:224-226, 'Neither the ring nor the backend can change after the witness job: rings then refuses') is false on it. That sentence is stronger evidence than CHANGES.md:45, which is scoped to 'Once a witness job is recorded'. Two details. The export-isa rewrite of isa_qasm_witness/ after a ring change also happens at 46b53e8^, so it is not a regression. The old retirement caught ring changes only, never a backend-only change. The code fix works. But the proposed checklist sentence 'nothing else ties the ring to the circuits that ran' stops being true once the fix is in, and the CHANGES and REPORT edits state the condition differently. The fixes do not touch run.sh's other users of the runner: candidate_check and candidate_rehearsal use only find_rings, check_ring and _pair_correct, and noise_rehearsal runs the as-received code.",
+      "evidence": "My tools/seq.py, scenario manual_real, HEAD: 'rings --ring <second ring>: ok', 'manifest_verified.json still there: True | retired copies: []', 'isa_qasm_witness: 15 of 15 files changed', 'session backend now: ibm_fez | manifest device still: ibm_marrakesh', 'analyze: ok ... results.json written: True'. 46b53e8^: 'the ring changed: manifest_verified.json was retired', analyze FileNotFoundError. synth_then_fake, HEAD: 'submit-physics --fake FakeMarrakesh: ok', 'job_physics ring: [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18] | manifest notes: physical ring [0, 1, ..., 11]'. 46b53e8^: 'REFUSED (R3): no verified manifest'. With the proposed code, both sequences are refused at rings ('... with no witness job recorded; the ring and backend cannot change here'), and analyze still runs on the original ring. My independently written patch is byte-identical to the reviewer's run_on_ibm.fixed.py. Guard test 54/54. Mutants 'RF1 check disabled' and 'RF1 check ring only' each fail exactly 'rings refuses a ring or backend change once witness counts are here, with no job recorded'. A stubbed 'all --fake' still runs to the end with every fix. Scripts: /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_runner_final/tools/seq.py and /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_runner_final/tools/mutate.py.",
+      "corrected_fix": "Code and guard case as proposed. Use these documents in place of the proposed ones. Checklist, make_bundle.py:316-317: after \"Run the physics circuits only after validate prints PASS.\" add \"Once the witness circuits have run, do not run rings or export-isa again in this --workdir. No job is recorded in this path, so rings refuses another ring or backend only once witness_counts.json is there.\" CHANGES.md:45: \"Once a witness job is recorded, `rings` refuses to change either in that `--workdir`.\" -> \"Once a witness job is recorded, or witness counts or a verified manifest are in the `--workdir`, `rings` refuses to change either there.\" REPORT.md:329-330 (rewrap): \"Once a witness job is recorded, `rings` refuses to change the ring or backend\" -> \"Once a witness job is recorded, or witness counts or a verified manifest are in the folder, `rings` refuses to change the ring or backend\". run.sh regenerates bundle/README_RUN.md from the template."
+     },
+     {
+      "id": "RF2",
+      "verdict": "partly",
+      "reason": "The mechanism is right. submit-witness --synthetic (798-804) writes witness counts without looking for job_witness. submit-physics --synthetic (838-840) writes physics counts without looking for job_physics. Both sequences reproduce. Three parts are wrong or overstated. (1) submit-physics --synthetic does read job_witness, for the ring and backend check at 826-831. It is job_physics it never reads. (2) 46b53e8 did not introduce this: the real-path sequence also passes at 46b53e8^. (3) Severity is minor, not error. The real-hardware case needs an attempt folder outside hardware_run/, but the checklist puts every attempt in hardware_run/ or below (make_bundle.py:207-214), where --synthetic is refused (run_on_ibm.py:761-763). It then needs three deliberate cross-mode commands. In a --fake folder, only a rehearsal is spoiled. Also, there validate passes on the synthetic counts only after rings resets the backend. Right after --synthetic it refuses, because the backend is 'synthetic'. What remains is a gap in CHANGES.md:46's 'refused, in rehearsals too'.",
+      "evidence": "seq.py synthetic_unlocks_real, HEAD: 'real witness counts replaced: True | backend: synthetic', rings ok, validate 'witness job stubjob001 | device: ibm_marrakesh', 'real physics job recorded: True'. Same output at 46b53e8^. synthetic_overwrites, HEAD: validate right after --synthetic 'REFUSED: the witness counts are from ring [...] on fake_marrakesh, not the current ring [...] on synthetic'. After 'rings --fake', validate passes ('witness job stubjob001'), and submit-physics --synthetic gives \"recorded physics job's counts replaced: True\". With the fix, both sequences are refused at the synthetic step. Guard test 54/54. Removing either new check fails only its own case. `all --synthetic`, HEAD against every fix: results.json identical apart from provenance.runner_sha256.",
+      "corrected_fix": "Code and both cases as proposed. Optional, CHANGES.md:46, after \"in rehearsals too.\": \"`--synthetic` never replaces the counts of a recorded job.\""
+     },
+     {
+      "id": "RF3",
+      "verdict": "partly",
+      "reason": "The coverage gap is exactly as stated. The validate case edits only the ring, and the physics case only the backend. A ring-only validate check and a backend-only physics check both pass 45/45. Before 46b53e8, the physics case went through a ring change. Three parts are wrong or incomplete. (1) This is a test-coverage gap, the same kind as round 3's T2 (either trigger of the paid refusal removable, all cases passing), which was rated minor. Error is too high. (2) The test list is at CHANGES.md:58, not 57. (3) The proposed count edits miss CHANGES.md:31, which says verify.sh checks 'the guard count (at least 45, equal to the receipt's)'. Also, any change to code/ or checks/ makes the receipt's code state stale. verify.sh then fails until a new ./run.sh --with-asis-noise, about 3 h.",
+      "evidence": "tools/mutate.py on copies of HEAD: 'validate ring only (pre-46b53e8 form)' -> 'runner guards: PASS (45/45)'. 'physics backend only' -> PASS (45/45). 'validate backend only' -> FAIL 'validate refuses witness counts from another ring or backend'. 'physics ring only' -> FAIL \"physics on another ring or backend than the witness's is refused\". With every fix (54/54): validate ring only fails '...another backend', validate backend only fails '...another ring', physics backend only fails \"physics on another ring than the witness's is refused\", physics ring only fails '...another backend...'. Removing either check fails both of its cases. git show HEAD:CHANGES.md, line 31: 'It also checks the guard count (at least 45, equal to the receipt's)'. Line 58: the evidentiary-chain bullet.",
+      "corrected_fix": "Test replacement as proposed. Counts with every fix in this report: verify.sh:97 \"GUARD_CASES = 54\". CHANGES.md:31: \"(at least 45, equal to the receipt's)\" -> \"(at least 54, equal to the receipt's)\". CHANGES.md:50: \"54 offline tests\". REPORT.md:351: \"Fifty-four offline tests\". With RF5's corrected case these become 55 and \"Fifty-five\". CHANGES.md:58: \"and `validate` and `submit-physics` refusing a hand-edited ring or backend.\" -> \"and `validate` and `submit-physics` each refusing a hand-edited ring and a hand-edited backend.\" REPORT.md:359-360: \"and `validate` and `submit-physics` refuse a hand-edited ring or backend.\" -> \"and `validate` and `submit-physics` each refuse a hand-edited ring and a hand-edited backend.\""
+     },
+     {
+      "id": "RF4",
+      "verdict": "confirmed",
+      "reason": "With --fake, get_backend returns the backend of this command's --fake (212-219) and ignores the name it is given. submit-physics passes load_session()['backend'] (842), and that name is ignored. No check compares backend.name with the session's backend. Both sequences reproduce. The consequence in a real folder needs an attempt outside hardware_run/, so minor is right. The fix works: export_isa runs before the prompt in submit(), so the check covers export-isa, submit-witness and submit-physics.",
+      "evidence": "seq.py fake_backend_mismatch, HEAD: 'job_witness backend: fake_marrakesh | job_physics backend: fake_fez | session backend: fake_marrakesh'. export-isa --fake FakeFez in a FakeMarrakesh folder wrote 15 witness files. fake_in_real: 'job_physics local_fake: True', then the real submit-physics gives 'REFUSED: session.json already records a physics job (stubjob002)'. In .venv, FakeFez, FakeKingston and FakeAachen have FakeMarrakesh's 176 edges; FakeTorino does not. With the fix: refused with \"this --workdir's backend is fake_marrakesh, not fake_fez\" and \"... is ibm_marrakesh, not fake_marrakesh\". The stubbed real flow runs to the end. Removing the check fails only its case.",
+      "corrected_fix": "As proposed. Optional, CHANGES.md:45, after \"Both also catch a `session.json` edited by hand.\": \"`export-isa` and the submissions refuse a `--fake` backend other than the one `rings` recorded.\""
+     },
+     {
+      "id": "RF5",
+      "verdict": "confirmed",
+      "reason": "Local mode runs the job in a background thread. sampler.run returns at once, and the simulation runs inside job.result(). So submit() saves job_<tag> (329-334) before any counts exist. The proposed fix only corrects fetch's message. validate and analyze still stop with FileNotFoundError, `all --fake` never calls fetch, and the folder still cannot be finished. The fix is incomplete. Recording a local job only after its counts are written removes the cause, and the same folder can then run the job again.",
+      "evidence": "In .venv, four witness circuits on FakeMarrakesh: 'run() returned after 0.10 s; done at that point: False', then 'result() returned after a further 25.62 s'. qiskit/primitives/primitive_job.py:54-56 submits to a ThreadPoolExecutor with shutdown(wait=False). qiskit_ibm_runtime/fake_provider/local_service.py:292 returns the job without waiting. seq.py fake_interrupted, HEAD: 'job_witness recorded: True | witness_counts.json: False'. fetch: 'counts were written at submission'. validate: FileNotFoundError. A second 'submit-witness --fake': REFUSED. With the proposed fix, fetch is refused but validate still gives FileNotFoundError. With the corrected fix: 'job_witness recorded: False', and 'submit-witness --fake again: ok'. Guard test 55/55. Restoring the old order fails only 'a local job that stops before writing its counts is not recorded'. Full verified diff (HEAD against every fix): /tmp/claude-1000/-run-media-joeyxyxyz-Seagate-Portable-Drive-math-qrh-mnf-addon/85c4595b-ff4a-4c94-98e8-c6ceb1588b0c/scratchpad/review4/verify_runner_final/out/verified_fixes.diff.",
+      "corrected_fix": "Keep the proposed fetch check and its case. Also replace run_on_ibm.py:327-340 with:\n    t0 = time.time()\n    job = sampler.run(pubs)\n    sent = _utc()\n    if _STATE[\"fake\"]:      # a local job runs here, and is recorded only once its counts are written\n        _write_counts(tag, job.result(), names)\n    s = load_session()\n    s[f\"job_{tag}\"] = dict(id=job.job_id(), names=names, backend=backend.name, ring=ring,\n                           instance=getattr(backend, \"_instance\", None),\n                           submitted_utc=sent, local_fake=bool(_STATE[\"fake\"]),\n                           isa_sha256={nm: _sha256(_p(f\"isa_qasm_{tag}\") / f\"{nm}.qasm\") for nm in names})\n    if _STATE[\"fake\"]:\n        s[f\"job_{tag}\"][\"local_seconds\"] = round(time.time() - t0, 1)\n    save_session(s)\n    print(f\"submitted {tag}: job_id={job.job_id()}  ({len(names)} circuits)\")\nGuard test: add `import types`. Before `class Stdin:` add:\nclass Stopped:\n    \"\"\"A local job whose simulation stops before it returns counts.\"\"\"\n\n    def job_id(self):\n        return \"local-stopped\"\n\n    def result(self):\n        raise RuntimeError(\"local simulation stopped\")\n\n\nclass StoppedSampler:\n    def __init__(self, mode=None):\n        ns = types.SimpleNamespace\n        self.options = ns(dynamical_decoupling=ns(enable=None, sequence_type=None),\n                          twirling=ns(enable_gates=None, enable_measure=None))\n\n    def run(self, pubs):\n        return Stopped()\nBefore `return cases, temps` add:\n    w7 = tmpdir()\n    R.main([\"rings\", \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w7)])\n    import qiskit_ibm_runtime as QR\n    real_sampler, QR.SamplerV2 = QR.SamplerV2, StoppedSampler\n    try:\n        msg = refusal(lambda: R.main([\"submit-witness\", \"--fake\", \"FakeMarrakesh\", \"--workdir\", str(w7)]))\n    finally:\n        QR.SamplerV2 = real_sampler\n    cases[\"a local job that stops before writing its counts is not recorded\"] = (\n        msg is not None and \"local simulation stopped\" in msg\n        and \"job_witness\" not in json.loads((w7 / \"session.json\").read_text()))\nThe count becomes 55 (see RF3). CHANGES.md:46, after \"in rehearsals too.\": \"A local `--fake` job is recorded only once its counts are written, so an interrupted rehearsal can run that job again in the same folder.\""
+     },
+     {
+      "id": "RF6",
+      "verdict": "confirmed",
+      "reason": "validate writes manifest_verified.json on every pass (462-467) and never checks for job_physics. This reproduces. The checklist's re-fetch advice (make_bundle.py:240-243) comes before physics ('before going on'). So running validate again after physics is a user's own step, not a checklist step, and minor is the right severity. The fix works and affects no documented flow: `all --fake` and `all --synthetic` both run validate before physics.",
+      "evidence": "seq.py validate_after_physics, HEAD: 'manifest verified_at before physics: 2026-11-05T05:24:12Z | physics submitted: 2026-11-05T05:24:26Z | manifest verified_at now: 2026-11-05T05:24:47Z | file hash changed: True'. analyze records the sha256 of manifest_verified.json (705-706). With the fix: 'validate (again): SystemExit: REFUSED: the physics job was submitted on this manifest_verified.json...' and 'file hash changed: False'. Removing the check fails only its case.",
+      "corrected_fix": "As proposed. Optional, CHANGES.md:48, after \"`analyze` refuses without a verified manifest.\": \"Once a physics job is recorded, `validate` does not rewrite the manifest.\""
+     },
+     {
+      "id": "RF7",
+      "verdict": "confirmed",
+      "reason": "No guard case runs rings without --ring after the witness job. The two cases there pass --ring (runner_guards_test.py:314-321). The static snapshot would recompute the same ranking anyway. The proposed case catches the reverted condition and nothing else.",
+      "evidence": "tools/mutate.py, HEAD with `    if not a.ring and w is None:` -> `    if not a.ring:`: 'runner guards: PASS (45/45)'. With every fix and the proposed case: FAIL (53/54), failing only 'rings after the witness job keeps the ranking recorded before it'. seq.py rings_after_witness_keeps_ranking at HEAD: 'ring_candidates kept: True'.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "RF8",
+      "verdict": "confirmed",
+      "reason": "Only getaddrinfo among the name-lookup functions is replaced. 'name lookups are blocked' (runner_guards_test.py:3, CHANGES.md:50, REPORT.md:362) overstates this, and so does the commit's 'every socket path blocked'. send, sendall and sendfile stay unblocked but need a connected socket, and connect and connect_ex are blocked. The fix keeps the test passing.",
+      "evidence": "Loaded the HEAD test module in .venv and compared each attribute with _no_network. Blocked: getaddrinfo, create_connection, socket.connect, connect_ex, sendto, sendmsg. NOT blocked: gethostbyname, gethostbyname_ex, gethostbyaddr, getnameinfo, and getfqdn, which goes through gethostbyaddr. After the module's patches, socket.gethostbyname('localhost') still returned '127.0.0.1'. With the added line: 54/54.",
+      "corrected_fix": ""
+     },
+     {
+      "id": "RF9",
+      "verdict": "confirmed",
+      "reason": "A second `all --fake` run into the same folder stops at submit-witness. So does a re-run after an interruption, because the witness job is already recorded. That stays true with the RF5 corrected fix. The rehearsal section does not say so. Step 0 sends a new attempt below hardware_run/, where rehearsals are refused. The proposed sentence is too general: an `all --synthetic` rehearsal records no job and can run again in its folder.",
+      "evidence": "seq.py all_twice (stubbed SamplerV2), HEAD: first run ok with results.json; second run, after rings: 'REFUSED: session.json already records a witness job (stubjob001), and isa_qasm_witness/ holds its circuits. A new attempt goes in a new --workdir...'. Same with every fix applied. Step 0, make_bundle.py:208-211: 'A new attempt goes into a new --workdir below hardware_run/'. run_on_ibm.py:761-763 refuses rehearsals there. run.sh:83 removes runs/fake_marrakesh first.",
+      "corrected_fix": "make_bundle.py:290, at the template's width:\nLocal mode ignores twirling and dynamical decoupling. The --fake rehearsal\nsubmits each job once per folder. To run it again, delete runs/fake first,\nor pass another --workdir under runs/."
+     },
+     {
+      "id": "RF10",
+      "verdict": "confirmed",
+      "reason": "HEAD's guard_mutations.py names no commit. The runner and guard test have not changed since 46b53e8, so 46b53e8 is the right commit to name. The 27 strings also hold for the patched runner.",
+      "evidence": "git show HEAD:notes/review-2026-11-04/guard_mutations.py, line 6: '<this commit>, and must be updated when the runner changes.' git diff 46b53e8 HEAD -- code/run_on_ibm.py checks/runner_guards_test.py prints nothing. M has 27 entries. Each string occurs once in HEAD's runner, and once in the runner with every fix in this report, RF5's corrected fix included. The working tree already has '46b53e8, and must be updated', uncommitted (git diff).",
+      "corrected_fix": ""
+     }
+    ]
+   }
+  }
+ ]
+}

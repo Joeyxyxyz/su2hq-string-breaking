@@ -63,7 +63,7 @@
  },
  "paid refusal": {
   "fails": [
-   "pay-as-you-go plan -> refused as not Open",
+   "pay-as-you-go plan, pricing not known -> refused as not Open",
    "an Open plan name with paid pricing -> refused as not Open",
    "paid plan with --allow-unverified-plan alone -> refused as not Open"
   ],
@@ -107,7 +107,8 @@
  },
  "export keeps submitted": {
   "fails": [
-   "export-isa never rewrites a submitted job's ISA circuits"
+   "export-isa never rewrites a submitted job's ISA circuits",
+   "export-isa refuses a --fake backend other than the one rings recorded"
   ],
   "completed": true,
   "rc": 1,
@@ -147,7 +148,8 @@
  },
  "physics ring and backend": {
   "fails": [
-   "physics on another ring or backend than the witness's is refused"
+   "physics on another ring than the witness's is refused",
+   "physics on another backend than the witness's is refused"
   ],
   "completed": true,
   "rc": 1,
@@ -155,7 +157,8 @@
  },
  "validate ring and backend": {
   "fails": [
-   "validate refuses witness counts from another ring or backend"
+   "validate refuses witness counts from another ring",
+   "validate refuses witness counts from another backend"
   ],
   "completed": true,
   "rc": 1,
@@ -222,6 +225,110 @@
  "'all' only offline": {
   "fails": [
    "'all' without --synthetic or --fake is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "paid by plan": {
+  "fails": [
+   "pay-as-you-go plan, pricing not known -> refused as not Open"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "export backend = rings' backend": {
+  "fails": [
+   "export-isa refuses a --fake backend other than the one rings recorded"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "local job recorded after its counts": {
+  "fails": [
+   "an interrupted local job is not recorded"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "fetch refuses a local job without counts": {
+  "fails": [
+   "fetch of a local job that wrote no counts is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "validate keeps the physics job's manifest": {
+  "fails": [
+   "validate does not rewrite the manifest a physics job was submitted on"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "synthetic witness keeps a job's counts": {
+  "fails": [
+   "synthetic witness counts never replace a recorded job's"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "synthetic physics keeps a job's counts": {
+  "fails": [
+   "synthetic physics counts never replace a recorded job's"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "rings binds counts without a job": {
+  "fails": [
+   "rings refuses a ring or backend change once witness counts are here, with no job recorded"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "validate: ring half only": {
+  "fails": [
+   "validate refuses witness counts from another backend"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "validate: backend half only": {
+  "fails": [
+   "validate refuses witness counts from another ring"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "physics: ring half only": {
+  "fails": [
+   "physics on another backend than the witness's is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "physics: backend half only": {
+  "fails": [
+   "physics on another ring than the witness's is refused"
+  ],
+  "completed": true,
+  "rc": 1,
+  "tail": []
+ },
+ "rings keeps the ranking": {
+  "fails": [
+   "rings after the witness job keeps the ranking recorded before it"
   ],
   "completed": true,
   "rc": 1,

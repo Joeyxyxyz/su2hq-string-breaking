@@ -43,7 +43,12 @@ states. It needs only `sha256sum`, the system's `python3` and `git`, and `curl` 
 It fails if the recorded run started or ended with uncommitted changes in the code paths, or if
 any of them was committed during it. The code paths are what produces `results/`: `code/`,
 `checks/`, `env/`, `run.sh`, `as-received/` and the paper's tables in `reference_paper/`. It also
-fails if they now differ from the receipt's commit, untracked files included. A receipt from
+fails if they now differ from the receipt's commit, untracked files included. That comparison, and
+step 1's check that `CHECKSUMS.sha256` lists every tracked file, need this folder to be the top of
+its own git repository, as in a clone. In a downloaded archive, `verify.sh` prints them as `info`
+and does not fail. With a receipt that recorded no commit, it skips all of these code checks and
+prints one `info` line. The checklist `bundle/README_RUN.md` is written by `code/make_bundle.py`,
+so an edit to it also needs a new run. A receipt from
 `./run.sh` or `./run.sh --quick` lacks some rehearsal verdicts, and `./verify.sh` fails on it
 unless given `--allow-partial`. `./verify.sh --network` also re-downloads the paper's arXiv source
 and re-extracts its tables.
@@ -60,10 +65,10 @@ and re-extracts its tables.
 | `reference_paper/` | The paper's published tables, extracted from its hash-pinned arXiv v2 source. They carry the CC BY 4.0 licence of the arXiv v2 listing, with the evidence in `SOURCE.md` |
 | `results/` | Everything `run.sh` produced: logs, JSON, `figures/`, `RUN_RECEIPT.json` and `SHA256SUMS` |
 | `notes/research-2026-11-04/` | The working notes, scripts and outputs of the research passes (paper readings, audits, survey, digitized figure values) that the documents cite. Its arXiv abstract page in `literature_metadata/` was saved later, in review round 2 |
-| `notes/review-2026-11-04/` | The record of the adversarial review of this working copy: every finding, verdict and fix (`review_round1.json`, `review_round2.json`), with a summary |
+| `notes/review-2026-11-04/` | The record of the adversarial review of this working copy: every finding, verdict and fix, one file per round (`review_round1.json` to `review_round4.json`), the guard-test mutation harness `guard_mutations.py` with its results in `guard_mutations.json`, and a summary in `README.md` |
 | `env/` | The hash-pinned lock (47 wheels), the bootstrap that needs no sudo, and the installed set |
 | `hardware_run/` | Created by the runner when Joey runs on IBM hardware: the evidentiary chain. Rehearsals are refused there and in any folder below it. It is not git-ignored, so committing it puts `session.json`, with the pinned CRN, into the deposit (DECISIONS.md, item 13) |
-| `CHECKSUMS.sha256` | sha256 of every git-tracked file outside `results/` except itself, and of `results/SHA256SUMS`, which covers the rest of `results/`. `./checksums.sh` writes it as the last step of a hand-off, after the last commit and on a clean tree, and it is then committed on its own. `./verify.sh` step 1 fails until it exists and is current. |
+| `CHECKSUMS.sha256` | sha256 of every git-tracked file outside `results/` except itself, and of `results/SHA256SUMS`, which covers the rest of `results/`. `./checksums.sh` writes it after the last commit of a hand-off, on a clean tree. Then commit `CHECKSUMS.sha256` on its own. `./verify.sh` step 1 fails until it exists and is current. |
 
 ## Running on IBM hardware (Joey, when he decides to)
 
@@ -76,8 +81,8 @@ Follow `bundle/README_RUN.md`. Joey runs these steps himself:
 * **The instance:**
   * Before every hardware submission the runner shows the backend, ring, pinned and active
     instance, the backend's own instance and the plan. It then waits for an answer from a terminal, and submits only on
-    exactly `yes`. Piped input is refused; the check is only that standard input is a terminal.
-    No flag skips the prompt.
+    `yes`. Spaces or tabs around it are ignored, and any other answer cancels. Piped input is
+    refused; the check is only that standard input is a terminal. No flag skips the prompt.
   * It refuses if no CRN is pinned in `session.json`. `save-account` pins the CRN typed, and
     `--instance crn:...` pins one.
   * It refuses if the service's active instance is not the pinned CRN, or cannot be read. It also
