@@ -11,7 +11,7 @@ run_on_ibm.py -- round-1 runner. Subcommands:
   submit-physics   physics job (REFUSES without a verified manifest, R2)
   analyze          readout-corrected, bootstrapped comparison vs reference, and the
                    PREREGISTRATION.md verdicts, evaluated where the text is definite
-                   (the readings taken where it is not are labelled)
+                   (results.json labels the two scrambled-control readings)
   all --synthetic  entire flow offline with simulated counts (ideal circuits + global
                    depolarizing mix; NB this is the noise model ODR-lite inverts exactly)
   all --fake NAME  entire flow offline through the real submission path: NAME is a
@@ -296,6 +296,9 @@ def export_isa(names, backend, tag):
     if "ring" not in s:
         raise SystemExit("REFUSED: no ring in session.json; run rings first")
     ring = s["ring"]
+    if backend.name != s.get("backend"):
+        raise SystemExit(f"REFUSED: this --workdir's backend is {s.get('backend')}, not {backend.name}. Pass the "
+                         "--fake NAME that rings used, or run rings for this backend in a new --workdir")
     tqs = transpiled_job(names, ring, backend)
     if f"job_{tag}" in s:
         print(f"{tag}: already submitted as job {s[f'job_{tag}'].get('id')}; isa_qasm_{tag}/ is left as it is")
@@ -326,24 +329,27 @@ def submit(names, shots_map, backend, tag):
     pubs = [(tq, None, shots_map[nm]) for tq, nm in zip(tqs, names)]
     t0 = time.time()
     job = sampler.run(pubs)
+    sent = _utc()
+    if _STATE["fake"]:      # a local job runs here, and is recorded only once its counts are written
+        _write_counts(tag, job.result(), names)
     s = load_session()
     s[f"job_{tag}"] = dict(id=job.job_id(), names=names, backend=backend.name, ring=ring,
                            instance=getattr(backend, "_instance", None),
-                           submitted_utc=_utc(), local_fake=bool(_STATE["fake"]),
+                           submitted_utc=sent, local_fake=bool(_STATE["fake"]),
                            isa_sha256={nm: _sha256(_p(f"isa_qasm_{tag}") / f"{nm}.qasm") for nm in names})
+    if _STATE["fake"]:
+        s[f"job_{tag}"]["local_seconds"] = round(time.time() - t0, 1)
     save_session(s)
     print(f"submitted {tag}: job_id={job.job_id()}  ({len(names)} circuits)")
-    if _STATE["fake"]:
-        _write_counts(tag, job.result(), names)
-        s = load_session()
-        s[f"job_{tag}"]["local_seconds"] = round(time.time() - t0, 1)
-        save_session(s)
 
 
 def fetch(tag):
     s = load_session()
     info = s[f"job_{tag}"]
     if info.get("local_fake"):
+        if not _p(f"{tag}_counts.json").exists():
+            raise SystemExit(f"REFUSED: the local fake-backend {tag} job {info.get('id')} wrote no counts, and a "
+                             "local job cannot be fetched. Rehearse again in a new --workdir")
         print(f"{tag}: local fake-backend job; counts were written at submission")
         return
     svc = get_service()
@@ -452,6 +458,9 @@ def do_validate():
         raise SystemExit(f"REFUSED: the witness counts are from ring {w.get('ring')} on {w.get('backend')}, "
                          f"not the current ring {s.get('ring')} on {s.get('backend')}. A new ring or "
                          "backend needs a new witness job, in a new --workdir")
+    if "job_physics" in s and _p("manifest_verified.json").exists():
+        raise SystemExit("REFUSED: the physics job was submitted on this manifest_verified.json, so validate "
+                         "does not rewrite it; witness_report.json holds the witness verdict")
     man = make_manifest(s.get("backend", "?"), s.get("ring", list(range(N))))
     wc = json.loads(_p("witness_counts.json").read_text())
     res = {k: wc[k] for k in ["all_zeros"] + [f"walk_{k}" for k in range(N)]}
@@ -796,6 +805,9 @@ def main(argv=None):
 
     elif a.cmd == "submit-witness":
         if a.synthetic:
+            if "job_witness" in load_session():
+                raise SystemExit("REFUSED: session.json records a witness job, and synthetic counts would "
+                                 "replace its counts. Rehearse in a new --workdir")
             _p("witness_counts.json").write_text(json.dumps(synthesize(JOB_W)))
             s = load_session()
             s.setdefault("ring", list(range(N)))
@@ -836,6 +848,9 @@ def main(argv=None):
                 raise SystemExit("REFUSED (R2): the verified manifest is not from this session's own "
                                  f"witness job on {s.get('backend')} (manifest device {man.device!r})")
         if a.synthetic:
+            if "job_physics" in s:
+                raise SystemExit("REFUSED: session.json records a physics job, and synthetic counts would "
+                                 "replace its counts. Rehearse in a new --workdir")
             _p("physics_counts.json").write_text(json.dumps(synthesize(JOB_P)))
             print("synthetic physics_counts.json written")
         else:
@@ -884,6 +899,11 @@ def cmd_rings(a):
         raise SystemExit(f"REFUSED: this --workdir holds a witness job on ring {w.get('ring')} on "
                          f"{w.get('backend')}; the ring and backend cannot change here. A new ring or "
                          "backend needs a new witness job, in a new --workdir")
+    held = [f for f in ("witness_counts.json", "manifest_verified.json") if _p(f).exists()]
+    if w is None and held and (s.get("ring"), s.get("backend")) != (ring, backend):
+        raise SystemExit(f"REFUSED: this --workdir holds {' and '.join(held)} for ring {s.get('ring')} on "
+                         f"{s.get('backend')}, with no witness job recorded; the ring and backend cannot "
+                         "change here. A new ring or backend needs new witness counts, in a new --workdir")
     if not a.ring and w is None:    # the ranking that chose the ring; kept once a witness job exists
         s["ring_candidates"] = [dict(score=float(sc), err2q=float(ge), err_readout=float(re_),
                                      ring=cyc) for sc, ge, re_, cyc in top]

@@ -15,6 +15,7 @@ import shutil
 import socket
 import sys
 import tempfile
+import types
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -29,6 +30,7 @@ def _no_network(*args, **kwargs):
 socket.socket.connect = socket.socket.connect_ex = _no_network
 socket.socket.sendto = socket.socket.sendmsg = _no_network
 socket.create_connection = socket.getaddrinfo = _no_network
+socket.gethostbyname = socket.gethostbyname_ex = socket.gethostbyaddr = socket.getnameinfo = _no_network
 
 
 def _no_service():
@@ -74,6 +76,25 @@ class BE:
 class TQ:
     def depth(self, f):
         return 44
+
+
+class StoppedJob:
+    """A local job whose simulation stops before it returns counts."""
+
+    def job_id(self):
+        return "local-stopped"
+
+    def result(self):
+        raise RuntimeError("the local simulation was stopped")
+
+
+class StoppedSampler:
+    def __init__(self, mode=None):
+        self.options = types.SimpleNamespace(dynamical_decoupling=types.SimpleNamespace(),
+                                             twirling=types.SimpleNamespace())
+
+    def run(self, pubs):
+        return StoppedJob()
 
 
 class Stdin:
@@ -164,8 +185,8 @@ def run_cases():
     cases["open plan, pinned = active = backend's instance, yes typed at a terminal -> submit"] = guard("crn:o", OPEN) == ("submit", "")
     cases["typed anything but yes -> not submitted"] = guard("crn:o", OPEN, typed="y") == ("refused", "not submitted")
     cases["piped input, not a terminal -> refused"] = "typed at a terminal" in guard("crn:o", OPEN, tty=False)[1]
-    cases["pay-as-you-go plan -> refused as not Open"] = "not the Open Plan" in guard(
-        "crn:o", Svc("crn:o", "pay-as-you-go", "paid"))[1]
+    cases["pay-as-you-go plan, pricing not known -> refused as not Open"] = "not the Open Plan" in guard(
+        "crn:o", Svc("crn:o", "pay-as-you-go", "unknown"))[1]
     cases["an Open plan name with paid pricing -> refused as not Open"] = "not the Open Plan" in guard(
         "crn:o", Svc("crn:o", "open", "paid"))[1]
     two = [dict(crn="crn:o", plan="open", pricing_type="free"), dict(crn="crn:x", plan="open", pricing_type="free")]
@@ -289,9 +310,9 @@ def run_cases():
     R.main(["submit-witness", "--fake", "FakeMarrakesh", "--workdir", str(w4)])
     job = json.loads((w4 / "session.json").read_text())["job_witness"]
     kept = isa_hashes(w4 / "isa_qasm_witness")
-    cases["a submission records its ring, backend, instance and the sha256 of the ISA circuits it sent"] = (
+    cases["a submission records its ring, backend, instance field and the sha256 of the ISA circuits it sent"] = (
         len(kept) == 15 and kept == job.get("isa_sha256") and job.get("ring") == good
-        and job.get("backend") == "fake_marrakesh" and "instance" in job)
+        and job.get("backend") == "fake_marrakesh" and "instance" in job and job["instance"] is None)
     # Transpilation is deterministic, so a rewrite would reproduce the same bytes: mark one kept
     # file, and check that the mark survives what must not touch those files.
     marked = w4 / "isa_qasm_witness" / "all_zeros.qasm"
@@ -319,20 +340,75 @@ def run_cases():
         refused_with(lambda: R.main(["rings", "--fake", "FakeFez", "--ring", ",".join(map(str, good)),
                                      "--workdir", str(w4)]), "the ring and backend cannot change here")
         and json.loads((w4 / "session.json").read_text()) == before)
-    # a session.json edited by hand: validate and submit-physics check the witness job's ring and backend
-    edited = dict(before, ring=other)
-    (w4 / "session.json").write_text(json.dumps(edited))
-    cases["validate refuses witness counts from another ring or backend"] = refused_with(
-        lambda: R.main(["validate", "--fake", "FakeMarrakesh", "--workdir", str(w4)]), "the witness counts are from ring")
-    (w4 / "session.json").write_text(json.dumps(dict(before, backend="fake_fez")))
+    # a session.json edited by hand: validate and submit-physics check the witness job's ring and
+    # backend, each edited on its own, so that neither half of either check can be dropped unnoticed
+    hand = {"ring": dict(before, ring=other), "backend": dict(before, backend="fake_fez")}
+    for k, edited in hand.items():
+        (w4 / "session.json").write_text(json.dumps(edited))
+        cases[f"validate refuses witness counts from another {k}"] = refused_with(
+            lambda: R.main(["validate", "--fake", "FakeMarrakesh", "--workdir", str(w4)]), "the witness counts are from ring")
     real_submit, R.submit = R.submit, _no_submit       # a regression must fail fast, not run a job
     try:
-        cases["physics on another ring or backend than the witness's is refused"] = (
-            (w4 / "manifest_verified.json").exists()
-            and refused_with(lambda: R.main(["submit-physics", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
-                             "the witness job ran on ring"))
+        for k, edited in hand.items():
+            (w4 / "session.json").write_text(json.dumps(edited))
+            cases[f"physics on another {k} than the witness's is refused"] = (
+                (w4 / "manifest_verified.json").exists()
+                and refused_with(lambda: R.main(["submit-physics", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
+                                 "the witness job ran on ring"))
     finally:
         R.submit = real_submit
+    (w4 / "session.json").write_text(json.dumps(before))
+    cases["export-isa refuses a --fake backend other than the one rings recorded"] = (
+        refused_with(lambda: R.main(["export-isa", "--fake", "FakeFez", "--workdir", str(w4)]),
+                     "this --workdir's backend is fake_marrakesh, not fake_fez") and still_marked())
+    (w4 / "session.json").write_text(json.dumps(dict(before, ring_candidates=[{"kept": True}])))
+    cases["rings after the witness job keeps the ranking recorded before it"] = (
+        refusal(lambda: R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(w4)])) is None
+        and json.loads((w4 / "session.json").read_text()).get("ring_candidates") == [{"kept": True}])
+    (w4 / "session.json").write_text(json.dumps(before))
+    counts = (w4 / "witness_counts.json").read_bytes()
+    cases["synthetic witness counts never replace a recorded job's"] = (
+        refused_with(lambda: R.main(["submit-witness", "--synthetic", "--workdir", str(w4)]),
+                     "synthetic counts would replace its counts")
+        and (w4 / "witness_counts.json").read_bytes() == counts)
+    (w4 / "session.json").write_text(json.dumps(before))
+
+    # witness counts run by hand, with no job recorded, also bind the ring and backend
+    w5 = tmpdir()
+    R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(w5)])
+    (w5 / "witness_counts.json").write_bytes(counts)
+    cases["rings refuses a ring or backend change once witness counts are here, with no job recorded"] = all(
+        refused_with(lambda: R.main(["rings", "--fake", fk, "--ring", ",".join(map(str, rg)), "--workdir", str(w5)]),
+                     "the ring and backend cannot change here")
+        for fk, rg in (("FakeMarrakesh", other), ("FakeFez", good)))
+
+    # a folder whose physics job is recorded (a local one, made up here)
+    w6 = tmpdir()
+    for f in ("witness_counts.json", "manifest_verified.json"):
+        (w6 / f).write_bytes((w4 / f).read_bytes())
+    (w6 / "session.json").write_text(json.dumps(dict(before, job_physics=dict(
+        id="local-x", names=list(R.JOB_P), backend="fake_marrakesh", ring=good, local_fake=True))))
+    cases["fetch of a local job that wrote no counts is refused"] = refused_with(
+        lambda: R.main(["fetch", "--job", "physics", "--workdir", str(w6)]), "wrote no counts")
+    cases["validate does not rewrite the manifest a physics job was submitted on"] = refused_with(
+        lambda: R.main(["validate", "--workdir", str(w6)]), "validate does not rewrite it")
+    cases["synthetic physics counts never replace a recorded job's"] = (
+        refused_with(lambda: R.main(["submit-physics", "--synthetic", "--workdir", str(w6)]),
+                     "synthetic counts would replace its counts")
+        and not (w6 / "physics_counts.json").exists())
+
+    # a local job whose simulation stops is not recorded, so its folder can be used again
+    import qiskit_ibm_runtime as qir
+    w7 = tmpdir()
+    R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(w7)])
+    real_sampler, qir.SamplerV2 = qir.SamplerV2, StoppedSampler
+    try:
+        stopped = refusal(lambda: R.main(["submit-witness", "--fake", "FakeMarrakesh", "--workdir", str(w7)]))
+    finally:
+        qir.SamplerV2 = real_sampler
+    cases["an interrupted local job is not recorded"] = (
+        stopped is not None and "stopped" in stopped
+        and "job_witness" not in json.loads((w7 / "session.json").read_text()))
     return cases, temps
 
 

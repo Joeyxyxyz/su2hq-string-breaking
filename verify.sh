@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Re-derive every hash this working copy cites, and check the verdicts and numbers REPORT.md states
+# Re-derive every listed hash, and check the main verdicts and numbers REPORT.md states
 # against results/. Read-only apart from a temporary directory (git is only read: no index refresh).
 # Needs: sha256sum, python3 (standard library only), and git for the provenance checks (without git,
 # or in a copy that is not the top of its own repository, they are reported, not checked).
@@ -15,7 +15,7 @@
 #      there, and the zip has the pinned sha256
 #   3. bundle/: byte-identical to the bundle as received except README_RUN.md
 #   4. results/SHA256SUMS: every result file hashes as listed, and every file in results/ is listed
-#   5. results/RUN_RECEIPT.json: the verdicts and numbers the report states, and that results/ was
+#   5. results/RUN_RECEIPT.json: the main verdicts and numbers the report states, and that results/ was
 #      made by the code in this working tree
 #   6. (--network) arXiv:2411.05915v2 source -> reference_paper/ciavarella2025_appendixB_tables.json
 set -u
@@ -94,7 +94,7 @@ VERIFY_PARTIAL="$PARTIAL" VERIFY_OWN_GIT="$OWN_GIT" python3 -I - <<'PY' || fail=
 import json, os, subprocess, sys
 partial = os.environ.get("VERIFY_PARTIAL") == "1"
 own_git = os.environ.get("VERIFY_OWN_GIT") == "1"
-GUARD_CASES = 45   # the cases in checks/runner_guards_test.py
+GUARD_CASES = 55   # the cases in checks/runner_guards_test.py
 r = json.load(open("results/RUN_RECEIPT.json")); v = r["verdicts"]; ok = True
 def check(name, cond, detail):
     global ok

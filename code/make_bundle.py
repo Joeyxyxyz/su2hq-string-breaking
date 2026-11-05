@@ -236,11 +236,12 @@ copy did not check that. Wait for the job, then:
 If validate prints PASS, the manifest is verified and physics is unlocked.
 It checks both the bit order (per-link marginals) and the pre-registered
 criterion (every walk_k modal outcome is link k alone; per-link readout
-error < 5%). If it FAILS, keep witness_counts.json and witness_report.json
-and do not proceed. After this job, session.json records its usage
-(job.usage()). If it reads 0, fetch says that IBM may not have finished
-counting: run fetch --job witness again in a few minutes. Compare the usage
-with the estimate below before going on.
+error < 5%). It also requires the modal outcome of all_zeros to be all
+zeros, which the pre-registration does not state. If it FAILS, keep
+witness_counts.json and witness_report.json and do not proceed. After this
+job, session.json records its usage (job.usage()). If it reads 0, fetch says
+that IBM may not have finished counting: run fetch --job witness again in a
+few minutes. Compare the usage with the estimate below before going on.
 
 ## 3. Physics job
     $PY -I code/run_on_ibm.py submit-physics
@@ -287,7 +288,9 @@ rescaled columns agree by construction here.
 Runs the real submission path (ring finder, transpiler, SamplerV2 options)
 in qiskit-ibm-runtime local mode on the FakeMarrakesh calibration snapshot,
 simulated with qiskit-aer (density matrix, about 55 minutes on 8 cores).
-Local mode ignores twirling and dynamical decoupling.
+Local mode ignores twirling and dynamical decoupling. As on hardware, each
+job is submitted once per folder: to run a rehearsal again, delete its
+folder first or pass a new --workdir.
 
 ## Notes
 - All circuits are ring-native and pre-scheduled; the runner transpiles at
@@ -308,13 +311,19 @@ Local mode ignores twirling and dynamical decoupling.
   against the live backend. So it does not help when the service cannot be
   reached. It never rewrites the folder of a job that session.json records:
   if the witness job went through, isa_qasm_witness/ keeps the circuits that
-  ran. Run the exported circuits with 2000 shots for all_zeros and walk_k and
-  8000 for everything else, merge the counts into witness_counts.json and
-  physics_counts.json (each one dict keyed by circuit name), then validate
-  and analyze. They take the counts only from those two files; analyze also
-  reads manifest_verified.json, which validate writes, and
-  bundle/reference.json. Run the physics circuits only after validate prints
-  PASS.
+  ran. Circuits you run by hand are not recorded in session.json: keep your
+  own record of each job's id, backend and ring. Run the exported circuits
+  with 2000 shots for all_zeros and walk_k and 8000 for everything else,
+  merge the counts into witness_counts.json and physics_counts.json (each
+  one dict keyed by circuit name), then validate and analyze. They take the
+  counts only from those two files; analyze also reads
+  manifest_verified.json, which validate writes, and bundle/reference.json.
+  Run the physics circuits only after validate prints PASS. Once the witness
+  circuits have run, do not run rings or export-isa again in this --workdir:
+  with no job recorded, rings refuses another ring or backend only once
+  witness_counts.json is there. A witness run this way records no job id, so
+  submit-physics then refuses (R2): run the physics circuits by hand as
+  well.
 """
 
 
