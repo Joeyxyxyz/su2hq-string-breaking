@@ -14,7 +14,7 @@
 #   2. as-received/: the 53 files received verify against as-received/SHA256SUMS, no other file is
 #      there, and the zip has the pinned sha256
 #   3. bundle/: byte-identical to the bundle as received except README_RUN.md
-#   4. results/SHA256SUMS: every result file hashes as listed
+#   4. results/SHA256SUMS: every result file hashes as listed, and every file in results/ is listed
 #   5. results/RUN_RECEIPT.json: the verdicts and numbers the report states, and that results/ was
 #      made by the code in this working tree
 #   6. (--network) arXiv:2411.05915v2 source -> reference_paper/ciavarella2025_appendixB_tables.json
@@ -82,13 +82,19 @@ PY
 say "== 4. results/SHA256SUMS"
 if [ -f results/SHA256SUMS ] && (cd results && sha256sum --quiet -c SHA256SUMS < /dev/null > "$tmp/c4" 2>&1); then good "every result file hashes as listed ($(wc -l < results/SHA256SUMS) files)"
 else bad "results/SHA256SUMS missing or not matching"; [ -f "$tmp/c4" ] && cat "$tmp/c4"; fi
+if [ -f results/SHA256SUMS ]; then
+  (cd results && find . -type f ! -name SHA256SUMS | LC_ALL=C sort) > "$tmp/r_files"
+  sed 's/^[0-9a-f]\{64\}  //' results/SHA256SUMS | LC_ALL=C sort > "$tmp/r_listed"
+  if cmp -s "$tmp/r_files" "$tmp/r_listed"; then good "results/SHA256SUMS lists exactly the files in results/"
+  else bad "results/SHA256SUMS does not list exactly the files in results/:"; diff "$tmp/r_listed" "$tmp/r_files" | head -20; fi
+fi
 
 say "== 5. verdicts in results/RUN_RECEIPT.json"
 VERIFY_PARTIAL="$PARTIAL" VERIFY_OWN_GIT="$OWN_GIT" python3 -I - <<'PY' || fail=1
 import json, os, subprocess, sys
 partial = os.environ.get("VERIFY_PARTIAL") == "1"
 own_git = os.environ.get("VERIFY_OWN_GIT") == "1"
-GUARD_CASES = 41   # the cases in checks/runner_guards_test.py
+GUARD_CASES = 45   # the cases in checks/runner_guards_test.py
 r = json.load(open("results/RUN_RECEIPT.json")); v = r["verdicts"]; ok = True
 def check(name, cond, detail):
     global ok

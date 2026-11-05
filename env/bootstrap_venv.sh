@@ -50,9 +50,9 @@ if ! "$VENV/bin/python" -I -m pip --version >/dev/null 2>&1; then
     mv "$CACHE/$PIP_WHEEL.part" "$CACHE/$PIP_WHEEL"
   fi
   # pip runs from inside its own (hash-checked) wheel to install itself; -I would hide the wheel from sys.path
-  "$VENV/bin/python" -E -s "$CACHE/$PIP_WHEEL/pip" install --disable-pip-version-check --no-index --no-deps -q "$CACHE/$PIP_WHEEL"
+  "$VENV/bin/python" -E -s "$CACHE/$PIP_WHEEL/pip" install --disable-pip-version-check --no-cache-dir --no-index --no-deps -q "$CACHE/$PIP_WHEEL"
 fi
 
-"$VENV/bin/python" -I -m pip install --disable-pip-version-check -q --require-hashes --only-binary=:all: -r "$LOCK"
+"$VENV/bin/python" -I -m pip install --disable-pip-version-check --no-cache-dir -q --require-hashes --only-binary=:all: -r "$LOCK"
 "$VENV/bin/python" -I -m pip check
 echo "bootstrap: $VENV ready ($("$VENV/bin/python" -I -c 'import sys; print(sys.version.split()[0])'), $(grep -c -- '--hash=sha256' "$LOCK") hash-pinned files)"

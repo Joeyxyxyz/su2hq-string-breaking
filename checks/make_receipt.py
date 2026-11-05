@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STAGES = ["setup", "inputs", "asis", "refined", "checks", "candidate", "noise", "receipt"]
-CODE_PATHS = "code checks env run.sh verify.sh as-received reference_paper"   # same list as run.sh
+CODE_PATHS = "code checks env run.sh as-received reference_paper/ciavarella2025_appendixB_tables.json"   # same list as run.sh
 
 
 def sha(p):
@@ -81,7 +81,8 @@ def main(res, start, quick, stage_json, asis_noise="0", head_start=None, code_di
         "command": "./run.sh" + (" --quick" if quick == "1" else "") + (" --with-asis-noise" if asis_noise == "1" else ""),
         "stage_seconds": {k: v for k, v in sorted(json.loads(stage_json).items(),
                                                  key=lambda kv: STAGES.index(kv[0]) if kv[0] in STAGES else 99)},
-        "stage_seconds_note": "receipt: seconds until this file was written; the hashing that follows is not counted",
+        "stage_seconds_note": ("receipt: seconds from the start of the receipt stage until make_receipt.py "
+                               "started (the figures); this script and the hashing that follows are not counted"),
         "machine": dict(platform=platform.platform(), python=platform.python_version(),
                         processor=platform.machine(), cpus=__import__("os").cpu_count()),
         "environment": dict(numpy=numpy.__version__, scipy=scipy.__version__, qiskit=qiskit.__version__,

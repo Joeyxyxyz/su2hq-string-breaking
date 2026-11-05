@@ -50,8 +50,9 @@ fi
 PY="$ROOT/.venv/bin/python"
 # provenance: the commit this run starts from, and whether any code path differs from it. Recorded
 # only when this folder is the top of its own git repository (not a plain copy, not inside another
-# repository). CODE_PATHS is the same list as in checks/make_receipt.py.
-CODE_PATHS="code checks env run.sh verify.sh as-received reference_paper"
+# repository). CODE_PATHS, the same list as in checks/make_receipt.py, is everything that produces
+# results/: not verify.sh or checksums.sh, which only read, and not the documents.
+CODE_PATHS="code checks env run.sh as-received reference_paper/ciavarella2025_appendixB_tables.json"
 HEAD_START=none; CODE_DIRTY=unknown
 if [ "$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null || true)" = "$(pwd -P)" ]; then
   HEAD_START="$(git -C "$ROOT" rev-parse --verify -q HEAD)" || HEAD_START=none

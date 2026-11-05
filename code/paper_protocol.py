@@ -12,7 +12,8 @@ Different from round 1:
   1. U_dag(theta) is applied before measurement. The paper measures P0,x P1,x+1 + P1,x P0,x+1
      after undoing the state preparation (Sec. III, "measurement ... done variationally");
      its quoted CNOT depths (204, 428, 172) fit 16 n + 12, i.e. U and U_dag at depth 6 each
-     plus 16 per step (a reconstruction; the paper gives only the totals). Round 1 measures
+     plus 16 per step (a reconstruction: the paper states block depths but does not say what its
+     totals include). Round 1 measures
      without U_dag.
   2. theta = the paper's own SC^2-VQE optimum at L = 6 (12 sites; Figs. 6-7), as recomputed from
      Eq. (7) by checks/paper_compare.py, not the round-1 arm A angles.
