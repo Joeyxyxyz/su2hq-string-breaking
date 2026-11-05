@@ -108,7 +108,11 @@ class Engine:
         return psi
 
     def trotter_step(self, psi, dt):
-        Uhalf = kin_gate(dt / 2 * AL, dt / 2 * BE)
+        # Arm N: self.alpha scales the P1 hopping channel by (1-alpha).
+        # alpha=0 -> full physics; alpha=1 -> P1 channel nullified (MNF N on
+        # the control-pair |1><1| subspace). Default 0 keeps round-1 behavior.
+        be = (1.0 - getattr(self, "alpha", 0.0)) * BE
+        Uhalf = kin_gate(dt / 2 * AL, dt / 2 * be)
         A = [l for l in range(self.N) if l % 2 == self.kin_par]   # outer
         B = [l for l in range(self.N) if l % 2 != self.kin_par]   # inner
         for l in A:

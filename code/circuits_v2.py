@@ -73,12 +73,16 @@ def ansatz_block(qc, a, b, c, th0, th1):
 
 # ------------------------------------------------------------------ layers
 
-def kin_sublayer(qc, N, parity, tau):
+def kin_sublayer(qc, N, parity, tau, alpha=0.0):
     """exp(-i tau H_K,parity), emitted SLOT-WISE across blocks so each of
     the 4 ladder slots is one parallel layer of disjoint CX pairs
     (cross-block operations on shared wires are controls only, which
-    commute; per-block gate order is preserved). 2Q-depth = 4."""
-    pa, pb = tau * AL, tau * BE
+    commute; per-block gate order is preserved). 2Q-depth = 4.
+
+    Arm N: alpha scales the P1 hopping channel by (1-alpha). The circuit
+    STRUCTURE is identical for any alpha (only an Rz angle changes), so
+    depth, CX count, and scheduling are unchanged from round 1."""
+    pa, pb = tau * AL, tau * (1.0 - alpha) * BE
     tbar, delta = (pa + pb) / 2.0, (pa - pb) / 2.0
     Ls = list(range(parity, N, 2))
     Bs = [(l + 1) % N for l in Ls]
@@ -152,7 +156,7 @@ def ansatz_layer(qc, N, th, par_first=0):
     _ansatz_sublayer(qc, N, 1 - par_first, th)
 
 
-def trotter_steps(qc, N, n_steps, dt, g, m, kin_par=1):
+def trotter_steps(qc, N, n_steps, dt, g, m, kin_par=1, alpha=0.0):
     """Second-order Eq. 11 with exact interior half-layer merging.
     Sequence: A(h) [B(h) D(dt) B(h) A(2h)]*(n-1) B(h) D(dt) B(h) A(h),
     A = parity kin_par (outermost, applied first), h = dt/2."""
@@ -160,12 +164,12 @@ def trotter_steps(qc, N, n_steps, dt, g, m, kin_par=1):
         return
     A, B = kin_par, 1 - kin_par
     h = dt / 2.0
-    kin_sublayer(qc, N, A, h)
+    kin_sublayer(qc, N, A, h, alpha)
     for s in range(n_steps):
-        kin_sublayer(qc, N, B, h)
+        kin_sublayer(qc, N, B, h, alpha)
         diag_layer(qc, N, dt, g, m)
-        kin_sublayer(qc, N, B, h)
-        kin_sublayer(qc, N, A, 2 * h if s < n_steps - 1 else h)
+        kin_sublayer(qc, N, B, h, alpha)
+        kin_sublayer(qc, N, A, 2 * h if s < n_steps - 1 else h, alpha)
 
 
 # ---------------------------------------------------------------- builders
@@ -175,13 +179,14 @@ def _measure_ring(qc, N):
 
 
 def build_physics(N, th, flipped, n_steps, dt, g, m,
-                  ansatz_par=0, kin_par=1, measure=True):
+                  ansatz_par=0, kin_par=1, measure=True, alpha=0.0):
+    tag = f"a{int(round(alpha*100)):03d}_" if alpha else ""
     qc = QuantumCircuit(N, N if measure else 0,
-                        name=f"phys_f{''.join(map(str,flipped)) or 'vac'}_n{n_steps}")
+                        name=f"phys_{tag}f{''.join(map(str,flipped)) or 'vac'}_n{n_steps}")
     for l in flipped:
         qc.x(l)
     ansatz_layer(qc, N, th, par_first=ansatz_par)
-    trotter_steps(qc, N, n_steps, dt, g, m, kin_par=kin_par)
+    trotter_steps(qc, N, n_steps, dt, g, m, kin_par=kin_par, alpha=alpha)
     if measure:
         _measure_ring(qc, N)
     return qc
