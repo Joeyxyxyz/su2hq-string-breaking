@@ -1,6 +1,6 @@
 # Run receipt (full, with the as-received runner's fake-backend rehearsal)
 
-`./run.sh --with-asis-noise` started 2026-11-04T18:28:59Z at commit b89d9c71c7cdc529452e86ba7112542b7bad7ea7 (code paths changed at start: 0), finished 2026-11-04T21:30:06Z.
+`./run.sh --with-asis-noise` started 2026-11-05T07:12:58Z at commit 3ad51154085d4407729957d9ff5272acab8cd749 (code paths changed at start: 0), finished 2026-11-05T09:59:39Z.
 Python 3.14.4 on Linux-7.0.0-38-generic-x86_64-with-glibc2.43; qiskit 2.6.1, qiskit-aer 0.18.2, qiskit-ibm-runtime 0.51.0.
 Input zip sha256 8a8e5ba25df07500b9f90cebfd1c724132b46b63a03b1a91b798e7fc063d4fa4.
 
@@ -15,6 +15,7 @@ Input zip sha256 8a8e5ba25df07500b9f90cebfd1c724132b46b63a03b1a91b798e7fc063d4fa
 | refined_manifest_selftest | `true` |
 | refined_synthetic_analysis_equals_asis | `true` |
 | refined_runner_guards | `true` |
+| refined_runner_guards_cases | `55` |
 | qasm_replay_matches_reference | `true` |
 | exact_model | `{"independent_trotter_vs_reference_max_abs": 4.981845064516016e-07, "meson_gap": 3.7449827167909397, "vacuum_fidelity_N12": {"A": 0.9566391195006547, "B": 0.9998551140892653}, "trotter_minus_exact_max_abs_t1to5": {"A": 0.1522558930140583, "B": 0.13305956350522552}, "energy_minima_N12": [[0.177525347` |
 | scrambled_control_fraction_labelled_OK | `{"0.0": 1.0, "0.1": 0.99, "0.25": 1.0, "0.5": 0.96, "0.75": 0.76, "0.9": 0.4, "1.0": 0.2}` |

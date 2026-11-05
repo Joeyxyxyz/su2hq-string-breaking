@@ -1498,15 +1498,15 @@
   }
  },
  "provenance": {
-  "analyzed_utc": "2026-11-04T20:37:36Z",
+  "analyzed_utc": "2026-11-05T09:12:51Z",
   "synthetic": false,
   "fake_backend": "FakeMarrakesh",
   "inputs_sha256": {
    "witness_counts.json": "46ae38717a48455539c71b6ac6c3a65fc04ed4da4ac515c1b9413001d6c4c1dc",
    "physics_counts.json": "92f72fe424c9675b475343b314bad4227f1b1664085657f87a5e7345c510e5de",
-   "manifest_verified.json": "6af931d58636bebe4d4de4ffe46a9e93e10172ee417d59dc255099505191275a"
+   "manifest_verified.json": "1cb8a5a2cae3fd58bd59d8345a9fc8e8c4765c5d2a6f12c152d9104713392af7"
   },
   "reference_sha256": "6312f30614ce61659ce9a4aeb08c4ad176ccbe4c44f59f57281d88fd12f1c1f1",
-  "runner_sha256": "93ca24701906abb674c1ea613c99fdfefaee59a8608d7c0400441cb342c05e1d"
+  "runner_sha256": "fbb447733b60a1cc49ce9235304f585878747d9826e359d74b78cb21223ed087"
  }
 }

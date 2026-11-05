@@ -1,5 +1,5 @@
 {
- "expected": "/run/media/joeyxyxyz/Seagate Portable Drive/math/quantum/su2hq_round1/as-received/downloads_quantum/su2hq_round1_bundle/su2hq_round1/bundle",
+ "expected": "as-received/downloads_quantum/su2hq_round1_bundle/su2hq_round1/bundle",
  "actual": "runs/asis/bundle",
  "n_expected": 45,
  "identical": 45,

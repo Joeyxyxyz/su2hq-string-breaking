@@ -1,5 +1,5 @@
 {
- "expected": "/run/media/joeyxyxyz/Seagate Portable Drive/math/quantum/su2hq_round1/as-received/downloads_quantum/su2hq_round1_bundle/su2hq_round1/bundle",
+ "expected": "as-received/downloads_quantum/su2hq_round1_bundle/su2hq_round1/bundle",
  "actual": "bundle",
  "n_expected": 45,
  "identical": 44,
@@ -61,7 +61,7 @@
  },
  "sha256_actual": {
   "PREREGISTRATION.md": "25fece336828747c90fdf67eadbcc29629a623972ab2e763253b6c1b30a8ad95",
-  "README_RUN.md": "26220268e01c9b6cb5dcb685456093c9848600804eb18117c0d710dac2cbfd20",
+  "README_RUN.md": "7b3a1d51f6be7d465733f8438b78904bee173372b0c150cbc74789821659a9f6",
   "inventory.json": "1aff972b4f112b81f5cf9382acbe48f2a04994dc3a8efd4e38c5095c77cacacc",
   "qasm/A_mirror_n10.qasm": "15c756b28f9ccf181ce47dcc69c8a29aafed4a6fe2ab6a58fe0f9a5d5bbadcf6",
   "qasm/A_mirror_n2.qasm": "ab0032c64e2c39e4e673a2875d2150f5845399a94a5c55bd8b7d5c61de6f4cc9",

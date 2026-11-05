@@ -1240,5 +1240,5 @@
    "note": "same depth and CNOT count as the paper's circuits at each n, but the bundle has no U_dag before measurement; the paper's budget includes it"
   }
  },
- "elapsed_s": 444.2
+ "elapsed_s": 286.9
 }

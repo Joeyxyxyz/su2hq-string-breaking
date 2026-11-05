@@ -26,4 +26,4 @@ synthetic physics_counts.json written
  arm B t=5.0: raw max|z|=38.6 (sites 5-8: 38.6)  rescaled max|z|=3.2 (sites 5-8: 3.2)  -> REPORT
  PREREGISTERED arm A, t<=3: PASS (raw alone FAIL, rescaled alone PASS)
  PREREGISTERED arm B, t<=3: PASS (raw alone FAIL, rescaled alone PASS)
-wrote /run/media/joeyxyxyz/Seagate Portable Drive/math/quantum/su2hq_round1/runs/refined_synth/results.json
+wrote runs/refined_synth/results.json

@@ -21,4 +21,4 @@ meson gap at 12 sites 3.744982717 vs paper Fig. 13 (10 physical = 20 staggered s
  bundle prereg rule on paper's ibm_torino data t=3.0: max|z| (x=5..8) =  4.89 -> FAIL  {'5': -2.07, '6': 0.78, '7': 0.46, '8': -4.89}  (vs exact simulation: 4.87; max |dev| 0.0391)
  bundle prereg rule on paper's ibm_torino data t=4.0: max|z| (x=5..8) =  4.57 -> REPORT  {'5': -2.69, '6': 2.22, '7': 4.57, '8': -1.89}  (vs exact simulation: 4.78; max |dev| 0.0457)
  bundle prereg rule on paper's ibm_torino data t=5.0: max|z| (x=5..8) =  8.61 -> REPORT  {'5': -4.7, '6': 7.57, '7': 8.61, '8': -5.62}  (vs exact simulation: 7.91; max |dev| 0.0861)
- elapsed 444.2 s
+ elapsed 286.9 s
