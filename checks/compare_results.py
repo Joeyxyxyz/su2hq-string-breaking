@@ -43,7 +43,11 @@ def main():
     for k in shared:
         x, y = fa[k], fb[k]
         if isinstance(x, (int, float)) and isinstance(y, (int, float)):
-            d = abs(float(x) - float(y))
+            x, y = float(x), float(y)
+            # equal values (NaN in both included) differ by 0; any other NaN or inf counts as infinite
+            d = 0.0 if x == y or (x != x and y != y) else abs(x - y)
+            if d != d:
+                d = float("inf")
             if d > worst:
                 worst, worst_key = d, k
         elif x != y:

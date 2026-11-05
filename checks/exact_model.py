@@ -196,7 +196,9 @@ def main():
             E0n, g0 = wn[0], Vn[:, 0]
             gap = wn[1] - wn[0]
         else:
-            vals, vecs = spla.eigsh(Hn, k=3, which="SA", tol=1e-10)
+            # a fixed start vector: without one ARPACK starts from OS entropy and the last digits move
+            v0 = np.random.default_rng(0).standard_normal(Hn.shape[0])
+            vals, vecs = spla.eigsh(Hn, k=3, which="SA", tol=1e-10, v0=v0)
             o = np.argsort(vals)
             E0n, g0, gap = vals[o[0]], vecs[:, o[0]], vals[o[1]] - vals[o[0]]
         row = {"E0": float(E0n), "E0_per_site": float(E0n / Nn), "gap": float(gap)}

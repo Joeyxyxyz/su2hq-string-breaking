@@ -7,7 +7,8 @@
                            paper's ibm_torino hardware points with their error bars
   fig3_rehearsal.(png|svg) [if the rehearsal results exist] deviation from the exact reference at
                            the pre-registered sites x = 5..8, round 1 (raw, ODR-lite, per-site) and
-                           candidate round 1b (raw, paper-style ODR), on the FakeMarrakesh snapshot
+                           candidate round 1b (paper-style ODR), on the FakeMarrakesh snapshot, with
+                           the paper's ibm_torino deviations from its own classical column for scale
 
 Colours: the data-viz reference palette. Figs. 1-2 use slots 1-3 (validated all-pairs in light mode);
 Fig. 3 is a line chart and adds slot 4 (validated on the adjacent pairlist). Slots 3 and 4 sit below 3:1
