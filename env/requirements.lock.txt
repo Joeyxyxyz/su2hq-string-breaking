@@ -1,7 +1,8 @@
 # Hash-pinned lock for the su2hq round-1 working copy.
 # Generated 2026-11-04 by `pip download` of env/requirements.in on CPython 3.14.4, Ubuntu 26.04, x86_64.
 # Every file is a prebuilt wheel from PyPI; the sha256 values are those of the files pip downloaded.
-# Install: python -m pip install --require-hashes --only-binary=:all: -r env/requirements.lock.txt
+# Install: .venv/bin/python -I -m pip install --require-hashes --only-binary=:all: -r env/requirements.lock.txt
+# (env/bootstrap_venv.sh does this, after creating .venv and installing the hash-checked pip)
 annotated-types==0.8.0 \
     --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
     # annotated_types-0.8.0-py3-none-any.whl
