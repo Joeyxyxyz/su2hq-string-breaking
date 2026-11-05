@@ -4,6 +4,7 @@ run_on_ibm.py -- round-1 runner. Subcommands:
   save-account     store the IBM Cloud API key and the OPEN instance CRN (hidden prompt)
   rings            pick the best-calibrated 12-qubit heavy-hex loop
   export-isa       write the transpiled (ISA) circuits of both jobs as QASM; submits nothing
+                   (the folder of a job already submitted is left as it is)
   submit-witness   witness+cal job (register-integrity suite first, R3)
   fetch            retrieve a job's counts to JSON (--job witness|physics)
   validate         verify the manifest from witness counts (unlocks physics)
@@ -219,10 +220,15 @@ def get_backend(name):
 
 
 def _confirm_submission(tag, names, shots_map, backend, ring, tqs):
-    """Real hardware only. Refuses unless: a CRN is pinned in session.json (save-account or
-    --instance), the service's active instance is that CRN, and the instance's plan reads as the
-    Open Plan (or the user passed --allow-unverified-plan / --allow-paid-plan). Then it shows what
-    is about to be spent and waits for a typed 'yes'. There is no flag that skips the prompt."""
+    """Real hardware only. Refuses unless all of these hold:
+      * a CRN is pinned in session.json (save-account or --instance);
+      * the service's active instance is that CRN, and so is the backend's own instance, which is
+        where qiskit-ibm-runtime 0.51 sends the job;
+      * the instance's plan reads as the Open Plan. A plan that cannot be read (qiskit-ibm-runtime
+        0.51 lists it as "unknown") is refused unless --allow-unverified-plan; a plan that is not
+        Open is refused unless --allow-paid-plan.
+    Then it shows what is about to be spent and waits for 'yes' typed at a terminal; piped input is
+    refused. There is no flag that skips the prompt."""
     pinned = load_session().get("instance")
     total = sum(shots_map[nm] for nm in names)
     d2 = max(tq.depth(lambda i: i.operation.num_qubits == 2) for tq in tqs)
@@ -238,9 +244,12 @@ def _confirm_submission(tag, names, shots_map, backend, ring, tqs):
         active = svc.active_instance()          # the CRN the service will really use
     except Exception:
         active = None
-    print(f"  active   {active}")
-    if active and active != pinned:
-        raise SystemExit(f"REFUSED: the service would use {active}, not the pinned {pinned}")
+    be_inst = getattr(backend, "_instance", None)   # the CRN a job on this backend is sent to
+    print(f"  active   {active}\n  backend instance {be_inst}")
+    if active != pinned:
+        raise SystemExit(f"REFUSED: the service would use {active!r}, not the pinned {pinned}")
+    if be_inst != pinned:
+        raise SystemExit(f"REFUSED: the backend belongs to instance {be_inst!r}, not the pinned {pinned}")
     plan, pricing = None, None
     try:
         for i in svc.instances():
@@ -248,16 +257,20 @@ def _confirm_submission(tag, names, shots_map, backend, ring, tqs):
                 plan, pricing = i.get("plan"), i.get("pricing_type")
     except Exception:
         pass
-    print(f"  plan     {plan or 'unknown (could not be read)'} (pricing: {pricing or 'unknown'})")
-    if not plan and not _STATE.get("allow_unverified"):
+    # qiskit-ibm-runtime 0.51 lists a plan its catalog lookup failed on as "unknown", not as None
+    unread = not plan or str(plan).strip().lower() == "unknown"
+    print(f"  plan     {'unknown (could not be read)' if unread else plan} (pricing: {pricing or 'unknown'})")
+    if unread and not _STATE.get("allow_unverified"):
         raise SystemExit("REFUSED: the pinned instance's plan could not be read. Check on "
                          "quantum.cloud.ibm.com that it is the Open Plan, then pass "
                          "--allow-unverified-plan.")
-    paid = ((plan and "open" not in str(plan).lower())
+    paid = ((not unread and "open" not in str(plan).lower())
             or (pricing and str(pricing).lower() not in ("free", "unknown")))
     if paid and not _STATE.get("allow_paid"):
         raise SystemExit(f"REFUSED: the instance's plan is {plan!r} (pricing {pricing!r}), not the "
                          "Open Plan. Pass --allow-paid-plan only if you really mean to pay.")
+    if sys.stdin is None or not sys.stdin.isatty():
+        raise SystemExit("REFUSED: the confirmation must be typed at a terminal; piped input is not accepted")
     if input("type yes to submit (this uses QPU time on that instance): ").strip() != "yes":
         raise SystemExit("not submitted")
 
@@ -274,10 +287,18 @@ def _write_counts(tag, res, names):
 def export_isa(names, backend, tag):
     """Transpile exactly as for submission and keep the ISA circuits as OpenQASM 3 in
     <workdir>/isa_qasm_<tag>/ (physical qubits). Needs no runtime primitive, so it is also the
-    manual fallback if the runtime API changes."""
+    manual fallback if submission through SamplerV2 fails. The folder of a job that session.json
+    records as submitted is never rewritten: it holds the circuits that were sent, and their
+    sha256 is in job_<tag>."""
     from qiskit.qasm3 import dumps as qasm3_dumps
-    ring = load_session()["ring"]
+    s = load_session()
+    if "ring" not in s:
+        raise SystemExit("REFUSED: no ring in session.json; run rings first")
+    ring = s["ring"]
     tqs = transpiled_job(names, ring, backend)
+    if f"job_{tag}" in s:
+        print(f"{tag}: already submitted as job {s[f'job_{tag}'].get('id')}; isa_qasm_{tag}/ is left as it is")
+        return ring, tqs
     isa = _p(f"isa_qasm_{tag}")
     isa.mkdir(exist_ok=True)
     for tq, nm in zip(tqs, names):
@@ -286,6 +307,11 @@ def export_isa(names, backend, tag):
 
 
 def submit(names, shots_map, backend, tag):
+    done = load_session().get(f"job_{tag}")
+    if done and not _STATE["fake"]:
+        raise SystemExit(f"REFUSED: session.json already records a {tag} job ({done.get('id')}), and "
+                         f"isa_qasm_{tag}/ holds its circuits. A new attempt goes in a new --workdir, so "
+                         f"that the evidence of this one is kept.")
     ring, tqs = export_isa(names, backend, tag)      # kept before anything can fail or prompt
     if not _STATE["fake"]:
         _confirm_submission(tag, names, shots_map, backend, ring, tqs)
@@ -300,8 +326,9 @@ def submit(names, shots_map, backend, tag):
     t0 = time.time()
     job = sampler.run(pubs)
     s = load_session()
-    s[f"job_{tag}"] = dict(id=job.job_id(), names=names, backend=backend.name,
-                           submitted_utc=_utc(), local_fake=bool(_STATE["fake"]))
+    s[f"job_{tag}"] = dict(id=job.job_id(), names=names, backend=backend.name, ring=ring,
+                           submitted_utc=_utc(), local_fake=bool(_STATE["fake"]),
+                           isa_sha256={nm: _sha256(_p(f"isa_qasm_{tag}") / f"{nm}.qasm") for nm in names})
     save_session(s)
     print(f"submitted {tag}: job_id={job.job_id()}  ({len(names)} circuits)")
     if _STATE["fake"]:
@@ -328,6 +355,9 @@ def fetch(tag):
             info[k] = f"unavailable: {type(e).__name__}"
     info["fetched_utc"] = _utc()
     save_session(s)
+    if info.get("usage") == 0:
+        print(f"usage reads 0: IBM may not have finished counting it. Run fetch --job {tag} again "
+              "in a few minutes before comparing it with the estimate.")
 
 
 def save_account():
@@ -415,6 +445,9 @@ def link_marginals_w(counts, man):
 
 def do_validate():
     s = load_session()
+    if "job_witness" in s and s["job_witness"].get("ring") != s.get("ring"):
+        raise SystemExit(f"REFUSED: the witness counts are from ring {s['job_witness'].get('ring')}, not "
+                         f"the current ring {s.get('ring')}; run submit-witness again on this ring")
     man = make_manifest(s.get("backend", "?"), s.get("ring", list(range(N))))
     wc = json.loads(_p("witness_counts.json").read_text())
     res = {k: wc[k] for k in ["all_zeros"] + [f"walk_{k}" for k in range(N)]}
@@ -705,8 +738,7 @@ def main(argv=None):
                     help="run locally on a qiskit-ibm-runtime fake backend, e.g. FakeMarrakesh")
     ap.add_argument("--seed", type=int, default=20261104, help="sampling seed for --fake")
     ap.add_argument("--instance", default=None,
-                    help="IBM Cloud instance CRN (pin the OPEN instance, "
-                         "e.g. preContinua3 -- never the paygo one)")
+                    help="CRN (crn:...) of the Open-plan IBM Cloud instance to pin; never a paid one")
     ap.add_argument("--workdir", default=None, help="state/counts/results folder")
     ap.add_argument("--bundle", default=None, help="bundle folder (reference.json)")
     ap.add_argument("--allow-paid-plan", action="store_true",
@@ -720,8 +752,11 @@ def main(argv=None):
         _STATE["workdir"] = Path(a.workdir).resolve()
     elif a.synthetic or a.fake:
         _STATE["workdir"] = REPO / "runs" / ("synthetic" if a.synthetic else f"fake_{a.fake}")
-    if (a.synthetic or a.fake) and Path(_STATE["workdir"]) == (REPO / "hardware_run").resolve():
+    hw, wd = (REPO / "hardware_run").resolve(), Path(_STATE["workdir"]).resolve()
+    if (a.synthetic or a.fake) and (wd == hw or hw in wd.parents):
         raise SystemExit("REFUSED: rehearsals may not write into hardware_run/ (the real evidence folder)")
+    if a.instance and not a.instance.startswith("crn:"):
+        raise SystemExit("REFUSED: --instance takes the instance's CRN (crn:...), not its name")
     _STATE["allow_paid"] = a.allow_paid_plan
     _STATE["allow_unverified"] = a.allow_unverified_plan
     if a.bundle:
@@ -742,11 +777,16 @@ def main(argv=None):
         cmd_rings(a)
 
     elif a.cmd == "export-isa":
-        be = get_backend(load_session()["backend"])
+        bname = load_session().get("backend")
+        if a.synthetic or bname == "synthetic":
+            raise SystemExit("REFUSED: export-isa transpiles for a real or --fake backend; "
+                             "a --synthetic session has none")
+        if not bname:
+            raise SystemExit("REFUSED: export-isa needs the ring and backend in session.json: run rings first")
+        be = get_backend(bname)
         export_isa(JOB_W, be, "witness")
         export_isa(JOB_P, be, "physics")
-        print(f"ISA circuits written to {_p('isa_qasm_witness')} and {_p('isa_qasm_physics')} "
-              f"(nothing submitted)")
+        print(f"ISA circuits in {_p('isa_qasm_witness')} and {_p('isa_qasm_physics')} (nothing submitted)")
 
     elif a.cmd == "submit-witness":
         if a.synthetic:
@@ -778,6 +818,9 @@ def main(argv=None):
         if not man.verified:
             raise SystemExit("REFUSED (R2): manifest present but unverified.")
         s = load_session()
+        if "job_witness" in s and s["job_witness"].get("ring") != s.get("ring"):
+            raise SystemExit(f"REFUSED (R2): the witness job ran on ring {s['job_witness'].get('ring')}, "
+                             f"not the current ring {s.get('ring')}; a new ring needs a new witness job")
         if not (a.synthetic or a.fake):
             wid = s.get("job_witness", {}).get("id")
             if (man.device != s.get("backend") or s.get("backend") in (None, "synthetic")
@@ -812,7 +855,9 @@ def main(argv=None):
 def cmd_rings(a):
     if a.ring:
         ring = [int(x) for x in a.ring.split(",")]
-        name = a.fake or a.backend
+        be = get_backend(a.backend)
+        name = be.name
+        check_ring(ring, be)
     else:
         be = get_backend(a.backend)
         name = be.name
@@ -829,6 +874,11 @@ def cmd_rings(a):
                                      ring=cyc) for sc, ge, re_, cyc in top]
         save_session(s)
     s = load_session()
+    if s.get("ring") not in (None, ring) and _p("manifest_verified.json").exists():
+        _p("manifest_verified.json").rename(
+            _p(f"manifest_verified.json.retired-{time.strftime('%Y%m%dT%H%M%S')}"))
+        print(" the ring changed: manifest_verified.json was retired, so physics stays locked "
+              "until a new witness job and validate")
     s.update(ring=ring, backend=name if a.fake else a.backend)
     save_session(s)
     print(f"ring saved: {ring}")
