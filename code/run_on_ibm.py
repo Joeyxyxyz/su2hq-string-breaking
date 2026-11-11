@@ -1,5 +1,5 @@
 """
-run_on_ibm.py -- round-1 runner, with the round-2 (Arm N) job. Subcommands:
+run_on_ibm.py -- round-1 runner, with the round-2 (Arm N) and round-1b jobs. Subcommands:
 
   save-account     store the IBM Cloud API key and the OPEN instance CRN (hidden prompt)
   rings            pick the best-calibrated 12-qubit heavy-hex loop
@@ -7,8 +7,8 @@ run_on_ibm.py -- round-1 runner, with the round-2 (Arm N) job. Subcommands:
                    job named by --job) as QASM; submits nothing (the folder of a job already
                    submitted is left as it is)
   submit-witness   witness+cal job (register-integrity suite first, R3)
-  fetch            retrieve a job's counts to JSON (--job witness|physics|armN)
-  validate         verify the manifest from witness counts (unlocks physics and Arm N)
+  fetch            retrieve a job's counts to JSON (--job witness|physics|armN|round1b)
+  validate         verify the manifest from witness counts (unlocks physics, Arm N and round 1b)
   submit-physics   physics job (REFUSES without a verified manifest, R2)
   analyze          readout-corrected, bootstrapped comparison vs reference, and the
                    PREREGISTRATION.md verdicts, evaluated where the text is definite
@@ -19,23 +19,35 @@ run_on_ibm.py -- round-1 runner, with the round-2 (Arm N) job. Subcommands:
                    PREREGISTRATION_armN.md verdicts evaluated as written, armN.py's own rule
                    (without its ODR-lite), the selectivity ratio and its inverse, and the
                    statistics of the draft amendment (results_armN.json); never ODR-lite
+  submit-round1b   round-1b job (the paper's protocol, candidates/round1b/): refuses as
+                   submit-physics does, refuses circuits that differ from their pins in
+                   paper_protocol.py, and, for a real submission, refuses until
+                   preregistration/PREREGISTRATION_round1b.md is adopted and committed
+  analyze-round1b  round-1b analysis: readout correction from the job's own cal_0 and cal_1, ODR
+                   per site from the same-depth reference circuits, joint bootstrap errors, and the
+                   draft pre-registration's verdict (results_round1b.json)
   all --synthetic  entire flow offline with simulated counts (ideal circuits + global
                    depolarizing mix; NB this is the noise model ODR-lite inverts exactly)
   all --fake NAME  entire flow offline through the real submission path: NAME is a
                    qiskit-ibm-runtime fake backend (e.g. FakeMarrakesh, a calibration
                    snapshot), run in local testing mode on qiskit-aer. Nothing is sent to IBM.
   all-armN --synthetic | --fake NAME   the same for the witness and Arm N jobs
+  all-round1b --synthetic | --fake NAME   the same for the witness and round-1b jobs
+  check-round1b    the pre-registration gate of a real round-1b submission (--backend NAME), on its
+                   own: run it before the witness job, so that no QPU time is spent on a job the gate
+                   would refuse. Submits nothing and contacts nothing
   resolve-pending  after a real submission interrupted after the typed yes: --id JOB_ID records the
                    job found in IBM's job list, --none drops the marker (--job names the job)
 
 State (session.json, counts, manifest, results) lives in --workdir (default <repo>/hardware_run,
 or <repo>/runs/synthetic and <repo>/runs/fake_NAME for a rehearsal); the bundles are read from
---bundle (default <repo>/bundle) and --bundle-armN (default <repo>/bundle_armN). Network commands
+--bundle (default <repo>/bundle), --bundle-armN (default <repo>/bundle_armN) and --bundle-round1b
+(default <repo>/candidates/round1b/bundle). Network commands
 need qiskit-ibm-runtime and a saved account; --fake needs qiskit-ibm-runtime but no account, and
 --synthetic needs neither.
 
-Refined 2026-11-04 from the round-1 bundle as received, Arm N added 2026-11-05; every change is
-listed in CHANGES.md at the repository root.
+Refined 2026-11-04 from the round-1 bundle as received, Arm N added 2026-11-05, round 1b's hardware
+path 2026-11-10; every change is listed in CHANGES.md at the repository root.
 """
 
 import argparse
@@ -45,8 +57,11 @@ import hashlib
 import json
 import math
 import os
+import re
+import subprocess
 import sys
 import time
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -63,9 +78,13 @@ from make_bundle import (build_all, JOB_W, JOB_P, SHOTS, N, FLIP, STEPS,  # noqa
 from make_bundle_armN import (build_all as build_all_armN, JOB_N, ALPHAS, aid,  # noqa: E402
                               STEPS as STEPS_N, SHOTS as SHOTS_N, QASM_SHA256 as QASM_SHA256_N,
                               QASM_SHA256_QISKIT as QASM_SHA256_QISKIT_N, PREREG_TABLE_T3)
+import paper_protocol as PP  # noqa: E402
 
 SESSION = "session.json"
-JOBS = {"witness": JOB_W, "physics": JOB_P, "armN": JOB_N}
+JOB_1B = list(PP.JOB_P)
+JOBS = {"witness": JOB_W, "physics": JOB_P, "armN": JOB_N, "round1b": JOB_1B}
+QASM_SHA256_1B, QASM_SHA256_QISKIT_1B = dict(PP.QASM_SHA256), PP.QASM_SHA256_QISKIT
+STEPS_1B, FLIP_1B, THETA_1B, SHOTS_1B = tuple(PP.STEPS), tuple(PP.FLIP), tuple(PP.THETA_PAPER_L6), dict(PP.SHOTS)
 # PREREGISTRATION.md, "Pass criteria (round 1)": boundary sites x=5,8 and interior x=6,7
 PREREG_SITES = (5, 6, 7, 8)
 PREREG_T_PASS = 3.0          # t <= 3 carries a pass/fail verdict; t = 4, 5 are report-only
@@ -76,8 +95,29 @@ FAR_SITES = (0, 1, 2, 3, 10, 11)   # >= 2 sites from the string boundaries x=5,8
 # t=3 (and t=2); "boundary D at alpha=1 remains > 0.7"
 ARMN_INTERIOR, ARMN_BOUNDARY = (6, 7), (5, 8)
 ARMN_BOUNDARY_MIN = 0.7
+# Round 1b, the draft preregistration/PREREGISTRATION_round1b.md: one primary statistic, the
+# ODR-mitigated string-minus-vacuum profile D_x; PASS if max |D_x - D_exact| over x = 5..8 is at most
+# 0.06 at each of t = 1, 2, 3 (n = 2, 4, 6): the paper's largest deviation there, 0.039, plus a margin
+# for this job's shot noise, so that a device as accurate as the paper's passes in 93.5% of runs
+# at 16000 shots (checks/round1b_check.py). An ODR keep factor below 0.02 gives no value (a site
+# without a value fails); a negative one is below it, since it means a broken reference, not decay.
+# Errors: one joint bootstrap of every count of the job.
+R1B_SITES = (5, 6, 7, 8)
+R1B_GATED_STEPS = (2, 4, 6)
+R1B_TOL = 0.06
+R1B_KEEP_FLOOR = 0.02
+R1B_NBOOT, R1B_BOOT_SEED = 200, 20261104
+R1B_DRAFTED = datetime.date(2026, 11, 10)          # an adoption cannot be dated before the draft
+R1B_SOFTWARE = "qiskit 2.6.1, qiskit-ibm-runtime 0.51.0"
+_BITS_1B = [int(l in FLIP_1B) for l in range(N)]
+ZZ_IDEAL_1B = {"str": np.array([1.0 - 2.0 * (_BITS_1B[x] != _BITS_1B[(x + 1) % N]) for x in range(N)]),
+               "vac": np.ones(N)}      # <Z_x Z_x+1> of the reference circuits' ideal outputs, X_S|0> and |0>
 
 _STATE = {"workdir": REPO / "hardware_run", "bundle": REPO / "bundle", "bundle_armN": REPO / "bundle_armN",
+          "bundle_round1b": REPO / "candidates" / "round1b" / "bundle",
+          "prereg_round1b": REPO / "preregistration" / "PREREGISTRATION_round1b.md",
+          "prereg_repo": REPO,              # the git repository the pre-registration must be committed in
+          "hardware_run": REPO / "hardware_run",   # where analyze-round1b looks for other round-1b jobs
           "fake": None, "seed": 20261104, "backend_obj": None}
 
 
@@ -99,11 +139,18 @@ def load_session():
 
 
 def save_session(s):
-    """Write session.json through a temporary file and a rename, so a write is never half done."""
+    """Write session.json through a temporary file of its own and a rename, so a write is never half
+    done and two writers never share a temporary file."""
+    import tempfile
     f = _p(SESSION)
-    tmp = f.with_name(f.name + ".tmp")
-    tmp.write_text(json.dumps(s, indent=1, default=str))
-    os.replace(tmp, f)
+    fd, tmp = tempfile.mkstemp(dir=f.parent, prefix=f.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as out:
+            out.write(json.dumps(s, indent=1, default=str))
+        os.replace(tmp, f)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def _recorded(s, tag):
@@ -131,8 +178,11 @@ def _pending_message(tag, pending):
             "--none, and submit again.")
 
 
-def _shots_of(name):
-    """The shots a circuit is sent with: 2000 for the register walk, 8000 for everything else."""
+def _shots_of(name, tag=None):
+    """The shots a circuit is sent with in job tag: round 1b's from paper_protocol.SHOTS, Arm N's
+    SHOTS_N, otherwise 2000 for the register walk and 8000 for everything else."""
+    if tag == "round1b":
+        return SHOTS_1B["cal" if name.startswith("cal") else "physics"]
     if name in JOB_N:
         return SHOTS_N
     if name.startswith(("all_", "walk_")):
@@ -204,9 +254,10 @@ def find_rings(backend, top=5, max_readout=PREREG_READOUT):
         ge = np.mean([e2(cyc[i], cyc[(i + 1) % 12]) for i in range(12)])
         re = np.mean([erd(q) for q in cyc])
         worst_ro = max(erd(q) for q in cyc)
-        scored.append((worst_ro >= max_readout, ge + 0.5 * re, ge, re, list(cyc)))
+        scored.append((worst_ro >= max_readout, ge + 0.5 * re, ge, re, list(cyc), worst_ro))
     scored.sort(key=lambda r: (r[0], r[1]))
     n_bad = sum(1 for r in scored if r[0])
+    # each entry: (score, mean 2Q error, mean readout error, ring, worst readout error on the ring)
     return [r[1:] for r in scored[:top]], twoq, dict(n_rings=len(scored), n_readout_excluded=n_bad)
 
 
@@ -225,17 +276,35 @@ def check_ring(ring, backend):
 def expected_cost(name):
     """2Q depth and 2Q count of each circuit after transpiling 1:1 onto a ring (RZZ = 2 CZ):
     physics and Arm N 12 + 16n and 72 + 96n; mirrors twice that; scram_n10 like n = 10;
+    round 1b (P_*, physics and reference alike) 20 + 16n and 120 + 96n, U_dag adding 8 and 48;
     witness/cal 0."""
     if name.startswith(("all_", "walk_", "cal_")):
         return 0, 0
     n = int(name.rsplit("_n", 1)[1])
+    if name.startswith("P_"):
+        return 20 + 16 * n, 120 + 96 * n
     d, c = 12 + 16 * n, 72 + 96 * n
     return (2 * d, 2 * c) if "_mirror_" in name else (d, c)
 
 
 def job_circuits(tag):
     """name -> QuantumCircuit for one job. The Arm N circuits must export (OpenQASM 3) to the bytes
-    of the bundle_armN as received, the circuits PREREGISTRATION_armN.md was written for."""
+    of the bundle_armN as received, the circuits PREREGISTRATION_armN.md was written for; the
+    round-1b circuits to the bytes pinned in paper_protocol.py, those its pre-registration covers."""
+    if tag == "round1b":
+        from qiskit.qasm3 import dumps as qasm3_dumps
+        circs = PP.build_all(THETA_1B)
+        bad = [nm for nm in JOB_1B
+               if hashlib.sha256(qasm3_dumps(circs[nm]).encode()).hexdigest() != QASM_SHA256_1B.get(nm)]
+        if bad:
+            import qiskit
+            if qiskit.__version__ != QASM_SHA256_QISKIT_1B:
+                raise SystemExit(f"REFUSED: the round 1b circuits are pinned by the OpenQASM 3 bytes of qiskit "
+                                 f"{QASM_SHA256_QISKIT_1B}'s exporter, and this is qiskit {qiskit.__version__}: run it "
+                                 "from .venv (env/requirements.lock.txt). Nothing was transpiled or submitted")
+            raise SystemExit(f"REFUSED: {len(bad)} round 1b circuits ({', '.join(bad[:3])}...) differ from their pins in "
+                             "code/paper_protocol.py (QASM_SHA256); the pre-registration does not cover them")
+        return circs
     if tag != "armN":
         return build_all()
     from qiskit.qasm3 import dumps as qasm3_dumps
@@ -278,6 +347,301 @@ def make_manifest(device, ring):
         notes=f"physical ring {ring}; link l -> ring[l]; subset measurement")
 
 
+# ------------------------------------------------- round-1b pre-registration
+
+def prereg_1b_parameters():
+    """The lines the parameter block of PREREGISTRATION_round1b.md must hold, as this runner implements
+    them; backend is read from the file instead (the device it names)."""
+    return {
+        "circuits_sha256": PP.circuits_sha256(QASM_SHA256_1B),
+        "theta": " ".join(str(x) for x in THETA_1B),
+        "steps": " ".join(map(str, STEPS_1B)),
+        "shots_physics": str(SHOTS_1B["physics"]),
+        "shots_cal": str(SHOTS_1B["cal"]),
+        "readout": "cal_0 cal_1 of the round 1b job, tensored pair inversion",
+        "mitigation": f"odr per site on Z_x Z_x+1, same-depth reference circuits, no value where keep < {R1B_KEEP_FLOOR}",
+        "gate": (f"max |D_odr - D_exact| over x = {' '.join(map(str, R1B_SITES))} <= {R1B_TOL} "
+                 f"at n = {' '.join(map(str, R1B_GATED_STEPS))}"),
+        "bootstrap": f"joint, {R1B_NBOOT} replicates, seed {R1B_BOOT_SEED}",
+        "software": R1B_SOFTWARE,
+    }
+
+
+def _installed_software():
+    """The installed versions, in R1B_SOFTWARE's form."""
+    import qiskit
+    import qiskit_ibm_runtime
+    return f"qiskit {qiskit.__version__}, qiskit-ibm-runtime {qiskit_ibm_runtime.__version__}"
+
+
+def _git_env():
+    """The environment for the runner's git calls: no GIT_* variable (a GIT_DIR, GIT_WORK_TREE or
+    GIT_INDEX_FILE would point git elsewhere) and no replace objects (git replace could make an
+    uncommitted text look committed)."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["GIT_NO_REPLACE_OBJECTS"] = "1"
+    return env
+
+
+def _git_state(path, repo, data):
+    """(commit, clean, problem) for the file at path, whose bytes are data (read once by the caller): it
+    must be a regular file, tracked in the git repository at repo, and byte-identical to its version in
+    HEAD; commit is the last commit on HEAD that touched it. Only plumbing commands are used, run from
+    the top level of the repository, so that neither the environment nor a porcelain setting
+    (log.showSignature, status.showUntrackedFiles, assume-unchanged or skip-worktree bits) changes the
+    answer. problem says why the file does not count as committed, or is None."""
+    f = Path(path)
+    if f.is_symlink():
+        return None, False, "it is a symbolic link; it must be a regular file"
+    f = f.resolve()
+    env = _git_env()
+
+    def git(where, *args):
+        return subprocess.run(["git", "-C", str(where), *args], capture_output=True, timeout=60, env=env)
+    try:
+        top = git(f.parent, "rev-parse", "--show-toplevel")
+        if top.returncode:
+            why = (top.stderr.decode(errors="replace").strip().splitlines() or ["no reason given"])[0]
+            return None, False, f"git cannot read a repository holding it ({why})"
+        top_dir = Path(top.stdout.decode().strip()).resolve()
+        want = Path(repo).resolve()
+        if top_dir != want:
+            return None, False, f"it is in the git repository at {top_dir}, not in this project's ({want})"
+        rel = f.relative_to(top_dir).as_posix()
+        tracked = git(top_dir, "ls-files", "--error-unmatch", "--", rel).returncode == 0
+        last = git(top_dir, "rev-list", "-1", "HEAD", "--", rel)
+        blob = git(top_dir, "cat-file", "blob", f"HEAD:{rel}")
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        return None, False, f"git could not be run ({type(e).__name__})"
+    commit = last.stdout.decode().strip() if last.returncode == 0 else ""
+    if commit and not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
+        return None, False, f"git returned {commit[:60]!r} for its last commit, not a commit id"
+    if not tracked:
+        return (None, False, f"it is not tracked by git (it was removed from git in commit {commit[:12]})" if commit
+                else "it has never been committed")
+    if blob.returncode or not commit:
+        return None, False, "it is staged but not committed"
+    if blob.stdout != data:
+        return commit, False, f"it differs from its version in HEAD (last committed in {commit[:12]})"
+    return commit, True, None
+
+
+def _today_dates():
+    """Today's date on this computer and in UTC: an adoption may be dated with either."""
+    return datetime.date.today(), datetime.datetime.now(datetime.timezone.utc).date()
+
+
+def read_prereg_1b():
+    """What the round-1b pre-registration file says: its status (line 3, after the title and an empty
+    line), its parameter block (compared with prereg_1b_parameters()), the backend it names, and its
+    git state. sha256 is that of the file's bytes."""
+    f = Path(_STATE["prereg_round1b"])
+    try:
+        rel = str(f.absolute().relative_to(REPO.absolute()))
+    except ValueError:
+        rel = str(f)
+    info = dict(path=rel, exists=f.exists(), sha256=None, status="missing", adopted_date=None, adopted_by=None,
+                backend=None, params=None, problems=[], status_problem=None, git_problem=None, commit=None,
+                clean=False)
+    if not f.exists():
+        info["problems"].append(f"{rel} does not exist")
+        return info
+    data = f.read_bytes()
+    info["sha256"] = hashlib.sha256(data).hexdigest()
+    if data.startswith(b"\xef\xbb\xbf"):
+        info["status"] = "unreadable"
+        info["problems"].append("it starts with a byte-order mark: save it as UTF-8 without one")
+        return info
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        info["status"] = "unreadable"
+        info["problems"].append("it is not UTF-8 text")
+        return info
+    if "\r" in text:
+        info["problems"].append("it has carriage returns (CRLF line endings): save it with LF line endings")
+    lines = text.split("\n")
+    st = lines[2].rstrip(" ") if len(lines) > 2 else ""
+    m = re.fullmatch(r"Status: ADOPTED (\d{4}-\d{2}-\d{2}) by ([^<>\s][^<>]*[^<>\s]|[^<>\s])", st)
+    local_day, utc_day = _today_dates()
+    if len(lines) < 3 or not lines[0].startswith("# ") or lines[1] != "":
+        info["status"] = "unreadable"
+        info["status_problem"] = "its status line must be line 3, after a '# ' title line and an empty line"
+    elif m:
+        try:
+            day = datetime.date.fromisoformat(m.group(1))
+        except ValueError:
+            day = None
+        if day is None or not R1B_DRAFTED <= day <= max(local_day, utc_day):
+            info["status"] = "unreadable"
+            info["status_problem"] = (f"its adoption date {m.group(1)} is not a date from {R1B_DRAFTED} (the "
+                                      f"draft) to today ({local_day} on this computer, {utc_day} in UTC)")
+        else:
+            info.update(status="ADOPTED", adopted_date=m.group(1), adopted_by=m.group(2))
+    elif st == "Status: DRAFT":
+        info["status"] = "DRAFT"
+    else:
+        info["status"] = "unreadable"
+    if info["status"] != "ADOPTED" and not info["status_problem"]:
+        info["status_problem"] = (f"its status line reads {st!r}" + (
+            "; adopting it means replacing it with 'Status: ADOPTED <YYYY-MM-DD> by <name>', with a real "
+            "date and name; the name may not contain < or >" if info["status"] != "DRAFT" else ""))
+    if info["status_problem"]:
+        info["problems"].append(info["status_problem"])
+    if "<!--" in "\n".join(lines[:30]):
+        info["problems"].append("its first 30 lines hold an HTML comment ('<!--'), which could hide or show a status "
+                                "line other than the one the runner reads")
+    # any other line near the top that reads as a status, whatever its markup: tags, then every leading
+    # non-letter (emphasis, bullets, numbers, table bars, quotes, non-breaking spaces) are removed first
+    others = [i + 1 for i, ln in enumerate(lines[:30])
+              if i != 2 and re.sub(r"^[\W\d_]+", "", re.sub(r"<[^>]*>", "", ln)).lower().startswith("status")]
+    if others:
+        info["problems"].append(f"line {others[0]} also reads as a status line; only line 3 may")
+    blocks = re.findall(r"^```round1b-parameters\n(.*?)^```$", text, flags=re.M | re.S)
+    if len(blocks) != 1:
+        info["problems"].append(f"it has {len(blocks)} round1b-parameters blocks, not one")
+        return info
+    got, dup = {}, []
+    for ln in blocks[0].split("\n"):
+        if not ln.strip():
+            continue
+        k, sep, v = ln.partition(": ")
+        if not sep:
+            info["problems"].append(f"parameter line {ln!r} is not 'key: value'")
+            continue
+        if k in got:
+            dup.append(k)
+        got[k] = v.rstrip()
+    info["params"] = got
+    want = prereg_1b_parameters()
+    for k in dup:
+        info["problems"].append(f"parameter {k} is given twice")
+    for k in sorted(set(got) - set(want) - {"backend"}):
+        info["problems"].append(f"parameter {k} is not one this runner knows")
+    for k, v in want.items():
+        if got.get(k) != v:
+            info["problems"].append(f"parameter {k}: the file says {got.get(k)!r}, this runner implements {v!r}")
+    info["backend"] = got.get("backend")
+    if not info["backend"]:
+        info["problems"].append("it names no backend")
+    info["commit"], info["clean"], info["git_problem"] = _git_state(f, _STATE["prereg_repo"], data)
+    if info["git_problem"]:
+        info["problems"].append(info["git_problem"])
+    return info
+
+
+def _r1b_code_files():
+    """What turns round-1b counts into a verdict: every module under code/ (the runner, paper_protocol.py,
+    measurement_manifest.py, make_bundle.py, ...), the exact reference and the paper's tables."""
+    files = {f"code/{f.name}": f for f in sorted(HERE.glob("*.py"))}
+    files["reference"] = Path(_STATE["bundle_round1b"]) / "reference.json"
+    files["paper_tables"] = REPO / "reference_paper" / "ciavarella2025_appendixB_tables.json"
+    return files
+
+
+def r1b_code_hashes():
+    """sha256 of each of _r1b_code_files() (None if missing). A job record keeps them, and analyze-round1b
+    compares them."""
+    return {k: (_sha256(f) if f.exists() else None) for k, f in _r1b_code_files().items()}
+
+
+def r1b_code_state(files=None, repo=None):
+    """Before a real round-1b submission: each of the files (default _r1b_code_files()) must be committed in
+    the repository repo (default this project's) and unchanged since, so that the commit the job records
+    holds the code that sends and analyses it. Returns the problems, an empty list if there are none."""
+    problems = []
+    for k, f in (_r1b_code_files() if files is None else files).items():
+        if not Path(f).exists():
+            problems.append(f"{k} does not exist")
+            continue
+        _c, _clean, why = _git_state(f, REPO if repo is None else repo, Path(f).read_bytes())
+        if why:
+            problems.append(f"{k}: {why}")
+    return problems
+
+
+def _repo_commit():
+    """HEAD of this project's git repository, or None (informative: where to find the submission's code)."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    try:
+        r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--verify", "-q", "HEAD"], capture_output=True,
+                           text=True, timeout=60, env=env)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.strip() if r.returncode == 0 and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", r.stdout.strip()) else None
+
+
+def _prereg_1b_record(info):
+    """The part of read_prereg_1b() that a job record and results_round1b.json keep."""
+    return {k: info[k] for k in ("path", "sha256", "status", "adopted_date", "adopted_by", "backend", "commit",
+                                 "clean")}
+
+
+def prereg_1b_problems(backend_name, names, shots_map):
+    """(info, problems): everything that stops a real round-1b submission to backend_name of the job
+    (names, shots_map) at the pre-registration gate. The pre-registration must be adopted, committed with
+    no change since, carry this runner's parameters and circuits hash, and name this backend. The job
+    must be its job (the circuits of JOB_1B, with the shots its block gives), the software the one it
+    fixes, the exact reference this repository's, and the code committed."""
+    info = read_prereg_1b()
+    problems = list(info["problems"])
+    if info["backend"] and info["backend"] != backend_name:
+        problems.append(f"it names backend {info['backend']}, and this job would go to {backend_name}")
+    pr = info["params"] or {}
+    try:
+        want = {nm: int(pr["shots_cal" if nm.startswith("cal") else "shots_physics"]) for nm in JOB_1B}
+    except (KeyError, ValueError):
+        want = None
+    if list(names) != JOB_1B or (want is not None and dict(shots_map) != want):
+        problems.append(f"the job about to be sent ({len(names)} circuits, {sum(shots_map.values())} shots) is not "
+                        "the one its parameter block describes")
+    if _installed_software() != R1B_SOFTWARE:
+        problems.append(f"this is {_installed_software()}, and it fixes {R1B_SOFTWARE} (run from .venv)")
+    if Path(_STATE["bundle_round1b"]).resolve() != (REPO / "candidates" / "round1b" / "bundle").resolve():
+        problems.append(f"--bundle-round1b names {_STATE['bundle_round1b']}; a real submission uses this repository's "
+                        "candidates/round1b/bundle, whose reference the pre-registration names")
+    code = r1b_code_state()
+    if code:
+        problems.append("the code is not all committed (" + "; ".join(code[:4]) + (f"; {len(code) - 4} more" if
+                        len(code) > 4 else "") + "): commit every change, so that the job's commit holds its code")
+    return info, problems
+
+
+def require_prereg_1b(backend_name, names, shots_map):
+    """Before a real round-1b submission: prereg_1b_problems() must find nothing. Returns the record of the
+    pre-registration that the job record keeps."""
+    info, problems = prereg_1b_problems(backend_name, names, shots_map)
+    if problems:
+        raise SystemExit(f"REFUSED: the round 1b pre-registration ({info['path']}) does not allow a real submission: "
+                         + "; ".join(problems) + ". Nothing was transpiled or submitted. The checklist "
+                         "candidates/round1b/bundle/README_RUN.md, step 0, says how to adopt it; a rehearsal "
+                         "(--synthetic or --fake) does not need it")
+    return _prereg_1b_record(info)
+
+
+def check_round1b(backend_name):
+    """check-round1b: the pre-registration gate of a real round-1b submission to backend_name, run on its
+    own, before any QPU time is used. Submits nothing and contacts nothing; the witness job, validate and
+    the submission guard (instance, plan, typed yes) still come after it."""
+    info0 = read_prereg_1b()
+    pr = info0.get("params") or {}
+    try:
+        shots = {nm: int(pr["shots_cal" if nm.startswith("cal") else "shots_physics"]) for nm in JOB_1B}
+    except (KeyError, ValueError):
+        shots = {nm: _shots_of(nm, "round1b") for nm in JOB_1B}
+    info, problems = prereg_1b_problems(backend_name, JOB_1B, shots)
+    print(f"check-round1b: {info['path']}, status {info['status']}"
+          + (f" {info['adopted_date']} by {info['adopted_by']}" if info["status"] == "ADOPTED" else "")
+          + (f", commit {info['commit'][:12]}" if info["commit"] else "") + f"; backend {backend_name}")
+    for pb in problems:
+        print(f"  - {pb}")
+    if problems:
+        raise SystemExit(f"NOT READY: {len(problems)} problem{'s' if len(problems) > 1 else ''} above would stop a real "
+                         f"round-1b submission to {backend_name}. Nothing was submitted")
+    print(f"READY: a real round-1b submission to {backend_name} would pass the pre-registration gate. The witness "
+          "job, validate and the submission guard come next. Nothing was submitted")
+
+
 # ------------------------------------------------------------- submission
 
 def get_service():
@@ -301,7 +665,7 @@ def get_backend(name):
     return get_service().backend(name)
 
 
-def _confirm_submission(tag, names, shots_map, backend, ring, tqs):
+def _confirm_submission(tag, names, shots_map, backend, ring, tqs, note=None):
     """Real hardware only. Refuses unless all of these hold:
       * a CRN is pinned in session.json (save-account or --instance);
       * the service's active instance is that CRN, and so is the backend's own instance, which is
@@ -309,14 +673,16 @@ def _confirm_submission(tag, names, shots_map, backend, ring, tqs):
       * the instance's plan reads as the Open Plan. A plan that cannot be read (qiskit-ibm-runtime
         0.51 lists it as "unknown") is refused unless --allow-unverified-plan; a plan that is not
         Open is refused unless --allow-paid-plan.
-    Then it shows what is about to be spent and waits for 'yes' typed at a terminal; piped input is
-    refused. There is no flag that skips the prompt."""
+    Then it shows what is about to be spent (and note, if given) and waits for 'yes' typed at a
+    terminal; piped input is refused. There is no flag that skips the prompt."""
     pinned = load_session().get("instance")
     total = sum(shots_map[nm] for nm in names)
     d2 = max(tq.depth(lambda i: i.operation.num_qubits == 2) for tq in tqs)
     print(f"\nabout to submit the {tag} job: {len(names)} circuits, {total} shots, "
           f"max 2Q depth {d2}\n  backend  {backend.name}\n  ring     {ring}\n"
           f"  pinned   {pinned}")
+    if note:
+        print(note)
     if not pinned:
         raise SystemExit("REFUSED: no IBM Cloud instance is pinned in session.json. Run save-account "
                          "(it pins the CRN you type) or pass --instance 'crn:...', so that a paid "
@@ -405,10 +771,31 @@ def submit(names, shots_map, backend, tag):
                          f"that the evidence of this one is kept.")
     if s.get(f"job_{tag}_pending"):
         raise SystemExit(_pending_message(tag, s[f"job_{tag}_pending"]))
+    meta = {}
+    if tag == "round1b":     # a real job needs the adopted pre-registration; a rehearsal records its state
+        if _STATE["fake"]:
+            if list(names) != JOB_1B or dict(shots_map) != {nm: _shots_of(nm, "round1b") for nm in JOB_1B}:
+                raise SystemExit("REFUSED: this is not the round 1b job (its 26 circuits with their shots)")
+            meta["preregistration"] = _prereg_1b_record(read_prereg_1b())
+        else:
+            meta["preregistration"] = require_prereg_1b(backend.name, names, shots_map)
+        meta["code"] = dict(r1b_code_hashes(), repo_commit=_repo_commit())
+        meta["ring_chosen_by"] = load_session().get("ring_chosen_by")
+        if meta["code"]["reference"] is None:
+            raise SystemExit(f"REFUSED: there is no {Path(_STATE['bundle_round1b']) / 'reference.json'}, which the "
+                             "round 1b analysis needs; nothing was transpiled or submitted")
     ring, tqs = export_isa(names, backend, tag)      # kept before anything can fail or prompt
     if not _STATE["fake"]:
-        _confirm_submission(tag, names, shots_map, backend, ring, tqs)
-        s = load_session()
+        pr = meta.get("preregistration")
+        _confirm_submission(tag, names, shots_map, backend, ring, tqs, pr and (
+            f"  pre-registration {pr['path']}: {pr['status']} {pr['adopted_date']} by {pr['adopted_by']}, "
+            f"commit {(pr['commit'] or '?')[:12]}"))
+    isa = {nm: _sha256(_p(f"isa_qasm_{tag}") / f"{nm}.qasm") for nm in names}
+    if not _STATE["fake"]:
+        if tag == "round1b" and _prereg_1b_record(read_prereg_1b()) != meta["preregistration"]:
+            raise SystemExit("REFUSED: the round 1b pre-registration changed while this command waited for yes; "
+                             "nothing was sent")
+        s = load_session()             # read last, so that the check and the marker are as close as they can be
         if _recorded(s, tag):          # another command sent or started this job while the prompt waited
             raise SystemExit(f"REFUSED: another command recorded or started a {tag} job in this --workdir while "
                              "this one waited for yes; nothing was sent")
@@ -416,8 +803,7 @@ def submit(names, shots_map, backend, tag):
         # a second submission is refused until someone has looked (a local --fake job is not marked)
         s[f"job_{tag}_pending"] = dict(started_utc=_utc(), names=names, backend=backend.name, ring=ring,
                                        instance=getattr(backend, "_instance", None),
-                                       isa_sha256={nm: _sha256(_p(f"isa_qasm_{tag}") / f"{nm}.qasm")
-                                                   for nm in names})
+                                       shots={nm: shots_map[nm] for nm in names}, isa_sha256=isa, **meta)
         save_session(s)
     from qiskit_ibm_runtime import SamplerV2
     sampler = SamplerV2(mode=backend)
@@ -430,12 +816,14 @@ def submit(names, shots_map, backend, tag):
     t0 = time.time()
     job = sampler.run(pubs)
     sent = _utc()
+    if not _STATE["fake"]:  # the id first: if anything below fails, it is on the screen
+        print(f"sent: {tag} job id {job.job_id()} at {sent} UTC")
     if _STATE["fake"]:      # a local job runs here, and is recorded only once its counts are written
         _write_counts(tag, job.result(), names)
     rec = dict(id=job.job_id(), names=names, backend=backend.name, ring=ring,
                instance=getattr(backend, "_instance", None),
-               submitted_utc=sent, local_fake=bool(_STATE["fake"]),
-               isa_sha256={nm: _sha256(_p(f"isa_qasm_{tag}") / f"{nm}.qasm") for nm in names})
+               submitted_utc=sent, local_fake=bool(_STATE["fake"]), shots={nm: shots_map[nm] for nm in names},
+               isa_sha256=isa, **meta)
     if _STATE["fake"]:
         rec["local_seconds"] = round(time.time() - t0, 1)
     s = load_session()
@@ -476,14 +864,16 @@ def fetch(tag):
         s = load_session()
         s[f"job_{tag}"].update(extra)
         save_session(s)
+        then = ("" if tag == "witness" else
+                f", which first needs rings --backend {info.get('backend')} --ring "
+                f"{','.join(map(str, info.get('ring') or []))}, then submit-witness, fetch --job witness and validate")
         raise SystemExit(f"REFUSED: the {tag} job {info['id']} ended without results ({extra['error'][:300]}). Its "
-                         "record is kept in session.json. A new attempt goes in a new --workdir below hardware_run/; "
-                         f"for Arm N that folder first needs rings --backend {info.get('backend')} --ring "
-                         f"{','.join(map(str, info.get('ring') or []))}, then submit-witness, fetch --job witness and "
-                         "validate")
+                         f"record is kept in session.json. A new attempt goes in a new --workdir below hardware_run/{then}")
     names = info["names"]
+    want = info.get("shots") or {}
     shots = [getattr(getattr(getattr(r, "data", None), "c", None), "num_shots", None) for r in res]
-    if len(shots) != len(names) or any(not isinstance(n, int) or n < _shots_of(nm) for n, nm in zip(shots, names)):
+    if len(shots) != len(names) or any(not isinstance(n, int) or n < want.get(nm, _shots_of(nm, tag))
+                                       for n, nm in zip(shots, names)):
         raise SystemExit(f"REFUSED: job {info['id']} returned {len(shots)} results with shots {sorted(set(shots), key=str)}, "
                          f"and the {tag} record names {len(names)} circuits: it is not this {tag} job. Nothing was "
                          "written")
@@ -507,13 +897,15 @@ def resolve_pending(job_tag, job_id, none):
     marker when the list shows none. fetch then checks that the job's results fit the record."""
     if job_tag is None or (job_id is None) == (not none):
         raise SystemExit("resolve-pending needs --job and exactly one of --id JOB_ID or --none")
+    if job_id is not None and (not job_id.strip() or job_id != job_id.strip() or any(c.isspace() for c in job_id)):
+        raise SystemExit(f"REFUSED: {job_id!r} is not a job id; copy the id from your account's job list")
     s = load_session()
     p = s.get(f"job_{job_tag}_pending")
     if p is None:
         raise SystemExit(f"REFUSED: session.json in this --workdir has no pending {job_tag} submission")
     if s.get(f"job_{job_tag}"):
         raise SystemExit(f"REFUSED: session.json already records a {job_tag} job ({s[f'job_{job_tag}'].get('id')})")
-    if job_id:
+    if job_id is not None:
         s[f"job_{job_tag}"] = dict(p, id=job_id, local_fake=False, recovered_from_pending_utc=_utc())
         msg = f"{job_tag}: job {job_id} recorded from the pending submission; now run fetch --job {job_tag}"
     else:
@@ -545,7 +937,7 @@ def save_account():
 
 # -------------------------------------------------------------- synthetic
 
-def synthesize(names, seed=99, e_read=0.02, dep_per_depth=0.002, circs=None):
+def synthesize(names, seed=99, e_read=0.02, dep_per_depth=0.002, circs=None, tag=None):
     """Fake counts: exact statevector sampling + uniform depolarizing mix
     growing with 2Q depth + independent readout flips."""
     from qiskit.quantum_info import Statevector
@@ -559,7 +951,7 @@ def synthesize(names, seed=99, e_read=0.02, dep_per_depth=0.002, circs=None):
         p = np.abs(Statevector.from_int(0, 2 ** N).evolve(nom).data) ** 2
         mix = 1.0 - np.exp(-dep_per_depth * d2)
         p = (1 - mix) * p + mix / len(p)
-        draws = rng.multinomial(_shots_of(nm), p)
+        draws = rng.multinomial(_shots_of(nm, tag), p)
         counts = {}
         for basis, c in enumerate(draws):
             if c == 0:
@@ -611,7 +1003,7 @@ def do_validate():
         raise SystemExit(f"REFUSED: the witness counts are from ring {w.get('ring')} on {w.get('backend')}, "
                          f"not the current ring {s.get('ring')} on {s.get('backend')}. A new ring or "
                          "backend needs a new witness job, in a new --workdir")
-    used = [t for t in ("physics", "armN") if _recorded(s, t)]
+    used = [t for t in ("physics", "armN", "round1b") if _recorded(s, t)]
     if used and _p("manifest_verified.json").exists():
         raise SystemExit(f"REFUSED: the {' and the '.join(used)} job{'s were' if len(used) > 1 else ' was'} "
                          "submitted on this manifest_verified.json, so validate does not rewrite it; "
@@ -1198,17 +1590,287 @@ def analyze_armN(synthetic=False):
     print(f"wrote {_p('results_armN.json')}")
 
 
+# ------------------------------------------------------- round-1b analysis
+
+def r1b_readout(data, w):
+    """Per-link readout errors e0 = P(1|0) and e1 = P(0|1) from the job's cal_0 and cal_1, with
+    weights w (the counts, or a bootstrap replicate of them)."""
+    (A0, _), (A1, _) = data["cal_0"], data["cal_1"]
+    w0, w1 = w["cal_0"], w["cal_1"]
+    return (A0 * w0[:, None]).sum(0) / w0.sum(), 1.0 - (A1 * w1[:, None]).sum(0) / w1.sum()
+
+
+def r1b_estimates(data, w, e0v, e1v):
+    """Round-1b point estimates. data[name] = (decoded outcomes, counts); w[name] the weights to use.
+    For each n: C_x of the four circuits, readout-corrected (tensored pair inversion); the keep
+    factors (1 - eta_x) = <Z_x Z_x+1>_reference / <Z_x Z_x+1>_reference,ideal of the string and vacuum
+    circuits, the reference readout-corrected like the rest; <Z_x Z_x+1> = 1 - 2 C_x divided by its keep
+    factor (no value where keep < R1B_KEEP_FLOOR, negative keep factors included); and
+    D_x = C_x(string) - C_x(vacuum), raw and after ODR."""
+    out = {}
+    for n in STEPS_1B:
+        C = {k: _profile_with(data[f"P_{k}_n{n}"][0], w[f"P_{k}_n{n}"], e0v, e1v)
+             for k in ("str", "vac", "ref_str", "ref_vac")}
+        phys, keep = {}, {}
+        for k in ("str", "vac"):
+            keep[k] = (1.0 - 2.0 * C[f"ref_{k}"]) / ZZ_IDEAL_1B[k]
+            kept = np.where(keep[k] < R1B_KEEP_FLOOR, np.nan, keep[k])
+            phys[k] = (1.0 - (1.0 - 2.0 * C[k]) / kept) / 2.0
+        out[n] = dict(raw=C["str"] - C["vac"], odr=phys["str"] - phys["vac"], keep_str=keep["str"],
+                      keep_vac=keep["vac"])
+    return out
+
+
+def r1b_bootstrap(data, nboot=R1B_NBOOT, seed=R1B_BOOT_SEED):
+    """The joint bootstrap: each replicate resamples every circuit's counts (multinomially), cal_0 and
+    cal_1 first, then for each n the string, vacuum and their reference circuits, and recomputes the
+    readout correction and every estimate from them."""
+    rng = np.random.default_rng(seed)
+    order = ["cal_0", "cal_1"] + [f"P_{k}_n{n}" for n in STEPS_1B for k in ("str", "vac", "ref_str", "ref_vac")]
+    reps = []
+    for _ in range(nboot):
+        wb = {nm: rng.multinomial(int(data[nm][1].sum()), data[nm][1] / data[nm][1].sum()).astype(float)
+              for nm in order}
+        reps.append(r1b_estimates(data, wb, *r1b_readout(data, wb)))
+    return reps
+
+
+def _finite(v):
+    """A float for JSON: None where there is no value (NaN or infinite)."""
+    v = float(v)
+    return v if math.isfinite(v) else None
+
+
+def r1b_rule(odr, exact):
+    """The draft pre-registration's rule at one time: max |D_odr - D_exact| over x = 5..8, a site
+    without a value counting as an infinite deviation; within tolerance if at most R1B_TOL (with 1e-12
+    of slack for floating-point rounding, so that a deviation of R1B_TOL itself is within)."""
+    dev = np.abs(np.asarray(odr, float) - np.asarray(exact, float))[list(R1B_SITES)]
+    worst = float(np.max(np.where(np.isnan(dev), np.inf, dev)))
+    return worst, bool(worst <= R1B_TOL + 1e-12)
+
+
+def _r1b_earlier_jobs(job, at_sub):
+    """Round-1b jobs recorded in other folders under hardware_run/ with the same pre-registration file
+    (its sha256), submitted before this one, whose results were fetched without an error: under the
+    pre-registration only the first job with results counts. Each: id, folder, submitted_utc."""
+    if not (job and at_sub and at_sub.get("sha256")):
+        return []
+    here = Path(_STATE["workdir"]).resolve()
+    out = []
+    root = Path(_STATE["hardware_run"])
+    for f in sorted(root.glob("**/session.json")):
+        if f.parent.resolve() == here:
+            continue
+        try:
+            rec = (json.loads(f.read_text()) or {}).get("job_round1b") or {}
+        except (OSError, ValueError):
+            continue
+        same = (rec.get("preregistration") or {}).get("sha256") == at_sub.get("sha256")
+        if (same and rec.get("fetched_utc") and not rec.get("error") and rec.get("id") != job.get("id")
+                and str(rec.get("submitted_utc", "")) < str(job.get("submitted_utc", "~"))):
+            out.append(dict(id=rec.get("id"), folder=str(f.parent.relative_to(root.parent)),
+                            submitted_utc=rec.get("submitted_utc")))
+    return sorted(out, key=lambda r: str(r["submitted_utc"]))
+
+
+def analyze_round1b(synthetic=False):
+    """Round 1b, as the draft preregistration/PREREGISTRATION_round1b.md states it: readout correction from
+    the round-1b job's own cal_0 and cal_1, ODR per site from the same-depth reference circuits, errors
+    from one joint bootstrap of every count of the job, and one rule on the ODR values. The raw values,
+    the 3-sigma readings, the meson number, the reflection asymmetry and t = 4..6 are reported, not gated.
+    The verdict is labelled pre-registered only if the job record shows the pre-registration adopted
+    at submission and the file, the runner's parameters and the analysis code (r1b_code_hashes) are
+    unchanged since; a rehearsal is labelled as one."""
+    if not _p("manifest_verified.json").exists():
+        raise SystemExit("REFUSED: no verified manifest in this --workdir; run validate first (R2)")
+    man = MeasurementManifest.from_json(_p("manifest_verified.json").read_text())
+    if not man.verified:
+        raise SystemExit("manifest not verified -- run validate first (R2)")
+    s = load_session()
+    w, j = s.get("job_witness"), s.get("job_round1b")
+    if w is not None and j is not None and (w.get("ring"), w.get("backend")) != (j.get("ring"), j.get("backend")):
+        raise SystemExit(f"REFUSED: the round 1b job ran on ring {j.get('ring')} on {j.get('backend')}, the witness "
+                         f"job on ring {w.get('ring')} on {w.get('backend')}: its verified bit order does not apply")
+    ref_path = Path(_STATE["bundle_round1b"]) / "reference.json"
+    ref = json.loads(ref_path.read_text())
+    meta = ref.get("meta", {})
+    if (len(meta.get("theta") or []) != 2 or max(abs(a - b) for a, b in zip(meta["theta"], THETA_1B)) > 1e-12
+            or tuple(meta.get("steps") or ()) != STEPS_1B or tuple(meta.get("flip") or ()) != FLIP_1B):
+        raise SystemExit(f"REFUSED: {ref_path} is not the reference of the pinned round 1b circuits (theta "
+                         f"{meta.get('theta')}, steps {meta.get('steps')}, flip {meta.get('flip')})")
+    rc = json.loads(_p("round1b_counts.json").read_text())
+    missing = [nm for nm in JOB_1B if nm not in rc]
+    if missing:
+        raise SystemExit(f"REFUSED: round1b_counts.json has no counts for {', '.join(missing[:3])}...")
+
+    def arrays(counts):
+        d = decode_counts(counts, man)
+        return np.array(list(d.keys())), np.array(list(d.values()), float)
+
+    data = {nm: arrays(rc[nm]) for nm in JOB_1B}
+    nominal = {nm: data[nm][1] for nm in JOB_1B}
+    e0v, e1v = r1b_readout(data, nominal)
+    est = r1b_estimates(data, nominal, e0v, e1v)
+    reps = r1b_bootstrap(data)
+    tab = json.loads((REPO / "reference_paper" / "ciavarella2025_appendixB_tables.json").read_text())["twelve_sites"]
+    sites = list(R1B_SITES)
+
+    def err(n, field):
+        """The bootstrap error, and in how many replicates there was no value (NaN), per site."""
+        a = np.array([r[n][field] for r in reps])
+        with warnings.catch_warnings():            # a site with no value in any replicate: nanstd warns
+            warnings.simplefilter("ignore", RuntimeWarning)
+            sd = np.nanstd(a, axis=0)
+        return sd, np.isnan(a).sum(axis=0)
+
+    def meson(v):
+        return float(np.sum(v) / 2.0)
+
+    by_time, gated = {}, {}
+    for n in STEPS_1B:
+        t = f"t={n * DT:.1f}"
+        e = est[n]
+        exact = np.array(ref["arm_P"][str(n)]["subtracted"])
+        (so, so_nan), (sr, _) = err(n, "odr"), err(n, "raw")
+        zo = (e["odr"] - exact) / np.maximum(so, 1e-9)
+        zr = (e["raw"] - exact) / np.maximum(sr, 1e-9)
+        worst, ok = r1b_rule(e["odr"], exact)
+        raw_worst = float(np.max(np.abs(e["raw"] - exact)[sites]))
+        mes = np.array([meson(r[n]["odr"]) for r in reps])
+        mes_point = meson(e["odr"])
+        mes_raw = np.array([meson(r[n]["raw"]) for r in reps])
+        asym = np.array([r[n]["odr"][6] - r[n]["odr"][7] for r in reps])
+        mirror = (e["odr"] + e["odr"][[(N + 1 - x) % N for x in range(N)]]) / 2     # x and 13 - x averaged
+        mirror_worst, mirror_ok = r1b_rule(mirror, exact)
+        asym_b = np.array([r[n]["odr"][5] - r[n]["odr"][8] for r in reps])
+
+        def sd_or_none(point, a):
+            if np.isnan(point) or np.isnan(a).all():
+                return None
+            return _finite(np.nanstd(a))
+        prow = tab[f"{n * DT:.1f}"]
+        paper_dev = np.array([r["ibm"] - r["classical"] for r in prow])
+        zabs = np.abs(zo[sites])
+        by_time[t] = dict(
+            steps=n, gated=n in R1B_GATED_STEPS, exact=exact.tolist(),
+            odr=[_finite(x) for x in e["odr"]],
+            odr_err=[None if np.isnan(v) else _finite(x) for v, x in zip(e["odr"], so)],
+            odr_replicates_without_value=[int(x) for x in so_nan],
+            raw=e["raw"].tolist(), raw_err=sr.tolist(),
+            keep_string=e["keep_str"].tolist(), keep_vacuum=e["keep_vac"].tolist(),
+            odr_max_abs_dev_sites_5to8=_finite(worst), within_tolerance=ok,
+            odr_sites_without_value=[x for x in sites if np.isnan(e["odr"][x])],
+            odr_max_abs_z_sites_5to8=_finite(np.max(np.where(np.isnan(zabs), np.inf, zabs))),
+            raw_max_abs_dev_sites_5to8=raw_worst, raw_max_abs_z_sites_5to8=float(np.max(np.abs(zr[sites]))),
+            meson_number=dict(exact=meson(exact), odr=_finite(mes_point),
+                              odr_err=None if np.isnan(mes_point) or np.isnan(mes).all() else _finite(np.nanstd(mes)),
+                              odr_replicates_without_value=int(np.isnan(mes).sum()),
+                              raw=meson(e["raw"]), raw_err=float(np.std(mes_raw))),
+            reflection_asymmetry=dict(x6_minus_x7=_finite(e["odr"][6] - e["odr"][7]),
+                                      x6_minus_x7_err=sd_or_none(e["odr"][6] - e["odr"][7], asym),
+                                      x6_minus_x7_replicates_without_value=int(np.isnan(asym).sum()),
+                                      x5_minus_x8=_finite(e["odr"][5] - e["odr"][8]),
+                                      x5_minus_x8_err=sd_or_none(e["odr"][5] - e["odr"][8], asym_b),
+                                      x5_minus_x8_replicates_without_value=int(np.isnan(asym_b).sum()),
+                                      note="0 for the exact profile, by the string's reflection symmetry"),
+            mirror_averaged=dict(odr_max_abs_dev_sites_5to8=_finite(mirror_worst), within_tolerance=mirror_ok,
+                                 note="D_x averaged with D_13-x (5 with 8, 6 with 7), which the exact profile does not "
+                                      "change: a stand-in for the paper's layout randomisation on one ring; reported, "
+                                      "not gated (DECISIONS.md item 27)"),
+            paper_ibm_torino_max_abs_dev_sites_5to8=float(np.max(np.abs(paper_dev[sites]))))
+        if n in R1B_GATED_STEPS:
+            gated[t] = dict(max_abs_dev_sites_5to8=_finite(worst), within_tolerance=ok,
+                            within_3sigma_joint_errors=bool(np.all(zabs <= PREREG_Z)))
+    overall = "PASS" if all(g["within_tolerance"] for g in gated.values()) else "FAIL"
+    job = j or {}
+    at_sub = job.get("preregistration")
+    now_info = read_prereg_1b()
+    now = _prereg_1b_record(now_info)
+    code_now = r1b_code_hashes()
+    backend_s = str(s.get("backend") or "")
+    changed = []
+    earlier = _r1b_earlier_jobs(job, at_sub)
+    if at_sub and at_sub.get("status") == "ADOPTED":
+        if at_sub.get("sha256") != now.get("sha256"):
+            changed.append("the pre-registration file")
+        if job.get("ring_chosen_by") != "rings ranking":
+            changed.append(f"the ring was not the one the rings ranking chose ({job.get('ring_chosen_by') or 'not recorded'})")
+        if earlier:
+            changed.append(f"an earlier round-1b job under the same pre-registration returned results "
+                           f"({earlier[0]['id']} in {earlier[0]['folder']}), and only the first counts")
+        changed += [f"the runner's parameters ({p})" for p in now_info["problems"] if p.startswith("parameter")]
+        sub_code = job.get("code") or {}
+        changed += [k for k, v in code_now.items() if sub_code.get(k) != v]
+    if (synthetic or _STATE["fake"] or job.get("local_fake") or backend_s == "synthetic"
+            or backend_s.startswith("fake_")):
+        label = "rehearsal: not a pre-registered verdict"
+    elif at_sub and at_sub.get("status") == "ADOPTED" and not changed:
+        label = "pre-registered: adopted when the job was submitted; the file and the code are unchanged since"
+    elif at_sub and at_sub.get("status") == "ADOPTED":
+        label = (f"NOT as pre-registered: changed since the job was submitted: {', '.join(changed)}. The submission's "
+                 f"commit was {(job.get('code') or {}).get('repo_commit') or 'not recorded'}")
+    else:
+        label = "not pre-registered: no adopted pre-registration is recorded for this job"
+    verdict = dict(
+        rule=f"max |D_odr - D_exact| over x = 5..8 at most {R1B_TOL} at each of t = 1, 2, 3; a site without a "
+             "value fails", by_time=gated, overall=overall, status=label,
+        also_reported=dict(within_0p04={t: g["max_abs_dev_sites_5to8"] is not None and g["max_abs_dev_sites_5to8"] <= 0.04 + 1e-12
+                                        for t, g in gated.items()},
+                           note="the paper's own largest deviation, 0.039, rounded up: the stricter alternative "
+                                "(DECISIONS.md item 28), not a verdict"),
+        not_gated=("raw values, the 3-sigma readings (joint bootstrap errors), the meson number, the reflection "
+                   "asymmetry, and t = 4, 5, 6"))
+    paper_rule = {f"t={n * DT:.1f}": by_time[f"t={n * DT:.1f}"]["paper_ibm_torino_max_abs_dev_sites_5to8"] <= R1B_TOL
+                  for n in R1B_GATED_STEPS}
+    results = dict(
+        verdict=verdict, by_time=by_time,
+        readout=dict(source="cal_0 and cal_1 of the round 1b job", e0=e0v.tolist(), e1=e1v.tolist()),
+        paper_ibm_torino_under_this_rule=dict(by_time=paper_rule, note=(
+            "the paper's published ibm_torino values against its own classical column (Tables I-III); the "
+            "tolerance was set from them (their largest deviation, 0.039, plus a noise margin), so they pass")),
+        preregistration=dict(at_submission=at_sub, now=now, code_at_submission=job.get("code"), code_now=code_now,
+                             changed_since_submission=changed, ring_chosen_by=job.get("ring_chosen_by"),
+                             earlier_jobs_with_results_under_it=earlier),
+        provenance=dict(
+            analyzed_utc=_utc(), synthetic=bool(synthetic), fake_backend=_STATE["fake"],
+            job_id=job.get("id"), bootstrap=dict(replicates=R1B_NBOOT, seed=R1B_BOOT_SEED),
+            inputs_sha256={nm: _sha256(_p(nm)) for nm in ("round1b_counts.json", "manifest_verified.json",
+                                                         "witness_counts.json") if _p(nm).exists()},
+            reference_sha256=_sha256(ref_path), runner_sha256=_sha256(__file__),
+            paper_protocol_sha256=_sha256(HERE / "paper_protocol.py")))
+    _p("results_round1b.json").write_text(json.dumps(results, indent=1))
+
+    print("\n=== round 1b analysis (the paper's protocol) ===")
+    print(" D_x = C_x(string) - C_x(vacuum); readout correction from the job's cal_0 and cal_1; ODR per site from "
+          "the same-depth reference circuits; errors: joint bootstrap")
+    print("   t   max|D_odr - exact| x=5..8 (max|z|)   raw (max|z|)     meson exact / ODR        paper ibm_torino")
+    for n in STEPS_1B:
+        b = by_time[f"t={n * DT:.1f}"]
+        dv = "none" if b["odr_max_abs_dev_sites_5to8"] is None else f"{b['odr_max_abs_dev_sites_5to8']:.3f}"
+        zv = "-" if b["odr_max_abs_z_sites_5to8"] is None else f"{b['odr_max_abs_z_sites_5to8']:.1f}"
+        mo = b["meson_number"]
+        mv = ("none" if mo["odr"] is None else f"{mo['odr']:.3f} +- " +
+              ("n/a" if mo["odr_err"] is None else f"{mo['odr_err']:.3f}"))
+        print(f"  {n * DT:.1f}  {dv} ({zv}){'  <- gated' if b['gated'] else '          '}      "
+              f"{b['raw_max_abs_dev_sites_5to8']:.3f} ({b['raw_max_abs_z_sites_5to8']:.1f})    "
+              f"{mo['exact']:.3f} / {mv}    {b['paper_ibm_torino_max_abs_dev_sites_5to8']:.3f}")
+    print(f" VERDICT ({verdict['rule']}): {overall}  [{label}]")
+    print(f"wrote {_p('results_round1b.json')}")
+
+
 # -------------------------------------------------------------------- cli
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["save-account", "rings", "export-isa", "submit-witness", "fetch",
                                     "validate", "submit-physics", "analyze", "all",
-                                    "submit-armN", "analyze-armN", "all-armN", "resolve-pending"])
+                                    "submit-armN", "analyze-armN", "all-armN", "resolve-pending",
+                                    "submit-round1b", "analyze-round1b", "all-round1b", "check-round1b"])
     ap.add_argument("--backend", default="ibm_marrakesh")
     ap.add_argument("--ring", default=None)
     ap.add_argument("--job", default=None, choices=[None, "witness",
-                                                    "physics", "armN"])
+                                                    "physics", "armN", "round1b"])
     ap.add_argument("--id", default=None, help="resolve-pending: the id of the job found in IBM's job list")
     ap.add_argument("--none", action="store_true", help="resolve-pending: IBM's job list shows no such job")
     ap.add_argument("--synthetic", action="store_true")
@@ -1220,6 +1882,7 @@ def main(argv=None):
     ap.add_argument("--workdir", default=None, help="state/counts/results folder")
     ap.add_argument("--bundle", default=None, help="bundle folder (reference.json)")
     ap.add_argument("--bundle-armN", default=None, help="Arm N bundle folder (reference_armN.json)")
+    ap.add_argument("--bundle-round1b", default=None, help="round-1b bundle folder (reference.json)")
     ap.add_argument("--allow-paid-plan", action="store_true",
                     help="permit submitting to an instance whose plan is not the Open Plan")
     ap.add_argument("--allow-unverified-plan", action="store_true",
@@ -1242,6 +1905,8 @@ def main(argv=None):
         _STATE["bundle"] = Path(a.bundle).resolve()
     if a.bundle_armN:
         _STATE["bundle_armN"] = Path(a.bundle_armN).resolve()
+    if a.bundle_round1b:
+        _STATE["bundle_round1b"] = Path(a.bundle_round1b).resolve()
     _STATE["fake"], _STATE["seed"] = a.fake, a.seed
     Path(_STATE["workdir"]).mkdir(parents=True, exist_ok=True)
 
@@ -1289,14 +1954,14 @@ def main(argv=None):
 
     elif a.cmd == "fetch":
         if a.job is None:
-            raise SystemExit("fetch needs --job witness, --job physics or --job armN")
+            raise SystemExit("fetch needs --job witness, --job physics, --job armN or --job round1b")
         fetch(a.job)
 
     elif a.cmd == "validate":
         do_validate()
 
-    elif a.cmd in ("submit-physics", "submit-armN"):
-        tag = "physics" if a.cmd == "submit-physics" else "armN"
+    elif a.cmd in ("submit-physics", "submit-armN", "submit-round1b"):
+        tag = {"submit-physics": "physics", "submit-armN": "armN", "submit-round1b": "round1b"}[a.cmd]
         if not _p("manifest_verified.json").exists():
             raise SystemExit("REFUSED (R3): no verified manifest. "
                              "Run witness + validate first.")
@@ -1319,12 +1984,11 @@ def main(argv=None):
             if _recorded(s, tag):
                 raise SystemExit(f"REFUSED: session.json records a {tag} job, and synthetic counts would "
                                  "replace its counts. Rehearse in a new --workdir")
-            _p(f"{tag}_counts.json").write_text(json.dumps(synthesize(JOBS[tag], circs=job_circuits(tag))))
+            _p(f"{tag}_counts.json").write_text(json.dumps(synthesize(JOBS[tag], circs=job_circuits(tag), tag=tag)))
             print(f"synthetic {tag}_counts.json written")
         else:
             be = get_backend(load_session()["backend"])
-            shots = SHOTS["physics"] if tag == "physics" else SHOTS_N
-            submit(JOBS[tag], {nm: shots for nm in JOBS[tag]}, be, tag)
+            submit(JOBS[tag], {nm: _shots_of(nm, tag) for nm in JOBS[tag]}, be, tag)
 
     elif a.cmd == "analyze":
         analyze(synthetic=a.synthetic)
@@ -1332,17 +1996,27 @@ def main(argv=None):
     elif a.cmd == "analyze-armN":
         analyze_armN(synthetic=a.synthetic)
 
+    elif a.cmd == "analyze-round1b":
+        analyze_round1b(synthetic=a.synthetic)
+
+    elif a.cmd == "check-round1b":
+        if a.synthetic or a.fake:
+            raise SystemExit("check-round1b checks a real submission's pre-registration gate; it takes no --synthetic "
+                             "or --fake")
+        check_round1b(a.backend)
+
     elif a.cmd == "resolve-pending":
         resolve_pending(a.job, a.id, a.none)
 
-    elif a.cmd in ("all", "all-armN"):
+    elif a.cmd in ("all", "all-armN", "all-round1b"):
         if not (a.synthetic or a.fake):
             raise SystemExit(f"'{a.cmd}' is only for offline rehearsal: --synthetic or --fake NAME")
         flags = ["--workdir", str(_STATE["workdir"]), "--bundle", str(_STATE["bundle"]),
-                 "--bundle-armN", str(_STATE["bundle_armN"])]
+                 "--bundle-armN", str(_STATE["bundle_armN"]), "--bundle-round1b", str(_STATE["bundle_round1b"])]
         flags += ["--synthetic"] if a.synthetic else ["--fake", a.fake, "--seed", str(a.seed)]
-        job, last = (("physics", ["submit-physics", "analyze"]) if a.cmd == "all"
-                     else ("Arm N", ["submit-armN", "analyze-armN"]))
+        job, last = {"all": ("physics", ["submit-physics", "analyze"]),
+                     "all-armN": ("Arm N", ["submit-armN", "analyze-armN"]),
+                     "all-round1b": ("round 1b", ["submit-round1b", "analyze-round1b"])}[a.cmd]
         steps = (["submit-witness", "validate"] if a.synthetic else
                  ["rings", "submit-witness", "validate"]) + last
         for step in steps:
@@ -1365,9 +2039,9 @@ def cmd_rings(a):
         print(f"best 12-rings on {name} (2Q gate: {twoq}; {info['n_rings']} rings, "
               f"{info['n_readout_excluded']} with a qubit at readout error >= "
               f"{PREREG_READOUT} ranked last):")
-        for sc, ge, re_, cyc in top:
-            print(f"  score={sc:.4f} (2Q err {ge:.4f}, readout {re_:.4f})"
-                  f": {cyc}")
+        for sc, ge, re_, cyc, worst in top:
+            print(f"  score={sc:.4f} (2Q err {ge:.4f}, readout {re_:.4f}, worst readout {worst:.4f}"
+                  f"{'' if worst < PREREG_READOUT else ' >= ' + str(PREREG_READOUT)}): {cyc}")
         ring = top[0][3]
     s = load_session()
     backend = name if a.fake else a.backend
@@ -1383,7 +2057,9 @@ def cmd_rings(a):
                          "change here. A new ring or backend needs new witness counts, in a new --workdir")
     if not a.ring and w is None:    # the ranking that chose the ring; kept once a witness job exists
         s["ring_candidates"] = [dict(score=float(sc), err2q=float(ge), err_readout=float(re_),
-                                     ring=cyc) for sc, ge, re_, cyc in top]
+                                     err_readout_worst=float(worst), ring=cyc) for sc, ge, re_, cyc, worst in top]
+    if w is None:                   # how this ring was chosen (round 1b's pre-registration: by the ranking)
+        s["ring_chosen_by"] = "--ring" if a.ring else "rings ranking"
     s.update(ring=ring, backend=backend)
     save_session(s)
     print(f"ring saved: {ring}")

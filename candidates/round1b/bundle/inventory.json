@@ -46,8 +46,9 @@
  ],
  "shots": {
   "witness": 2000,
-  "cal": 8000,
-  "physics": 8000
+  "witness_cal": 8000,
+  "cal": 16000,
+  "physics": 16000
  },
- "status": "CANDIDATE, not pre-registered"
+ "status": "round 1b; pre-registration preregistration/PREREGISTRATION_round1b.md"
 }

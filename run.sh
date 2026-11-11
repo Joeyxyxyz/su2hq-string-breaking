@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One command for the whole working copy: round 1 and round 2 (Arm N).
+# One command for the whole working copy: round 1, round 2 (Arm N) and round 1b's hardware path.
 #
 #   ./run.sh                 everything (most of it noisy density-matrix simulation; README.md gives
 #                            the times measured, and results/RUN_RECEIPT.json each stage's seconds)
@@ -23,16 +23,19 @@
 #   4 checks   independent checks: QASM replay of bundle/, exact model (Trotter vs exact,
 #              ansatz quality vs N, energy landscape), scrambled-control power, paper
 #              comparison (checks/paper_compare.py), origin of arm A (checks/arm_a_origin.py)
-#   5 candidate the CANDIDATE round-1b bundle (paper protocol; not pre-registered):
-#              regenerated, replayed, compared with the paper's published classical column, and
-#              [full mode] rehearsed on the same fake backend with paper-style ODR
+#   5 candidate the CANDIDATE round-1b bundle (paper protocol; draft pre-registration):
+#              regenerated with its checklist, replayed, compared with the paper's published classical
+#              column, [full mode] rehearsed on the same fake backend with paper-style ODR; its
+#              hardware path checked (checks/round1b_check.py) and rehearsed through the runner with
+#              synthetic counts, whose analysis must equal candidate_rehearsal.py's on the same counts
 #   6 armN     round 2: the Arm N zip unpacked (checks/extract_zip.py) into runs/asis_armN; its
 #              make_bundle_armN.py as received regenerates bundle_armN (compared with the shipped
 #              one); code/make_bundle_armN.py -> bundle_armN/ (only README_armN.md may differ);
 #              independent checks (checks/armN_check.py); synthetic rehearsal through the refined
 #              runner, and armN.py as received on the same counts (numbers must agree)
 #   7 noise    fake-backend rehearsals of the refined runner (FakeMarrakesh calibration
-#              snapshot, density matrix, local mode): round 1, then the witness and Arm N jobs
+#              snapshot, density matrix, local mode): round 1, then the witness and Arm N jobs, then
+#              the witness and round-1b jobs (whose analysis must again equal candidate_rehearsal.py's)
 #              [skipped by --quick]
 #   8 receipt  results/RUN_RECEIPT.json (versions, timings, verdicts) and results/SHA256SUMS
 #
@@ -86,7 +89,8 @@ env/bootstrap_venv.sh
 done_stage setup
 [ "$SETUP_ONLY" = 1 ] && exit 0
 
-rm -rf "$RES" runs/asis runs/refined_synth runs/fake_marrakesh runs/asis_armN runs/synthetic_armN runs/fake_marrakesh_armN
+rm -rf "$RES" runs/asis runs/refined_synth runs/fake_marrakesh runs/asis_armN runs/synthetic_armN runs/fake_marrakesh_armN \
+  runs/synthetic_round1b runs/fake_marrakesh_round1b
 if [ "$ASIS_NOISE" = 1 ]; then rm -rf runs/fake_marrakesh_asis; fi
 mkdir -p "$RES"/{asis,refined,checks,noise,candidate,armN} runs
 
@@ -157,6 +161,16 @@ if [ "$QUICK" = 0 ]; then
   "$PY" -I checks/candidate_rehearsal.py candidates/round1b/bundle "$RES/candidate/fake_marrakesh_rehearsal.json" \
     --backend FakeMarrakesh --seed 20261104 2>&1 | rel | tee "$RES/candidate/fake_marrakesh_rehearsal.log"
 fi
+"$PY" -I checks/round1b_check.py candidates/round1b/bundle bundle "$RES/candidate/round1b_check.json" 2>&1 \
+  | rel | tee "$RES/candidate/round1b_check.log"
+"$PY" -I code/run_on_ibm.py all-round1b --synthetic --workdir runs/synthetic_round1b 2>&1 \
+  | rel | tee "$RES/candidate/run_on_ibm_all_round1b_synthetic.log"
+cp runs/synthetic_round1b/results_round1b.json "$RES/candidate/results_round1b_synthetic.json"
+"$PY" -I checks/candidate_rehearsal.py candidates/round1b/bundle "$RES/candidate/candidate_rehearsal_on_synthetic_counts.json" \
+  --counts runs/synthetic_round1b 2>&1 | rel | tee "$RES/candidate/candidate_rehearsal_on_synthetic_counts.log"
+"$PY" -I checks/compare_round1b_results.py runs/synthetic_round1b/results_round1b.json \
+  "$RES/candidate/candidate_rehearsal_on_synthetic_counts.json" "$RES/candidate/synthetic_runner_vs_candidate.json" 2>&1 \
+  | rel | tee "$RES/candidate/synthetic_runner_vs_candidate.log"
 done_stage candidate
 
 stage armN
@@ -223,6 +237,16 @@ if [ "$QUICK" = 0 ]; then
   for f in session.json witness_counts.json witness_report.json manifest_verified.json armN_counts.json results_armN.json; do
     cp "runs/fake_marrakesh_armN/$f" "$RES/noise/fake_marrakesh_armN_$f"
   done
+  "$PY" -I code/run_on_ibm.py all-round1b --fake FakeMarrakesh --seed 20261104 --workdir runs/fake_marrakesh_round1b 2>&1 \
+    | grep -v "have no effect in local testing mode" | rel | tee "$RES/noise/fake_marrakesh_round1b.log"
+  for f in session.json witness_counts.json witness_report.json manifest_verified.json round1b_counts.json results_round1b.json; do
+    cp "runs/fake_marrakesh_round1b/$f" "$RES/noise/fake_marrakesh_round1b_$f"
+  done
+  "$PY" -I checks/candidate_rehearsal.py candidates/round1b/bundle "$RES/noise/candidate_rehearsal_on_round1b_counts.json" \
+    --counts runs/fake_marrakesh_round1b 2>&1 | rel | tee "$RES/noise/candidate_rehearsal_on_round1b_counts.log"
+  "$PY" -I checks/compare_round1b_results.py runs/fake_marrakesh_round1b/results_round1b.json \
+    "$RES/noise/candidate_rehearsal_on_round1b_counts.json" "$RES/noise/fake_marrakesh_round1b_vs_candidate.json" \
+    "$RES/candidate/fake_marrakesh_rehearsal.json" 2>&1 | rel | tee "$RES/noise/fake_marrakesh_round1b_vs_candidate.log"
   done_stage noise
 fi
 

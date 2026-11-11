@@ -15,7 +15,9 @@
 #      there, and both zips have their pinned sha256
 #   3. bundle/: byte-identical to the bundle as received except README_RUN.md; bundle_armN/: identical
 #      to the bundle_armN inside the Arm N zip except README_armN.md, and reference_armN.json equal to
-#      it within 1e-12
+#      it within 1e-12; candidates/round1b/bundle/: its 26 job circuits hash to the circuits_sha256 of
+#      preregistration/PREREGISTRATION_round1b.md, whose other parameters are those the run's
+#      runner implements (its status, draft or adopted, is reported)
 #   4. results/SHA256SUMS: every result file hashes as listed, and every file in results/ is listed
 #   5. results/RUN_RECEIPT.json: the main verdicts and numbers the report states, and that results/ was
 #      made by the code in this working tree
@@ -112,6 +114,59 @@ print(("ok    " if ok else "FAIL  ") + f"bundle_armN/: {len(fa) - len(diff)}/{le
 sys.exit(0 if ok else 1)
 PY
 
+python3 -I - <<'PY' || fail=1
+import hashlib, json, pathlib, re, sys
+b = pathlib.Path("candidates/round1b/bundle"); pre = pathlib.Path("preregistration/PREREGISTRATION_round1b.md")
+try:
+    names = json.loads((b / "inventory.json").read_text())["job_P"]
+    lines = "".join(f"{hashlib.sha256((b / 'qasm' / f'{nm}.qasm').read_bytes()).hexdigest()}  {nm}.qasm\n"
+                    for nm in sorted(names, key=lambda n: f"{n}.qasm"))
+    got = hashlib.sha256(lines.encode()).hexdigest()
+except (OSError, ValueError, KeyError) as e:
+    names, got = [], f"unreadable ({type(e).__name__})"
+text = pre.read_text(encoding="utf-8", errors="replace") if pre.exists() else ""
+blocks = re.findall(r"^```round1b-parameters\n(.*?)^```$", text, flags=re.M | re.S)
+params, bad_lines = {}, []          # parsed as the runner parses it: key: value, no key twice, values right-stripped
+for l in (blocks[0].split("\n") if len(blocks) == 1 else []):
+    if not l.strip():
+        continue
+    k, sep, val = l.partition(": ")
+    if not sep or k in params:
+        bad_lines.append(l)
+    params[k] = val.rstrip()
+ok = len(names) == 26 and params.get("circuits_sha256") == got
+print(("ok    " if ok else "FAIL  ") + f"candidates/round1b/bundle/: the {len(names)} round-1b job circuits hash to {got[:16]}..., "
+      f"the pre-registration's circuits_sha256 is {str(params.get('circuits_sha256'))[:16]}...")
+try:
+    rq = json.load(open("results/candidate/round1b_check.json"))["preregistration"]
+    want = rq["expected_parameters"]
+except (OSError, ValueError, KeyError):
+    rq, want = {}, None
+if want is None:
+    print("info  results/candidate/round1b_check.json is missing: the pre-registration's other parameters are not checked")
+else:
+    diff = sorted(k for k in (set(want) | set(params)) - {"backend"} if params.get(k) != want.get(k))
+    good = not diff and not bad_lines and len(blocks) == 1 and bool(params.get("backend"))
+    print(("ok    " if good else "FAIL  ") + "preregistration/PREREGISTRATION_round1b.md: "
+          + (f"its parameters are the runner's; backend {params.get('backend')}" if good else
+             f"{len(blocks)} parameter block(s); lines not 'key: value' or given twice {bad_lines}; differing from the "
+             f"runner's {diff}; backend {params.get('backend')!r}"))
+    ok = ok and good
+    lines = text.split("\n")
+    outside = hashlib.sha256("\n".join(lines[:2] + lines[3:]).encode()).hexdigest()
+    if rq.get("sha256_outside_line_3") is None:
+        print("info  this run recorded no hash of the pre-registration outside its status line")
+    elif outside == rq["sha256_outside_line_3"]:
+        print("ok    preregistration/PREREGISTRATION_round1b.md: apart from its status line, the file the run checked")
+    else:
+        print("FAIL  preregistration/PREREGISTRATION_round1b.md changed since the run in more than its status line: "
+              "run ./run.sh --with-asis-noise again")
+        ok = False
+st = text.split("\n")[2] if len(text.split("\n")) > 2 else ""
+print(f"info  round-1b pre-registration status (line 3): {st[8:] if st.startswith('Status: ') else repr(st)}")
+sys.exit(0 if ok else 1)
+PY
+
 say "== 4. results/SHA256SUMS"
 if [ -f results/SHA256SUMS ] && (cd results && sha256sum --quiet -c SHA256SUMS < /dev/null > "$tmp/c4" 2>&1); then good "every result file hashes as listed ($(wc -l < results/SHA256SUMS) files)"
 else bad "results/SHA256SUMS missing or not matching"; [ -f "$tmp/c4" ] && cat "$tmp/c4"; fi
@@ -127,7 +182,7 @@ VERIFY_PARTIAL="$PARTIAL" VERIFY_OWN_GIT="$OWN_GIT" python3 -I - <<'PY' || fail=
 import json, os, subprocess, sys
 partial = os.environ.get("VERIFY_PARTIAL") == "1"
 own_git = os.environ.get("VERIFY_OWN_GIT") == "1"
-GUARD_CASES = 98   # the cases in checks/runner_guards_test.py: exactly these, as the documents state
+GUARD_CASES = 195  # the cases in checks/runner_guards_test.py: exactly these, as the documents state
 r = json.load(open("results/RUN_RECEIPT.json")); v = r["verdicts"]; ok = True
 def check(name, cond, detail):
     global ok
@@ -314,6 +369,83 @@ if isinstance(fn, dict):
           f"{fn.get('draft_amendment')} {ff}")
 else:
     missing("Arm N fake-backend rehearsal", "./run.sh --quick skips it")
+# ---- round 1b's hardware path: REPORT.md §5, the draft pre-registration, DECISIONS.md items 25-28 (fixed seeds)
+rc = v.get("round1b_check")
+rc = rc if isinstance(rc, dict) else {}
+check("round 1b checks", rc.get("passed") and rc.get("pins") == 26 and rc.get("witness_identical") == 15
+      and rc.get("circuits_sha256") == "bbad6262f68d2521e7cc06f0020339f92b7201a882ed006efd776e48ff168e05"
+      and rc.get("prereg_parameter_problems") == [] and near(rc.get("odr_exact_max_abs", 1), 0.0, 2e-6)
+      and (rc.get("odr_exact_swapped_readout") or 0) > 1e-3,
+      f"pins {rc.get('pins')}/26, witness {rc.get('witness_identical')}/15, the pre-registration's parameters are the "
+      f"runner's, ODR exact to {rc.get('odr_exact_max_abs')} (wrong by {rc.get('odr_exact_swapped_readout')} with e0/e1 swapped)")
+fd = rc.get("faithful_noisy_device", {})
+check("round 1b: perfect and faithful devices", rc.get("perfect_device") == "20/20"
+      and fd == {"8000": "400/400", "16000": "400/400", "32000": "200/200"},
+      f"perfect {rc.get('perfect_device')}; faithful {fd} (REPORT: 20/20; every run passes)")
+tell = rc.get("what_the_rule_tells_apart", {})
+want = {"16000": {"exact, faithful noise": (1.00, 0.99, 1.00), "as far off as the paper's data": (0.935, 0.44, 0.98),
+                  "1.5 times as far off": (0.49, 0.035, 0.69)},
+        "8000": {"as far off as the paper's data": (0.87, None, None), "1.5 times as far off": (0.49, None, None)}}
+rules = ("|D - D_exact| <= 0.06", "|D - D_exact| <= 0.04", "|D - D_exact| <= 0.04 + 2 sigma")
+ok_t = all(w is None or near((tell.get(sh, {}).get(d) or {}).get(rn), w, 0.005)
+           for sh, ds in want.items() for d, ws in ds.items() for rn, w in zip(rules, ws))
+check("round 1b: what the rule tells apart", ok_t,
+      f"pass rates at 16000 shots {tell.get('16000')} (DECISIONS item 28: 0.06 passes 100/93.5/49%, 0.04 99/44/3.5%, "
+      f"0.04 + 2 sigma 100/98/69%; 8000 shots: 0.06 passes 87% and 49%)")
+ur = rc.get("under_rotation", {})
+check("round 1b: Trotter angles short", ur.get("0.95", {}).get("with_faithful_noise") == "198/200"
+      and ur.get("0.90", {}).get("passes") is True and ur.get("0.90", {}).get("with_faithful_noise") == "115/200"
+      and all(near(x, w, 5e-4) for x, w in zip((ur.get("0.90", {}).get("exact_max_abs_dev") or {}).values(), (0.021, 0.051, 0.044)))
+      and ur.get("0.85", {}).get("passes") is False and ur.get("0.85", {}).get("with_faithful_noise") == "0/200"
+      and all(near(x, w, 5e-4) for x, w in zip((ur.get("0.85", {}).get("exact_max_abs_dev") or {}).values(), (0.031, 0.080, 0.072))),
+      f"{ur} (pre-registration: 5% short passes 198/200; 10% short passes, 115/200 with noise; 15% short fails)")
+bu = rc.get("budget", {})
+check("round 1b budget", (bu.get("executions_witness"), bu.get("executions_round1b")) == (42000, 416000)
+      and round(bu.get("quick_seconds_witness", 0)) == 17 and round(bu.get("quick_seconds_round1b", 0)) == 148
+      and (bu.get("twirling") or {}).get("randomizations") == 32 and (bu.get("twirling") or {}).get("shots_per_randomization") == 500,
+      f"{bu.get('executions_witness')} + {bu.get('executions_round1b')} executions, {bu.get('quick_seconds_witness')} s + "
+      f"{bu.get('quick_seconds_round1b')} s, twirling {bu.get('twirling')}")
+pu = rc.get("paper_under_rule", {})
+check("round 1b: the paper's data under the rule", all(near(pu.get(f"t={t}.0"), w, 5e-4) for t, w in ((1, 0.014), (2, 0.028), (3, 0.039))),
+      f"{pu} (0.014, 0.028, 0.039)")
+def r1b_val(summary, field, t):
+    x = (summary.get("by_time", {}).get(f"t={t}.0") or {}).get(field)
+    return x if finite(x) else None
+def r1b_near(summary, field, want, tol=5e-4):
+    """each t's value within tol, half a unit of the last digit the report quotes (the receipt keeps 6 decimals)"""
+    return all(near(r1b_val(summary, field, t), w, tol) for t, w in zip((1, 2, 3), want))
+def r1b_dev(summary):
+    return [r1b_val(summary, "odr_max_abs_dev", t) for t in (1, 2, 3)]
+sb = v.get("round1b_synthetic_rehearsal")
+sb = sb if isinstance(sb, dict) else {}
+check("round 1b synthetic rehearsal", sb.get("verdict") == "PASS" and str(sb.get("status")).startswith("rehearsal")
+      and r1b_near(sb, "odr_max_abs_dev", (0.004, 0.004, 0.009)),
+      f"{sb.get('verdict')} [{sb.get('status')}], max |dev| {r1b_dev(sb)} (REPORT: 0.004, 0.004, 0.009)")
+cb = v.get("round1b_runner_equals_candidate_analysis_synthetic")
+cb = cb if isinstance(cb, dict) else {}
+check("round 1b: runner = candidate_rehearsal.py (synthetic counts)", cb.get("agree") is True,
+      f"max |difference| {cb.get('max_abs_difference')}")
+fb = v.get("round1b_fake_marrakesh_rehearsal")
+if isinstance(fb, dict):
+    mz = [r1b_val(fb, "odr_max_abs_z", t) for t in (1, 2, 3)]
+    mi = [r1b_val(fb, "mirror_averaged_max_abs_dev", t) for t in (1, 2, 3)]
+    asym = (fb.get("by_time", {}).get("t=3.0") or {}).get("x6_minus_x7")
+    check("round 1b FakeMarrakesh rehearsal", fb.get("verdict") == "FAIL" and str(fb.get("status")).startswith("rehearsal")
+          and r1b_near(fb, "odr_max_abs_dev", (0.023, 0.030, 0.080)) and r1b_near(fb, "odr_max_abs_z", (3.7, 3.6, 7.6), 0.05)
+          and fb.get("within_0p04") == {"t=1.0": True, "t=2.0": True, "t=3.0": False}
+          and r1b_near(fb, "mirror_averaged_max_abs_dev", (0.015, 0.012, 0.033)) and near(asym, -0.094, 5e-4),
+          f"{fb.get('verdict')}, max |dev| {r1b_dev(fb)} (max |z| {mz}), mirror-averaged {mi}, D6 - D7 at t=3 {asym} "
+          f"(REPORT: 0.023, 0.030, 0.080; 3.7, 3.6, 7.6; 0.015, 0.012, 0.033; -0.094)")
+    cf = v.get("round1b_runner_equals_candidate_analysis_fake_marrakesh")
+    cf = cf if isinstance(cf, dict) else {}
+    zo = [x.get("max_abs_z_sites_5to8") for x in ((cf.get("other_sample") or {}).get("by_time") or {}).values()]
+    zf = [x for x in zo if finite(x)]
+    check("round 1b: runner = candidate_rehearsal.py (FakeMarrakesh counts), and the two samples",
+          (cf.get("same_counts") or {}).get("agree") is True and len(zf) == 6 == len(zo) and max(zf) <= 2.15,
+          f"same counts: max |difference| {(cf.get('same_counts') or {}).get('max_abs_difference')}; the 8000-shot sample "
+          f"differs by at most {max(zf) if zf else None} combined standard errors (REPORT: 2.1)")
+else:
+    missing("round 1b fake-backend rehearsal", "./run.sh --quick skips it")
 g = r["git"]
 print(f"info  receipt: {r.get('command')} at commit {g.get('head_at_start')}, started {r.get('started_utc')}, finished {r.get('finished_utc')}")
 if g.get("head_at_start") in (None, "none"):

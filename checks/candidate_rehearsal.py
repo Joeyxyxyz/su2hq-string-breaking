@@ -17,8 +17,13 @@ paper describes (Sec. IV.B; operator decoherence renormalization as in its Ref. 
 The paper does not spell out which operator ODR was applied to or the order of ODR and vacuum
 subtraction; this is one reading of it, stated here so it can be checked.
 
+With --counts DIR it simulates nothing: it analyses the counts of a runner folder (round1b_counts.json
+for the round-1b job, witness_counts.json for the register walk), so that this analysis, written
+before the runner's analyze-round1b, can be compared with it on the same counts
+(checks/compare_round1b_results.py). --seed is then only the bootstrap's.
+
 Usage: python -I checks/candidate_rehearsal.py <candidate_bundle> <out_json>
-                                               [--backend FakeMarrakesh] [--seed 20261104]
+                                               [--backend FakeMarrakesh] [--seed 20261104] [--counts DIR]
 """
 
 import argparse
@@ -65,32 +70,43 @@ def main():
     ap.add_argument("--backend", default="FakeMarrakesh")
     ap.add_argument("--seed", type=int, default=20261104)
     ap.add_argument("--nboot", type=int, default=200)
+    ap.add_argument("--counts", default=None, help="analyse a runner folder's counts instead of simulating")
     a = ap.parse_args()
     t0 = time.time()
     ref = json.loads((Path(a.bundle) / "reference.json").read_text())
     th = tuple(ref["meta"]["theta"])
     N, steps = ref["meta"]["N"], ref["meta"]["steps"]
-    from qiskit import transpile
-    from qiskit_ibm_runtime import fake_provider
-    be = getattr(fake_provider, a.backend)()
-    be.set_options(method="density_matrix", seed_simulator=a.seed)
-    top, twoq, info = R.find_rings(be)
-    ring = top[0][3]
-    R.check_ring(ring, be)
-    circs = PP.build_all(th)
     names_w = ["all_zeros"] + [f"walk_{k}" for k in range(N)]
     names_8k = ["cal_0", "cal_1"] + [f"P_{s}_n{n}" for s in ("str", "vac", "ref_str", "ref_vac") for n in steps]
-    tq = {nm: transpile(circs[nm], backend=be, initial_layout=ring, optimization_level=1, seed_transpiler=7)
-          for nm in names_w + names_8k}
-    depth = {nm: dict(depth_2q=tq[nm].depth(lambda i: i.operation.num_qubits == 2),
-                      count_2q=sum(1 for i in tq[nm].data if i.operation.num_qubits == 2))
-             for nm in names_8k if nm.startswith("P_")}
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        rw = be.run([tq[nm] for nm in names_w], shots=2000).result()
-        r8 = be.run([tq[nm] for nm in names_8k], shots=8000).result()
-    counts = {nm: rw.get_counts(i) for i, nm in enumerate(names_w)}
-    counts.update({nm: r8.get_counts(i) for i, nm in enumerate(names_8k)})
+    if a.counts:
+        d = Path(a.counts)
+        wc = json.loads((d / "witness_counts.json").read_text())
+        rc = json.loads((d / "round1b_counts.json").read_text())
+        counts = {nm: wc[nm] for nm in names_w}
+        counts.update({nm: rc[nm] for nm in names_8k})
+        sess = json.loads((d / "session.json").read_text())
+        be_name, snapshot, ring, depth = sess.get("backend"), None, sess.get("ring"), None
+    else:
+        from qiskit import transpile
+        from qiskit_ibm_runtime import fake_provider
+        be = getattr(fake_provider, a.backend)()
+        be.set_options(method="density_matrix", seed_simulator=a.seed)
+        top, twoq, info = R.find_rings(be)
+        ring = top[0][3]
+        R.check_ring(ring, be)
+        circs = PP.build_all(th)
+        tq = {nm: transpile(circs[nm], backend=be, initial_layout=ring, optimization_level=1, seed_transpiler=7)
+              for nm in names_w + names_8k}
+        depth = {nm: dict(depth_2q=tq[nm].depth(lambda i: i.operation.num_qubits == 2),
+                          count_2q=sum(1 for i in tq[nm].data if i.operation.num_qubits == 2))
+                 for nm in names_8k if nm.startswith("P_")}
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            rw = be.run([tq[nm] for nm in names_w], shots=2000).result()
+            r8 = be.run([tq[nm] for nm in names_8k], shots=8000).result()
+        counts = {nm: rw.get_counts(i) for i, nm in enumerate(names_w)}
+        counts.update({nm: r8.get_counts(i) for i, nm in enumerate(names_8k)})
+        be_name, snapshot = be.name, str(be.properties().last_update_date)
     # witness: walk_k's modal outcome must be link k alone (fixes the bit order we decode with)
     walk_ok = True
     for k in range(N):
@@ -119,7 +135,7 @@ def main():
                 zz_ref = 1 - 2 * C[f"ref_{k}"]
                 keep = zz_ref / zz_ideal[k]                              # (1 - eta_x)
                 eta[(n, k)] = keep
-                phys[k] = (1 - (1 - 2 * C[k]) / np.where(np.abs(keep) < 0.02, np.nan, keep)) / 2
+                phys[k] = (1 - (1 - 2 * C[k]) / np.where(keep < 0.02, np.nan, keep)) / 2
             odr[n] = phys["str"] - phys["vac"]
         return raw, odr, eta
 
@@ -140,7 +156,7 @@ def main():
             boots_raw[n].append(rb[n])
             boots_odr[n].append(ob[n])
     tab = json.loads((REPO / "reference_paper" / "ciavarella2025_appendixB_tables.json").read_text())["twelve_sites"]
-    out = dict(backend=be.name, calibration_snapshot=str(be.properties().last_update_date), ring=ring,
+    out = dict(backend=be_name, calibration_snapshot=snapshot, ring=ring, counts_from=a.counts and "runner folder",
                seed=a.seed, theta=list(th), witness_modal_ok=bool(walk_ok),
                readout_e0=e0.tolist(), readout_e1=e1.tolist(), depth=depth, by_time={})
     for n in steps:
@@ -165,7 +181,8 @@ def main():
             paper_ibm_torino_max_abs_dev_sites_5to8=float(np.max(np.abs(paper_dev[list(SITES)]))),
             paper_ibm_torino_max_abs_z_sites_5to8=float(np.max(np.abs(paper_z[list(SITES)]))))
         b = out["by_time"][t]
-        print(f"t={t}: 2Q depth {depth[f'P_str_n{n}']['depth_2q']:3d} | raw max|dev| {b['raw_max_abs_dev_sites_5to8']:.3f} "
+        dq = "  -" if depth is None else f"{depth[f'P_str_n{n}']['depth_2q']:3d}"
+        print(f"t={t}: 2Q depth {dq} | raw max|dev| {b['raw_max_abs_dev_sites_5to8']:.3f} "
               f"(max|z| {b['raw_max_abs_z_sites_5to8']:5.1f}) | ODR max|dev| {b['odr_max_abs_dev_sites_5to8']:.3f} "
               f"(max|z| {b['odr_max_abs_z_sites_5to8']:5.1f}) | paper ibm_torino max|dev| "
               f"{b['paper_ibm_torino_max_abs_dev_sites_5to8']:.3f} | meson exact {b['meson_number']['exact']:.3f} "

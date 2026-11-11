@@ -14,6 +14,7 @@ import io
 import json
 import shutil
 import socket
+import subprocess
 import sys
 import tempfile
 import types
@@ -148,13 +149,13 @@ class RecordingSampler(StoppedSampler):
 
 
 class OtherJob:
-    """A finished job with n results of 8000 shots (an id typed for the wrong job)."""
+    """A finished job with n results of shots each (an id typed for the wrong job)."""
 
-    def __init__(self, n):
-        self.n = n
+    def __init__(self, n, shots=8000):
+        self.n, self.shots = n, shots
 
     def result(self):
-        c = types.SimpleNamespace(get_counts=lambda: {"0" * 12: 8000}, num_shots=8000)
+        c = types.SimpleNamespace(get_counts=lambda: {"0" * 12: self.shots}, num_shots=self.shots)
         return [types.SimpleNamespace(data=types.SimpleNamespace(c=c)) for _ in range(self.n)]
 
 
@@ -172,6 +173,28 @@ class FailedJob:
 
     def usage(self):
         return 0
+
+
+class QuickJob:
+    """A local job that returns made-up counts at once: the --fake path without its simulation."""
+
+    def __init__(self, pubs):
+        self.shots = [p[2] for p in pubs]
+
+    def job_id(self):
+        return "local-quick"
+
+    def result(self):
+        out = []
+        for sh in self.shots:
+            c = types.SimpleNamespace(get_counts=lambda sh=sh: {"0" * 12: sh}, num_shots=sh)
+            out.append(types.SimpleNamespace(data=types.SimpleNamespace(c=c)))
+        return out
+
+
+class QuickSampler(StoppedSampler):
+    def run(self, pubs):
+        return QuickJob(pubs)
 
 
 class RaceSvc:
@@ -229,6 +252,50 @@ def refused_with(fn, text):
 
 def isa_hashes(folder):
     return {f.stem: R._sha256(f) for f in sorted(Path(folder).glob("*.qasm"))}
+
+
+PREREG_1B = REPO / "preregistration" / "PREREGISTRATION_round1b.md"
+REL_1B = "preregistration/PREREGISTRATION_round1b.md"      # where the file sits in its repository, as here
+
+
+def git_in(folder, *args):
+    """git in folder, without the user's configuration (signing, hooks) or any GIT_* variable."""
+    env = {k: v for k, v in __import__("os").environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")
+    return subprocess.run(["git", "-C", str(folder), "-c", "user.name=guard-test", "-c", "user.email=guard-test@example.invalid",
+                           "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+                          capture_output=True, text=True, check=True, env=env)
+
+
+def prereg_text(status="Status: DRAFT", backend="fake_marrakesh"):
+    """The round-1b pre-registration with line 3 replaced by status and the block's backend line by backend,
+    whatever this repository's copy says there (drafted, adopted or edited)."""
+    lines = PREREG_1B.read_text().split("\n")
+    lines[2] = status
+    text, n = __import__("re").subn(r"(?m)^backend: .*$", f"backend: {backend}", "\n".join(lines), count=1)
+    assert n == 1, "the pre-registration has no backend line"
+    return text
+
+
+def prereg_copy(folder, status="Status: DRAFT", backend="fake_marrakesh", edit=None, commit=True, encoding="utf-8",
+                init=True):
+    """A copy of the round-1b pre-registration at preregistration/PREREGISTRATION_round1b.md of a git repository
+    in folder (none if init is False): with this status line and backend, edited by edit(text), written in
+    encoding, and committed unless commit is False."""
+    text = prereg_text(status, backend)
+    if edit:
+        text = edit(text)
+    f = Path(folder) / REL_1B
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_bytes(text.encode(encoding))
+    if not init:
+        return f
+    if not (Path(folder) / ".git").exists():
+        git_in(folder, "init", "-q")
+    if commit:
+        git_in(folder, "add", REL_1B)
+        git_in(folder, "commit", "-q", "-m", "pre-registration")
+    return f
 
 
 def main(out):
@@ -309,6 +376,8 @@ def run_cases():
         lambda: R.main(["all", "--workdir", str(tmp)]), "only for offline rehearsal")
     cases["'all-armN' without --synthetic or --fake is refused"] = refused_with(
         lambda: R.main(["all-armN", "--workdir", str(tmp)]), "only for offline rehearsal")
+    cases["'all-round1b' without --synthetic or --fake is refused"] = refused_with(
+        lambda: R.main(["all-round1b", "--workdir", str(tmp)]), "only for offline rehearsal")
     cases["--instance must be a CRN, not a name"] = refused_with(
         lambda: R.main(["rings", "--instance", "my-open-instance", "--workdir", str(tmp)]), "takes the instance's CRN")
 
@@ -334,6 +403,23 @@ def run_cases():
             lambda: R.job_circuits("armN"), "differ from the bundle_armN as received")
     finally:
         R.QASM_SHA256_N = real_pins
+    cases["expected cost: round 1b n=6 and its reference -> (116, 696); n=12 -> (212, 1272)"] = (
+        R.expected_cost("P_str_n6") == R.expected_cost("P_ref_vac_n6") == (116, 696)
+        and R.expected_cost("P_vac_n12") == (212, 1272))
+    cases["every round 1b circuit matches its pin and transpiles to its expected cost"] = refusal(
+        lambda: R.transpiled_job(R.JOB_1B, good, be, R.job_circuits("round1b"))) is None
+    real_pins, R.QASM_SHA256_1B = R.QASM_SHA256_1B, dict(R.QASM_SHA256_1B, P_ref_str_n4="0" * 64)
+    try:
+        cases["a round 1b circuit that differs from its pin is refused"] = refused_with(
+            lambda: R.job_circuits("round1b"), "differ from their pins in code/paper_protocol.py")
+        real_qv, R.QASM_SHA256_QISKIT_1B = R.QASM_SHA256_QISKIT_1B, "0.0.0"
+        try:
+            cases["round 1b pins that do not match under another qiskit are blamed on the exporter"] = refused_with(
+                lambda: R.job_circuits("round1b"), "this is qiskit")
+        finally:
+            R.QASM_SHA256_QISKIT_1B = real_qv
+    finally:
+        R.QASM_SHA256_1B = real_pins
     real_cost, R.expected_cost = R.expected_cost, lambda nm: (0, 0)
     try:
         cases["a transpiled cost other than expected is refused"] = refused_with(
@@ -358,6 +444,10 @@ def run_cases():
             refused_with(lambda: R.main(["all-armN", "--synthetic", "--workdir", str(hw)]),
                          "may not write into hardware_run")
             and not any(hw.iterdir()))
+        cases["round 1b rehearsal into hardware_run/ is refused"] = (
+            refused_with(lambda: R.main(["all-round1b", "--synthetic", "--workdir", str(hw / "r")]),
+                         "may not write into hardware_run")
+            and not any(hw.iterdir()))
         cases["--fake into hardware_run/ is refused"] = (
             refused_with(lambda: R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(hw)]),
                          "may not write into hardware_run")
@@ -377,6 +467,10 @@ def run_cases():
         lambda: R.main(["submit-armN", "--workdir", str(w1)]), "REFUSED (R3)")
     cases["analyze-armN without a verified manifest is refused"] = refused_with(
         lambda: R.main(["analyze-armN", "--workdir", str(w1)]), "no verified manifest")
+    cases["round 1b without a verified manifest is refused"] = refused_with(
+        lambda: R.main(["submit-round1b", "--workdir", str(w1)]), "REFUSED (R3)")
+    cases["analyze-round1b without a verified manifest is refused"] = refused_with(
+        lambda: R.main(["analyze-round1b", "--workdir", str(w1)]), "no verified manifest")
     w2 = tmpdir()
     R.main(["submit-witness", "--synthetic", "--workdir", str(w2)])
     R.main(["validate", "--workdir", str(w2)])
@@ -388,6 +482,8 @@ def run_cases():
         lambda: R.main(["submit-physics", "--workdir", str(w2)]), "REFUSED (R2): the verified manifest is not from")
     cases["synthetic manifest cannot unlock a real Arm N job"] = refused_with(
         lambda: R.main(["submit-armN", "--workdir", str(w2)]), "REFUSED (R2): the verified manifest is not from")
+    cases["synthetic manifest cannot unlock a real round 1b job"] = refused_with(
+        lambda: R.main(["submit-round1b", "--workdir", str(w2)]), "REFUSED (R2): the verified manifest is not from")
     wc = json.loads((w2 / "witness_counts.json").read_text())
     wc["walk_3"] = wc["all_zeros"]                       # link 3 never fires: the suite must fail
     (w2 / "witness_counts.json").write_text(json.dumps(wc))
@@ -413,6 +509,10 @@ def run_cases():
     R.main(["export-isa", "--fake", "FakeMarrakesh", "--job", "armN", "--workdir", str(w3)])
     cases["export-isa --job armN writes the 30 Arm N ISA circuits and submits nothing"] = (
         len(list((w3 / "isa_qasm_armN").glob("*.qasm"))) == 30
+        and not any(k.startswith("job_") for k in json.loads((w3 / "session.json").read_text())))
+    refusal(lambda: R.main(["export-isa", "--fake", "FakeMarrakesh", "--job", "round1b", "--workdir", str(w3)]))
+    cases["export-isa --job round1b writes the 26 round 1b ISA circuits and submits nothing"] = (
+        len(list((w3 / "isa_qasm_round1b").glob("*.qasm"))) == 26
         and not any(k.startswith("job_") for k in json.loads((w3 / "session.json").read_text())))
 
     # --- evidentiary chain of a submission (a local fake-backend witness job, about 20 s)
@@ -479,6 +579,9 @@ def run_cases():
             cases[f"Arm N on another {k} than the witness's is refused"] = refused_with(
                 lambda: R.main(["submit-armN", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
                 "the witness job ran on ring")
+            cases[f"round 1b on another {k} than the witness's is refused"] = refused_with(
+                lambda: R.main(["submit-round1b", "--fake", "FakeMarrakesh", "--workdir", str(w4)]),
+                "the witness job ran on ring")
     finally:
         R.submit = real_submit
     (w4 / "session.json").write_text(json.dumps(before))
@@ -521,6 +624,19 @@ def run_cases():
                      "synthetic counts would replace its counts")
         and not (w6 / "physics_counts.json").exists())
 
+    # synthetic counts of every job, for the analysis refusals below: with complete counts, a disabled
+    # refusal shows itself by writing results
+    wsyn = tmpdir()
+    for step in (["submit-witness", "--synthetic"], ["validate"], ["submit-armN", "--synthetic"],
+                 ["submit-round1b", "--synthetic"]):
+        refusal(lambda: R.main([*step, "--workdir", str(wsyn)]))
+
+    def syn(name):
+        try:
+            return (wsyn / name).read_bytes()
+        except OSError:
+            return b"{}"
+
     # a folder whose Arm N job is recorded (made up here)
     w8 = tmpdir()
     for f in ("witness_counts.json", "manifest_verified.json"):
@@ -540,7 +656,7 @@ def run_cases():
                      "synthetic counts would replace its counts")
         and not (w8 / "armN_counts.json").exists())
     (w8 / "session.json").write_text(json.dumps(dict(before, job_armN=dict(job_n, ring=other))))
-    (w8 / "armN_counts.json").write_text("{}")
+    (w8 / "armN_counts.json").write_bytes(syn("armN_counts.json"))
     cases["analyze-armN refuses an Arm N job from another ring than the witness job's"] = refused_with(
         lambda: R.main(["analyze-armN", "--workdir", str(w8)]), "its readout calibration does not apply")
 
@@ -595,6 +711,14 @@ def run_cases():
             and not (w11 / "armN_counts.json").exists())
     finally:
         R.QASM_SHA256_N = real_pins
+    real_pins_b, R.QASM_SHA256_1B = R.QASM_SHA256_1B, dict(R.QASM_SHA256_1B, P_vac_n10="0" * 64)
+    try:
+        cases["synthetic round 1b counts for a circuit that differs from its pin are refused"] = (
+            refused_with(lambda: R.main(["submit-round1b", "--synthetic", "--workdir", str(w11)]),
+                         "differ from their pins in code/paper_protocol.py")
+            and not (w11 / "round1b_counts.json").exists())
+    finally:
+        R.QASM_SHA256_1B = real_pins_b
 
     # a real submission interrupted after the typed yes: marked before it is sent, never sent twice
     R._STATE["workdir"], R._STATE["fake"] = w9, None
@@ -755,6 +879,509 @@ def run_cases():
         refused_with(lambda: R.main(["submit-armN", "--synthetic", "--workdir", str(w15)]),
                      "synthetic counts would replace its counts")
         and not (w15 / "armN_counts.json").exists())
+
+    # --- round 1b: a folder whose round 1b job is recorded (made up here)
+    w16 = tmpdir()
+    for f in ("witness_counts.json", "manifest_verified.json"):
+        (w16 / f).write_bytes((w4 / f).read_bytes())
+    job_b = dict(id="local-b", names=list(R.JOB_1B), backend="fake_marrakesh", ring=good, local_fake=True)
+    base16 = {k: v for k, v in before.items() if not k.startswith(("job_armN", "job_round1b"))}
+    (w16 / "session.json").write_text(json.dumps(dict(base16, job_round1b=job_b)))
+    cases["validate does not rewrite the manifest a round 1b job was submitted on"] = refused_with(
+        lambda: R.main(["validate", "--workdir", str(w16)]), "the round1b job was submitted on this manifest_verified.json")
+    R._STATE["workdir"] = w16
+    cases["a second round 1b submission is refused before anything is written"] = (
+        refused_with(lambda: R.submit(R.JOB_1B, {nm: R._shots_of(nm, "round1b") for nm in R.JOB_1B}, be, "round1b"),
+                     "REFUSED: session.json already records a round1b job")
+        and not (w16 / "isa_qasm_round1b").exists())
+    R._STATE["workdir"] = tmp
+    cases["synthetic round 1b counts never replace a recorded job's"] = (
+        refused_with(lambda: R.main(["submit-round1b", "--synthetic", "--workdir", str(w16)]),
+                     "synthetic counts would replace its counts")
+        and not (w16 / "round1b_counts.json").exists())
+    (w16 / "round1b_counts.json").write_bytes(syn("round1b_counts.json"))
+    for k, v in (("ring", other), ("backend", "fake_fez")):
+        (w16 / "session.json").write_text(json.dumps(dict(base16, job_round1b=dict(job_b, **{k: v}))))
+        cases[f"analyze-round1b refuses a round 1b job from another {k} than the witness job's"] = refused_with(
+            lambda: R.main(["analyze-round1b", "--workdir", str(w16)]), "its verified bit order does not apply")
+    (w16 / "session.json").write_text(json.dumps(dict(base16, job_round1b_pending=dict(job_b, started_utc="x"))))
+    cases["validate keeps the manifest of a round 1b submission that may have reached IBM"] = refused_with(
+        lambda: R.main(["validate", "--workdir", str(w16)]), "the round1b job was submitted on this manifest_verified.json")
+    (w16 / "session.json").write_text(json.dumps(base16))
+    cases["fetch --job round1b of a job this folder does not record is refused"] = refused_with(
+        lambda: R.main(["fetch", "--job", "round1b", "--workdir", str(w16)]), "records no round1b job")
+    (w12 / "session.json").write_text(json.dumps(before))
+    real_submit, R.submit = R.submit, _no_submit
+    try:
+        cases["a round 1b job on an unverified manifest is refused"] = refused_with(
+            lambda: R.main(["submit-round1b", "--workdir", str(w12)]), "REFUSED (R2): manifest present but unverified")
+    finally:
+        R.submit = real_submit
+    cases["analyze-round1b on an unverified manifest is refused"] = refused_with(
+        lambda: R.main(["analyze-round1b", "--workdir", str(w12)]), "manifest not verified -- run validate first")
+
+    # fetch checks a round 1b job's results against the shots its record asked for
+    w17 = tmpdir()
+    (w17 / "session.json").write_text(json.dumps(dict(ring=good, backend="fake_marrakesh", job_round1b=dict(
+        id="ibm-b", names=list(R.JOB_1B), backend="fake_marrakesh", ring=good,
+        shots={nm: 20000 for nm in R.JOB_1B}))))                  # not the default, so the record is what counts
+    R._STATE["workdir"], R._STATE["fake"] = w17, None
+    R.get_service = lambda: RaceSvc(OtherJob(len(R.JOB_1B), 16000))   # 26 results of the default 16000 shots
+    try:
+        cases["fetch refuses round 1b results with fewer shots than the record asked for, and writes nothing"] = (
+            refused_with(lambda: R.fetch("round1b"), "it is not this round1b job")
+            and not (w17 / "round1b_counts.json").exists())
+    finally:
+        R.get_service = _no_service
+        R._STATE["workdir"] = tmp
+
+    # the pre-registration gate of a real round 1b submission (stubbed service, prompt and sampler)
+    w18 = tmpdir()
+    refusal(lambda: R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(w18)]))
+    try:
+        s18 = json.loads((w18 / "session.json").read_text())
+    except (OSError, ValueError):
+        s18 = {}
+    P1B = R.prereg_1b_parameters()                     # the block's lines; the job's shots come from the file's own block
+    blk = dict(l.split(": ", 1) for l in PREREG_1B.read_text().split("```round1b-parameters\n", 1)[1].split("\n```", 1)[0].split("\n") if ": " in l)
+    shots_b = {nm: int(blk["shots_cal" if nm.startswith("cal") else "shots_physics"]) for nm in R.JOB_1B}
+    real_prereg, real_prereg_repo, real_soft = R._STATE["prereg_round1b"], R._STATE["prereg_repo"], R._installed_software
+    real_code_state, real_today = R.r1b_code_state, R._today_dates
+    real_input, real_stdin, real_sampler = builtins.input, sys.stdin, qir.SamplerV2
+    builtins.input, sys.stdin = (lambda prompt="": "yes"), Stdin(True)
+    R.get_service = lambda: Svc("crn:o", "open", "free")
+    R.r1b_code_state = lambda files=None, repo=None: []   # this copy's code need not be committed: tested on its own below
+    qir.SamplerV2 = StoppedSampler                                 # a regression must fail fast, not run a job
+    adopted = "Status: ADOPTED 2026-11-10 by Guard Test"
+
+    def submit_with(f, repo, shots=None, pinned=True, names=None):
+        """A real round 1b submission in w18 with pre-registration file f, repo standing for this project's."""
+        (w18 / "session.json").write_text(json.dumps(dict(s18, instance="crn:o") if pinned else s18))
+        shutil.rmtree(w18 / "isa_qasm_round1b", ignore_errors=True)
+        R._STATE["prereg_round1b"], R._STATE["prereg_repo"] = Path(f), Path(repo)
+        R._STATE["workdir"], R._STATE["fake"] = w18, None
+        nm = list(R.JOB_1B) if names is None else names
+        return refusal(lambda: R.submit(nm, shots or {k: shots_b.get(k, 16000) for k in nm}, bep, "round1b"))
+
+    def gate(pr_folder, pinned=True, shots=None, names=None, **kw):
+        """The same, with prereg_copy(pr_folder, **kw) in its own repository. A failed setup is a failed case."""
+        made = refusal(lambda: prereg_copy(pr_folder, **kw))
+        if made is not None:
+            return f"setup failed: {made}"
+        return submit_with(Path(pr_folder) / REL_1B, pr_folder, shots, pinned, names)
+
+    def nothing_written():
+        return (not (w18 / "isa_qasm_round1b").exists()
+                and not {"job_round1b", "job_round1b_pending"} & set(json.loads((w18 / "session.json").read_text())))
+
+    def refused(msg, text):
+        return msg is not None and "does not allow a real submission" in msg and text in msg and nothing_written()
+
+    def git_setup(folder, steps):
+        """Run git steps in folder; a failure is reported as the case's message."""
+        try:
+            for st in steps:
+                st() if callable(st) else git_in(folder, *st)
+            return None
+        except Exception as e:  # noqa: BLE001
+            return f"setup failed: {type(e).__name__}: {e}"
+    try:
+        cases["a real round 1b submission with the draft pre-registration is refused before anything is written"] = refused(
+            gate(tmpdir()), "Status: DRAFT")
+        cases["an adopted pre-registration that was never committed is refused"] = refused(
+            gate(tmpdir(), status=adopted, commit=False), "it has never been committed")
+        pr = tmpdir()
+        refusal(lambda: prereg_copy(pr, status=adopted))
+        cases["an adopted pre-registration changed since its commit is refused"] = refused(
+            gate(pr, status=adopted, edit=lambda t: t + "\nedited after the commit\n", commit=False),
+            "it differs from its version in HEAD")
+        cases["a pre-registration whose rule differs from the runner's is refused, naming the line"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t.replace("gate: " + P1B["gate"], "gate: " + P1B["gate"].replace(
+                f"<= {R.R1B_TOL} ", "<= 0.5 "))), "parameter gate: the file says")
+        cases["a pre-registration of other circuits is refused"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t.replace("circuits_sha256: " + P1B["circuits_sha256"],
+                                                                    "circuits_sha256: 0" + P1B["circuits_sha256"][1:])),
+            "parameter circuits_sha256")
+        cases["a pre-registration that names another backend is refused"] = refused(
+            gate(tmpdir(), status=adopted, backend="ibm_torino"), "names backend ibm_torino, and this job would go to fake_marrakesh")
+        cases["a pre-registration that names no backend is refused"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t.replace("backend: fake_marrakesh\n", "")), "it names no backend")
+        cases["an adoption line without a date is refused"] = refused(
+            gate(tmpdir(), status="Status: ADOPTED by Guard Test"), "its status line reads")
+        cases["an adoption dated on a day that does not exist is refused"] = refused(
+            gate(tmpdir(), status="Status: ADOPTED 2026-02-30 by Guard Test"), "is not a date from")
+        cases["an adoption dated in the future is refused"] = refused(
+            gate(tmpdir(), status="Status: ADOPTED 2099-12-31 by Guard Test"), "is not a date from")
+        cases["an adoption dated before the draft is refused"] = refused(
+            gate(tmpdir(), status="Status: ADOPTED 2026-11-09 by Guard Test"), "is not a date from")
+        R._today_dates = lambda: (__import__("datetime").date(2026, 11, 10), __import__("datetime").date(2026, 11, 11))
+        try:
+            msg = gate(tmpdir(), pinned=False, status="Status: ADOPTED 2026-11-11 by Guard Test")
+        finally:
+            R._today_dates = real_today
+        cases["an adoption dated with today's UTC date, a day ahead of this computer's, is accepted"] = (
+            msg is not None and msg.startswith("REFUSED: no IBM Cloud instance is pinned"))
+        cases["an adoption by the checklist's placeholder name is refused, saying why"] = refused(
+            gate(tmpdir(), status="Status: ADOPTED 2026-11-10 by <your name>"), "the name may not contain < or >")
+        cases["a status line that is not line 3 is refused"] = refused(
+            gate(tmpdir(), status="Draft notes\n\n" + adopted), "only line 3 may")
+        cases["a status line inside an HTML comment is refused"] = refused(
+            gate(tmpdir(), status="<!--\n" + adopted + "\n-->", edit=lambda t: t.replace("\n\n<!--", "\n<!--", 1)),
+            "after a '# ' title line and an empty line")
+        cases["an HTML comment opened on the title line is refused"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t.replace("Heron device\n", "Heron device <!--\n", 1).replace(
+                "\n\nDrafted 2026-11-10", "\n-->\n\nDrafted 2026-11-10", 1)), "hold an HTML comment")
+        cases["a file without a '# ' title line is refused"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t[2:]), "after a '# ' title line and an empty line")
+        for variant in ("**Status:** DRAFT", "| Status | DRAFT |", "1. Status: DRAFT", "<b>Status</b>: DRAFT"):
+            cases[f"a second status line ({variant}) is refused"] = refused(
+                gate(tmpdir(), status=adopted, edit=lambda t, v=variant: t.replace("\n\nDrafted 2026-11-10", f"\n\n{v}\n\nDrafted 2026-11-10", 1)),
+                "also reads as a status line")
+        cases["a pre-registration with two parameter blocks is refused"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t + "\n```round1b-parameters\ntheta: 0 0\n```\n"),
+            "2 round1b-parameters blocks")
+        cases["a pre-registration with a parameter the runner does not know is refused"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t.replace("bootstrap: ", "extra: 1\nbootstrap: ", 1)),
+            "parameter extra is not one this runner knows")
+        good_gate = "gate: " + P1B["gate"]
+        cases["a parameter given twice is refused, even when its last value is right"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t.replace(good_gate, good_gate.replace(f"<= {R.R1B_TOL} ", "<= 0.5 ")
+                                                                    + "\n" + good_gate)),
+            "parameter gate is given twice")
+        cases["a parameter line that is not 'key: value' is refused"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t.replace("bootstrap: ", "note=1\nbootstrap: ", 1)),
+            "is not 'key: value'")
+        cases["a pre-registration with CRLF line endings is refused"] = refused(
+            gate(tmpdir(), status=adopted, edit=lambda t: t.replace("\n", "\r\n")), "carriage returns")
+        cases["a pre-registration that is not UTF-8 is refused"] = refused(
+            gate(tmpdir(), status=adopted, encoding="utf-16"), "it is not UTF-8 text")
+        cases["a pre-registration that starts with a byte-order mark is refused, saying so"] = refused(
+            gate(tmpdir(), status=adopted, encoding="utf-8-sig"), "byte-order mark")
+        # git states that git status reports as clean although the file is not what was committed
+        pr = tmpdir()
+        f = pr / REL_1B
+        err = git_setup(pr, [lambda: prereg_copy(pr), ("update-index", "--assume-unchanged", REL_1B),
+                             lambda: f.write_text(prereg_text(adopted))])
+        cases["an adopted file hidden from git status by assume-unchanged is refused"] = refused(
+            err or submit_with(f, pr), "it differs from its version in HEAD")
+        pr = tmpdir()
+        f = pr / REL_1B
+        err = git_setup(pr, [("init", "-q"), lambda: (pr / ".gitignore").write_text(REL_1B + "\n"), ("add", ".gitignore"),
+                             ("commit", "-q", "-m", "ignore"), lambda: prereg_copy(pr, status=adopted, commit=False)])
+        cases["an adopted file that git ignores and that was never committed is refused"] = refused(
+            err or submit_with(f, pr), "it has never been committed")
+        pr = tmpdir()
+        f = pr / REL_1B
+        err = git_setup(pr, [lambda: prereg_copy(pr, status=adopted), ("rm", "-q", "--cached", REL_1B),
+                             lambda: (pr / ".gitignore").write_text(REL_1B + "\n"), ("add", ".gitignore"),
+                             ("commit", "-q", "-m", "untrack")])
+        cases["an adopted file that was committed, then untracked and ignored, is refused"] = refused(
+            err or submit_with(f, pr), "it is not tracked by git (it was removed from git in commit")
+        pr = tmpdir()
+        f = pr / REL_1B
+        err = git_setup(pr, [lambda: prereg_copy(pr), lambda: f.write_text(prereg_text(adopted))])
+        if err is None:
+            try:
+                new_blob = git_in(pr, "hash-object", "-w", REL_1B).stdout.strip()
+                old_blob = git_in(pr, "rev-parse", f"HEAD:{REL_1B}").stdout.strip()
+                git_in(pr, "replace", old_blob, new_blob)
+            except Exception as e:  # noqa: BLE001
+                err = f"setup failed: {e}"
+        cases["an adopted file that git replace makes look committed is refused"] = refused(
+            err or submit_with(f, pr), "it differs from its version in HEAD")
+        pr = tmpdir()
+        err = git_setup(pr, [lambda: prereg_copy(pr, status=adopted), ("mv", REL_1B, "preregistration/real.md"),
+                             lambda: (pr / REL_1B).symlink_to("real.md"), ("add", REL_1B), ("commit", "-q", "-m", "link")])
+        cases["a pre-registration that is a symbolic link is refused"] = refused(
+            err or submit_with(pr / REL_1B, pr), "it is a symbolic link")
+        pr, other = tmpdir(), tmpdir()
+        err = git_setup(pr, [lambda: prereg_copy(pr, status=adopted), lambda: git_in(other, "init", "-q")])
+        cases["a pre-registration committed in another repository than this project's is refused"] = refused(
+            err or submit_with(pr / REL_1B, other), "not in this project's")
+        pr = tmpdir()
+        err = git_setup(pr, [("init", "-q"), lambda: prereg_copy(pr, status=adopted, commit=False), ("add", REL_1B)])
+        cases["an adopted file that is staged but not committed is refused"] = refused(
+            err or submit_with(pr / REL_1B, pr), "it is staged but not committed")
+        plain, other = tmpdir(), tmpdir()
+        err = git_setup(other, [lambda: prereg_copy(other, status=adopted), lambda: prereg_copy(plain, status=adopted, init=False)])
+        import os as _os
+        real_git_dir = _os.environ.get("GIT_DIR")
+        _os.environ["GIT_DIR"] = str(other / ".git")     # git would read other's repository for the plain folder
+        try:
+            cases["a GIT_DIR in the environment does not change which repository is read"] = refused(
+                err or submit_with(plain / REL_1B, plain), "git cannot read a repository holding it")
+        finally:
+            if real_git_dir is None:
+                _os.environ.pop("GIT_DIR", None)
+            else:
+                _os.environ["GIT_DIR"] = real_git_dir
+        real_b1b = R._STATE["bundle_round1b"]
+        R._STATE["bundle_round1b"] = tmpdir()            # no reference.json there
+        try:
+            msg = gate(tmpdir(), status=adopted)
+        finally:
+            R._STATE["bundle_round1b"] = real_b1b
+        cases["a real round 1b submission with another --bundle-round1b than this repository's is refused"] = refused(
+            msg, "a real submission uses this repository's")
+        R.r1b_code_state = lambda files=None, repo=None: ["code/run_on_ibm.py: it differs from its version in HEAD"]
+        try:
+            cases["a real round 1b submission with code that is not committed is refused"] = refused(
+                gate(tmpdir(), status=adopted), "the code is not all committed")
+        finally:
+            R.r1b_code_state = lambda files=None, repo=None: []
+        R._installed_software = lambda: "qiskit 0.0.0, qiskit-ibm-runtime 0.0.0"
+        try:
+            cases["a real round 1b submission on other software than the pre-registration fixes is refused"] = refused(
+                gate(tmpdir(), status=adopted), "this is qiskit 0.0.0, qiskit-ibm-runtime 0.0.0")
+        finally:
+            R._installed_software = real_soft
+        cases["a real round 1b job with other shots than the pre-registration's is refused"] = refused(
+            gate(tmpdir(), status=adopted, shots={nm: shots_b[nm] // 2 for nm in R.JOB_1B}),
+            "is not the one its parameter block describes")
+        cases["a real round 1b job with other circuits than the pre-registration's is refused"] = refused(
+            gate(tmpdir(), status=adopted, names=list(R.JOB_1B)[:-1]), "is not the one its parameter block describes")
+        cases["a real round 1b job with its circuits in another order is refused"] = refused(
+            gate(tmpdir(), status=adopted, names=list(reversed(R.JOB_1B))), "is not the one its parameter block describes")
+        R._STATE["prereg_round1b"] = tmpdir() / "missing.md"
+        R._STATE["workdir"], R._STATE["fake"] = w18, None
+        (w18 / "session.json").write_text(json.dumps(dict(s18, instance="crn:o")))
+        cases["a missing pre-registration is refused"] = refused(
+            refusal(lambda: R.submit(R.JOB_1B, shots_b, bep, "round1b")), "does not exist")
+        real_pins_b, R.QASM_SHA256_1B = R.QASM_SHA256_1B, dict(R.QASM_SHA256_1B, P_str_n8="0" * 64)
+        try:
+            msg = gate(tmpdir(), status=adopted, edit=lambda t: t.replace(
+                "circuits_sha256: " + P1B["circuits_sha256"], f"circuits_sha256: {R.PP.circuits_sha256(R.QASM_SHA256_1B)}"))
+        finally:
+            R.QASM_SHA256_1B = real_pins_b
+        cases["a real round 1b submission of a circuit that differs from its pin is refused before anything is written"] = (
+            msg is not None and "differ from their pins in code/paper_protocol.py" in msg and nothing_written())
+        # check-round1b: the gate on its own, before any QPU time
+        pr = tmpdir()
+        refusal(lambda: prereg_copy(pr))
+        R._STATE["prereg_round1b"], R._STATE["prereg_repo"] = pr / REL_1B, pr
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            msg = refusal(lambda: R.main(["check-round1b", "--backend", "fake_marrakesh", "--workdir", str(w18)]))
+        cases["check-round1b lists what stops a real submission, and submits nothing"] = (
+            msg is not None and msg.startswith("NOT READY") and "its status line reads 'Status: DRAFT'" in shown.getvalue()
+            and nothing_written())
+        pr = tmpdir()
+        refusal(lambda: prereg_copy(pr, status=adopted))
+        R._STATE["prereg_round1b"], R._STATE["prereg_repo"] = pr / REL_1B, pr
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            msg = refusal(lambda: R.main(["check-round1b", "--backend", "fake_marrakesh", "--workdir", str(w18)]))
+        cases["check-round1b says READY when the gate would pass, and submits nothing"] = (
+            msg is None and "READY: a real round-1b submission to fake_marrakesh" in shown.getvalue() and nothing_written())
+        msg = gate(tmpdir(), pinned=False, status=adopted)
+        cases["a real round 1b submission goes through the submission guard (nothing pinned -> refused)"] = (
+            msg is not None and msg.startswith("REFUSED: no IBM Cloud instance is pinned")
+            and not {"job_round1b", "job_round1b_pending"} & set(json.loads((w18 / "session.json").read_text())))
+        qir.SamplerV2 = LostSampler                    # past the prompt, the request is lost: a marker stays
+        real_s18 = s18
+        s18 = dict(s18, ring_chosen_by="--ring")
+        gate(tmpdir(), status=adopted)
+        s18 = real_s18
+        cases["the pending marker keeps how the ring was chosen"] = (
+            json.loads((w18 / "session.json").read_text()).get("job_round1b_pending", {}).get("ring_chosen_by") == "--ring")
+        msg = gate(tmpdir(), status=adopted)
+        sent_ok = (w18 / "isa_qasm_round1b").exists()
+        cases["an adopted, committed, matching pre-registration lets the submission past the prompt"] = (
+            msg is not None and "connection lost" in msg and sent_ok)
+        p18 = json.loads((w18 / "session.json").read_text()).get("job_round1b_pending", {})
+        pre = p18.get("preregistration") or {}
+        cases["the pending marker keeps the pre-registration's sha256, commit and status, the shots and the code hashes"] = (
+            pre.get("status") == "ADOPTED" and pre.get("sha256") == R._sha256(R._STATE["prereg_round1b"])
+            and isinstance(pre.get("commit"), str) and len(pre["commit"]) == 40 and pre.get("clean") is True
+            and p18.get("shots") == shots_b and (p18.get("code") or {}).get("code/run_on_ibm.py") == R._sha256(R.__file__)
+            and (p18.get("code") or {}).get("code/measurement_manifest.py") is not None
+            and p18.get("ring_chosen_by") == "rings ranking")
+        pr = tmpdir()
+
+        def edit_while_waiting(prompt=""):
+            f = Path(R._STATE["prereg_round1b"])
+            f.write_text(f.read_text() + "\nchanged while the prompt waited\n")
+            return "yes"
+        builtins.input = edit_while_waiting
+        msg = gate(pr, status=adopted)
+        cases["a pre-registration changed while the prompt waited sends nothing"] = (
+            msg is not None and "the round 1b pre-registration" in msg and "nothing was sent" in msg
+            and "job_round1b_pending" not in json.loads((w18 / "session.json").read_text()))
+        builtins.input = lambda prompt="": "yes"
+        qir.SamplerV2 = SentSampler
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            msg = gate(tmpdir(), status=adopted)
+        rec = json.loads((w18 / "session.json").read_text()).get("job_round1b", {})
+        cases["a completed real round 1b submission records the pre-registration, the shots and the code hashes"] = (
+            msg is None and rec.get("id") == "ibm-stub-1" and (rec.get("preregistration") or {}).get("status") == "ADOPTED"
+            and rec.get("shots") == shots_b and (rec.get("code") or {}).get("reference") is not None)
+        cases["a real submission prints the job id as soon as it is sent"] = "sent: round1b job id ibm-stub-1" in shown.getvalue()
+        real_save, calls = R.save_session, []
+
+        def save_then_fail(sess):
+            calls.append(1)
+            if len(calls) > 1:                         # the marker is written; the record's write fails
+                raise OSError("disk full")
+            real_save(sess)
+        R.save_session = save_then_fail
+        shown = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(shown):
+                msg = gate(tmpdir(), status=adopted)
+        finally:
+            R.save_session = real_save
+        cases["the job id is printed before anything after the sending can fail"] = (
+            msg is not None and "disk full" in msg and "sent: round1b job id ibm-stub-1" in shown.getvalue()
+            and "job_round1b_pending" in json.loads((w18 / "session.json").read_text()))
+        # a --fake job needs no adopted pre-registration, and records the state it found; it must be the round 1b job
+        (w18 / "session.json").write_text(json.dumps(s18))
+        shutil.rmtree(w18 / "isa_qasm_round1b", ignore_errors=True)
+        draft_dir = tmpdir()
+        refusal(lambda: prereg_copy(draft_dir))
+        R._STATE["prereg_round1b"], R._STATE["prereg_repo"] = draft_dir / REL_1B, draft_dir
+        R._STATE["workdir"], R._STATE["fake"] = w18, "FakeMarrakesh"
+        qir.SamplerV2 = QuickSampler
+        cases["a --fake job that is not the round 1b job is refused"] = refused_with(
+            lambda: R.submit(R.JOB_1B[:-1], {nm: shots_b[nm] for nm in R.JOB_1B[:-1]}, be, "round1b"),
+            "this is not the round 1b job")
+        msg = refusal(lambda: R.submit(R.JOB_1B, shots_b, be, "round1b"))
+        rec = json.loads((w18 / "session.json").read_text()).get("job_round1b", {})
+        cases["a --fake round 1b job runs with the draft pre-registration and records it as DRAFT"] = (
+            msg is None and rec.get("local_fake") is True and (rec.get("preregistration") or {}).get("status") == "DRAFT"
+            and (w18 / "round1b_counts.json").exists())
+    finally:
+        builtins.input, sys.stdin, qir.SamplerV2 = real_input, real_stdin, real_sampler
+        R.get_service = _no_service
+        R._installed_software, R.r1b_code_state, R._today_dates = real_soft, real_code_state, real_today
+        R._STATE["prereg_round1b"], R._STATE["prereg_repo"] = real_prereg, real_prereg_repo
+        R._STATE["workdir"], R._STATE["fake"] = tmp, None
+
+    # rings records how the ring was chosen
+    w21 = tmpdir()
+    refusal(lambda: R.main(["rings", "--fake", "FakeMarrakesh", "--ring", ",".join(map(str, good)), "--workdir", str(w21)]))
+    w22 = tmpdir()
+    refusal(lambda: R.main(["rings", "--fake", "FakeMarrakesh", "--workdir", str(w22)]))
+    try:
+        chosen = (json.loads((w21 / "session.json").read_text()).get("ring_chosen_by"),
+                  json.loads((w22 / "session.json").read_text()).get("ring_chosen_by"))
+    except (OSError, ValueError):
+        chosen = None
+    cases["rings records whether the ring was chosen by hand or by the ranking"] = chosen == ("--ring", "rings ranking")
+
+    # r1b_code_state: the code a real submission sends with must be committed unchanged
+    cr = tmpdir()
+    cf = cr / "code" / "x.py"
+    err = git_setup(cr, [("init", "-q"), lambda: cf.parent.mkdir(), lambda: cf.write_text("a = 1\n"), ("add", "code/x.py"),
+                         ("commit", "-q", "-m", "code")])
+    cases["r1b_code_state: committed, unchanged code is clean"] = err is None and R.r1b_code_state({"code/x.py": cf}, cr) == []
+    refusal(lambda: cf.write_text("a = 2\n"))
+    st = R.r1b_code_state({"code/x.py": cf}, cr)
+    cases["r1b_code_state: code changed since its commit is a problem"] = len(st) == 1 and "differs from its version in HEAD" in st[0]
+    st = R.r1b_code_state({"code/y.py": cr / "code" / "y.py"}, cr)
+    cases["r1b_code_state: a missing file is a problem"] = len(st) == 1 and "does not exist" in st[0]
+
+    # resolve-pending: an empty id is not an id
+    w20 = tmpdir()
+    (w20 / "session.json").write_text(json.dumps(dict(ring=good, backend="fake_marrakesh", job_round1b_pending=dict(
+        started_utc="2026-11-10T10:00:00Z", names=list(R.JOB_1B), backend="fake_marrakesh", ring=good))))
+    cases["resolve-pending --id '' is refused and keeps the marker"] = (
+        refused_with(lambda: R.main(["resolve-pending", "--job", "round1b", "--id", "", "--workdir", str(w20)]), "is not a job id")
+        and "job_round1b_pending" in json.loads((w20 / "session.json").read_text()))
+
+    # analyze-round1b: what its verdict is labelled, and what it refuses (the synthetic counts made above)
+    w19 = tmpdir()
+    for f in ("session.json", "witness_counts.json", "manifest_verified.json", "round1b_counts.json"):
+        try:
+            (w19 / f).write_bytes((wsyn / f).read_bytes())
+        except OSError:
+            pass
+    try:
+        s19 = json.loads((w19 / "session.json").read_text())
+    except (OSError, ValueError):
+        s19 = {}
+
+    real_boot = R.r1b_bootstrap
+
+    def label(job=None, prereg=None, flags=(), backend="ibm_marrakesh", hardware_run=None):
+        """The label analyze-round1b gives; the bootstrap cut to 3 replicates, since only the label is tested."""
+        (w19 / "session.json").write_text(json.dumps(dict(s19, backend=backend, **({"job_round1b": job} if job else {}))))
+        (w19 / "results_round1b.json").unlink(missing_ok=True)
+        if prereg is not None:
+            R._STATE["prereg_round1b"], R._STATE["prereg_repo"] = prereg, Path(prereg).parent.parent
+        real_hw = R._STATE["hardware_run"]
+        if hardware_run is not None:
+            R._STATE["hardware_run"] = hardware_run
+        R.r1b_bootstrap = lambda data, nboot=None, seed=R.R1B_BOOT_SEED: real_boot(data, nboot=3, seed=seed)
+        try:
+            m = refusal(lambda: R.main(["analyze-round1b", "--workdir", str(w19), *flags]))
+        finally:
+            R._STATE["prereg_round1b"], R._STATE["prereg_repo"], R._STATE["fake"] = real_prereg, real_prereg_repo, None
+            R._STATE["hardware_run"], R.r1b_bootstrap = real_hw, real_boot
+        if m is not None or not (w19 / "results_round1b.json").exists():
+            return f"refused: {m}"
+        return json.loads((w19 / "results_round1b.json").read_text())["verdict"]["status"]
+    pd = tmpdir()
+    refusal(lambda: prereg_copy(pd, status=adopted))
+    pr = pd / REL_1B
+    rec19 = dict(id="ibm-b", names=list(R.JOB_1B), backend="ibm_marrakesh", ring=s19.get("ring"), local_fake=False,
+                 submitted_utc="2026-11-12T10:00:00Z", ring_chosen_by="rings ranking",
+                 preregistration=dict(status="ADOPTED", sha256=R._sha256(pr) if pr.exists() else None),
+                 code=dict(R.r1b_code_hashes(), repo_commit=None))
+    cases["analyze-round1b labels a synthetic rehearsal as one"] = label(
+        flags=("--synthetic",), backend="synthetic").startswith("rehearsal")
+    cases["analyze-round1b labels counts from a synthetic session as a rehearsal without --synthetic too"] = label(
+        rec19, pr, backend="synthetic").startswith("rehearsal")
+    cases["analyze-round1b labels a local --fake job as a rehearsal without --fake too"] = label(
+        dict(rec19, local_fake=True), pr).startswith("rehearsal")
+    cases["analyze-round1b labels a job in a fake-backend session as a rehearsal"] = label(
+        rec19, pr, backend="fake_marrakesh").startswith("rehearsal")
+    cases["analyze-round1b labels a job submitted under an adopted, unchanged pre-registration as pre-registered"] = label(
+        rec19, pr).startswith("pre-registered")
+    cases["analyze-round1b labels a job whose pre-registration changed after submission"] = label(
+        dict(rec19, preregistration=dict(status="ADOPTED", sha256="0" * 64)), pr).startswith("NOT as pre-registered")
+    changed_code = label(dict(rec19, code=dict(rec19["code"], **{"code/measurement_manifest.py": "0" * 64})), pr)
+    cases["analyze-round1b labels a job whose analysis code changed after submission"] = (
+        changed_code.startswith("NOT as pre-registered") and "code/measurement_manifest.py" in changed_code)
+    by_hand = label(dict(rec19, ring_chosen_by="--ring"), pr)
+    cases["analyze-round1b labels a job on a ring chosen by hand"] = (
+        by_hand.startswith("NOT as pre-registered") and "the ring was not the one the rings ranking chose" in by_hand)
+    real_tol = R.R1B_TOL
+    R.R1B_TOL = 0.05
+    try:
+        changed_rule = label(rec19, pr)
+    finally:
+        R.R1B_TOL = real_tol
+    cases["analyze-round1b labels a job analysed with another rule than the pre-registration's"] = (
+        changed_rule.startswith("NOT as pre-registered") and "the runner's parameters" in changed_rule)
+    cases["analyze-round1b labels a job with no adopted pre-registration recorded"] = label(
+        dict(rec19, preregistration=None), pr).startswith("not pre-registered")
+    stand2 = tmpdir()                                  # a stand-in hardware_run/ that holds an earlier job
+    (stand2 / "hardware_run" / "first").mkdir(parents=True)
+    (stand2 / "hardware_run" / "first" / "session.json").write_text(json.dumps(dict(job_round1b=dict(
+        rec19, id="ibm-first", submitted_utc="2026-11-11T10:00:00Z", fetched_utc="2026-11-11T12:00:00Z"))))
+    later = label(rec19, pr, hardware_run=stand2 / "hardware_run")
+    cases["analyze-round1b labels a later job under the same pre-registration, after one that returned results"] = (
+        later.startswith("NOT as pre-registered") and "ibm-first" in later)
+    bad_ref = tmpdir()
+    ref = json.loads((R._STATE["bundle_round1b"] / "reference.json").read_text())
+    ref["meta"]["theta"] = [0.116298, 0.248276]
+    (bad_ref / "reference.json").write_text(json.dumps(ref))
+    real_b1b = R._STATE["bundle_round1b"]
+    try:
+        cases["analyze-round1b refuses a reference that is not the pinned circuits'"] = refused_with(
+            lambda: R.main(["analyze-round1b", "--workdir", str(w19), "--bundle-round1b", str(bad_ref)]),
+            "is not the reference of the pinned round 1b circuits")
+    finally:
+        R._STATE["bundle_round1b"] = real_b1b
+    try:
+        rc19 = json.loads((w19 / "round1b_counts.json").read_text())
+        rc19.pop("P_ref_vac_n6")
+        (w19 / "round1b_counts.json").write_text(json.dumps(rc19))
+    except (OSError, ValueError, KeyError):
+        pass
+    cases["analyze-round1b refuses counts that lack a circuit"] = refused_with(
+        lambda: R.main(["analyze-round1b", "--workdir", str(w19)]), "has no counts for P_ref_vac_n6")
 
     # a local job whose simulation stops is not recorded, so its folder can be used again
     w7 = tmpdir()

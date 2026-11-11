@@ -23,7 +23,7 @@
   ],
   "protocol": "X_S, U(theta), n Trotter steps (Eq. 11), U_dag(theta), measure",
   "paper": "PRD 111, 054501 / arXiv:2411.05915v2",
-  "status": "CANDIDATE, not pre-registered",
+  "status": "round 1b; pre-registration preregistration/PREREGISTRATION_round1b.md, whose status line says whether it is adopted",
   "theta_source": "SC2-VQE optimum of Eq. (7) at L = 6, recomputed (checks/paper_compare.py), fixed to 10 decimals"
  },
  "arm_P": {
