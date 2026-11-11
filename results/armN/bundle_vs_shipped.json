@@ -55,7 +55,7 @@
  },
  "sha256_actual": {
   "PREREGISTRATION_armN.md": "941023b23da9e9dcec749567ae6f5705943fc333522bc55932dea3bb89337f6d",
-  "README_armN.md": "fe3e661c97928f43756859b39abc198d0430e9f17db4aac3c81cc6a797a2a8bd",
+  "README_armN.md": "7665fdb0ef4de79c99d0cef604e31735de2459234020eb174c3bed6debf78553",
   "inventory_armN.json": "8b8b239a42a13276fb9407841a39b93b302377dc3c6b453dcde5313b935185a9",
   "qasm/a000_str_n2.qasm": "ec2e95e8daddab003b02bf456128c0cb722024a1ed30e1eb9190748fb833c8ca",
   "qasm/a000_str_n4.qasm": "db6d44ba2a402e0a25285a85c451603ff842e82a94859229bccdf40aa3a03574",

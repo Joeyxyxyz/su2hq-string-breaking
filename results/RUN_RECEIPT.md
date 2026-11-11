@@ -1,6 +1,6 @@
 # Run receipt (full, with the as-received runner's fake-backend rehearsal)
 
-`./run.sh --with-asis-noise` started 2026-11-05T12:57:14Z at commit ca5743a2626276e1419031bfb201f03c7fafa0f2 (code paths changed at start: 0), finished 2026-11-05T15:50:10Z.
+`./run.sh --with-asis-noise` started 2026-11-11T12:59:12Z at commit 2f37282b47f8f62ed1f2a5f2ffdf3ece191c6707 (code paths changed at start: 0), finished 2026-11-11T17:02:59Z.
 Python 3.14.4 on Linux-7.0.0-38-generic-x86_64-with-glibc2.43; qiskit 2.6.1, qiskit-aer 0.18.2, qiskit-ibm-runtime 0.51.0.
 Input zip sha256 8a8e5ba25df07500b9f90cebfd1c724132b46b63a03b1a91b798e7fc063d4fa4.
 
@@ -15,7 +15,7 @@ Input zip sha256 8a8e5ba25df07500b9f90cebfd1c724132b46b63a03b1a91b798e7fc063d4fa
 | refined_manifest_selftest | `true` |
 | refined_synthetic_analysis_equals_asis | `true` |
 | refined_runner_guards | `true` |
-| refined_runner_guards_cases | `98` |
+| refined_runner_guards_cases | `232` |
 | qasm_replay_matches_reference | `true` |
 | exact_model | `{"independent_trotter_vs_reference_max_abs": 4.981845064516016e-07, "meson_gap": 3.7449827167909397, "vacuum_fidelity_N12": {"A": 0.9566391195006547, "B": 0.9998551140892653}, "trotter_minus_exact_max_abs_t1to5": {"A": 0.1522558930140583, "B": 0.13305956350522552}, "energy_minima_N12": [[0.177525347` |
 | scrambled_control_fraction_labelled_OK | `{"0.0": 1.0, "0.1": 0.99, "0.25": 1.0, "0.5": 0.96, "0.75": 0.76, "0.9": 0.4, "1.0": 0.2}` |
@@ -33,3 +33,8 @@ Input zip sha256 8a8e5ba25df07500b9f90cebfd1c724132b46b63a03b1a91b798e7fc063d4fa
 | armN_refined_analysis_equals_asis_armN_py | `{"passed": true, "numbers": 90, "max_abs_diff": 8.881784197001252e-16}` |
 | armN_asis_verdict_depends_on_folder | `{"alone": "PARTIAL/INVESTIGATE", "with_round1_physics_counts": "PASS", "boundary_t3_alpha1": {"alone": 0.8025996784070244, "with_round1_physics_counts": 1.095246410528144}}` |
 | armN_fake_marrakesh_rehearsal | `{"as_written": "PARTIAL/AMBIGUOUS", "monotone_t3": true, "monotone_t2": true, "alpha1_interior_z_from_0": 12.36, "alpha1_boundary_t3": 0.63519, "primary_test_1": {"t=2.0": false, "t=3.0": false}, "as_written_joint_errors": "PARTIAL/AMBIGUOUS", "alpha1_interior_z_from_0_joint_errors": 10.69, "armN_py` |
+| round1b_check | `{"passed": true, "parts": {"pins": true, "preregistration": true, "odr_exact": true, "shots": true, "rule_edge_cases": true, "perfect_device": true}, "pins": 26, "witness_identical": 15, "circuits_sha256": "bbad6262f68d2521e7cc06f0020339f92b7201a882ed006efd776e48ff168e05", "prereg_status": "DRAFT", ` |
+| round1b_synthetic_rehearsal | `{"verdict": "PASS", "status": "rehearsal: not a pre-registered verdict", "within_0p04": {"t=1.0": true, "t=2.0": true, "t=3.0": true}, "by_time": {"t=1.0": {"odr_max_abs_dev": 0.003856, "mirror_averaged_max_abs_dev": 0.002274, "odr_max_abs_z": 0.719167, "raw_max_abs_dev": 0.090626, "meson": {"exact"` |
+| round1b_runner_equals_candidate_analysis_synthetic | `{"by_time": {"t=1.0": {"odr": 0.0, "raw": 0.0, "raw_err": 0.0, "keep_string": 0.0, "keep_vacuum": 0.0, "odr_err": 0.0, "meson_number_odr": 0.0, "max_abs_dev_sites_5to8": 0.0, "meson_number_raw": 0.0}, "t=2.0": {"odr": 0.0, "raw": 0.0, "raw_err": 0.0, "keep_string": 0.0, "keep_vacuum": 0.0, "odr_err"` |
+| round1b_fake_marrakesh_rehearsal | `{"verdict": "FAIL", "status": "rehearsal: not a pre-registered verdict", "within_0p04": {"t=1.0": true, "t=2.0": true, "t=3.0": false}, "by_time": {"t=1.0": {"odr_max_abs_dev": 0.023438, "mirror_averaged_max_abs_dev": 0.015436, "odr_max_abs_z": 3.664045, "raw_max_abs_dev": 0.227803, "meson": {"exact` |
+| round1b_runner_equals_candidate_analysis_fake_marrakesh | `{"same_counts": {"by_time": {"t=1.0": {"odr": 0.0, "raw": 0.0, "raw_err": 0.0, "keep_string": 0.0, "keep_vacuum": 0.0, "odr_err": 0.0, "meson_number_odr": 0.0, "max_abs_dev_sites_5to8": 0.0, "meson_number_raw": 0.0}, "t=2.0": {"odr": 0.0, "raw": 0.0, "raw_err": 0.0, "keep_string": 0.0, "keep_vacuum"` |

@@ -1240,16 +1240,16 @@
  "calibration_age_hours": null,
  "submission_gap_hours": null,
  "provenance": {
-  "analyzed_utc": "2026-11-05T13:59:30Z",
+  "analyzed_utc": "2026-11-11T14:08:28Z",
   "synthetic": true,
   "fake_backend": null,
   "odr_lite": "never applied",
   "inputs_sha256": {
    "witness_counts.json": "7de79cde8145e89503b7d7f264fe0c15f21e14df0e7dcdb25f9a21ed0c0f3501",
    "armN_counts.json": "93941230800c6b9490a018329dbafc3e8f07591f901159692e28de44a92bd0ad",
-   "manifest_verified.json": "02283f165ce2e741d59dd377105ac8d8d0246d9112d044481fda79cd4326cbc7"
+   "manifest_verified.json": "51467fad312b18296d9e9a1e49bd430f794b04b74a66f9415245b0080578161e"
   },
   "reference_sha256": "93f5a9decc7f73817be8eb3c0564dd6fd85eca2b942578eb3eb871bd70251054",
-  "runner_sha256": "95ec4e6106782013c5e4a0e77b273eeb6b09a3947fc2fc0619c34061dfa6afca"
+  "runner_sha256": "19c93075042258df870889f8949d82ddb37eab81e63d9c1ed49406cd665a33a8"
  }
 }

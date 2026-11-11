@@ -621,7 +621,7 @@
     "file": "DECISIONS.md",
     "line": "158",
     "quote": "They are in the first line of",
-    "problem": "Item 13 lists where Joey's Linux user name and local paths appear, so he can decide what to redact before a push. This round added a second comment line to as-received/SHA256SUMS (line 58: 'copied 2026-11-05 from ~/Downloads/quantum/armN with cp -a'). The bullet still names only 'the first line', although the same item's instance-names bullet was updated for Arm N.",
+    "problem": "Item 13 lists where Joey's Linux user name and local paths appear, so they can decide what to redact before a push. This round added a second comment line to as-received/SHA256SUMS (line 58: 'copied 2026-11-05 from ~/Downloads/quantum/armN with cp -a'). The bullet still names only 'the first line', although the same item's instance-names bullet was updated for Arm N.",
     "evidence": "`git diff 3ad5115 -- as-received/SHA256SUMS` adds line 58 with ~. A grep for the user name across the new Arm N files finds no other new location: REPORT_armN.md, README.md and README_armN.md write ~/Downloads/quantum/armN. The new results/ files will name relative paths, because run.sh passes relative paths to compare_trees.",
     "fix": "Write the new comment line with '~/Downloads/quantum/armN'. SHA256SUMS is being edited in this round anyway, and run.sh, verify.sh and sha256sum -c all skip '#' lines. Otherwise, change item 13 to 'in the first line and the Arm N comment (line 58) of as-received/SHA256SUMS'."
    }

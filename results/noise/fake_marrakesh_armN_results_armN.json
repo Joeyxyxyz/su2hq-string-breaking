@@ -1235,18 +1235,18 @@
   }
  },
  "calibration_age_hours": null,
- "submission_gap_hours": 0.005,
+ "submission_gap_hours": 0.005277777777777778,
  "provenance": {
-  "analyzed_utc": "2026-11-05T15:50:06Z",
+  "analyzed_utc": "2026-11-11T16:16:16Z",
   "synthetic": false,
   "fake_backend": "FakeMarrakesh",
   "odr_lite": "never applied",
   "inputs_sha256": {
    "witness_counts.json": "46ae38717a48455539c71b6ac6c3a65fc04ed4da4ac515c1b9413001d6c4c1dc",
    "armN_counts.json": "b4cecc02ef6d8da1a47bf3dcd3b2f1bdd2bab4dc88c51d553efdc38fb6e74aaa",
-   "manifest_verified.json": "0dd0e34470038c000a768e024d09c9d8e72b9c76c239ff7472223ba447fedb7c"
+   "manifest_verified.json": "42b37c2ad8d8d39617165e3a443f125678e4f7354b14144d89d0a5a20a859812"
   },
   "reference_sha256": "93f5a9decc7f73817be8eb3c0564dd6fd85eca2b942578eb3eb871bd70251054",
-  "runner_sha256": "95ec4e6106782013c5e4a0e77b273eeb6b09a3947fc2fc0619c34061dfa6afca"
+  "runner_sha256": "19c93075042258df870889f8949d82ddb37eab81e63d9c1ed49406cd665a33a8"
  }
 }

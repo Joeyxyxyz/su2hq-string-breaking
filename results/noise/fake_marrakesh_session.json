@@ -4,6 +4,7 @@
    "score": 0.005800666542855146,
    "err2q": 0.0019859692772301457,
    "err_readout": 0.00762939453125,
+   "err_readout_worst": 0.015380859375,
    "ring": [
     11,
     12,
@@ -23,6 +24,7 @@
    "score": 0.007846936433140947,
    "err2q": 0.0030353316154326146,
    "err_readout": 0.009623209635416666,
+   "err_readout_worst": 0.018798828125,
    "ring": [
     7,
     8,
@@ -42,6 +44,7 @@
    "score": 0.01084535024641047,
    "err2q": 0.00330750844953547,
    "err_readout": 0.01507568359375,
+   "err_readout_worst": 0.10546875,
    "ring": [
     87,
     88,
@@ -61,6 +64,7 @@
    "score": 0.011487493735508045,
    "err2q": 0.004356552980299712,
    "err_readout": 0.014261881510416666,
+   "err_readout_worst": 0.054443359375,
    "ring": [
     43,
     44,
@@ -80,6 +84,7 @@
    "score": 0.013716456774270733,
    "err2q": 0.0036456559930207327,
    "err_readout": 0.0201416015625,
+   "err_readout_worst": 0.060546875,
    "ring": [
     123,
     124,
@@ -96,6 +101,7 @@
    ]
   }
  ],
+ "ring_chosen_by": "rings ranking",
  "ring": [
   11,
   12,
@@ -112,7 +118,7 @@
  ],
  "backend": "fake_marrakesh",
  "job_witness": {
-  "id": "9dd9fac3-beee-49d4-9fe8-ed6240f81557",
+  "id": "9eb04a26-952d-4e37-bfe1-92befa34a01c",
   "names": [
    "all_zeros",
    "walk_0",
@@ -146,8 +152,25 @@
    18
   ],
   "instance": null,
-  "submitted_utc": "2026-11-05T13:59:47Z",
+  "submitted_utc": "2026-11-11T14:08:45Z",
   "local_fake": true,
+  "shots": {
+   "all_zeros": 2000,
+   "walk_0": 2000,
+   "walk_1": 2000,
+   "walk_2": 2000,
+   "walk_3": 2000,
+   "walk_4": 2000,
+   "walk_5": 2000,
+   "walk_6": 2000,
+   "walk_7": 2000,
+   "walk_8": 2000,
+   "walk_9": 2000,
+   "walk_10": 2000,
+   "walk_11": 2000,
+   "cal_0": 8000,
+   "cal_1": 8000
+  },
   "isa_sha256": {
    "all_zeros": "47724a4a2a4bf945eb0dd5173f131d98814c5cdce6b456736987ac3ec2aaeda9",
    "walk_0": "921ec7020d42bf92e9edb4a1ea065aa49c0a71fcd8064069ee3917b742831fb3",
@@ -165,10 +188,10 @@
    "cal_0": "47724a4a2a4bf945eb0dd5173f131d98814c5cdce6b456736987ac3ec2aaeda9",
    "cal_1": "889704b538031b5a44511b9146eb33b1727396d23827277b5faa4eea371a011c"
   },
-  "local_seconds": 16.0
+  "local_seconds": 16.2
  },
  "job_physics": {
-  "id": "3efa3d08-654f-4b7e-b417-95cc9c1c9834",
+  "id": "ae799e41-89a4-42ee-8574-d9d3e8d26202",
   "names": [
    "A_str_n2",
    "A_str_n4",
@@ -213,8 +236,36 @@
    18
   ],
   "instance": null,
-  "submitted_utc": "2026-11-05T14:00:07Z",
+  "submitted_utc": "2026-11-11T14:09:05Z",
   "local_fake": true,
+  "shots": {
+   "A_str_n2": 8000,
+   "A_str_n4": 8000,
+   "A_str_n6": 8000,
+   "A_str_n8": 8000,
+   "A_str_n10": 8000,
+   "A_vac_n2": 8000,
+   "A_vac_n4": 8000,
+   "A_vac_n6": 8000,
+   "A_vac_n8": 8000,
+   "A_vac_n10": 8000,
+   "B_str_n2": 8000,
+   "B_str_n4": 8000,
+   "B_str_n6": 8000,
+   "B_str_n8": 8000,
+   "B_str_n10": 8000,
+   "B_vac_n2": 8000,
+   "B_vac_n4": 8000,
+   "B_vac_n6": 8000,
+   "B_vac_n8": 8000,
+   "B_vac_n10": 8000,
+   "A_mirror_n2": 8000,
+   "A_mirror_n4": 8000,
+   "A_mirror_n6": 8000,
+   "A_mirror_n8": 8000,
+   "A_mirror_n10": 8000,
+   "scram_n10": 8000
+  },
   "isa_sha256": {
    "A_str_n2": "4a31610cd8e5598b25d0ff0bceef21b6303a256f9aa02a0b07da0fb68188e403",
    "A_str_n4": "dd9cf81604e71609c52b3b35d7d25981b5798e28a40ce8d21c806e006c1ec3ee",
@@ -243,6 +294,6 @@
    "A_mirror_n10": "6d78046c6ac588a233591658f9c925a1c232c015cdfb03b8881a482bdfa0da5b",
    "scram_n10": "a8480d64263aa7020ae4f9a8d2c7c7a6d9b82d362772ae29dce43165531dd04a"
   },
-  "local_seconds": 2448.8
+  "local_seconds": 2840.2
  }
 }

@@ -1,30 +1,30 @@
 
 --- rings (FakeMarrakesh) ---
 best 12-rings on fake_marrakesh (2Q gate: cz; 21 rings, 19 with a qubit at readout error >= 0.05 ranked last):
-  score=0.0058 (2Q err 0.0020, readout 0.0076): [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]
-  score=0.0078 (2Q err 0.0030, readout 0.0096): [7, 8, 9, 10, 11, 18, 31, 30, 29, 28, 27, 17]
-  score=0.0108 (2Q err 0.0033, readout 0.0151): [87, 88, 89, 90, 91, 98, 111, 110, 109, 108, 107, 97]
-  score=0.0115 (2Q err 0.0044, readout 0.0143): [43, 44, 45, 46, 47, 57, 67, 66, 65, 64, 63, 56]
-  score=0.0137 (2Q err 0.0036, readout 0.0201): [123, 124, 125, 126, 127, 137, 147, 146, 145, 144, 143, 136]
+  score=0.0058 (2Q err 0.0020, readout 0.0076, worst readout 0.0154): [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]
+  score=0.0078 (2Q err 0.0030, readout 0.0096, worst readout 0.0188): [7, 8, 9, 10, 11, 18, 31, 30, 29, 28, 27, 17]
+  score=0.0108 (2Q err 0.0033, readout 0.0151, worst readout 0.1055 >= 0.05): [87, 88, 89, 90, 91, 98, 111, 110, 109, 108, 107, 97]
+  score=0.0115 (2Q err 0.0044, readout 0.0143, worst readout 0.0544 >= 0.05): [43, 44, 45, 46, 47, 57, 67, 66, 65, 64, 63, 56]
+  score=0.0137 (2Q err 0.0036, readout 0.0201, worst readout 0.0605 >= 0.05): [123, 124, 125, 126, 127, 137, 147, 146, 145, 144, 143, 136]
 ring saved: [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]
 
 --- submit-witness (FakeMarrakesh) ---
-code/run_on_ibm.py:423: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
+code/run_on_ibm.py:827: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
   sampler = SamplerV2(mode=backend)
-code/run_on_ibm.py:431: DeprecationWarning: Specifying different 'shots' across pubs is deprecated as of qiskit-ibm-runtime 0.48.0 and will be removed no sooner than 3 months after the release date. Submit one job for each desired shot count instead. To reduce overhead, Consider submitting these jobs inside a Batch execution mode.
+code/run_on_ibm.py:835: DeprecationWarning: Specifying different 'shots' across pubs is deprecated as of qiskit-ibm-runtime 0.48.0 and will be removed no sooner than 3 months after the release date. Submit one job for each desired shot count instead. To reduce overhead, Consider submitting these jobs inside a Batch execution mode.
   job = sampler.run(pubs)
 wrote runs/fake_marrakesh/witness_counts.json (15 circuits)
-submitted witness: job_id=9dd9fac3-beee-49d4-9fe8-ed6240f81557  (15 circuits)
+submitted witness: job_id=9eb04a26-952d-4e37-bfe1-92befa34a01c  (15 circuits)
 
 --- validate (FakeMarrakesh) ---
 WITNESS PASS  bit_order=index_from_right  worst readout error 0.0281 (< 0.05)  manifest_verified.json written -- physics unlocked
  per-link P(read 1 | all-zeros): 0:0.004 1:0.001 2:0.002 3:0.004 4:0.009 5:0.002 6:0.004 7:0.004 8:0.000 9:0.005 10:0.001 11:0.001
 
 --- submit-physics (FakeMarrakesh) ---
-code/run_on_ibm.py:423: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
+code/run_on_ibm.py:827: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
   sampler = SamplerV2(mode=backend)
 wrote runs/fake_marrakesh/physics_counts.json (26 circuits)
-submitted physics: job_id=3efa3d08-654f-4b7e-b417-95cc9c1c9834  (26 circuits)
+submitted physics: job_id=ae799e41-89a4-42ee-8574-d9d3e8d26202  (26 circuits)
 
 --- analyze (FakeMarrakesh) ---
 

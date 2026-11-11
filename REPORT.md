@@ -71,7 +71,8 @@ fake-backend configurations. COMPARISON.md classifies each difference.
   * the draft amendment's boundary score;
   * the mirror return measured to |0…0⟩, which is what the circuit does, rather than "the string
     basis state" (Amendment 1, A1).
-* A candidate "round 1b" with the paper's protocol is prepared.
+* A candidate "round 1b" with the paper's protocol is prepared. Since 2026-11-10 it has a hardware
+  path in the runner, a draft pre-registration and a checklist (§5, §6).
 * Every change is listed in CHANGES.md. Proposed corrections to the pre-registration are a draft
   (PREREGISTRATION_AMENDMENT_1.md), and the decisions are Joey's (DECISIONS.md).
 
@@ -278,35 +279,67 @@ are listed in `candidates/round1b/bundle/inventory.json`):
   at t ≤ 3 (6–11× over t = 1..6), to within about a factor of 2 of the paper's published hardware
   deviations. This is on a simulated noise model, without twirling, dynamical decoupling, TREX
   (twirled readout error extinction) or layout randomisation.
-* **It passes at t ≤ 2 and fails at t = 3.** At t ≤ 2 it is within the proposed 0.04 tolerance. It
-  is also within 3σ of exact with its own 8000-shot ODR errors. The 3σ pass does not mean it is
+* **Within 0.04 and 3σ at t ≤ 2, not at t = 3.** At t ≤ 2 it is within 0.04, the tolerance
+  Amendment 1 proposed, and within 3σ of exact with its own 8000-shot ODR errors. The 3σ pass does not mean it is
   closer to exact than the paper's data. At t = 2 its largest deviation, 0.033 at x = 7, has an ODR
   error of 0.013 (z 2.6). The paper's largest deviation at t = 2 is smaller, 0.028 at x = 8. Its
   error there is 0.004, so it fails the same rule (|z| 7.0). At t = 3 round 1b fails both, at one
-  site: x = 7, 0.060 off (about 4σ).
+  site: x = 7, 0.0597 off (about 4σ). The draft pre-registration's rule, 0.06, it passes at every
+  t ≤ 3 (below).
 * **The remaining error is not symmetric.** At t = 3, x = 6 reads 0.627 and x = 7 reads 0.717,
   against an exact 0.657 for both. Before ODR the two sites agree, at 0.437 and 0.438, so the
   difference enters through the per-site ODR factors. Site-dependent noise on this one ring is the
   most likely cause. No run here isolates it. The paper randomised the site-to-qubit assignment
   per circuit, which would average site-dependent noise. Averaging the reflection-related sites x = 6
-  and 7 here gives 0.672, 0.015 off. Neither is implemented in the analysis, and layout randomisation was not
-  simulated (open question 6).
+  and 7 here gives 0.672, 0.015 off. Since 2026-11-10, `analyze-round1b` reports that mirror
+  average, without a verdict. Layout randomisation is neither implemented nor simulated (open
+  question 6).
 * **The meson number.** With ODR it tracks the exact value within 0.06 for t ≤ 5, and is 0.11 low
   at t = 6.
+
+**Round 1b through the runner (2026-11-10).** `all-round1b --fake FakeMarrakesh` sends the same
+circuits through the real submission path, witness job included, at the draft pre-registration's
+16,000 shots (`results/noise/fake_marrakesh_round1b_results_round1b.json`). It is a second sample of
+the same noise model:
+
+| t | 16,000 shots: paper-style ODR, max \|dev\| at x = 5..8 (max \|z\|) | 16,000 shots: mirror-averaged | 8000 shots (the sample above) |
+|---|---|---|---|
+| 1 | 0.023 (3.7) | 0.015 | 0.022 |
+| 2 | 0.030 (3.6) | 0.012 | 0.033 |
+| 3 | 0.080 (7.6) | 0.033 | 0.0597 |
+
+* **The two samples agree within their errors.** At x = 5..8, over t = 1..6, they differ by at most
+  2.1 combined standard errors.
+* **The draft's rule (0.06).** The 16,000-shot sample passes at t = 1 and 2 and fails at t = 3, at
+  x = 7 (0.737 against an exact 0.657). The 8000-shot sample passes it: its t = 3 deviation,
+  0.0597, is just within 0.06, and it fails only the 0.04 and 3σ readings. So this noise model
+  sits near the tolerance at t = 3, and shot noise decides which side a sample falls on.
+* **The asymmetry is clearer.** In the 16,000-shot sample, at t = 3, D_6 − D_7 = −0.094 ± 0.011,
+  where the exact profile has 0. Averaging each site with its mirror image, x with 13 − x, removes
+  more than half of the deviation at t = 2 and 3, and a third of it at t = 1 (third column). The analysis reports that average without a verdict
+  (DECISIONS.md item 27).
+* **Two analyses, one answer.** On the same counts, `analyze-round1b` and
+  `checks/candidate_rehearsal.py` give the same profiles, errors, keep factors and meson numbers
+  (difference 0.0). Both use the runner's readout inversion, so that part is shared code.
+* **The synthetic rehearsal passes.** Its noise is global depolarizing, which ODR removes exactly:
+  δ = 0.004, 0.004 and 0.009.
 
 **Reading.** On this simulated noise model, round 1 as pre-registered fails its own criterion,
 and its pre-registered mitigation makes the numbers worse, not better. Round 1b, with the paper's
 protocol and paper-style ODR, has largest deviations 1.6 and 1.2 times the paper's published ones
-at t = 1 and 2. At t = 3 it fails at one site, where the paper's layout randomisation might help (open
-question 6). The last column of the table is real hardware data from a different protocol and
-device. It is there for scale only.
+at t = 1 and 2 at 8000 shots, and 1.7 and 1.1 times at 16,000. At t = 3 it is off at one site by
+0.0597 (8000 shots) and 0.080 (16,000 shots),
+around the draft's tolerance of 0.06; the paper's layout randomisation might help there (open
+question 6). The last column of the first two tables is real hardware data, from another device
+(ibm_torino) with the paper's own mitigation (layout randomisation, TREX, 640,000 shots per time
+slice), and for round 1 from a different protocol. It is there for scale only.
 
 ![Rehearsal accuracy at x = 5..8](results/figures/fig3_rehearsal.png)
 
 *Figure 3.* Largest deviation from exact at x = 5..8 on the FakeMarrakesh snapshot, simulation
 only, for arm A (left) and arm B (right). Round 1 is shown raw (orange), with ODR-lite (green) and
-with per-site rescaling (yellow, dashed). Round 1b with paper-style ODR (blue) is the same in both
-panels. Here the colours mark the method, not the arm as in Figures 1 and 2. For scale, the black
+with per-site rescaling (yellow, dashed). Round 1b with paper-style ODR (blue; the 8000-shot sample
+of the second table) is the same in both panels. Here the colours mark the method, not the arm as in Figures 1 and 2. For scale, the black
 points are the paper's published ibm_torino data against its own classical column: real hardware,
 not simulation.
 
@@ -352,7 +385,8 @@ its README. In outline:
 
   Neither plan flag lifts the other's refusal.
 
-  Fifty-five offline tests (`checks/runner_guards_test.py`; 98 with Arm N's, REPORT_armN.md §6) cover:
+  Fifty-five offline tests (`checks/runner_guards_test.py`; 98 with Arm N's, REPORT_armN.md §6, and
+  232 with round 1b's, below) cover:
   * each refusal of the guard;
   * the ring and transpiled-cost checks;
   * the refusals in `hardware_run/`;
@@ -377,6 +411,33 @@ its README. In outline:
   * a second command waiting at its prompt sends nothing once the job is recorded;
   * `fetch` no longer erases a job recorded while it waited, refuses results that do not fit the
     record, and records a job that ended without results.
+* **Round 1b's hardware path (2026-11-10; CHANGES.md §5):**
+  * `submit-round1b`, `fetch --job round1b`, `analyze-round1b` and `all-round1b`, after round 1's
+    witness job, with every refusal and protection of the other jobs;
+  * its 26 circuits pinned by sha256, and the job's own readout calibration;
+  * a real submission refused until `preregistration/PREREGISTRATION_round1b.md` is adopted. It
+    must be committed in this repository byte for byte, with every module `code/*.py`, the exact
+    reference and the paper's tables, carry the runner's parameters, name the backend, and the
+    installed software must be the pinned one. `check-round1b` runs these checks on their own,
+    before any QPU time is used (checklist step 0), and `export-isa --job round1b` runs them again
+    with the backend `rings` chose, still before the witness job; `submit-witness` does not run
+    them. The file is
+    read again after the typed yes. The job record keeps its sha256 and commit, the code's hashes
+    and how the ring was chosen. The analysis labels its verdict by them, and by whether another
+    round-1b job sent earlier, under any pre-registration, is not recorded as ended without
+    results;
+  * a real round-1b job only in `hardware_run/` or a folder below it, where the analysis looks for
+    earlier ones (a record there that cannot be read counts as one);
+  * for every job (since 2026-11-11), `fetch` records a job as ended without results only when IBM
+    reads it as failed or cancelled, and records IBM's reason. A wait for results that breaks
+    off, through a dropped connection for instance, records nothing, and so does an id IBM does
+    not return; `resolve-pending --id` corrects an id it recorded that `fetch` never fetched;
+  * an analysis that gives the same profiles, errors, keep factors and meson numbers as
+    `checks/candidate_rehearsal.py`'s on the same counts;
+  * a mutation test that disables, one at a time, 175 of the runner's checks (round 1's submission
+    guard and other checks, the Arm N review's and round 1b's): on this code the unmutated test
+    file passes all 232 cases, and each of the 175 mutations is caught by a named failing case, 21
+    of them message checks (`notes/review-2026-11-10/`).
 * **The analysis:**
   * the pre-registered verdicts, as written where the text is definite;
   * the witness criterion as written;
@@ -399,8 +460,10 @@ its README. In outline:
    cancellation suggests about 14. This was not implemented or verified.
 5. Does the Open Plan currently offer `ibm_marrakesh` or `ibm_torino`? This needs Joey's account.
 6. Would per-circuit layout randomisation, the paper's technique, or reflection-symmetry averaging
-   remove the site asymmetry seen in the round-1b rehearsal? There x = 7 reads high from t = 1 and
-   fails at t = 3. Neither is implemented.
+   remove the site asymmetry seen in the round-1b rehearsals? There x = 7 reads high from t = 1 and
+   is 0.060–0.080 off at t = 3. Layout randomisation is not implemented. Reflection averaging is
+   reported by `analyze-round1b`, without a verdict; on the 16,000-shot sample it brings t = 3 to
+   0.033.
 
 ## 8. Claim register
 
@@ -413,5 +476,5 @@ its README. In outline:
 | VERIFIED (in simulation) | Under global depolarizing noise, the scrambled control's χ² rule cannot distinguish a working device from a heavily depolarized one. It does catch gross mislabelling. |
 | VERIFIED | Arm A is the least-squares fit, without U†, to the classical-simulation column of the paper's Tables I–V. All four starts tried reach (0.116298, 0.248276) to 3×10⁻⁷, at rms 0.016. With U†, the best fit, reached from two of the four starts, is (0.178388, 0.105618) at rms 0.0020, next to arm B. The other two starts stop at a worse local minimum, (0.081, 0.107), rms 0.0036 (`results/checks/arm_a_origin.json`). |
 | INFERRED | The paper's classical column is a finite-shot simulation of about 1.3×10⁴ shots per circuit. Its residuals against the exact protocol have χ²/dof = 1 at that count; the paper does not say. |
-| SIMULATED (FakeMarrakesh noise model; not a hardware prediction) | On the FakeMarrakesh snapshot, round 1 fails its pre-registered rule for both arms at every t ≤ 3. ODR-lite overshoots, giving values up to 3.0 where the maximum is 1. Round 1b, with the paper's protocol and paper-style ODR, is 0.022 and 0.033 off at t = 1 and 2. At t = 3 it fails both the 3σ rule and the proposed 0.04 tolerance, at one site (x = 7, 0.060 off). |
+| SIMULATED (FakeMarrakesh noise model; not a hardware prediction) | On the FakeMarrakesh snapshot, round 1 fails its pre-registered rule for both arms at every t ≤ 3. ODR-lite overshoots, giving values up to 3.0 where the maximum is 1. Round 1b, with the paper's protocol and paper-style ODR, is 0.022 and 0.033 off at t = 1 and 2. At t = 3 it fails both the 3σ rule and the proposed 0.04 tolerance, at one site (x = 7, 0.060 off). It passes the draft's 0.06 rule (0.0597). Through the runner at 16,000 shots, a second sample, it is 0.023, 0.030 and 0.080 off (x = 7), and fails that rule at t = 3. |
 | OPEN | Everything that needs hardware. |

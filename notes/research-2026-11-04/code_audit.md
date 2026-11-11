@@ -315,7 +315,7 @@ README_RUN.md:4 `pip install -U ...`. On this machine there is no `pip`, `python
 EXTERNALLY-MANAGED (PEP 668), so even an apt-installed pip refuses system-wide installs.
 `python3 -m venv` fails until `python3.14-venv` is installed (error text reproduced above).
 
-Fix (Joey runs the sudo step himself):
+Fix (Joey runs the sudo step):
 
     sudo apt install python3.14-venv          # or python3-venv / python3-full
     python3 -m venv ~/venvs/su2hq
@@ -445,7 +445,7 @@ that is not a guarantee.
 ## Unresolved
 
 * Whether `ibm_marrakesh` (the default `--backend`) is reachable from Joey's Open Plan instance, and
-  which Heron devices the Open Plan currently offers; this needs `service.backends()` on his account.
+  which Heron devices the Open Plan currently offers; this needs `service.backends()` on Joey's account.
 * Real readout errors, CZ errors and gate durations of the device were not looked up, so the noise
   and readout values above are explicitly assumed. The QPU-time figure uses IBM's generic
   0.00035 s per execution; mirror n=10 (344 CZ layers) may run longer per shot than the "typical
@@ -459,7 +459,7 @@ that is not a guarantee.
 * Paper-related claims (journal reference PRD 111, 054501, "Tables I-V regime", "428/26 = 16.5",
   "accuracy to ~204 on the same processor family") were not checked. The arXiv abstract of
   2411.05915 names ibm_torino and 104 qubits.
-* Whether bash on Joey's account saves here-doc bodies to history depends on his HISTCONTROL and
+* Whether bash on Joey's account saves here-doc bodies to history depends on that account's HISTCONTROL and
   cmdhist settings; this was not inspected.
 
 ## Sources (official docs and source consulted)

@@ -32,6 +32,6 @@
   },
   "bit_order": "index_from_right",
   "verified": true,
-  "verified_at": "2026-11-05T14:00:03Z",
-  "notes": "physical ring [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]; link l -> ring[l]; subset measurement; witness job 9dd9fac3-beee-49d4-9fe8-ed6240f81557"
+  "verified_at": "2026-11-11T14:09:01Z",
+  "notes": "physical ring [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]; link l -> ring[l]; subset measurement; witness job 9eb04a26-952d-4e37-bfe1-92befa34a01c"
 }

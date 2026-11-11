@@ -15,6 +15,7 @@
   31,
   18
  ],
+ "counts_from": null,
  "seed": 20261104,
  "theta": [
   0.1786877611,
@@ -821,5 +822,5 @@
    "paper_ibm_torino_max_abs_z_sites_5to8": 9.516666666666666
   }
  },
- "elapsed_s": 2490.0
+ "elapsed_s": 2680.9
 }

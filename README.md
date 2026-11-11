@@ -19,20 +19,31 @@ circuits, and is handled the same way:
 * **Proposed corrections to its pre-registration, a draft:** [PREREGISTRATION_armN_AMENDMENT_1.md](PREREGISTRATION_armN_AMENDMENT_1.md)
 * **Decisions:** [DECISIONS.md](DECISIONS.md), items 18–24
 
+Round 1b, this project's own candidate with the paper's measurement protocol, has had its hardware
+path since 2026-11-10:
+* **Its pre-registration, a draft:** [preregistration/PREREGISTRATION_round1b.md](preregistration/PREREGISTRATION_round1b.md)
+* **Its checklist:** [candidates/round1b/bundle/README_RUN.md](candidates/round1b/bundle/README_RUN.md)
+* **What it showed in simulation:** [REPORT.md](REPORT.md) §5; **decisions:** [DECISIONS.md](DECISIONS.md), items 25–28
+
 ## Run it
 
 ```bash
 ./run.sh
 ```
 
-This runs every stage except the as-received runner's noisy rehearsal. It takes about 2 hours
-10 minutes on 8 cores, most of it noisy density-matrix simulation. `./run.sh --quick` skips the
-noisy rehearsals, and so Figure 3 and Figure 4's FakeMarrakesh series, and takes about 20 minutes.
-`./run.sh --with-asis-noise` adds about 40 minutes: the run that made `results/` took 2 hours
-53 minutes in all, and the other two figures are worked out from its stage times. That option
-also runs the as-received runner through the same fake-backend rehearsal, and requires
+This runs every stage except the as-received runner's noisy rehearsal. It takes about 3 hours
+15 minutes on 8 cores, most of it noisy density-matrix simulation. `./run.sh --quick` skips the
+noisy rehearsals, and so Figure 3 and Figure 4's FakeMarrakesh series and round 1b's FakeMarrakesh
+numbers, and takes about 25 minutes. `./run.sh --with-asis-noise` adds about 47 minutes. That
+option also runs the as-received runner through the same fake-backend rehearsal, and requires
 byte-identical counts. `run.sh` refuses `--with-asis-noise` together with `--quick`, which skips
 the noisy rehearsals. The `results/` in this copy come from `./run.sh --with-asis-noise`.
+
+These times come from the run that made `results/`: `./run.sh --with-asis-noise` took 4 hours
+4 minutes on an idle machine with 8 cores (`results/RUN_RECEIPT.json` gives each stage's seconds).
+The other two are that run less what they skip: the as-received runner's rehearsal (47 minutes),
+and for `--quick` the noise stage and the candidate stage's 8000-shot FakeMarrakesh rehearsal
+(3 hours 39 minutes together).
 
 Each run records in `results/RUN_RECEIPT.json` the command and each stage's time. It also records
 the commit, and whether the code had uncommitted changes, at the start and at the end of the run.
@@ -50,8 +61,11 @@ It needs no sudo and no IBM account, and it sends nothing to IBM.
 and REPORT_armN.md state. It needs only `sha256sum`, the system's `python3` and `git`, and `curl` for `--network`.
 It fails if the recorded run started or ended with uncommitted changes in the code paths, or if
 any of them was committed during it. The code paths are what produces `results/`: `code/`,
-`checks/`, `env/`, `run.sh`, `as-received/` and the paper's tables in `reference_paper/`. It also
-fails if they now differ from the receipt's commit, untracked files included. That comparison, and
+`checks/`, `env/`, `run.sh`, `as-received/` and the paper's tables in `reference_paper/`.
+`preregistration/` is read by the run but is not a code path, so that adopting the round-1b draft
+does not make `results/` stale; `verify.sh` checks that the file is the one the run read, apart from
+its status line and the backend's name in its parameter block. It also fails if the code paths now differ from the receipt's commit, untracked
+files included. That comparison, and
 step 1's check that `CHECKSUMS.sha256` lists every tracked file, need this folder to be the top of
 its own git repository, as in a clone. In a downloaded archive, `verify.sh` prints them as `info`
 and does not fail. With a receipt that recorded no commit, it skips all of these code checks and
@@ -66,26 +80,29 @@ and re-extracts its tables.
 | Path | What it is |
 |---|---|
 | `as-received/` | The bundle exactly as received from `~/Downloads/quantum` (zip, extracted tree, two loose copies), and in `armN/` the five files of round 2 as received from `~/Downloads/quantum/armN`. Read-only, with `SHA256SUMS`. `./run.sh` stops before running any of it if a file does not match `SHA256SUMS` or is not listed in it |
-| `code/` | The five round-1 modules (refined; `git diff c9c3d2d -- code/` shows every change), `paper_protocol.py`, the candidate round-1b circuits, and `make_bundle_armN.py`, round 2's bundle. The runner also runs round 2's job |
+| `code/` | The five round-1 modules (refined; `git diff c9c3d2d -- code/` shows every change), `paper_protocol.py`, the candidate round-1b circuits, and `make_bundle_armN.py`, round 2's bundle. The runner also runs round 2's job and round 1b's |
 | `bundle/` | The round-1 hardware bundle, regenerated. Circuits, `reference.json` and `PREREGISTRATION.md` are byte-identical to the shipped ones; `README_RUN.md` is the Ubuntu checklist |
 | `bundle_armN/` | Round 2's bundle, regenerated. Circuits, inventory and `PREREGISTRATION_armN.md` are byte-identical to the shipped ones, and `reference_armN.json` equals the shipped one to rounding; `README_armN.md` describes the real commands |
-| `candidates/round1b/bundle/` | **Candidate, not pre-registered:** round 1 redone with the paper's measurement protocol and angles, and same-depth mitigation circuits for paper-style ODR. It has one arm, runs to t = 6, carries the readout calibration in its physics job, and has no scrambled control |
+| `candidates/round1b/bundle/` | **Round 1b** (its pre-registration, in `preregistration/`, says on its third line whether it is adopted): round 1 redone with the paper's measurement protocol and angles, and same-depth mitigation circuits for paper-style ODR. It has one arm, runs to t = 6, carries the readout calibration in its own job, and has no scrambled control. `README_RUN.md` is its hardware checklist, written by `code/paper_protocol.py` |
+| `preregistration/` | `PREREGISTRATION_round1b.md`, round 1b's draft pre-registration. A real round-1b submission needs it adopted and committed. Adopted amendments to round 1 or Arm N would go here too |
 | `checks/` | Independent checks; none shares code with the physics modules except where noted |
 | `reference_paper/` | The paper's published tables, extracted from its hash-pinned arXiv v2 source. They carry the CC BY 4.0 licence of the arXiv v2 listing, with the evidence in `SOURCE.md` |
 | `results/` | Everything `run.sh` produced: logs, JSON, `figures/`, `RUN_RECEIPT.json` and `SHA256SUMS` |
 | `notes/research-2026-11-04/` | The working notes, scripts and outputs of the research passes (paper readings, audits, survey, digitized figure values) that the documents cite. Its arXiv abstract page in `literature_metadata/` was saved later, in review round 2 |
 | `notes/review-2026-11-04/` | The record of the adversarial review of this working copy: every finding, verdict and fix, one file per round (`review_round1.json` to `review_round4.json`), the guard-test mutation harness `guard_mutations.py` with its results in `guard_mutations.json`, and a summary in `README.md` |
 | `notes/review-2026-11-05/` | The record of the adversarial review of the Arm N work: each round's findings and verdicts (`review_armN_round1.json`, `review_armN_round2.json`; local paths shortened to placeholders), the guard-test mutation harness `guard_mutations_armN.py` with its results in `guard_mutations_armN.json`, and a summary in `README.md` |
+| `notes/review-2026-11-10/` | The record of the four review rounds of round 1b's hardware path (`review_round1b_round1.json` to `review_round1b_round4.json`), and the mutation test of 175 of the runner's checks: round 1's submission guard and other checks, the Arm N review's and round 1b's (`guard_mutations.py`, results in `guard_mutations.json`), with a summary in `README.md` |
 | `env/` | The hash-pinned lock (47 wheels), the bootstrap that needs no sudo, and the installed set |
 | `hardware_run/` | Created by the runner when Joey runs on IBM hardware: the evidentiary chain. Rehearsals are refused there and in any folder below it. It is not git-ignored, so committing it puts `session.json`, with the pinned CRN, into the deposit (DECISIONS.md, item 13) |
 | `CHECKSUMS.sha256` | sha256 of every git-tracked file outside `results/` except itself, and of `results/SHA256SUMS`, which covers the rest of `results/`. `./checksums.sh` writes it after the last commit of a hand-off, on a clean tree. Then commit `CHECKSUMS.sha256` on its own. `./verify.sh` step 1 fails until it exists and is current. |
 
-## Running on IBM hardware (Joey, when he decides to)
+## Running on IBM hardware (Joey's decision)
 
-Follow `bundle/README_RUN.md`, and for round 2 `bundle_armN/README_armN.md` (DECISIONS.md item 18
-comes first). Joey runs these steps himself:
+Follow `bundle/README_RUN.md`, for round 2 `bundle_armN/README_armN.md` (DECISIONS.md item 18
+comes first), and for round 1b `candidates/round1b/bundle/README_RUN.md` (its pre-registration must
+be adopted and committed first, DECISIONS.md item 25). Joey runs these steps:
 
-* **The key:** Joey types the IBM API key into the hidden `save-account` prompt himself. It never
+* **The key:** Joey types the IBM API key into the hidden `save-account` prompt. It never
   goes into a chat, a command line, shell history or this repository. qiskit-ibm-runtime keeps it
   in plain text in `~/.qiskit/qiskit-ibm.json`, which `save-account` makes owner-only. Delete that
   file, or revoke the key, when finished.
@@ -132,7 +149,8 @@ comes first). Joey runs these steps himself:
   `reference_paper/SOURCE.md` gives the rest of the evidence. The tables keep their attribution
   whatever is chosen.
 * **Authorship:** the bundle as received names no author. Its checklist is addressed to Joey
-  and asks him to send the results back, so who wrote the circuits and the pre-registration is
+  and asks for the results to be sent back, so who wrote the circuits and the pre-registration is
   for Joey to state (DECISIONS.md). The refinements, checks and write-up of 2026-11-04 and
-  2026-11-05 were produced with Claude Code under Joey's direction. The reference experiment and its data are
+  2026-11-05, and round 1b's hardware path of 2026-11-10, were produced with Claude Code under
+  Joey's direction. The reference experiment and its data are
   Ciavarella's and are credited as such.

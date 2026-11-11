@@ -18,4 +18,4 @@ independent model (exact_model.py operators) vs reference_armN.json: max |diff| 
  a device with theta1 x 0.75: alpha=1 interior +0.0041 (+1.8 sigma from 0), boundary 0.972, monotone True (t=2: True) -> rule as written: PASS; through the runner, 3 runs: rule as written passes 2, the draft amendment 2 (c=0.9337 p=0.003 at t=3; c=0.9528 p=0.072 at t=3; c=0.9418 p=0.109 at t=3)
  per-shot correlation of the charges at x=6 and 7: string +0.84 to +0.97, vacuum +0.50 to +0.52
  monotonicity test, as armN.py reads it, on five values with no alpha dependence: passes 0.705 of 200000 trials
- elapsed 71.5 s -> PASS (replay, structure, model)
+ elapsed 73.7 s -> PASS (replay, structure, model)

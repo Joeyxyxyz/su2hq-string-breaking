@@ -1,0 +1,6 @@
+t=1.0: 2Q depth   - | raw max|dev| 0.228 (max|z|  56.7) | ODR max|dev| 0.023 (max|z|   3.7) | paper ibm_torino max|dev| 0.014 | meson exact 1.104 raw 0.947 ODR 1.125
+t=2.0: 2Q depth   - | raw max|dev| 0.350 (max|z|  70.2) | ODR max|dev| 0.030 (max|z|   3.6) | paper ibm_torino max|dev| 0.028 | meson exact 1.425 raw 1.062 ODR 1.433
+t=3.0: 2Q depth   - | raw max|dev| 0.458 (max|z|  89.8) | ODR max|dev| 0.080 (max|z|   7.6) | paper ibm_torino max|dev| 0.039 | meson exact 1.672 raw 1.089 ODR 1.678
+t=4.0: 2Q depth   - | raw max|dev| 0.528 (max|z| 109.4) | ODR max|dev| 0.069 (max|z|   5.2) | paper ibm_torino max|dev| 0.046 | meson exact 1.565 raw 0.893 ODR 1.560
+t=5.0: 2Q depth   - | raw max|dev| 0.612 (max|z| 111.3) | ODR max|dev| 0.054 (max|z|   3.4) | paper ibm_torino max|dev| 0.086 | meson exact 1.351 raw 0.703 ODR 1.300
+t=6.0: 2Q depth   - | raw max|dev| 0.675 (max|z| 118.3) | ODR max|dev| 0.082 (max|z|   3.7) | paper ibm_torino max|dev| 0.114 | meson exact 1.157 raw 0.570 ODR 1.062

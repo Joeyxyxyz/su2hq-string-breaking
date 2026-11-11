@@ -1,0 +1,41 @@
+
+--- rings (FakeMarrakesh) ---
+best 12-rings on fake_marrakesh (2Q gate: cz; 21 rings, 19 with a qubit at readout error >= 0.05 ranked last):
+  score=0.0058 (2Q err 0.0020, readout 0.0076, worst readout 0.0154): [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]
+  score=0.0078 (2Q err 0.0030, readout 0.0096, worst readout 0.0188): [7, 8, 9, 10, 11, 18, 31, 30, 29, 28, 27, 17]
+  score=0.0108 (2Q err 0.0033, readout 0.0151, worst readout 0.1055 >= 0.05): [87, 88, 89, 90, 91, 98, 111, 110, 109, 108, 107, 97]
+  score=0.0115 (2Q err 0.0044, readout 0.0143, worst readout 0.0544 >= 0.05): [43, 44, 45, 46, 47, 57, 67, 66, 65, 64, 63, 56]
+  score=0.0137 (2Q err 0.0036, readout 0.0201, worst readout 0.0605 >= 0.05): [123, 124, 125, 126, 127, 137, 147, 146, 145, 144, 143, 136]
+ring saved: [11, 12, 13, 14, 15, 19, 35, 34, 33, 32, 31, 18]
+
+--- submit-witness (FakeMarrakesh) ---
+code/run_on_ibm.py:827: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
+  sampler = SamplerV2(mode=backend)
+code/run_on_ibm.py:835: DeprecationWarning: Specifying different 'shots' across pubs is deprecated as of qiskit-ibm-runtime 0.48.0 and will be removed no sooner than 3 months after the release date. Submit one job for each desired shot count instead. To reduce overhead, Consider submitting these jobs inside a Batch execution mode.
+  job = sampler.run(pubs)
+wrote runs/fake_marrakesh_round1b/witness_counts.json (15 circuits)
+submitted witness: job_id=b7ca89e0-73e0-4fbc-af41-67ad3cbf3111  (15 circuits)
+
+--- validate (FakeMarrakesh) ---
+WITNESS PASS  bit_order=index_from_right  worst readout error 0.0281 (< 0.05)  manifest_verified.json written -- physics unlocked
+ per-link P(read 1 | all-zeros): 0:0.004 1:0.001 2:0.002 3:0.004 4:0.009 5:0.002 6:0.004 7:0.004 8:0.000 9:0.005 10:0.001 11:0.001
+
+--- submit-round1b (FakeMarrakesh) ---
+code/run_on_ibm.py:827: DeprecationWarning: The SamplerV2 class is deprecated as of qiskit-ibm-runtime 0.50.0 and will be removed no sooner than 3 months after the release date. `qiskit_ibm_runtime.executor_sampler.Sampler` provides a new Sampler implementation that runs all the pre- and post-processing in the client side. The top-level `qiskit_ibm_runtime.Sampler` import will be updated to point to the client-side sampler in an upcoming release, with the legacy Sampler being available until the deprecation is completed.
+  sampler = SamplerV2(mode=backend)
+wrote runs/fake_marrakesh_round1b/round1b_counts.json (26 circuits)
+submitted round1b: job_id=32971863-0505-4c73-8b3c-b2882834844e  (26 circuits)
+
+--- analyze-round1b (FakeMarrakesh) ---
+
+=== round 1b analysis (the paper's protocol) ===
+ D_x = C_x(string) - C_x(vacuum); readout correction from the job's cal_0 and cal_1; ODR per site from the same-depth reference circuits; errors: joint bootstrap
+   t   max|D_odr - exact| x=5..8 (max|z|)   raw (max|z|)     meson exact / ODR        paper ibm_torino
+  1.0  0.023 (3.7)  <- gated      0.228 (56.7)    1.104 / 1.125 +- 0.010    0.014
+  2.0  0.030 (3.6)  <- gated      0.350 (70.2)    1.425 / 1.433 +- 0.017    0.028
+  3.0  0.080 (7.6)  <- gated      0.458 (89.8)    1.672 / 1.678 +- 0.020    0.039
+  4.0  0.069 (5.2)                0.528 (109.4)    1.565 / 1.560 +- 0.024    0.046
+  5.0  0.054 (3.4)                0.612 (111.3)    1.351 / 1.300 +- 0.028    0.086
+  6.0  0.082 (3.7)                0.675 (118.3)    1.157 / 1.062 +- 0.031    0.114
+ VERDICT (max |D_odr - D_exact| over x = 5..8 at most 0.06 at each of t = 1, 2, 3; a site without a value fails): FAIL  [rehearsal: not a pre-registered verdict]
+wrote runs/fake_marrakesh_round1b/results_round1b.json

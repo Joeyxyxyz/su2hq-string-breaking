@@ -311,7 +311,7 @@ as received agree on every number (`results/armN/synthetic_asis_vs_refined.json`
 qiskit-ibm-runtime's FakeMarrakesh calibration snapshot (2025-02-26), density matrix, local mode:
 the ring finder, transpiler, witness job, `validate`, the Arm N job and `analyze-armN`. Local mode
 ignores twirling and dynamical decoupling. The ring is round 1's, the witness passes (worst readout
-error 0.028), and the Arm N job took 34 minutes here. Readout-corrected values, with joint-bootstrap
+error 0.028), and the Arm N job took about half an hour here. Readout-corrected values, with joint-bootstrap
 errors of 0.004–0.006:
 
 | α | 0 | 0.25 | 0.5 | 0.75 | 1 |
@@ -390,8 +390,8 @@ See CHANGES.md §4. In outline:
   (about 17 s). It does not test the state preparation (§4), and it says nothing about MNF (§3).
 
 If Joey decides to run it, these are the steps, from the repository root and in the `--workdir`
-of a validated witness job: round 1's, or a new attempt's. They need his saved account (README_RUN.md
-step 0); he types the key himself. Run one runner command at a time in that folder.
+of a validated witness job: round 1's, or a new attempt's. They need Joey's saved account (README_RUN.md
+step 0); Joey types the key. Run one runner command at a time in that folder.
 
 ```bash
 .venv/bin/python -I code/run_on_ibm.py submit-armN

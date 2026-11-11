@@ -1,0 +1,109 @@
+{
+ "same_counts": {
+  "by_time": {
+   "t=1.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=2.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=3.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=4.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=5.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=6.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   }
+  },
+  "max_abs_difference": 0.0,
+  "agree": true
+ },
+ "other_sample": {
+  "by_time": {
+   "t=1.0": {
+    "max_abs_z_sites_5to8": 2.118026849472243,
+    "max_abs_dev_runner": 0.02343761087179219,
+    "max_abs_dev_candidate_rehearsal": 0.022404667330567285
+   },
+   "t=2.0": {
+    "max_abs_z_sites_5to8": 0.6874802843431876,
+    "max_abs_dev_runner": 0.03013006998244261,
+    "max_abs_dev_candidate_rehearsal": 0.033284891284744655
+   },
+   "t=3.0": {
+    "max_abs_z_sites_5to8": 1.1181732155290343,
+    "max_abs_dev_runner": 0.08027820222641557,
+    "max_abs_dev_candidate_rehearsal": 0.05974654557374681
+   },
+   "t=4.0": {
+    "max_abs_z_sites_5to8": 1.3561882520724478,
+    "max_abs_dev_runner": 0.06893446800734493,
+    "max_abs_dev_candidate_rehearsal": 0.09710532308902631
+   },
+   "t=5.0": {
+    "max_abs_z_sites_5to8": 1.3476225749044637,
+    "max_abs_dev_runner": 0.05409861903412949,
+    "max_abs_dev_candidate_rehearsal": 0.05869860343253264
+   },
+   "t=6.0": {
+    "max_abs_z_sites_5to8": 1.4338785399535148,
+    "max_abs_dev_runner": 0.08152282675786993,
+    "max_abs_dev_candidate_rehearsal": 0.07288568568909962
+   }
+  },
+  "note": "the same noisy distribution sampled twice; differences are shot noise, in units of the combined bootstrap error"
+ }
+}

@@ -1,0 +1,1861 @@
+{
+ "baseline": {
+  "fails": [],
+  "completed": true,
+  "rc": 0,
+  "cases": 232,
+  "tail": []
+ },
+ "mutations": {
+  "round 1: active != pinned": {
+   "fails": [
+    "active instance differs from pinned -> refused",
+    "active instance cannot be read -> refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: backend instance": {
+   "fails": [
+    "backend belongs to another instance -> refused",
+    "backend reports no instance -> refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: terminal only": {
+   "fails": [
+    "piped input, not a terminal -> refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: typed yes": {
+   "fails": [
+    "typed anything but yes -> not submitted",
+    "a declined yes sends nothing and leaves no marker",
+    "a submission whose job another command recorded while it waited for yes sends nothing",
+    "a pre-registration changed while the prompt waited sends nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: unknown = unread": {
+   "fails": [
+    "plan reads 'unknown' (qiskit-ibm-runtime 0.51's unreadable plan) -> refused as unreadable",
+    "unreadable plan with --allow-unverified-plan -> submit",
+    "unreadable plan with --allow-paid-plan alone -> still refused as unreadable"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: unread refusal": {
+   "fails": [
+    "instance listing fails -> refused as unreadable",
+    "plan reads 'unknown' (qiskit-ibm-runtime 0.51's unreadable plan) -> refused as unreadable",
+    "unreadable plan with --allow-paid-plan alone -> still refused as unreadable"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: nothing pinned": {
+   "fails": [
+    "nothing pinned in session.json (even with an active default) -> refused",
+    "a real Arm N submission goes through the submission guard (nothing pinned -> refused)",
+    "an adoption dated with today's UTC date, a day ahead of this computer's, is accepted",
+    "a real round 1b submission goes through the submission guard (nothing pinned -> refused)"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: paid refusal": {
+   "fails": [
+    "pay-as-you-go plan, pricing not known -> refused as not Open",
+    "an Open plan name with paid pricing -> refused as not Open",
+    "paid plan with --allow-unverified-plan alone -> refused as not Open"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: paid by pricing": {
+   "fails": [
+    "an Open plan name with paid pricing -> refused as not Open"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: paid by plan": {
+   "fails": [
+    "pay-as-you-go plan, pricing not known -> refused as not Open"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: check_ring": {
+   "fails": [
+    "ring with an uncoupled pair is refused",
+    "11-qubit ring is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: cost check": {
+   "fails": [
+    "a transpiled cost other than expected is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: export-isa synthetic": {
+   "fails": [
+    "export-isa --synthetic is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: export-isa needs rings": {
+   "fails": [
+    "export-isa before rings is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: validate ring and backend": {
+   "fails": [
+    "validate refuses witness counts from another ring",
+    "validate refuses witness counts from another backend"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: validate: ring half only": {
+   "fails": [
+    "validate refuses witness counts from another backend"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: validate: backend half only": {
+   "fails": [
+    "validate refuses witness counts from another ring"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: rings keeps ring and backend": {
+   "fails": [
+    "rings refuses to change the ring after the witness job",
+    "rings refuses to change the backend after the witness job",
+    "rings keeps the ring of a witness submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: rings binds counts without a job": {
+   "fails": [
+    "rings refuses a ring or backend change once witness counts are here, with no job recorded"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: rings keeps the ranking": {
+   "fails": [
+    "rings after the witness job keeps the ranking recorded before it"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: failed witness retires": {
+   "fails": [
+    "failed witness retires the old manifest"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: fake also refused in hardware_run": {
+   "fails": [
+    "--fake into hardware_run/ is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: instance must be a CRN": {
+   "fails": [
+    "--instance must be a CRN, not a name"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: fetch needs --job": {
+   "fails": [
+    "fetch without --job is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: export backend = rings' backend": {
+   "fails": [
+    "export-isa refuses a --fake backend other than the one rings recorded"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: fetch refuses a local job without counts": {
+   "fails": [
+    "fetch of a local job that wrote no counts is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1: analyze needs manifest": {
+   "fails": [
+    "analyze without a verified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "Arm N circuits pinned to the bundle as received": {
+   "fails": [
+    "an Arm N circuit that differs from the bundle as received is refused",
+    "a real Arm N submission of a circuit that differs from the bundle is refused before anything is written",
+    "pins that do not match under another qiskit are blamed on the exporter",
+    "synthetic Arm N counts for a circuit that differs from the bundle are refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "Arm N pins checked at all": {
+   "fails": [
+    "an Arm N circuit that differs from the bundle as received is refused",
+    "a real Arm N submission of a circuit that differs from the bundle is refused before anything is written",
+    "pins that do not match under another qiskit are blamed on the exporter",
+    "synthetic Arm N counts for a circuit that differs from the bundle are refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "every submission through the guard": {
+   "fails": [
+    "a real Arm N submission goes through the submission guard (nothing pinned -> refused)"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "second submission refused": {
+   "fails": [
+    "a second real submission of a submitted job is refused before anything is written",
+    "a second --fake submission of a recorded job is refused too",
+    "a second Arm N submission is refused before anything is written",
+    "a second round 1b submission is refused before anything is written"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: R3 no manifest": {
+   "fails": [
+    "physics without a verified manifest is refused",
+    "Arm N without a verified manifest is refused",
+    "round 1b without a verified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "R2 manifest origin": {
+   "fails": [
+    "synthetic manifest cannot unlock real physics",
+    "synthetic manifest cannot unlock a real Arm N job",
+    "synthetic manifest cannot unlock a real round 1b job"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "ring and backend of the witness job": {
+   "fails": [
+    "physics on another ring than the witness's is refused",
+    "Arm N on another ring than the witness's is refused",
+    "round 1b on another ring than the witness's is refused",
+    "physics on another backend than the witness's is refused",
+    "Arm N on another backend than the witness's is refused",
+    "round 1b on another backend than the witness's is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "ring half only": {
+   "fails": [
+    "physics on another backend than the witness's is refused",
+    "Arm N on another backend than the witness's is refused",
+    "round 1b on another backend than the witness's is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "backend half only": {
+   "fails": [
+    "physics on another ring than the witness's is refused",
+    "Arm N on another ring than the witness's is refused",
+    "round 1b on another ring than the witness's is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "synthetic counts keep a recorded job's": {
+   "fails": [
+    "synthetic physics counts never replace a recorded job's",
+    "synthetic Arm N counts never replace a recorded job's",
+    "synthetic Arm N counts never replace those of a submission that may have reached IBM",
+    "synthetic round 1b counts never replace a recorded job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "validate keeps the Arm N job's manifest": {
+   "fails": [
+    "validate does not rewrite the manifest an Arm N job was submitted on",
+    "validate keeps the manifest of an Arm N submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "validate keeps a pending job's manifest": {
+   "fails": [
+    "validate keeps the manifest of an Arm N submission that may have reached IBM",
+    "validate keeps the manifest of a round 1b submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: analyze-armN needs a manifest": {
+   "fails": [
+    "analyze-armN without a verified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "analyze-armN: Arm N job on the witness's ring": {
+   "fails": [
+    "analyze-armN refuses an Arm N job from another ring than the witness job's",
+    "analyze-armN refuses an Arm N job from another backend than the witness job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "export-isa --job": {
+   "fails": [
+    "export-isa --job armN writes the 30 Arm N ISA circuits and submits nothing",
+    "export-isa --job round1b writes the 26 round 1b ISA circuits and submits nothing",
+    "export-isa keeps the circuits of a submission that may have reached IBM, and says so",
+    "export-isa --job round1b outside hardware_run/ is refused before anything is transpiled",
+    "export-isa --job round1b on another backend than the pre-registration names is refused",
+    "export-isa --job round1b that passes the gate writes the 26 round 1b ISA circuits"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "all and all-armN only offline": {
+   "fails": [
+    "'all' without --synthetic or --fake is refused",
+    "'all-armN' without --synthetic or --fake is refused",
+    "'all-round1b' without --synthetic or --fake is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "hardware_run subfolders": {
+   "fails": [
+    "rehearsal into a subfolder of hardware_run/ is refused",
+    "Arm N rehearsal into hardware_run/ is refused",
+    "round 1b rehearsal into hardware_run/ is refused",
+    "--fake into hardware_run/ is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "pins on the submission path": {
+   "fails": [
+    "a real Arm N submission of a circuit that differs from the bundle is refused before anything is written",
+    "a real round 1b submission of a circuit that differs from its pin is refused before anything is written",
+    "check-round1b lists what stops a real submission, and submits nothing",
+    "check-round1b says READY when the gate would pass, and submits nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "pins on the synthetic path": {
+   "fails": [
+    "synthetic Arm N counts for a circuit that differs from the bundle are refused",
+    "synthetic round 1b counts for a circuit that differs from its pin are refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: pins: another qiskit named": {
+   "fails": [
+    "pins that do not match under another qiskit are blamed on the exporter"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "analyze-armN: ring half only": {
+   "fails": [
+    "analyze-armN refuses an Arm N job from another backend than the witness job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "analyze-armN: backend half only": {
+   "fails": [
+    "analyze-armN refuses an Arm N job from another ring than the witness job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: submit-armN: manifest verified": {
+   "fails": [
+    "an Arm N job on an unverified manifest is refused",
+    "a round 1b job on an unverified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: analyze-armN: manifest verified": {
+   "fails": [
+    "analyze-armN on an unverified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "pending marker written": {
+   "fails": [
+    "an interrupted real submission leaves a pending marker and no job record",
+    "a submission that may have reached IBM is not sent again",
+    "fetch of a submission that may have reached IBM says where to look",
+    "export-isa keeps the circuits of a submission that may have reached IBM, and says so",
+    "the pending marker keeps how the ring was chosen",
+    "the pending marker keeps the pre-registration's sha256, commit and status, the shots and the code hashes",
+    "the job id is printed before anything after the sending can fail"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: pending submission refused": {
+   "fails": [
+    "a submission that may have reached IBM is not sent again"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "pending marker cleared": {
+   "fails": [
+    "a completed real submission is recorded and clears its marker",
+    "a job another command recorded during a submission is not overwritten"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "export-isa keeps a recorded job's folder": {
+   "fails": [
+    "export-isa never rewrites a submitted job's ISA circuits",
+    "export-isa refuses a --fake backend other than the one rings recorded"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "rings binds a pending witness": {
+   "fails": [
+    "rings keeps the ring of a witness submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "fetch reads session.json again": {
+   "fails": [
+    "fetch keeps a job that another command recorded while it waited"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: fetch refuses a job not recorded": {
+   "fails": [
+    "fetch of a submission that may have reached IBM says where to look",
+    "fetch of a job this folder does not record is refused",
+    "fetch --job round1b of a job this folder does not record is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "re-check after the typed yes": {
+   "fails": [
+    "a submission whose job another command recorded while it waited for yes sends nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "marker written before the typed yes": {
+   "fails": [
+    "a real Arm N submission goes through the submission guard (nothing pinned -> refused)",
+    "an interrupted real submission leaves a pending marker and no job record",
+    "a completed real submission is recorded and clears its marker",
+    "a declined yes sends nothing and leaves no marker",
+    "a submission whose job another command recorded while it waited for yes sends nothing",
+    "a job another command recorded during a submission is not overwritten",
+    "a real round 1b submission goes through the submission guard (nothing pinned -> refused)",
+    "the pending marker keeps how the ring was chosen",
+    "an adopted, committed, matching pre-registration lets the submission past the prompt",
+    "the pending marker keeps the pre-registration's sha256, commit and status, the shots and the code hashes",
+    "a pre-registration changed while the prompt waited sends nothing",
+    "a completed real round 1b submission records the pre-registration, the shots and the code hashes",
+    "a real submission prints the job id as soon as it is sent",
+    "the job id is printed before anything after the sending can fail"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "local job marked too": {
+   "fails": [
+    "an interrupted local job is not recorded",
+    "the folder of an interrupted local job can be used again"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "another job's record never replaced": {
+   "fails": [
+    "a job another command recorded during a submission is not overwritten"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "fetch checks the results fit the record": {
+   "fails": [
+    "fetch refuses results that are not the recorded job's, and writes nothing",
+    "fetch of a job that ended without results records it and writes no counts",
+    "fetch refuses round 1b results with fewer shots than the record asked for, and writes nothing",
+    "fetch of a job that resolve-pending recorded under a wrong id says how to correct it"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "fetch keeps a failed job's record": {
+   "fails": [
+    "fetch of a job that ended without results records it and writes no counts",
+    "a physics job that ended without results: fetch's advice keeps its ring",
+    "fetch of a job still queued when its wait broke off records nothing",
+    "fetch of a job whose status cannot be read either records nothing",
+    "fetch of a finished job whose results did not arrive records nothing",
+    "a round-1b job that ended without results: fetch's advice lets rings choose the ring",
+    "fetch of a job that IBM reads as ERROR records it as ended without results",
+    "fetch records IBM's reason for a job that failed, and prints it",
+    "fetch of a round-1b job not yet ended says that analyze-round1b counts it until fetch records it"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "export-isa: notice for a pending job": {
+   "fails": [
+    "export-isa keeps the circuits of a submission that may have reached IBM, and says so"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "resolve-pending: exactly one of --id and --none": {
+   "fails": [
+    "resolve-pending needs exactly one of --id and --none",
+    "resolve-pending --id records the job found in IBM's list and drops the marker"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: resolve-pending: needs a marker": {
+   "fails": [
+    "resolve-pending without a marker is refused",
+    "resolve-pending never replaces the id of a job whose results were fetched"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "synthetic witness keeps a job's counts": {
+   "fails": [
+    "synthetic witness counts never replace a recorded job's",
+    "synthetic witness counts never replace those of a submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "synthetic witness: pending half": {
+   "fails": [
+    "synthetic witness counts never replace those of a submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "synthetic physics and Arm N: pending half": {
+   "fails": [
+    "synthetic Arm N counts never replace those of a submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: pins checked": {
+   "fails": [
+    "a round 1b circuit that differs from its pin is refused",
+    "round 1b pins that do not match under another qiskit are blamed on the exporter",
+    "synthetic round 1b counts for a circuit that differs from its pin are refused",
+    "a real round 1b submission of a circuit that differs from its pin is refused before anything is written",
+    "check-round1b lists what stops a real submission, and submits nothing",
+    "check-round1b says READY when the gate would pass, and submits nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: pins checked at all": {
+   "fails": [
+    "a round 1b circuit that differs from its pin is refused",
+    "round 1b pins that do not match under another qiskit are blamed on the exporter",
+    "synthetic round 1b counts for a circuit that differs from its pin are refused",
+    "a real round 1b submission of a circuit that differs from its pin is refused before anything is written",
+    "check-round1b lists what stops a real submission, and submits nothing",
+    "check-round1b says READY when the gate would pass, and submits nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: pins, another qiskit named": {
+   "fails": [
+    "round 1b pins that do not match under another qiskit are blamed on the exporter"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: expected cost": {
+   "fails": [
+    "expected cost: round 1b n=6 and its reference -> (116, 696); n=12 -> (212, 1272)",
+    "every round 1b circuit matches its pin and transpiles to its expected cost",
+    "export-isa --job round1b writes the 26 round 1b ISA circuits and submits nothing",
+    "an adoption dated with today's UTC date, a day ahead of this computer's, is accepted",
+    "export-isa --job round1b that passes the gate writes the 26 round 1b ISA circuits",
+    "a real round 1b submission goes through the submission guard (nothing pinned -> refused)",
+    "the pending marker keeps how the ring was chosen",
+    "an adopted, committed, matching pre-registration lets the submission past the prompt",
+    "the pending marker keeps the pre-registration's sha256, commit and status, the shots and the code hashes",
+    "a pre-registration changed while the prompt waited sends nothing",
+    "a completed real round 1b submission records the pre-registration, the shots and the code hashes",
+    "a real submission prints the job id as soon as it is sent",
+    "the job id is printed before anything after the sending can fail",
+    "a --fake round 1b job runs with the draft pre-registration and records it as DRAFT"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: pre-registration required for a real job": {
+   "fails": [
+    "a real round 1b submission with the draft pre-registration is refused before anything is written",
+    "an adopted pre-registration that was never committed is refused",
+    "an adopted pre-registration changed since its commit is refused",
+    "a pre-registration whose rule differs from the runner's is refused, naming the line",
+    "a pre-registration of other circuits is refused",
+    "a pre-registration that names another backend is refused",
+    "a pre-registration that names no backend is refused",
+    "an adoption line without a date is refused",
+    "an adoption dated on a day that does not exist is refused",
+    "an adoption dated in the future is refused",
+    "an adoption dated before the draft is refused",
+    "an adoption by the checklist's placeholder name is refused, saying why",
+    "a status line that is not line 3 is refused",
+    "a status line inside an HTML comment is refused",
+    "an HTML comment opened on the title line is refused",
+    "a file without a '# ' title line is refused",
+    "a second status line (**Status:** DRAFT) is refused",
+    "a second status line (| Status | DRAFT |) is refused",
+    "a second status line (1. Status: DRAFT) is refused",
+    "a second status line (<b>Status</b>: DRAFT) is refused",
+    "a pre-registration with two parameter blocks is refused",
+    "a pre-registration with a parameter the runner does not know is refused",
+    "a parameter given twice is refused, even when its last value is right",
+    "a parameter line that is not 'key: value' is refused",
+    "a pre-registration with CRLF line endings is refused",
+    "a pre-registration that is not UTF-8 is refused",
+    "a pre-registration that starts with a byte-order mark is refused, saying so",
+    "an adopted file hidden from git status by assume-unchanged is refused",
+    "an adopted file that git ignores and that was never committed is refused",
+    "an adopted file that was committed, then untracked and ignored, is refused",
+    "an adopted file that git replace makes look committed is refused",
+    "a pre-registration that is a symbolic link is refused",
+    "a pre-registration committed in another repository than this project's is refused",
+    "an adopted file that is staged but not committed is refused",
+    "a GIT_DIR in the environment does not change which repository is read",
+    "a real round 1b submission with another --bundle-round1b than this repository's is refused",
+    "a real round 1b submission with code that is not committed is refused",
+    "a real round 1b submission on other software than the pre-registration fixes is refused",
+    "a real round 1b job with other shots than the pre-registration's is refused",
+    "a real round 1b job with other circuits than the pre-registration's is refused",
+    "a real round 1b job with its circuits in another order is refused",
+    "a missing pre-registration is refused",
+    "a real round 1b job in hardware_run/ itself passes the folder check",
+    "a real round 1b job outside hardware_run/ is refused before anything is written"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a --fake job must be the round 1b job": {
+   "fails": [
+    "a --fake job that is not the round 1b job is refused",
+    "a --fake round 1b job runs with the draft pre-registration and records it as DRAFT"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: re-check after the typed yes": {
+   "fails": [
+    "a pre-registration changed while the prompt waited sends nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: pre-registration and code hashes in the marker": {
+   "fails": [
+    "the pending marker keeps how the ring was chosen",
+    "the pending marker keeps the pre-registration's sha256, commit and status, the shots and the code hashes"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: pre-registration and code hashes in the job record": {
+   "fails": [
+    "a completed real round 1b submission records the pre-registration, the shots and the code hashes",
+    "a --fake round 1b job runs with the draft pre-registration and records it as DRAFT"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: shots kept in the record": {
+   "fails": [
+    "a completed real round 1b submission records the pre-registration, the shots and the code hashes"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: fetch checks the record's shots": {
+   "fails": [
+    "fetch refuses round 1b results with fewer shots than the record asked for, and writes nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: code hashes recorded": {
+   "fails": [
+    "the pending marker keeps the pre-registration's sha256, commit and status, the shots and the code hashes"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the job id is printed as soon as it is sent": {
+   "fails": [
+    "a real submission prints the job id as soon as it is sent",
+    "the job id is printed before anything after the sending can fail"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: every submission through the guard": {
+   "fails": [
+    "an adoption dated with today's UTC date, a day ahead of this computer's, is accepted",
+    "a real round 1b submission goes through the submission guard (nothing pinned -> refused)",
+    "a pre-registration changed while the prompt waited sends nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: backend named": {
+   "fails": [
+    "a pre-registration that names another backend is refused",
+    "export-isa --job round1b on another backend than the pre-registration names is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the job sent is the one the block describes": {
+   "fails": [
+    "a real round 1b job with other shots than the pre-registration's is refused",
+    "a real round 1b job with other circuits than the pre-registration's is refused",
+    "a real round 1b job with its circuits in another order is refused",
+    "a missing pre-registration is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the job's circuits, not only its shots": {
+   "fails": [
+    "a real round 1b job with its circuits in another order is refused",
+    "a missing pre-registration is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the software the pre-registration fixes": {
+   "fails": [
+    "a real round 1b submission on other software than the pre-registration fixes is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: this repository's bundle": {
+   "fails": [
+    "a real round 1b submission with another --bundle-round1b than this repository's is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the code committed": {
+   "fails": [
+    "a real round 1b submission with code that is not committed is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: r1b_code_state finds a changed file": {
+   "fails": [
+    "r1b_code_state: code changed since its commit is a problem"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the code hashes cover every module": {
+   "fails": [
+    "the pending marker keeps the pre-registration's sha256, commit and status, the shots and the code hashes",
+    "analyze-round1b labels a job whose analysis code changed after submission"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: check-round1b's verdict": {
+   "fails": [
+    "check-round1b lists what stops a real submission, and submits nothing",
+    "check-round1b names a --workdir outside hardware_run/ as a problem"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: missing file refused": {
+   "fails": [
+    "a missing pre-registration is refused",
+    "a real round 1b job in hardware_run/ itself passes the folder check"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: status must be ADOPTED": {
+   "fails": [
+    "a real round 1b submission with the draft pre-registration is refused before anything is written",
+    "an adoption line without a date is refused",
+    "an adoption dated on a day that does not exist is refused",
+    "an adoption dated in the future is refused",
+    "an adoption dated before the draft is refused",
+    "an adoption by the checklist's placeholder name is refused, saying why",
+    "a status line inside an HTML comment is refused",
+    "a file without a '# ' title line is refused",
+    "check-round1b lists what stops a real submission, and submits nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: adoption needs a date": {
+   "fails": [
+    "an adoption line without a date is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the adoption date exists": {
+   "fails": [
+    "an adoption dated on a day that does not exist is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the adoption date is from the draft to today": {
+   "fails": [
+    "an adoption dated in the future is refused",
+    "an adoption dated before the draft is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: today in UTC as well": {
+   "fails": [
+    "an adoption dated with today's UTC date, a day ahead of this computer's, is accepted"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: no placeholder name": {
+   "fails": [
+    "an adoption by the checklist's placeholder name is refused, saying why"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: the name's rule named": {
+   "fails": [
+    "an adoption by the checklist's placeholder name is refused, saying why"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the status line is line 3, after a title": {
+   "fails": [
+    "a file without a '# ' title line is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the status line is line 3, after an empty line": {
+   "fails": [
+    "a status line inside an HTML comment is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: no HTML comment near the top": {
+   "fails": [
+    "an HTML comment opened on the title line is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: one status line": {
+   "fails": [
+    "a status line that is not line 3 is refused",
+    "a second status line (**Status:** DRAFT) is refused",
+    "a second status line (| Status | DRAFT |) is refused",
+    "a second status line (1. Status: DRAFT) is refused",
+    "a second status line (<b>Status</b>: DRAFT) is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a status line in markup": {
+   "fails": [
+    "a second status line (| Status | DRAFT |) is refused",
+    "a second status line (1. Status: DRAFT) is refused",
+    "a second status line (<b>Status</b>: DRAFT) is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: byte-order mark named": {
+   "fails": [
+    "a pre-registration that starts with a byte-order mark is refused, saying so"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: CRLF named": {
+   "fails": [
+    "a pre-registration with CRLF line endings is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: UTF-8 named": {
+   "fails": [
+    "a pre-registration that is not UTF-8 is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: parameters must match": {
+   "fails": [
+    "a pre-registration whose rule differs from the runner's is refused, naming the line",
+    "a pre-registration of other circuits is refused",
+    "analyze-round1b labels a job analysed with another rule than the pre-registration's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: unknown parameters refused": {
+   "fails": [
+    "a pre-registration with a parameter the runner does not know is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: one parameter block": {
+   "fails": [
+    "a pre-registration with two parameter blocks is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a parameter given twice": {
+   "fails": [
+    "a parameter given twice is refused, even when its last value is right"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: key: value lines only": {
+   "fails": [
+    "a parameter line that is not 'key: value' is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a backend must be named": {
+   "fails": [
+    "a pre-registration that names no backend is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: no symbolic link": {
+   "fails": [
+    "a pre-registration that is a symbolic link is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: GIT_* variables dropped": {
+   "fails": [
+    "a GIT_DIR in the environment does not change which repository is read"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: no replace objects": {
+   "fails": [
+    "an adopted file that git replace makes look committed is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: git asked from the top level": {
+   "fails": [
+    "an adopted pre-registration changed since its commit is refused",
+    "an adoption dated with today's UTC date, a day ahead of this computer's, is accepted",
+    "an adopted file hidden from git status by assume-unchanged is refused",
+    "an adopted file that was committed, then untracked and ignored, is refused",
+    "an adopted file that git replace makes look committed is refused",
+    "an adopted file that is staged but not committed is refused",
+    "a real round 1b submission of a circuit that differs from its pin is refused before anything is written",
+    "check-round1b says READY when the gate would pass, and submits nothing",
+    "export-isa --job round1b that passes the gate writes the 26 round 1b ISA circuits",
+    "a real round 1b submission goes through the submission guard (nothing pinned -> refused)",
+    "the pending marker keeps how the ring was chosen",
+    "an adopted, committed, matching pre-registration lets the submission past the prompt",
+    "the pending marker keeps the pre-registration's sha256, commit and status, the shots and the code hashes",
+    "a pre-registration changed while the prompt waited sends nothing",
+    "a completed real round 1b submission records the pre-registration, the shots and the code hashes",
+    "a real submission prints the job id as soon as it is sent",
+    "the job id is printed before anything after the sending can fail",
+    "r1b_code_state: committed, unchanged code is clean",
+    "r1b_code_state: code changed since its commit is a problem"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: this project's repository": {
+   "fails": [
+    "a pre-registration committed in another repository than this project's is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: tracked": {
+   "fails": [
+    "an adopted pre-registration that was never committed is refused",
+    "an adopted file that git ignores and that was never committed is refused",
+    "an adopted file that was committed, then untracked and ignored, is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: committed at all": {
+   "fails": [
+    "an adopted file that is staged but not committed is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: identical to its version in HEAD": {
+   "fails": [
+    "an adopted pre-registration changed since its commit is refused",
+    "an adopted file hidden from git status by assume-unchanged is refused",
+    "an adopted file that git replace makes look committed is refused",
+    "r1b_code_state: code changed since its commit is a problem"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: validate keeps its job's manifest": {
+   "fails": [
+    "validate does not rewrite the manifest a round 1b job was submitted on",
+    "validate keeps the manifest of a round 1b submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: analysis needs a manifest": {
+   "fails": [
+    "analyze-round1b without a verified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: analysis needs a verified manifest": {
+   "fails": [
+    "analyze-round1b on an unverified manifest is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: analysis on the witness's ring and backend": {
+   "fails": [
+    "analyze-round1b refuses a round 1b job from another ring than the witness job's",
+    "analyze-round1b refuses a round 1b job from another backend than the witness job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: analysis, ring half only": {
+   "fails": [
+    "analyze-round1b refuses a round 1b job from another backend than the witness job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: analysis, backend half only": {
+   "fails": [
+    "analyze-round1b refuses a round 1b job from another ring than the witness job's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: reference of the pinned circuits": {
+   "fails": [
+    "analyze-round1b refuses a reference that is not the pinned circuits'"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: round 1b: counts complete": {
+   "fails": [
+    "analyze-round1b refuses counts that lack a circuit"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: rehearsals labelled": {
+   "fails": [
+    "analyze-round1b labels counts from a synthetic session as a rehearsal without --synthetic too",
+    "analyze-round1b labels a local --fake job as a rehearsal without --fake too",
+    "analyze-round1b labels a job in a fake-backend session as a rehearsal",
+    "analyze-round1b does not look in hardware_run/ for a rehearsal"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a local --fake job labelled a rehearsal": {
+   "fails": [
+    "analyze-round1b labels a local --fake job as a rehearsal without --fake too",
+    "analyze-round1b does not look in hardware_run/ for a rehearsal"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a synthetic session labelled a rehearsal": {
+   "fails": [
+    "analyze-round1b labels counts from a synthetic session as a rehearsal without --synthetic too"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a fake-backend session labelled a rehearsal": {
+   "fails": [
+    "analyze-round1b labels a job in a fake-backend session as a rehearsal"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: label needs the file unchanged": {
+   "fails": [
+    "analyze-round1b labels a job whose pre-registration changed after submission"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: label needs the runner's parameters": {
+   "fails": [
+    "analyze-round1b labels a job analysed with another rule than the pre-registration's"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: label needs the code unchanged": {
+   "fails": [
+    "analyze-round1b labels a job whose analysis code changed after submission"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: label needs the ranked ring": {
+   "fails": [
+    "analyze-round1b labels a job on a ring chosen by hand"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: label needs the first job": {
+   "fails": [
+    "analyze-round1b labels a later job under the same pre-registration, after one that returned results",
+    "analyze-round1b labels a job sent after one under another pre-registration that returned results",
+    "analyze-round1b counts an earlier round-1b job that was never fetched",
+    "analyze-round1b counts an earlier round-1b submission that may have reached IBM",
+    "analyze-round1b counts an earlier round-1b job kept beside another in its folder",
+    "analyze-round1b counts another round-1b job whose time is not recorded as earlier",
+    "analyze-round1b counts every other round-1b job as earlier when the job's own time is not recorded",
+    "analyze-round1b counts an earlier round-1b job kept beside the analysed one in its own folder",
+    "analyze-round1b counts an earlier round-1b job recorded in hardware_run/ itself",
+    "analyze-round1b counts an earlier round-1b job two folders below hardware_run/",
+    "analyze-round1b counts a session.json under hardware_run/ that cannot be read",
+    "analyze-round1b counts a folder under hardware_run/ that cannot be listed"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the marker keeps how the ring was chosen": {
+   "fails": [
+    "the pending marker keeps how the ring was chosen"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: rings records how the ring was chosen": {
+   "fails": [
+    "rings records whether the ring was chosen by hand or by the ranking"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: resolve-pending refuses an empty id": {
+   "fails": [
+    "resolve-pending --id '' is refused and keeps the marker"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "fetch: a wait that broke off is not an ended job": {
+   "fails": [
+    "fetch of a job still queued when its wait broke off records nothing",
+    "fetch of a job whose status cannot be read either records nothing",
+    "fetch of a finished job whose results did not arrive records nothing",
+    "fetch after a wait that broke off gets the results",
+    "fetch of a round-1b job not yet ended says that analyze-round1b counts it until fetch records it",
+    "fetch of a job IBM does not return records nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "fetch: an unreadable status is not an ended job": {
+   "fails": [
+    "fetch of a job whose status cannot be read either records nothing",
+    "fetch of a finished job whose results did not arrive records nothing",
+    "fetch after a wait that broke off gets the results"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "fetch: a new round-1b attempt lets rings choose": {
+   "fails": [
+    "a round-1b job that ended without results: fetch's advice lets rings choose the ring"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a real job below hardware_run/": {
+   "fails": [
+    "a real round 1b job outside hardware_run/ is refused before anything is written",
+    "check-round1b names a --workdir outside hardware_run/ as a problem",
+    "export-isa --job round1b outside hardware_run/ is refused before anything is transpiled"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: earlier jobs under any pre-registration": {
+   "fails": [
+    "analyze-round1b labels a job sent after one under another pre-registration that returned results",
+    "analyze-round1b counts an earlier round-1b job that was never fetched",
+    "analyze-round1b counts an earlier round-1b submission that may have reached IBM",
+    "analyze-round1b counts an earlier round-1b job kept beside another in its folder",
+    "analyze-round1b counts another round-1b job whose time is not recorded as earlier",
+    "analyze-round1b counts every other round-1b job as earlier when the job's own time is not recorded",
+    "analyze-round1b counts an earlier round-1b job kept beside the analysed one in its own folder",
+    "analyze-round1b counts an earlier round-1b job recorded in hardware_run/ itself",
+    "analyze-round1b counts an earlier round-1b job two folders below hardware_run/"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: an earlier job that ended does not count": {
+   "fails": [
+    "analyze-round1b does not count an earlier round-1b job that ended without results"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: only jobs sent earlier count": {
+   "fails": [
+    "analyze-round1b keeps the label of the first job when a later one returned results",
+    "analyze-round1b keeps the label of a first job recorded by resolve-pending when a later one returned results"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a recovered job's time": {
+   "fails": [
+    "analyze-round1b keeps the label of a first job recorded by resolve-pending when a later one returned results"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: an earlier job never fetched counts": {
+   "fails": [
+    "analyze-round1b counts an earlier round-1b job that was never fetched"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: an earlier pending submission counts": {
+   "fails": [
+    "analyze-round1b counts an earlier round-1b submission that may have reached IBM"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: an earlier job kept beside another counts": {
+   "fails": [
+    "analyze-round1b counts an earlier round-1b job kept beside another in its folder",
+    "analyze-round1b counts an earlier round-1b job kept beside the analysed one in its own folder"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a job is not its own earlier job": {
+   "fails": [
+    "analyze-round1b does not take a job whose time is not recorded for an earlier job of its own"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a real job in hardware_run/ itself": {
+   "fails": [
+    "a real round 1b job in hardware_run/ itself passes the folder check"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the gate checks the folder": {
+   "fails": [
+    "a real round 1b job outside hardware_run/ is refused before anything is written",
+    "check-round1b names a --workdir outside hardware_run/ as a problem",
+    "export-isa --job round1b outside hardware_run/ is refused before anything is transpiled"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: export-isa runs the gate first": {
+   "fails": [
+    "export-isa --job round1b outside hardware_run/ is refused before anything is transpiled",
+    "export-isa --job round1b on another backend than the pre-registration names is refused"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: an unreadable earlier record counts": {
+   "fails": [
+    "analyze-round1b counts a session.json under hardware_run/ that cannot be read"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: an unlistable folder counts": {
+   "fails": [
+    "analyze-round1b counts a folder under hardware_run/ that cannot be listed"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: hardware_run/ itself is scanned": {
+   "fails": [
+    "analyze-round1b counts an earlier round-1b job recorded in hardware_run/ itself"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: hardware_run/ scanned at every depth": {
+   "fails": [
+    "analyze-round1b counts an earlier round-1b job two folders below hardware_run/"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: the analysed job's own folder is scanned": {
+   "fails": [
+    "analyze-round1b counts an earlier round-1b job kept beside the analysed one in its own folder"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a rehearsal does not look in hardware_run/": {
+   "fails": [
+    "analyze-round1b does not look in hardware_run/ for a rehearsal"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: another job without a time counts as earlier": {
+   "fails": [
+    "analyze-round1b counts another round-1b job whose time is not recorded as earlier"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a job without a time has earlier jobs": {
+   "fails": [
+    "analyze-round1b counts every other round-1b job as earlier when the job's own time is not recorded"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: a recovered job's time is when it was sent": {
+   "fails": [
+    "analyze-round1b keeps the label of a first job recorded by resolve-pending when a later one returned results"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "round 1b: deviations kept apart from changes": {
+   "fails": [
+    "analyze-round1b labels a job on a ring chosen by hand",
+    "analyze-round1b labels a later job under the same pre-registration, after one that returned results",
+    "analyze-round1b labels a job sent after one under another pre-registration that returned results",
+    "analyze-round1b counts an earlier round-1b job that was never fetched",
+    "analyze-round1b counts an earlier round-1b submission that may have reached IBM",
+    "analyze-round1b counts an earlier round-1b job kept beside another in its folder",
+    "analyze-round1b counts another round-1b job whose time is not recorded as earlier",
+    "analyze-round1b counts every other round-1b job as earlier when the job's own time is not recorded",
+    "analyze-round1b counts an earlier round-1b job kept beside the analysed one in its own folder",
+    "analyze-round1b counts an earlier round-1b job recorded in hardware_run/ itself",
+    "analyze-round1b counts an earlier round-1b job two folders below hardware_run/",
+    "analyze-round1b counts a session.json under hardware_run/ that cannot be read",
+    "analyze-round1b counts a folder under hardware_run/ that cannot be listed"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "fetch: a job that reads ERROR has ended": {
+   "fails": [
+    "fetch of a job that IBM reads as ERROR records it as ended without results",
+    "fetch records IBM's reason for a job that failed, and prints it"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "fetch: IBM's reason recorded": {
+   "fails": [
+    "fetch records IBM's reason for a job that failed, and prints it"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: fetch: a job IBM does not return records nothing": {
+   "fails": [
+    "fetch of a job IBM does not return records nothing"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: fetch: a new round-1b attempt waits for the record": {
+   "fails": [
+    "fetch of a round-1b job not yet ended says that analyze-round1b counts it until fetch records it"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "message: fetch: how to correct a wrong id": {
+   "fails": [
+    "fetch of a job that resolve-pending recorded under a wrong id says how to correct it"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "resolve-pending corrects an id it recorded": {
+   "fails": [
+    "resolve-pending corrects an id it recorded that fetch never fetched, keeping the id it replaces",
+    "resolve-pending never replaces the id of a job whose results were fetched"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  },
+  "resolve-pending never corrects a fetched job": {
+   "fails": [
+    "resolve-pending never replaces the id of a job whose results were fetched"
+   ],
+   "completed": true,
+   "rc": 1,
+   "cases": 232,
+   "tail": []
+  }
+ },
+ "caught": 175,
+ "entries": 175,
+ "message_entries": 21
+}

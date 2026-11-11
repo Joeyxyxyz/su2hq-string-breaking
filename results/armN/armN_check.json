@@ -960,5 +960,5 @@
   "note": "factor = sd of (C6 + C7)/2 per shot over the sd that treats C6 and C7 as independent; the error of the vacuum-subtracted interior combines a string and a vacuum circuit"
  },
  "passed": true,
- "elapsed_s": 71.5
+ "elapsed_s": 73.7
 }

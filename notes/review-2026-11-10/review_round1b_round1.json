@@ -1,0 +1,317 @@
+{
+ "round": 1,
+ "date": "2026-11-10",
+ "reviewers": {
+  "safety": "the submission path, the pre-registration gate, the guard cases and the mutation harness",
+  "analysis": "analyze-round1b and checks/round1b_check.py against the draft pre-registration"
+ },
+ "method": "Two Claude Code agents, each read-only on a scratch copy, with probes in their own scratch folders. Their findings were not verified by a third agent: each came with its own reproduction, and every one was acted on.",
+ "findings": [
+  {
+   "lens": "safety",
+   "id": "S1",
+   "severity": "error",
+   "where": "code/run_on_ibm.py (_git_state)",
+   "problem": "'Committed with no change since' was decided by git status, which does not compare the file with its committed version: with assume-unchanged or skip-worktree bits, or a file untracked after a removal commit and then ignored (or hidden by status.showUntrackedFiles=no), an adopted file that was never committed passed the gate, and the record named a commit whose blob is not that file.",
+   "proposed_fix": "Compare content: require the path tracked, read HEAD's blob with git cat-file and require it byte-identical to the file; take the commit from git rev-list -1 HEAD; add guard cases.",
+   "resolution": "Fixed: _git_state compares HEAD's blob with the file's bytes, requires it tracked, uses plumbing only (rev-parse, ls-files, rev-list, cat-file); cases for assume-unchanged, an ignored never-committed file, a file untracked after a commit, a staged-only file."
+  },
+  {
+   "lens": "safety",
+   "id": "S2",
+   "severity": "imprecise",
+   "where": "code/run_on_ibm.py (submit, require_prereg_1b)",
+   "problem": "The gate compared the block's shots and circuit list with the runner's constants, never with the names and shots actually sent; a regression in _shots_of would send another job labelled pre-registered. The tests took shots from _shots_of, and the only fetch case used the default shots.",
+   "proposed_fix": "Refuse unless names == JOB_1B and shots_map equals the adopted file's shots; write the test shots as literals; add a fetch case whose record differs from the default.",
+   "resolution": "Fixed: require_prereg_1b(backend, names, shots_map) compares the job with the file's block; a --fake job must be the round-1b job; test shots are literal 16000s; fetch case with a 20000-shot record and 16000-shot results."
+  },
+  {
+   "lens": "safety",
+   "id": "S3",
+   "severity": "imprecise",
+   "where": "code/run_on_ibm.py (read_prereg_1b, analyze_round1b)",
+   "problem": "Several gate checks had no guard case or mutation entry: no backend line, a duplicate key, a non key: value line, several Status lines, the date check, the 30-line window, and local_fake in the rehearsal label.",
+   "proposed_fix": "One case per check, and mutation entries.",
+   "resolution": "Fixed: cases and mutation entries for each (the status-line rules were rewritten, see S10)."
+  },
+  {
+   "lens": "safety",
+   "id": "S4",
+   "severity": "imprecise",
+   "where": "code/run_on_ibm.py (_git_state)",
+   "problem": "A symbolic link: git checked the link while read_text read its target, so an uncommitted target passed.",
+   "proposed_fix": "Refuse a symlink, or use the resolved path throughout.",
+   "resolution": "Fixed: a symbolic link is refused; the resolved path is used for git; case added."
+  },
+  {
+   "lens": "safety",
+   "id": "S5",
+   "severity": "imprecise",
+   "where": "code/run_on_ibm.py (_git_state)",
+   "problem": "The repository holding the file was never compared with this project's, and git inherited GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE from the environment.",
+   "proposed_fix": "Require the top level to equal REPO (overridable for tests) and drop GIT_* variables.",
+   "resolution": "Fixed: _STATE['prereg_repo'] (default the repository root) must be the top level; GIT_* variables are removed; cases for another repository and for a GIT_DIR."
+  },
+  {
+   "lens": "safety",
+   "id": "S6",
+   "severity": "imprecise",
+   "where": "notes/review-2026-11-10/guard_mutations.py",
+   "problem": "Six mutation entries were 'caught' through an exception, not by the mutant being accepted, so they did not show the check is needed.",
+   "proposed_fix": "Make each mutant an acceptance where possible; relabel the others as message checks.",
+   "resolution": "Fixed: the harness was rebuilt on the final code (97 entries); mutants are acceptances where the code allows, and the defence-in-depth checks are labelled 'message:'."
+  },
+  {
+   "lens": "safety",
+   "id": "S7",
+   "severity": "imprecise",
+   "where": "code/run_on_ibm.py (read_prereg_1b)",
+   "problem": "The recorded sha256 was of the decoded text, not of the file's bytes; CRLF and non-UTF-8 files were mishandled.",
+   "proposed_fix": "Hash the bytes, decode UTF-8 with an error turned into a problem, refuse CR.",
+   "resolution": "Fixed: sha256 of the bytes; not UTF-8 and CR are refusals; cases added."
+  },
+  {
+   "lens": "safety",
+   "id": "S8",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (_git_state)",
+   "problem": "git log obeys log.showSignature, so the recorded commit could include signature text.",
+   "proposed_fix": "Use plumbing and validate the commit id.",
+   "resolution": "Fixed: git rev-list; the id must be 40 or 64 hex digits."
+  },
+  {
+   "lens": "safety",
+   "id": "S9",
+   "severity": "minor",
+   "where": "verify.sh",
+   "problem": "GUARD_CASES was still 98.",
+   "proposed_fix": "Set it with the test file.",
+   "resolution": "Fixed: 172."
+  },
+  {
+   "lens": "safety",
+   "id": "S10",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (read_prereg_1b)",
+   "problem": "splitlines() broke lines at other separators, and a status line inside an HTML comment or a visible '**Status:** DRAFT' elsewhere could disagree with the line the runner read.",
+   "proposed_fix": "Split on newlines only; fix the status line's position; refuse other Status lines.",
+   "resolution": "Fixed: split on newlines; the status line must be line 3 after the title and an empty line, with no '<!--' there; any other line in the first 30 starting with 'Status' is refused; cases added."
+  },
+  {
+   "lens": "safety",
+   "id": "S11",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (read_prereg_1b)",
+   "problem": "A future date and the placeholder name '<your name>' were accepted.",
+   "proposed_fix": "Refuse dates after today or before the draft, and names with '<' or '>'.",
+   "resolution": "Fixed, with cases."
+  },
+  {
+   "lens": "safety",
+   "id": "S12",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (_git_state)",
+   "problem": "Some refusal texts named the wrong cause (dubious ownership reported as 'not in a git repository'; a staged rename as 'never committed').",
+   "proposed_fix": "Report git's own reason; separate untracked from never committed.",
+   "resolution": "Fixed: 'git cannot read a repository holding it (<git's message>)'; 'not tracked (last in commit X)', 'never been committed' and 'staged but not committed' are distinct."
+  },
+  {
+   "lens": "safety",
+   "id": "S13",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (submit, save_session)",
+   "problem": "For round 1b the pre-registration re-read and the ISA hashing ran between reading session.json and writing the marker; save_session used one fixed temporary name.",
+   "proposed_fix": "Do the slow work first; use a unique temporary file.",
+   "resolution": "Fixed: hashes and the re-read come before session.json is read; save_session uses mkstemp in the work folder."
+  },
+  {
+   "lens": "safety",
+   "id": "S14",
+   "severity": "minor",
+   "where": "checks/runner_guards_test.py (prereg_copy)",
+   "problem": "The test's git calls used the user's configuration (signing, hooks), so a signing setup would crash the file; a failed setup was hidden.",
+   "proposed_fix": "Run git without user configuration; turn a failed setup into a failed case.",
+   "resolution": "Fixed: git_in() runs git with GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1, no signing or hooks; setups run inside the refusal helper."
+  },
+  {
+   "lens": "safety",
+   "id": "S15",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (submission)",
+   "problem": "The pre-registration fixes qiskit 2.6.1 and qiskit-ibm-runtime 0.51, but a real submission checked neither.",
+   "proposed_fix": "Refuse other versions, or put them in the block.",
+   "resolution": "Fixed: a 'software' line in the block, and a real submission refuses other installed versions; case added."
+  },
+  {
+   "lens": "safety",
+   "id": "S16",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (submit)",
+   "problem": "After sampler.run returned, the job id was printed only after the record was built, which re-hashed the ISA files.",
+   "proposed_fix": "Print the id at once; build the record from what was hashed.",
+   "resolution": "Fixed, for every job; case added."
+  },
+  {
+   "lens": "safety",
+   "id": "S17",
+   "severity": "none",
+   "where": "code/run_on_ibm.py",
+   "problem": "No path to SamplerV2.run without the guard, the gate (round 1b), the pins or the witness's ring and backend.",
+   "proposed_fix": "-",
+   "resolution": "-"
+  },
+  {
+   "lens": "safety",
+   "id": "S18",
+   "severity": "none",
+   "where": "code/run_on_ibm.py",
+   "problem": "No refusal claims 'nothing was sent' where something may have been.",
+   "proposed_fix": "-",
+   "resolution": "-"
+  },
+  {
+   "lens": "analysis",
+   "id": "A1",
+   "severity": "error",
+   "where": "preregistration/PREREGISTRATION_round1b.md (Sections 1, 8)",
+   "problem": "PASS and FAIL were read as 'within the paper's own achieved accuracy'. At 16,000 shots a device as accurate as the paper's passes the 0.04 rule only about half the time (simulated 0.46-0.49), so a FAIL did not mean worse than the paper.",
+   "proposed_fix": "Reword PASS and FAIL; report the paper-quality pass rate; if the rule is meant as 'no worse than the paper' it needs a noise allowance or a tolerance near 0.06; Joey's choice.",
+   "resolution": "Fixed: round1b_check now simulates the drafted and two alternative rules on a faithful device, one as far off as the paper's data and one 1.5 times as far off, at 8000 and 16,000 shots. The draft's rule is now 0.06 (paper-quality device passes 94%), with 0.04 reported beside it, and PASS and FAIL are stated with those rates. DECISIONS.md item 28 gives the choice."
+  },
+  {
+   "lens": "analysis",
+   "id": "A2",
+   "severity": "error",
+   "where": "code/run_on_ibm.py (analyze_round1b)",
+   "problem": "The 'pre-registered' label checked only the file's sha256: a later change of the runner's rule, the ODR code or the reference kept the label.",
+   "proposed_fix": "Require no parameter problem at analysis; record the hashes of the runner, paper_protocol.py, reference.json and the tables at submission and compare them.",
+   "resolution": "Fixed: the record keeps r1b_code_hashes() and the repository's commit; the label is 'NOT as pre-registered', naming what changed, if the file, the runner's parameters or any of those hashes changed; cases added."
+  },
+  {
+   "lens": "analysis",
+   "id": "A3",
+   "severity": "imprecise",
+   "where": "preregistration/PREREGISTRATION_round1b.md, DECISIONS.md",
+   "problem": "The draft had a placeholder for the FakeMarrakesh result, from a run not yet finished; 'FakeMarrakesh-like noise' overstated the faithful model.",
+   "proposed_fix": "Fill it from the runner's 16,000-shot run; reword.",
+   "resolution": "Fixed: the runner's rehearsal (0.023, 0.030, 0.080) and the earlier sample are both quoted; the model is described as global depolarizing with FakeMarrakesh-like keep factors."
+  },
+  {
+   "lens": "analysis",
+   "id": "A4",
+   "severity": "imprecise",
+   "where": "preregistration/PREREGISTRATION_round1b.md (Section 8)",
+   "problem": "'5% short passes' held only for a noiseless device; the class of errors ODR cannot see is wider.",
+   "proposed_fix": "Give the rate with noise; add one sentence on what ODR cannot see.",
+   "resolution": "Fixed: under-rotation is simulated with the faithful noise too (5%, 10%, 15%); Section 8 states what ODR cannot see and what it mis-corrects."
+  },
+  {
+   "lens": "analysis",
+   "id": "A5",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (analyze_round1b)",
+   "problem": "Errors were reported for points without a value, and replicates without a value were dropped silently.",
+   "proposed_fix": "No error where there is no value; count such replicates.",
+   "resolution": "Fixed."
+  },
+  {
+   "lens": "analysis",
+   "id": "A6",
+   "severity": "minor",
+   "where": "checks/compare_round1b_results.py, REPORT.md",
+   "problem": "The comparison covered six arrays and the report said 'number for number'; meson numbers used different NaN conventions; the readout inversion is shared code.",
+   "proposed_fix": "Reword; compare more; note the shared code.",
+   "resolution": "Fixed: meson numbers and the largest deviation are compared (by convention where a site has no value); the shared _pair_correct is stated."
+  },
+  {
+   "lens": "analysis",
+   "id": "A7",
+   "severity": "minor",
+   "where": "checks/round1b_check.py",
+   "problem": "Symmetric readout errors could not reveal an e0/e1 mix-up.",
+   "proposed_fix": "Use asymmetric, link-dependent errors.",
+   "resolution": "Fixed: link-dependent errors that differ for 0 and 1; the check also shows that swapping them breaks the result."
+  },
+  {
+   "lens": "analysis",
+   "id": "A8",
+   "severity": "imprecise",
+   "where": "preregistration/PREREGISTRATION_round1b.md (Section 5)",
+   "problem": "'As measured' could be read as raw counts; the code uses readout-corrected reference values.",
+   "proposed_fix": "Say readout-corrected.",
+   "resolution": "Fixed."
+  },
+  {
+   "lens": "analysis",
+   "id": "A9",
+   "severity": "minor",
+   "where": "preregistration/PREREGISTRATION_round1b.md (Section 1)",
+   "problem": "Wrong cross-reference (Section 4 is the witness).",
+   "proposed_fix": "Sections 3 and 5.",
+   "resolution": "Fixed."
+  },
+  {
+   "lens": "analysis",
+   "id": "A10",
+   "severity": "minor",
+   "where": "preregistration/PREREGISTRATION_round1b.md (Section 5)",
+   "problem": "The bootstrap's draw order and outcome order were not stated.",
+   "proposed_fix": "State them.",
+   "resolution": "Fixed."
+  },
+  {
+   "lens": "analysis",
+   "id": "A11",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (r1b_estimates)",
+   "problem": "A negative keep factor of magnitude 0.02 or more flipped the sign of the ODR value.",
+   "proposed_fix": "A signed floor.",
+   "resolution": "Fixed in the runner, in candidate_rehearsal.py and in the text (no value where keep < 0.02)."
+  },
+  {
+   "lens": "analysis",
+   "id": "A12",
+   "severity": "minor",
+   "where": "code/run_on_ibm.py (analyze_round1b)",
+   "problem": "Synthetic counts analysed without --synthetic were labelled 'not pre-registered' rather than a rehearsal.",
+   "proposed_fix": "Label a synthetic or fake session as a rehearsal.",
+   "resolution": "Fixed, with cases."
+  },
+  {
+   "lens": "analysis",
+   "id": "A13",
+   "severity": "minor",
+   "where": "preregistration/PREREGISTRATION_round1b.md (Section 5)",
+   "problem": "The bootstrap treats twirled shots as independent.",
+   "proposed_fix": "State the assumption.",
+   "resolution": "Fixed."
+  },
+  {
+   "lens": "analysis",
+   "id": "A14",
+   "severity": "minor",
+   "where": "checks/round1b_check.py",
+   "problem": "pass_rate took a list of seeds but used only the first.",
+   "proposed_fix": "Use and record one seed.",
+   "resolution": "Fixed."
+  },
+  {
+   "lens": "analysis",
+   "id": "A15",
+   "severity": "minor",
+   "where": "REPORT.md, CHANGES.md, notes",
+   "problem": "Unfilled placeholders.",
+   "proposed_fix": "Fill them.",
+   "resolution": "Filled after the mutation test and the final run."
+  },
+  {
+   "lens": "analysis",
+   "id": "N1-N6",
+   "severity": "none",
+   "where": "-",
+   "problem": "Readout correction, bit order, ideal ZZ, keep factors, ODR order, the bootstrap's size, the rule and its edge cases, the paper's data under it, the faithful-device pass-rate computation, the reference circuits' exactness and the reproduction of the synthetic rehearsal were checked and found clean.",
+   "proposed_fix": "-",
+   "resolution": "-"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 {
  "review:usability": {
-  "summary": "Fresh-reader review of su2hq_round1. The offline Ubuntu path is largely sound:\n- The bootstrap works without sudo on Ubuntu 26.04.1. python3.14-venv is not installed and .venv was still created.\n- Every runner subcommand and flag the checklist uses exists.\n- All scripts parse and compile, and every check-script CLI matches run.sh.\n- The as-received hashes verify and the paper's tables re-extract byte-identically.\n- REPORT §5's rehearsal numbers match the evidence.\n\nBut a fresh reader following the documents hits real problems:\n1. ./verify.sh cannot pass. The CHECKSUMS.sha256 that README lists does not exist and nothing creates it. bundle/, candidates/ and results/ are also untracked in git, so a push or GitHub-Zenodo deposit would ship none of the evidence.\n2. README says the IBM key \"never goes into a file\". save-account actually stores it in plain text in ~/.qiskit/qiskit-ibm.json; the code and CHANGES.md both say so.\n3. The checklist's manual fallback cannot work. The shipped QASM cannot run on hardware (as CHANGES.md itself says), the witness circuits use 2000 shots not 8000, and the code never reads per-circuit files.\n4. DECISIONS.md says \"each choice is one step away\", but the recommended round 1b has no hardware runner, analysis, pre-registration or checklist.\n5. Provenance relies on \"the session's research folder\", a temporary /tmp scratchpad outside the deposit.\n\nFurther:\n- CHANGES.md omits parts of `git diff c9c3d2d -- code/`: the per-site mirror rescaling, `--yes`, `--seed`, fetch metrics/usage, and the new code/paper_protocol.py.\n- Run times are inconsistent: README says 3 h, run.sh says 1.5 h, and `--quick` is about 20 min, not 15. QPU estimates are also inconsistent (about 2.5 min vs about 1.5 min, unsourced).\n- verify.sh does not check the noisy-rehearsal verdicts despite claiming \"every verdict\".\n- SOURCE.md's curl recipe fails on a fresh clone (exit 23).\n- Adopting the amendment \"beside\" the original puts the new file where run.sh deletes it.\n- The checklist still repeats the \"~204\" claim REPORT rejects, and still says \"send me\" with no recipient.\n- Smaller provenance, licence and clarity gaps are listed below.\n\nNothing marked [PENDING] is reported. results/ was not read. Nothing in the working copy was modified; scratch output went only to .../scratchpad/review. The user offered his IBM API key: nothing in this review needs it, and per DECISIONS item 10 it should only be typed into `code/run_on_ibm.py save-account`, never into chat.",
+  "summary": "Fresh-reader review of su2hq_round1. The offline Ubuntu path is largely sound:\n- The bootstrap works without sudo on Ubuntu 26.04.1. python3.14-venv is not installed and .venv was still created.\n- Every runner subcommand and flag the checklist uses exists.\n- All scripts parse and compile, and every check-script CLI matches run.sh.\n- The as-received hashes verify and the paper's tables re-extract byte-identically.\n- REPORT §5's rehearsal numbers match the evidence.\n\nBut a fresh reader following the documents hits real problems:\n1. ./verify.sh cannot pass. The CHECKSUMS.sha256 that README lists does not exist and nothing creates it. bundle/, candidates/ and results/ are also untracked in git, so a push or GitHub-Zenodo deposit would ship none of the evidence.\n2. README says the IBM key \"never goes into a file\". save-account actually stores it in plain text in ~/.qiskit/qiskit-ibm.json; the code and CHANGES.md both say so.\n3. The checklist's manual fallback cannot work. The shipped QASM cannot run on hardware (as CHANGES.md itself says), the witness circuits use 2000 shots not 8000, and the code never reads per-circuit files.\n4. DECISIONS.md says \"each choice is one step away\", but the recommended round 1b has no hardware runner, analysis, pre-registration or checklist.\n5. Provenance relies on \"the session's research folder\", a temporary /tmp scratchpad outside the deposit.\n\nFurther:\n- CHANGES.md omits parts of `git diff c9c3d2d -- code/`: the per-site mirror rescaling, `--yes`, `--seed`, fetch metrics/usage, and the new code/paper_protocol.py.\n- Run times are inconsistent: README says 3 h, run.sh says 1.5 h, and `--quick` is about 20 min, not 15. QPU estimates are also inconsistent (about 2.5 min vs about 1.5 min, unsourced).\n- verify.sh does not check the noisy-rehearsal verdicts despite claiming \"every verdict\".\n- SOURCE.md's curl recipe fails on a fresh clone (exit 23).\n- Adopting the amendment \"beside\" the original puts the new file where run.sh deletes it.\n- The checklist still repeats the \"~204\" claim REPORT rejects, and still says \"send me\" with no recipient.\n- Smaller provenance, licence and clarity gaps are listed below.\n\nNothing marked [PENDING] is reported. results/ was not read. Nothing in the working copy was modified; scratch output went only to .../scratchpad/review. The user offered their IBM API key: nothing in this review needs it, and per DECISIONS item 10 it should only be typed into `code/run_on_ibm.py save-account`, never into chat.",
   "findings": [
    {
     "id": "F01",
@@ -138,7 +138,7 @@
     "location": "bundle/README_RUN.md:76-77 (code/make_bundle.py:237-238)",
     "quote": "paper demonstrated accuracy to ~204 on the same processor family",
     "severity": "inconsistency",
-    "problem": "The refined checklist repeats a claim that REPORT §2 rejects. REPORT says the paper's 204 was reached with U†, same-depth ODR, layout randomisation and 640,000 shots per time slice, and is 'not headroom for round 1's protocol'. Joey reads the opposite in the document he will run from.",
+    "problem": "The refined checklist repeats a claim that REPORT §2 rejects. REPORT says the paper's 204 was reached with U†, same-depth ODR, layout randomisation and 640,000 shots per time slice, and is 'not headroom for round 1's protocol'. Joey reads the opposite in the document they will run from.",
     "evidence": "REPORT.md:98; COMPARISON.md:38, 47.",
     "fix": "In make_bundle.py's README Notes, replace the parenthesis with '(the paper's ~204 on ibm_torino used U†, same-depth ODR, layout randomisation and 80× the shots; see REPORT.md §2)'. README_RUN.md is the one bundle file allowed to differ."
    },
@@ -829,7 +829,7 @@
     "location": "bundle/README_RUN.md:45, :55; code/make_bundle.py:206, :216",
     "quote": "If it FAILS, send me witness_counts.json and witness_report.json -- do not proceed.",
     "severity": "unclear",
-    "problem": "The checklist was rewritten under Joey's direction but still asks him to 'send me' files, and nothing says who 'me' is. The bundle names no author, and who receives the evidentiary chain is Joey's decision.",
+    "problem": "The checklist was rewritten under Joey's direction but still asks them to 'send me' files, and nothing says who 'me' is. The bundle names no author, and who receives the evidentiary chain is Joey's decision.",
     "evidence": "README.md:70-72 (authorship is for Joey to state); DECISIONS.md item 11.",
     "fix": "'If it FAILS, keep witness_counts.json and witness_report.json and do not proceed.' Rename section 4 '## 4. Keep these files (the evidentiary chain; whom to share them with is Joey's decision, DECISIONS.md item 11)'."
    },
@@ -999,7 +999,7 @@
     "location": "DECISIONS.md:72",
     "quote": "I have not handled it and will not.",
     "severity": "minor",
-    "problem": "This first-person sentence is Claude speaking, in a document meant for a public repository. Readers will take 'I' to be the repository's author, Joey, and for him the sentence makes no sense.",
+    "problem": "This first-person sentence is Claude speaking, in a document meant for a public repository. Readers will take 'I' to be the repository's author, Joey, and for them the sentence makes no sense.",
     "evidence": "DECISIONS.md is addressed to Joey; the git commits are authored by Joey and co-authored by Claude.",
     "fix": "'Claude Code, which prepared this working copy, has not handled the key and will not.'"
    },
@@ -1029,7 +1029,7 @@
    "15/15 guard tests pass. The lock has 47 hash-pinned wheels, and the versions in README match env/pip-freeze.txt.",
    "Candidate round 1b: 15 + 24 = 39 circuits; replay ≤ 5e-7; θ equals the recomputed optimum; max 0.0070 against the classical column; depth 20 + 16n.",
    "Comparator metadata (authors, arXiv IDs, JHEP 10 (2026) 137, PRX Quantum, PRD refs) matches the saved arXiv records.",
-   "Shot arithmetic gives 250,000. The documents never ask for the IBM key (DECISIONS item 10 tells Joey to type it himself), which answers his offer to share it: it is not needed. Every decision is presented as Joey's to make."
+   "Shot arithmetic gives 250,000. The documents never ask for the IBM key (DECISIONS item 10 tells Joey to type it), which answers their offer to share it: it is not needed. Every decision is presented as Joey's to make."
   ]
  },
  "verify:usability": {
@@ -1129,7 +1129,7 @@
    {
     "id": "F18",
     "verdict": "confirmed",
-    "reason": "A grep of the deposit for zenodo or DOI finds only DECISIONS.md:78-85 and the paper's DOI; the record's DOI or URL appears nowhere, and the research notes do not identify it either. The licence point holds. README:70-72 and DECISIONS item 11 leave authorship of the as-received bundle open, yet item 12 and README:68 treat the licence as Joey's alone. A licence for as-received/, the five modules in code/ and bundle/ depends on who holds the rights. There is no LICENSE, NOTICE or CITATION file. The proposed rewording, the DOI and the LICENSE/NOTICE are right; the DOI matters mainly once DECISIONS.md is published, since Joey knows his own record."
+    "reason": "A grep of the deposit for zenodo or DOI finds only DECISIONS.md:78-85 and the paper's DOI; the record's DOI or URL appears nowhere, and the research notes do not identify it either. The licence point holds. README:70-72 and DECISIONS item 11 leave authorship of the as-received bundle open, yet item 12 and README:68 treat the licence as Joey's alone. A licence for as-received/, the five modules in code/ and bundle/ depends on who holds the rights. There is no LICENSE, NOTICE or CITATION file. The proposed rewording, the DOI and the LICENSE/NOTICE are right; the DOI matters mainly once DECISIONS.md is published, since Joey knows their own record."
    },
    {
     "id": "F19",

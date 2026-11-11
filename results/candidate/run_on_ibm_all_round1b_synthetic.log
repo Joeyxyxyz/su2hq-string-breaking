@@ -1,0 +1,24 @@
+
+--- submit-witness (synthetic) ---
+synthetic witness_counts.json written
+
+--- validate (synthetic) ---
+WITNESS PASS  bit_order=index_from_right  worst readout error 0.0239 (< 0.05)  manifest_verified.json written -- physics unlocked
+ per-link P(read 1 | all-zeros): 0:0.018 1:0.019 2:0.021 3:0.019 4:0.015 5:0.021 6:0.025 7:0.022 8:0.017 9:0.018 10:0.019 11:0.021
+
+--- submit-round1b (synthetic) ---
+synthetic round1b_counts.json written
+
+--- analyze-round1b (synthetic) ---
+
+=== round 1b analysis (the paper's protocol) ===
+ D_x = C_x(string) - C_x(vacuum); readout correction from the job's cal_0 and cal_1; ODR per site from the same-depth reference circuits; errors: joint bootstrap
+   t   max|D_odr - exact| x=5..8 (max|z|)   raw (max|z|)     meson exact / ODR        paper ibm_torino
+  1.0  0.004 (0.7)  <- gated      0.091 (20.8)    1.104 / 1.097 +- 0.015    0.014
+  2.0  0.004 (0.6)  <- gated      0.144 (32.0)    1.425 / 1.424 +- 0.018    0.028
+  3.0  0.009 (1.4)  <- gated      0.189 (44.0)    1.672 / 1.685 +- 0.022    0.039
+  4.0  0.017 (2.3)                0.230 (51.6)    1.565 / 1.525 +- 0.022    0.046
+  5.0  0.016 (1.7)                0.275 (57.1)    1.351 / 1.352 +- 0.028    0.086
+  6.0  0.028 (3.0)                0.311 (61.2)    1.157 / 1.232 +- 0.030    0.114
+ VERDICT (max |D_odr - D_exact| over x = 5..8 at most 0.06 at each of t = 1, 2, 3; a site without a value fails): PASS  [rehearsal: not a pre-registered verdict]
+wrote runs/synthetic_round1b/results_round1b.json

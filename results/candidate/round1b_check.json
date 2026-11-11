@@ -1,0 +1,510 @@
+{
+ "pins": {
+  "job_circuits": 26,
+  "match": 26,
+  "runner_pins_are_paper_protocol_pins": true,
+  "circuits_sha256": "bbad6262f68d2521e7cc06f0020339f92b7201a882ed006efd776e48ff168e05",
+  "circuits_sha256_of_pins": "bbad6262f68d2521e7cc06f0020339f92b7201a882ed006efd776e48ff168e05",
+  "witness_circuits_identical_to_round1": 15,
+  "witness_circuits": 15,
+  "inventory_job_P_is_runner_job": true
+ },
+ "preregistration": {
+  "path": "preregistration/PREREGISTRATION_round1b.md",
+  "status": "DRAFT",
+  "backend": "ibm_marrakesh",
+  "parameter_problems": [],
+  "expected_parameters": {
+   "circuits_sha256": "bbad6262f68d2521e7cc06f0020339f92b7201a882ed006efd776e48ff168e05",
+   "theta": "0.1786877611 0.1058949898",
+   "steps": "2 4 6 8 10 12",
+   "shots_physics": "16000",
+   "shots_cal": "16000",
+   "readout": "cal_0 cal_1 of the round 1b job, tensored pair inversion",
+   "mitigation": "odr per site on Z_x Z_x+1, same-depth reference circuits, no value where keep < 0.02",
+   "gate": "max |D_odr - D_exact| over x = 5 6 7 8 <= 0.06 at n = 2 4 6",
+   "bootstrap": "joint, 200 replicates, seed 20261104",
+   "software": "qiskit 2.6.1, qiskit-ibm-runtime 0.51.0"
+  },
+  "sha256": "9dd9f79eca9623ace18dbf6f7964d6d67cafe726c5f7c5888fbd0a5c2b930249",
+  "sha256_outside_line_3": "33cb77de1022546964ab75ab3c0e71c57633a22070babc989f8883d2c2ed8fcb",
+  "sha256_outside_line_3_and_backend": "e6d91b03c18a4381ec3f923eb5ea46e3d0b1b1b397ddec81c8a065813fd874c7",
+  "other_problems": [
+   "its status line reads 'Status: DRAFT'"
+  ],
+  "table": {
+   "1.0": [
+    0.984,
+    0.132,
+    0.132,
+    0.984
+   ],
+   "2.0": [
+    0.986,
+    0.445,
+    0.445,
+    0.986
+   ],
+   "3.0": [
+    0.998,
+    0.657,
+    0.657,
+    0.998
+   ]
+  },
+  "table_expected": {
+   "1.0": [
+    0.984,
+    0.132,
+    0.132,
+    0.984
+   ],
+   "2.0": [
+    0.986,
+    0.445,
+    0.445,
+    0.986
+   ],
+   "3.0": [
+    0.998,
+    0.657,
+    0.657,
+    0.998
+   ]
+  },
+  "table_ok": true
+ },
+ "odr_exact_under_global_depolarizing": {
+  "keep": {
+   "2": 0.8,
+   "4": 0.65,
+   "6": 0.55,
+   "8": 0.45,
+   "10": 0.38,
+   "12": 0.32
+  },
+  "readout_p1_given_0": [
+   0.004,
+   0.0045000000000000005,
+   0.005,
+   0.0055,
+   0.006,
+   0.006500000000000001,
+   0.007,
+   0.0075,
+   0.008,
+   0.0085,
+   0.009000000000000001,
+   0.0095
+  ],
+  "readout_p0_given_1": [
+   0.015,
+   0.017,
+   0.019,
+   0.020999999999999998,
+   0.023,
+   0.025,
+   0.027,
+   0.028999999999999998,
+   0.031,
+   0.033,
+   0.035,
+   0.037
+  ],
+  "max_abs_odr_minus_exact": 4.981884542190618e-07,
+  "max_abs_raw_minus_exact": 0.6700094980387086,
+  "max_abs_keep_minus_set": 2.1260770921571748e-14,
+  "max_abs_odr_minus_exact_with_e0_e1_swapped": 0.02807767236856773,
+  "note": "exact outcome probabilities, no sampling; reference.json is rounded to 6 decimals. Swapping the two readout error vectors must make it wrong: the test can see an e0/e1 mix-up"
+ },
+ "perfect_device": {
+  "shots": 16000,
+  "runs": 20,
+  "seed": 1,
+  "passed": 20,
+  "pass_rate": 1.0,
+  "median_max_abs_dev": {
+   "t=1.0": 0.0024062499999999987,
+   "t=2.0": 0.0025000000000000022,
+   "t=3.0": 0.0028897499999999132
+  },
+  "p95_max_abs_dev": {
+   "t=1.0": 0.005201375000000003,
+   "t=2.0": 0.008505249999999957,
+   "t=3.0": 0.006305475000000061
+  }
+ },
+ "faithful_noisy_device": {
+  "keep": {
+   "2": 0.8,
+   "4": 0.65,
+   "6": 0.55,
+   "8": 0.45,
+   "10": 0.38,
+   "12": 0.32
+  },
+  "readout": "as in odr_exact_under_global_depolarizing",
+  "by_shots": [
+   {
+    "shots": 8000,
+    "runs": 400,
+    "seed": 1001,
+    "passed": 400,
+    "pass_rate": 1.0,
+    "median_max_abs_dev": {
+     "t=1.0": 0.013613310511653431,
+     "t=2.0": 0.019249989814112634,
+     "t=3.0": 0.02447726805379924
+    },
+    "p95_max_abs_dev": {
+     "t=1.0": 0.02550584334662229,
+     "t=2.0": 0.03339328608985111,
+     "t=3.0": 0.043495981168327646
+    }
+   },
+   {
+    "shots": 16000,
+    "runs": 400,
+    "seed": 2001,
+    "passed": 400,
+    "pass_rate": 1.0,
+    "median_max_abs_dev": {
+     "t=1.0": 0.009788425659278455,
+     "t=2.0": 0.012659100338710316,
+     "t=3.0": 0.017072939219960948
+    },
+    "p95_max_abs_dev": {
+     "t=1.0": 0.01807869999591828,
+     "t=2.0": 0.023934349641421652,
+     "t=3.0": 0.030459967995556416
+    }
+   },
+   {
+    "shots": 32000,
+    "runs": 200,
+    "seed": 3001,
+    "passed": 200,
+    "pass_rate": 1.0,
+    "median_max_abs_dev": {
+     "t=1.0": 0.007296042254024165,
+     "t=2.0": 0.009621252101649463,
+     "t=3.0": 0.012628638642169121
+    },
+    "p95_max_abs_dev": {
+     "t=1.0": 0.012272189739508941,
+     "t=2.0": 0.01644622120500724,
+     "t=3.0": 0.021923394698107987
+    }
+   }
+  ]
+ },
+ "what_the_rule_tells_apart": {
+  "by_shots": {
+   "8000": {
+    "runs": 400,
+    "pass_rate": {
+     "exact, faithful noise": {
+      "drafted: |D - D_exact| <= 0.06": 1.0,
+      "alternative: |D - D_exact| <= 0.04": 0.88,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 1.0
+     },
+     "as far off as the paper's data": {
+      "drafted: |D - D_exact| <= 0.06": 0.8725,
+      "alternative: |D - D_exact| <= 0.04": 0.33,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.9825
+     },
+     "1.5 times as far off": {
+      "drafted: |D - D_exact| <= 0.06": 0.4875,
+      "alternative: |D - D_exact| <= 0.04": 0.05,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.805
+     },
+     "the paper's, t = 3 x = 8 one error closer to exact": {
+      "drafted: |D - D_exact| <= 0.06": 0.935,
+      "alternative: |D - D_exact| <= 0.04": 0.44,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.995
+     },
+     "the paper's, t = 3 x = 8 one error further off": {
+      "drafted: |D - D_exact| <= 0.06": 0.755,
+      "alternative: |D - D_exact| <= 0.04": 0.2375,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.9575
+     },
+     "the paper's delta(t) at every gated site": {
+      "drafted: |D - D_exact| <= 0.06": 0.62,
+      "alternative: |D - D_exact| <= 0.04": 0.075,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.9025
+     },
+     "the paper's, t = 1 three times as far off": {
+      "drafted: |D - D_exact| <= 0.06": 0.8225,
+      "alternative: |D - D_exact| <= 0.04": 0.12,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.9575
+     }
+    },
+    "sampling_error_sites_5to8": {
+     "t=1.0": [
+      0.0097,
+      0.0101,
+      0.0113,
+      0.0093
+     ],
+     "t=2.0": [
+      0.0138,
+      0.0136,
+      0.0138,
+      0.0141
+     ],
+     "t=3.0": [
+      0.0187,
+      0.0166,
+      0.0173,
+      0.0185
+     ]
+    }
+   },
+   "16000": {
+    "runs": 400,
+    "pass_rate": {
+     "exact, faithful noise": {
+      "drafted: |D - D_exact| <= 0.06": 1.0,
+      "alternative: |D - D_exact| <= 0.04": 0.9925,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 1.0
+     },
+     "as far off as the paper's data": {
+      "drafted: |D - D_exact| <= 0.06": 0.935,
+      "alternative: |D - D_exact| <= 0.04": 0.4375,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.9825
+     },
+     "1.5 times as far off": {
+      "drafted: |D - D_exact| <= 0.06": 0.4925,
+      "alternative: |D - D_exact| <= 0.04": 0.035,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.6925
+     },
+     "the paper's, t = 3 x = 8 one error closer to exact": {
+      "drafted: |D - D_exact| <= 0.06": 0.99,
+      "alternative: |D - D_exact| <= 0.04": 0.6575,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.9975
+     },
+     "the paper's, t = 3 x = 8 one error further off": {
+      "drafted: |D - D_exact| <= 0.06": 0.8225,
+      "alternative: |D - D_exact| <= 0.04": 0.2725,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.9225
+     },
+     "the paper's delta(t) at every gated site": {
+      "drafted: |D - D_exact| <= 0.06": 0.8425,
+      "alternative: |D - D_exact| <= 0.04": 0.1,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.9225
+     },
+     "the paper's, t = 1 three times as far off": {
+      "drafted: |D - D_exact| <= 0.06": 0.93,
+      "alternative: |D - D_exact| <= 0.04": 0.1675,
+      "alternative: |D - D_exact| <= 0.04 + 2 sigma": 0.945
+     }
+    },
+    "sampling_error_sites_5to8": {
+     "t=1.0": [
+      0.0067,
+      0.0071,
+      0.0072,
+      0.0071
+     ],
+     "t=2.0": [
+      0.0101,
+      0.0094,
+      0.0097,
+      0.0097
+     ],
+     "t=3.0": [
+      0.0128,
+      0.0111,
+      0.0119,
+      0.0133
+     ]
+    }
+   }
+  },
+  "paper_deviation_sites_5to8": {
+   "t=1.0": [
+    -0.0061,
+    -0.0118,
+    -0.0137,
+    -0.0061
+   ],
+   "t=2.0": [
+    -0.0115,
+    0.017,
+    -0.0008,
+    -0.0281
+   ],
+   "t=3.0": [
+    -0.0124,
+    0.0093,
+    0.0032,
+    -0.0391
+   ]
+  },
+  "note": "biases are the paper's ibm_torino minus its classical column at x = 5..8, added to the deviations of the faithful device; sigma is the per-site spread of those deviations across runs, standing in for each run's bootstrap error"
+ },
+ "coherent_under_rotation": {
+  "0.95": {
+   "exact_probabilities": {
+    "by_time": {
+     "t=1.0": {
+      "max_abs_dev": 0.010786990107707561,
+      "within": true
+     },
+     "t=2.0": {
+      "max_abs_dev": 0.024367559574290598,
+      "within": true
+     },
+     "t=3.0": {
+      "max_abs_dev": 0.01974145677694661,
+      "within": true
+     }
+    },
+    "passes": true,
+    "max_abs_keep_minus_1": 0.0
+   },
+   "sampled_with_faithful_noise": {
+    "shots": 16000,
+    "runs": 200,
+    "seed": 5001,
+    "passed": 198,
+    "pass_rate": 0.99,
+    "median_max_abs_dev": {
+     "t=1.0": 0.014443930219423695,
+     "t=2.0": 0.02857214523825799,
+     "t=3.0": 0.027672957076763816
+    },
+    "p95_max_abs_dev": {
+     "t=1.0": 0.024527329392923146,
+     "t=2.0": 0.04333924448917816,
+     "t=3.0": 0.0450787418742753
+    }
+   }
+  },
+  "0.90": {
+   "exact_probabilities": {
+    "by_time": {
+     "t=1.0": {
+      "max_abs_dev": 0.021151597264264133,
+      "within": true
+     },
+     "t=2.0": {
+      "max_abs_dev": 0.05112817382596596,
+      "within": true
+     },
+     "t=3.0": {
+      "max_abs_dev": 0.04423148940927202,
+      "within": true
+     }
+    },
+    "passes": true,
+    "max_abs_keep_minus_1": 0.0
+   },
+   "sampled_with_faithful_noise": {
+    "shots": 16000,
+    "runs": 200,
+    "seed": 5001,
+    "passed": 115,
+    "pass_rate": 0.575,
+    "median_max_abs_dev": {
+     "t=1.0": 0.02318330770737806,
+     "t=2.0": 0.05567114145777155,
+     "t=3.0": 0.04919546369808647
+    },
+    "p95_max_abs_dev": {
+     "t=1.0": 0.03509025117878511,
+     "t=2.0": 0.07114828955447003,
+     "t=3.0": 0.06587407582205668
+    }
+   }
+  },
+  "0.85": {
+   "exact_probabilities": {
+    "by_time": {
+     "t=1.0": {
+      "max_abs_dev": 0.031156831713750832,
+      "within": true
+     },
+     "t=2.0": {
+      "max_abs_dev": 0.07997196375668991,
+      "within": false
+     },
+     "t=3.0": {
+      "max_abs_dev": 0.07220891262696438,
+      "within": false
+     }
+    },
+    "passes": false,
+    "max_abs_keep_minus_1": 0.0
+   },
+   "sampled_with_faithful_noise": {
+    "shots": 16000,
+    "runs": 200,
+    "seed": 5001,
+    "passed": 0,
+    "pass_rate": 0.0,
+    "median_max_abs_dev": {
+     "t=1.0": 0.03421910762169056,
+     "t=2.0": 0.0838494443329243,
+     "t=3.0": 0.07683529780781018
+    },
+    "p95_max_abs_dev": {
+     "t=1.0": 0.04735042318841489,
+     "t=2.0": 0.09914683758676124,
+     "t=3.0": 0.09562127470415167
+    }
+   }
+  }
+ },
+ "rule_edge_cases": {
+  "site_without_value": false,
+  "exactly_at_tolerance": true,
+  "just_over": false,
+  "outside_gated_sites": true
+ },
+ "budget": {
+  "shots": {
+   "witness": 2000,
+   "witness_cal": 8000,
+   "cal": 16000,
+   "physics": 16000
+  },
+  "executions_witness": 42000,
+  "executions_round1b": 416000,
+  "quick_seconds_witness": 16.7,
+  "quick_seconds_round1b": 147.6,
+  "twirling": {
+   "shots_per_randomization": 500,
+   "randomizations": 32,
+   "executed": 16000,
+   "note": "qiskit-ibm-runtime 0.51 defaults for this many shots"
+  }
+ },
+ "paper_ibm_torino_under_the_rule": {
+  "t=1.0": {
+   "max_abs_dev": 0.01369999999999999,
+   "within": true,
+   "max_abs_dev_from_this_exact": 0.011492000000000002
+  },
+  "t=2.0": {
+   "max_abs_dev": 0.028100000000000014,
+   "within": true,
+   "max_abs_dev_from_this_exact": 0.026328000000000018
+  },
+  "t=3.0": {
+   "max_abs_dev": 0.039100000000000024,
+   "within": true,
+   "max_abs_dev_from_this_exact": 0.038966000000000056
+  }
+ },
+ "passed": true,
+ "parts": {
+  "pins": true,
+  "preregistration": true,
+  "odr_exact": true,
+  "shots": true,
+  "rule_edge_cases": true,
+  "perfect_device": true
+ },
+ "elapsed_s": 87.1
+}

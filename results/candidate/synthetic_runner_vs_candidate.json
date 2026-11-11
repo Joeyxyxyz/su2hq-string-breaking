@@ -1,0 +1,74 @@
+{
+ "same_counts": {
+  "by_time": {
+   "t=1.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=2.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=3.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=4.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=5.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   },
+   "t=6.0": {
+    "odr": 0.0,
+    "raw": 0.0,
+    "raw_err": 0.0,
+    "keep_string": 0.0,
+    "keep_vacuum": 0.0,
+    "odr_err": 0.0,
+    "meson_number_odr": 0.0,
+    "max_abs_dev_sites_5to8": 0.0,
+    "meson_number_raw": 0.0
+   }
+  },
+  "max_abs_difference": 0.0,
+  "agree": true
+ }
+}

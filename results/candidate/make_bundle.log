@@ -1,1 +1,2 @@
 candidate round-1b bundle written to candidates/round1b/bundle: 39 circuits, theta=(0.1786877611, 0.1058949898) (SC2-VQE optimum of Eq. (7) at L = 6, recomputed (checks/paper_compare.py), fixed to 10 decimals)
+  the 26 job circuits match their pins (circuits_sha256 bbad6262f68d2521e7cc06f0020339f92b7201a882ed006efd776e48ff168e05); checklist README_RUN.md written

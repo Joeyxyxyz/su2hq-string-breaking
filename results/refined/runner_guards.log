@@ -17,6 +17,7 @@ ok    paid plan with --allow-unverified-plan alone -> refused as not Open
 ok    there is no --yes flag
 ok    'all' without --synthetic or --fake is refused
 ok    'all-armN' without --synthetic or --fake is refused
+ok    'all-round1b' without --synthetic or --fake is refused
 ok    --instance must be a CRN, not a name
 ok    best ring passes check_ring
 ok    ring with an uncoupled pair is refused
@@ -27,23 +28,32 @@ ok    every round-1 circuit transpiles to its expected cost
 ok    expected cost: Arm N n=6 -> (108, 648)
 ok    every Arm N circuit matches the bundle as received and transpiles to its expected cost
 ok    an Arm N circuit that differs from the bundle as received is refused
+ok    expected cost: round 1b n=6 and its reference -> (116, 696); n=12 -> (212, 1272)
+ok    every round 1b circuit matches its pin and transpiles to its expected cost
+ok    a round 1b circuit that differs from its pin is refused
+ok    round 1b pins that do not match under another qiskit are blamed on the exporter
 ok    a transpiled cost other than expected is refused
 ok    rehearsal into hardware_run/ is refused and writes nothing
 ok    rehearsal into a subfolder of hardware_run/ is refused
 ok    Arm N rehearsal into hardware_run/ is refused
+ok    round 1b rehearsal into hardware_run/ is refused
 ok    --fake into hardware_run/ is refused
 ok    fetch without --job is refused
 ok    physics without a verified manifest is refused
 ok    analyze without a verified manifest is refused
 ok    Arm N without a verified manifest is refused
 ok    analyze-armN without a verified manifest is refused
+ok    round 1b without a verified manifest is refused
+ok    analyze-round1b without a verified manifest is refused
 ok    synthetic manifest cannot unlock real physics
 ok    synthetic manifest cannot unlock a real Arm N job
+ok    synthetic manifest cannot unlock a real round 1b job
 ok    failed witness retires the old manifest
 ok    export-isa before rings is refused
 ok    export-isa --synthetic is refused
 ok    export-isa writes all 15 + 26 ISA circuits and submits nothing
 ok    export-isa --job armN writes the 30 Arm N ISA circuits and submits nothing
+ok    export-isa --job round1b writes the 26 round 1b ISA circuits and submits nothing
 ok    a submission records its ring, backend, instance field and the sha256 of the ISA circuits it sent
 ok    a second real submission of a submitted job is refused before anything is written
 ok    a second --fake submission of a recorded job is refused too
@@ -55,8 +65,10 @@ ok    validate refuses witness counts from another ring
 ok    validate refuses witness counts from another backend
 ok    physics on another ring than the witness's is refused
 ok    Arm N on another ring than the witness's is refused
+ok    round 1b on another ring than the witness's is refused
 ok    physics on another backend than the witness's is refused
 ok    Arm N on another backend than the witness's is refused
+ok    round 1b on another backend than the witness's is refused
 ok    export-isa refuses a --fake backend other than the one rings recorded
 ok    rings after the witness job keeps the ranking recorded before it
 ok    synthetic witness counts never replace a recorded job's
@@ -75,6 +87,7 @@ ok    analyze-armN on an unverified manifest is refused
 ok    a real Arm N submission of a circuit that differs from the bundle is refused before anything is written
 ok    pins that do not match under another qiskit are blamed on the exporter
 ok    synthetic Arm N counts for a circuit that differs from the bundle are refused
+ok    synthetic round 1b counts for a circuit that differs from its pin are refused
 ok    an interrupted real submission leaves a pending marker and no job record
 ok    a submission that may have reached IBM is not sent again
 ok    fetch of a submission that may have reached IBM says where to look
@@ -85,6 +98,16 @@ ok    fetch keeps a job that another command recorded while it waited
 ok    fetch of a job this folder does not record is refused
 ok    fetch refuses results that are not the recorded job's, and writes nothing
 ok    fetch of a job that ended without results records it and writes no counts
+ok    a physics job that ended without results: fetch's advice keeps its ring
+ok    fetch of a job still queued when its wait broke off records nothing
+ok    fetch of a job whose status cannot be read either records nothing
+ok    fetch of a finished job whose results did not arrive records nothing
+ok    fetch after a wait that broke off gets the results
+ok    a round-1b job that ended without results: fetch's advice lets rings choose the ring
+ok    fetch of a job that IBM reads as ERROR records it as ended without results
+ok    fetch records IBM's reason for a job that failed, and prints it
+ok    fetch of a round-1b job not yet ended says that analyze-round1b counts it until fetch records it
+ok    fetch of a job IBM does not return records nothing
 ok    a declined yes sends nothing and leaves no marker
 ok    a submission whose job another command recorded while it waited for yes sends nothing
 ok    a job another command recorded during a submission is not overwritten
@@ -94,6 +117,117 @@ ok    resolve-pending without a marker is refused
 ok    resolve-pending --none drops the marker
 ok    synthetic witness counts never replace those of a submission that may have reached IBM
 ok    synthetic Arm N counts never replace those of a submission that may have reached IBM
+ok    validate does not rewrite the manifest a round 1b job was submitted on
+ok    a second round 1b submission is refused before anything is written
+ok    synthetic round 1b counts never replace a recorded job's
+ok    analyze-round1b refuses a round 1b job from another ring than the witness job's
+ok    analyze-round1b refuses a round 1b job from another backend than the witness job's
+ok    validate keeps the manifest of a round 1b submission that may have reached IBM
+ok    fetch --job round1b of a job this folder does not record is refused
+ok    a round 1b job on an unverified manifest is refused
+ok    analyze-round1b on an unverified manifest is refused
+ok    fetch refuses round 1b results with fewer shots than the record asked for, and writes nothing
+ok    a real round 1b submission with the draft pre-registration is refused before anything is written
+ok    an adopted pre-registration that was never committed is refused
+ok    an adopted pre-registration changed since its commit is refused
+ok    a pre-registration whose rule differs from the runner's is refused, naming the line
+ok    a pre-registration of other circuits is refused
+ok    a pre-registration that names another backend is refused
+ok    a pre-registration that names no backend is refused
+ok    an adoption line without a date is refused
+ok    an adoption dated on a day that does not exist is refused
+ok    an adoption dated in the future is refused
+ok    an adoption dated before the draft is refused
+ok    an adoption dated with today's UTC date, a day ahead of this computer's, is accepted
+ok    an adoption by the checklist's placeholder name is refused, saying why
+ok    a status line that is not line 3 is refused
+ok    a status line inside an HTML comment is refused
+ok    an HTML comment opened on the title line is refused
+ok    a file without a '# ' title line is refused
+ok    a second status line (**Status:** DRAFT) is refused
+ok    a second status line (| Status | DRAFT |) is refused
+ok    a second status line (1. Status: DRAFT) is refused
+ok    a second status line (<b>Status</b>: DRAFT) is refused
+ok    a pre-registration with two parameter blocks is refused
+ok    a pre-registration with a parameter the runner does not know is refused
+ok    a parameter given twice is refused, even when its last value is right
+ok    a parameter line that is not 'key: value' is refused
+ok    a pre-registration with CRLF line endings is refused
+ok    a pre-registration that is not UTF-8 is refused
+ok    a pre-registration that starts with a byte-order mark is refused, saying so
+ok    an adopted file hidden from git status by assume-unchanged is refused
+ok    an adopted file that git ignores and that was never committed is refused
+ok    an adopted file that was committed, then untracked and ignored, is refused
+ok    an adopted file that git replace makes look committed is refused
+ok    a pre-registration that is a symbolic link is refused
+ok    a pre-registration committed in another repository than this project's is refused
+ok    an adopted file that is staged but not committed is refused
+ok    a GIT_DIR in the environment does not change which repository is read
+ok    a real round 1b submission with another --bundle-round1b than this repository's is refused
+ok    a real round 1b submission with code that is not committed is refused
+ok    a real round 1b submission on other software than the pre-registration fixes is refused
+ok    a real round 1b job with other shots than the pre-registration's is refused
+ok    a real round 1b job with other circuits than the pre-registration's is refused
+ok    a real round 1b job with its circuits in another order is refused
+ok    a missing pre-registration is refused
+ok    a real round 1b job in hardware_run/ itself passes the folder check
+ok    a real round 1b job outside hardware_run/ is refused before anything is written
+ok    a real round 1b submission of a circuit that differs from its pin is refused before anything is written
+ok    check-round1b lists what stops a real submission, and submits nothing
+ok    check-round1b says READY when the gate would pass, and submits nothing
+ok    check-round1b names a --workdir outside hardware_run/ as a problem
+ok    export-isa --job round1b outside hardware_run/ is refused before anything is transpiled
+ok    export-isa --job round1b on another backend than the pre-registration names is refused
+ok    export-isa --job round1b that passes the gate writes the 26 round 1b ISA circuits
+ok    a real round 1b submission goes through the submission guard (nothing pinned -> refused)
+ok    the pending marker keeps how the ring was chosen
+ok    an adopted, committed, matching pre-registration lets the submission past the prompt
+ok    the pending marker keeps the pre-registration's sha256, commit and status, the shots and the code hashes
+ok    a pre-registration changed while the prompt waited sends nothing
+ok    a completed real round 1b submission records the pre-registration, the shots and the code hashes
+ok    a real submission prints the job id as soon as it is sent
+ok    the job id is printed before anything after the sending can fail
+ok    a --fake job that is not the round 1b job is refused
+ok    a --fake round 1b job runs with the draft pre-registration and records it as DRAFT
+ok    rings records whether the ring was chosen by hand or by the ranking
+ok    r1b_code_state: committed, unchanged code is clean
+ok    r1b_code_state: code changed since its commit is a problem
+ok    r1b_code_state: a missing file is a problem
+ok    resolve-pending --id '' is refused and keeps the marker
+ok    fetch of a job that resolve-pending recorded under a wrong id says how to correct it
+ok    resolve-pending corrects an id it recorded that fetch never fetched, keeping the id it replaces
+ok    fetch then gets the results of the corrected job
+ok    resolve-pending never replaces the id of a job whose results were fetched
+ok    analyze-round1b labels a synthetic rehearsal as one
+ok    analyze-round1b labels counts from a synthetic session as a rehearsal without --synthetic too
+ok    analyze-round1b labels a local --fake job as a rehearsal without --fake too
+ok    analyze-round1b labels a job in a fake-backend session as a rehearsal
+ok    analyze-round1b labels a job submitted under an adopted, unchanged pre-registration as pre-registered
+ok    analyze-round1b labels a job whose pre-registration changed after submission
+ok    analyze-round1b labels a job whose analysis code changed after submission
+ok    analyze-round1b labels a job on a ring chosen by hand
+ok    analyze-round1b labels a job analysed with another rule than the pre-registration's
+ok    analyze-round1b labels a job with no adopted pre-registration recorded
+ok    analyze-round1b labels a later job under the same pre-registration, after one that returned results
+ok    analyze-round1b labels a job sent after one under another pre-registration that returned results
+ok    analyze-round1b keeps the label of the first job when a later one returned results
+ok    analyze-round1b keeps the label of a first job recorded by resolve-pending when a later one returned results
+ok    analyze-round1b does not count an earlier round-1b job that ended without results
+ok    analyze-round1b counts an earlier round-1b job that was never fetched
+ok    analyze-round1b counts an earlier round-1b submission that may have reached IBM
+ok    analyze-round1b counts an earlier round-1b job kept beside another in its folder
+ok    analyze-round1b does not take a job whose time is not recorded for an earlier job of its own
+ok    analyze-round1b counts another round-1b job whose time is not recorded as earlier
+ok    analyze-round1b counts every other round-1b job as earlier when the job's own time is not recorded
+ok    analyze-round1b counts an earlier round-1b job kept beside the analysed one in its own folder
+ok    analyze-round1b in the real layout does not take the job for an earlier job of its own
+ok    analyze-round1b counts an earlier round-1b job recorded in hardware_run/ itself
+ok    analyze-round1b counts an earlier round-1b job two folders below hardware_run/
+ok    analyze-round1b counts a session.json under hardware_run/ that cannot be read
+ok    analyze-round1b counts a folder under hardware_run/ that cannot be listed
+ok    analyze-round1b does not look in hardware_run/ for a rehearsal
+ok    analyze-round1b refuses a reference that is not the pinned circuits'
+ok    analyze-round1b refuses counts that lack a circuit
 ok    an interrupted local job is not recorded
 ok    the folder of an interrupted local job can be used again
-runner guards: PASS (98/98)
+runner guards: PASS (232/232)

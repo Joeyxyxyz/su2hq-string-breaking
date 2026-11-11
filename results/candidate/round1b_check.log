@@ -1,0 +1,30 @@
+pins: 26/26 job circuits match; circuits_sha256 bbad6262f68d2521e7cc06f0020339f92b7201a882ed006efd776e48ff168e05; witness circuits identical to round 1's: 15/15 -> ok
+pre-registration preregistration/PREREGISTRATION_round1b.md: status DRAFT, backend ibm_marrakesh, parameter problems none, table ok -> ok; not gated here: ["its status line reads 'Status: DRAFT'"]
+ODR with exact probabilities, global depolarizing and link-dependent readout errors: max |ODR - exact| 5.0e-07 (raw 0.670; with e0 and e1 swapped 0.028) -> ok
+perfect device, 16000 shots: 20/20 pass; median max|dev| t=1.0 0.002, t=2.0 0.003, t=3.0 0.003
+faithful noisy device, 8000 shots: 400/400 pass; 95th percentile max|dev| t=1.0 0.026, t=2.0 0.033, t=3.0 0.043
+faithful noisy device, 16000 shots: 400/400 pass; 95th percentile max|dev| t=1.0 0.018, t=2.0 0.024, t=3.0 0.030
+faithful noisy device, 32000 shots: 200/200 pass; 95th percentile max|dev| t=1.0 0.012, t=2.0 0.016, t=3.0 0.022
+what the rule tells apart at 8000 shots (400 runs), pass rates:
+  exact, faithful noise            |D - D_exact| <= 0.06 1.00; |D - D_exact| <= 0.04 0.88; |D - D_exact| <= 0.04 + 2 sigma 1.00
+  as far off as the paper's data   |D - D_exact| <= 0.06 0.87; |D - D_exact| <= 0.04 0.33; |D - D_exact| <= 0.04 + 2 sigma 0.98
+  1.5 times as far off             |D - D_exact| <= 0.06 0.49; |D - D_exact| <= 0.04 0.05; |D - D_exact| <= 0.04 + 2 sigma 0.81
+  the paper's, t = 3 x = 8 one error closer to exact |D - D_exact| <= 0.06 0.94; |D - D_exact| <= 0.04 0.44; |D - D_exact| <= 0.04 + 2 sigma 0.99
+  the paper's, t = 3 x = 8 one error further off |D - D_exact| <= 0.06 0.76; |D - D_exact| <= 0.04 0.24; |D - D_exact| <= 0.04 + 2 sigma 0.96
+  the paper's delta(t) at every gated site |D - D_exact| <= 0.06 0.62; |D - D_exact| <= 0.04 0.07; |D - D_exact| <= 0.04 + 2 sigma 0.90
+  the paper's, t = 1 three times as far off |D - D_exact| <= 0.06 0.82; |D - D_exact| <= 0.04 0.12; |D - D_exact| <= 0.04 + 2 sigma 0.96
+what the rule tells apart at 16000 shots (400 runs), pass rates:
+  exact, faithful noise            |D - D_exact| <= 0.06 1.00; |D - D_exact| <= 0.04 0.99; |D - D_exact| <= 0.04 + 2 sigma 1.00
+  as far off as the paper's data   |D - D_exact| <= 0.06 0.94; |D - D_exact| <= 0.04 0.44; |D - D_exact| <= 0.04 + 2 sigma 0.98
+  1.5 times as far off             |D - D_exact| <= 0.06 0.49; |D - D_exact| <= 0.04 0.04; |D - D_exact| <= 0.04 + 2 sigma 0.69
+  the paper's, t = 3 x = 8 one error closer to exact |D - D_exact| <= 0.06 0.99; |D - D_exact| <= 0.04 0.66; |D - D_exact| <= 0.04 + 2 sigma 1.00
+  the paper's, t = 3 x = 8 one error further off |D - D_exact| <= 0.06 0.82; |D - D_exact| <= 0.04 0.27; |D - D_exact| <= 0.04 + 2 sigma 0.92
+  the paper's delta(t) at every gated site |D - D_exact| <= 0.06 0.84; |D - D_exact| <= 0.04 0.10; |D - D_exact| <= 0.04 + 2 sigma 0.92
+  the paper's, t = 1 three times as far off |D - D_exact| <= 0.06 0.93; |D - D_exact| <= 0.04 0.17; |D - D_exact| <= 0.04 + 2 sigma 0.94
+every Trotter angle x0.95: exact max|dev| t=1.0 0.011, t=2.0 0.024, t=3.0 0.020 -> passes the rule (keep factors 1 to 0e+00); with the faithful noise at 16000 shots: 198/200 pass
+every Trotter angle x0.90: exact max|dev| t=1.0 0.021, t=2.0 0.051, t=3.0 0.044 -> passes the rule (keep factors 1 to 0e+00); with the faithful noise at 16000 shots: 115/200 pass
+every Trotter angle x0.85: exact max|dev| t=1.0 0.031, t=2.0 0.080, t=3.0 0.072 -> fails the rule (keep factors 1 to 0e+00); with the faithful noise at 16000 shots: 0/200 pass
+rule edge cases: {'site_without_value': False, 'exactly_at_tolerance': True, 'just_over': False, 'outside_gated_sites': True} -> ok
+budget: 42,000 + 416,000 executions, about 17 s + 148 s by the quick formula; twirling 32 x 500 shots
+the paper's ibm_torino data under the rule: t=1.0 0.014 (within), t=2.0 0.028 (within), t=3.0 0.039 (within)
+round 1b checks: PASS (87 s)

@@ -133,6 +133,11 @@ A. N. Ciavarella, PRD 111, 054501 (2025), arXiv:2411.05915v2.
 
 ## D. Protocol changes (these change the experiment; see `candidates/round1b/`)
 
+*Note of 2026-11-10:* round 1b's hardware path has since been written, with its own draft
+pre-registration, `preregistration/PREREGISTRATION_round1b.md`, which takes D1 to D4 from here.
+`analyze-round1b` reports the reflection average of D5 without a verdict; layout randomisation is
+still not implemented. The text below is as of 2026-11-04.
+
 The pre-registration lists "Pauli-twirled ODR with forward-backward reference" as out of scope for
 round 1, "round 2 if needed". D2 brings forward-backward ODR in; whether it is also Pauli-twirled
 depends on round 1b's hardware path, which is not written yet. Adopting D2 changes the experiment's stated scope,
