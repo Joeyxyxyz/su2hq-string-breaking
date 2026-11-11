@@ -124,7 +124,7 @@ try:
     got = hashlib.sha256(lines.encode()).hexdigest()
 except (OSError, ValueError, KeyError) as e:
     names, got = [], f"unreadable ({type(e).__name__})"
-text = pre.read_text(encoding="utf-8", errors="replace") if pre.exists() else ""
+text = pre.read_bytes().decode("utf-8", errors="replace") if pre.exists() else ""   # no newline translation, as the runner
 blocks = re.findall(r"^```round1b-parameters\n(.*?)^```$", text, flags=re.M | re.S)
 params, bad_lines = {}, []          # parsed as the runner parses it: key: value, no key twice, values right-stripped
 for l in (blocks[0].split("\n") if len(blocks) == 1 else []):
@@ -154,13 +154,25 @@ else:
     ok = ok and good
     lines = text.split("\n")
     outside = hashlib.sha256("\n".join(lines[:2] + lines[3:]).encode()).hexdigest()
+    inb, blank = False, []          # the backend's name blanked inside the parameter block, as round1b_check.py does
+    for l in lines:
+        if l == "```round1b-parameters":
+            inb = True
+        elif inb and l == "```":
+            inb = False
+        blank.append("backend: " if inb and l.startswith("backend: ") and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", l[9:].rstrip())
+                     else l)
+    outside_b = hashlib.sha256("\n".join(blank[:2] + blank[3:]).encode()).hexdigest()
     if rq.get("sha256_outside_line_3") is None:
         print("info  this run recorded no hash of the pre-registration outside its status line")
     elif outside == rq["sha256_outside_line_3"]:
         print("ok    preregistration/PREREGISTRATION_round1b.md: apart from its status line, the file the run checked")
+    elif rq.get("sha256_outside_line_3_and_backend") and outside_b == rq["sha256_outside_line_3_and_backend"]:
+        print("ok    preregistration/PREREGISTRATION_round1b.md: apart from its status line and the backend's name "
+              f"(the run checked it naming {rq.get('backend')}; it now names {params.get('backend')}), the file the run checked")
     else:
-        print("FAIL  preregistration/PREREGISTRATION_round1b.md changed since the run in more than its status line: "
-              "run ./run.sh --with-asis-noise again")
+        print("FAIL  preregistration/PREREGISTRATION_round1b.md changed since the run in more than its status line "
+              "and the backend's name: run ./run.sh --with-asis-noise again")
         ok = False
 st = text.split("\n")[2] if len(text.split("\n")) > 2 else ""
 print(f"info  round-1b pre-registration status (line 3): {st[8:] if st.startswith('Status: ') else repr(st)}")
@@ -182,7 +194,7 @@ VERIFY_PARTIAL="$PARTIAL" VERIFY_OWN_GIT="$OWN_GIT" python3 -I - <<'PY' || fail=
 import json, os, subprocess, sys
 partial = os.environ.get("VERIFY_PARTIAL") == "1"
 own_git = os.environ.get("VERIFY_OWN_GIT") == "1"
-GUARD_CASES = 195  # the cases in checks/runner_guards_test.py: exactly these, as the documents state
+GUARD_CASES = 232  # the cases in checks/runner_guards_test.py: exactly these, as the documents state
 r = json.load(open("results/RUN_RECEIPT.json")); v = r["verdicts"]; ok = True
 def check(name, cond, detail):
     global ok

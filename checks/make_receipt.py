@@ -101,7 +101,7 @@ def main(res, start, quick, stage_json, asis_noise="0", head_start=None, code_di
                          "they are not code paths. preregistration/ is read by the run (round1b_check.py checks the "
                          "round-1b draft's parameter block and table, and the guard test copies it) but is not a "
                          "code path either: adopting it must not make results/ stale. verify.sh compares it with "
-                         "the run's copy outside its status line. The git fields are recorded only when this folder "
+                         "the run's copy outside its status line and the backend's name in its parameter block. The git fields are recorded only when this folder "
                          "is the top of its own repository (otherwise none / unknown)"),
         "inputs": dict(zip_sha256=sha(ROOT / "as-received/downloads_quantum/su2hq_round1_bundle.zip"),
                        armN_zip_sha256=sha(ROOT / "as-received/downloads_quantum/armN/su2hq_armN_bundle.zip"),
@@ -275,6 +275,7 @@ def main(res, start, quick, stage_json, asis_noise="0", head_start=None, code_di
             prereg_backend=rb["preregistration"]["backend"], prereg_parameter_problems=rb["preregistration"]["parameter_problems"],
             prereg_sha256=rb["preregistration"].get("sha256"),
             prereg_sha256_outside_line_3=rb["preregistration"].get("sha256_outside_line_3"),
+            prereg_sha256_outside_line_3_and_backend=rb["preregistration"].get("sha256_outside_line_3_and_backend"),
             prereg_other_problems=rb["preregistration"].get("other_problems"),
             odr_exact_max_abs=rb["odr_exact_under_global_depolarizing"]["max_abs_odr_minus_exact"],
             perfect_device=f"{rb['perfect_device']['passed']}/{rb['perfect_device']['runs']}",

@@ -245,7 +245,9 @@ says how (resolve-pending --job armN --id <the job's id>, or --none).
 Run one runner command at a time in the --workdir. If IBM ends the Arm N
 job without results, fetch records that; a new attempt goes in a new
 --workdir, which first needs rings with the recorded --backend and --ring,
-then submit-witness, fetch --job witness and validate.
+then submit-witness, fetch --job witness and validate. If fetch stops with
+NOT FETCHED (the connection dropped, or the job has not run yet), nothing
+was recorded: run it again.
 
 analyze-armN writes results_armN.json: the pre-registered verdicts,
 evaluated as written; armN.py's own rule, without the ODR-lite it applies

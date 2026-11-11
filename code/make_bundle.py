@@ -224,6 +224,8 @@ If it is not, drop the marker with --none in place of --id, and submit
 again. Run one runner command at a time in a --workdir. If IBM ends a job
 without results (cancelled, an error, a time limit), fetch records its
 status and error; a new attempt then goes into a new --workdir, as above.
+If fetch stops with NOT FETCHED instead (the connection dropped, or the job
+has not run yet), nothing was recorded: run it again.
 
 ## 1. Pick the ring (no QPU time used)
     $PY -I code/run_on_ibm.py rings --backend ibm_marrakesh

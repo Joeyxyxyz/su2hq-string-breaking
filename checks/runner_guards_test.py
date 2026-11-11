@@ -175,6 +175,43 @@ class FailedJob:
         return 0
 
 
+class BrokenWaitJob:
+    """A job whose wait for results breaks off (a dropped connection). IBM reads its status as status;
+    None: the status cannot be read either."""
+
+    def __init__(self, status):
+        self.st = status
+
+    def result(self):
+        raise ConnectionError("the connection dropped while waiting for results")
+
+    def status(self):
+        if self.st is None:
+            raise ConnectionError("no connection")
+        return self.st
+
+
+class ErrorJob(FailedJob):
+    """A job IBM ended with an error: qiskit-ibm-runtime 0.51 reads a failed or timed-out job as ERROR, and
+    error_message() gives IBM's reason."""
+
+    def result(self):
+        raise RuntimeError("RuntimeJobFailureError: Unable to retrieve job result.")
+
+    def status(self):
+        return "ERROR"
+
+    def error_message(self):
+        return "Job ibm-w has failed:\nInstance usage limit reached"
+
+
+class NoJobSvc:
+    """A service that returns no job for an id (qiskit-ibm-runtime raises RuntimeJobNotFound)."""
+
+    def job(self, job_id):
+        raise LookupError(f"RuntimeJobNotFound: job {job_id} not found")
+
+
 class QuickJob:
     """A local job that returns made-up counts at once: the --fake path without its simulation."""
 
@@ -321,9 +358,15 @@ def main(out):
 
 def run_cases():
     temps = []
+    hw_root = Path(tempfile.mkdtemp(prefix="guards-"))
+    temps.append(hw_root)
+    # every folder of this test sits below a stand-in hardware_run/, where a real round-1b job must go;
+    # the analysis cases look in folders of their own (label() below)
+    R._STATE["hardware_run"] = hw_root / "hardware_run"
+    R._STATE["hardware_run"].mkdir()
 
     def tmpdir():
-        d = Path(tempfile.mkdtemp(prefix="guards-"))
+        d = Path(tempfile.mkdtemp(prefix="guards-", dir=R._STATE["hardware_run"]))
         temps.append(d)
         return d
 
@@ -798,6 +841,76 @@ def run_cases():
         cases["fetch of a job that ended without results records it and writes no counts"] = (
             failed is not None and "ended without results" in failed and "job was cancelled" in rec.get("error", "")
             and rec.get("status") == "CANCELLED" and not (w13 / "physics_counts.json").exists())
+        cases["a physics job that ended without results: fetch's advice keeps its ring"] = (
+            failed is not None and f"--ring {','.join(map(str, good))}" in failed)
+    finally:
+        R.get_service = _no_service
+        R._STATE["workdir"] = tmp
+
+    # fetch records a job only once IBM reads it as ended: a wait that breaks off records nothing
+    w21 = tmpdir()
+    rec21 = dict(id="ibm-w", names=names_p, backend="fake_marrakesh", ring=good)
+    (w21 / "session.json").write_text(json.dumps(dict(ring=good, backend="fake_marrakesh", job_physics=rec21)))
+    R._STATE["workdir"], R._STATE["fake"] = w21, None
+    try:
+        def broken(status):
+            R.get_service = lambda: RaceSvc(BrokenWaitJob(status))
+            m = refusal(lambda: R.fetch("physics"))
+            kept = json.loads((w21 / "session.json").read_text())["job_physics"] == rec21
+            return m, kept and not (w21 / "physics_counts.json").exists()
+        m, kept = broken("QUEUED")
+        cases["fetch of a job still queued when its wait broke off records nothing"] = (
+            m is not None and m.startswith("NOT FETCHED") and "QUEUED" in m and "run fetch --job physics again" in m
+            and kept)
+        m, kept = broken(None)
+        cases["fetch of a job whose status cannot be read either records nothing"] = (
+            m is not None and m.startswith("NOT FETCHED") and "unreadable" in m and kept)
+        m, kept = broken("DONE")
+        cases["fetch of a finished job whose results did not arrive records nothing"] = (
+            m is not None and m.startswith("NOT FETCHED") and kept)
+        R.get_service = lambda: RaceSvc(OtherJob(len(names_p), max(R._shots_of(nm) for nm in names_p)))
+        m = refusal(lambda: R.fetch("physics"))
+        s21 = json.loads((w21 / "session.json").read_text())["job_physics"]
+        cases["fetch after a wait that broke off gets the results"] = (
+            m is None and (w21 / "physics_counts.json").exists() and "fetched_utc" in s21 and "error" not in s21)
+        w22 = tmpdir()
+        (w22 / "session.json").write_text(json.dumps(dict(ring=good, backend="fake_marrakesh", job_round1b=dict(
+            id="ibm-r", names=list(R.JOB_1B), backend="fake_marrakesh", ring=good))))
+        R._STATE["workdir"] = w22
+        R.get_service = lambda: RaceSvc(FailedJob())
+        m = refusal(lambda: R.fetch("round1b"))
+        cases["a round-1b job that ended without results: fetch's advice lets rings choose the ring"] = (
+            m is not None and "ended without results" in m and "without --ring" in m
+            and "--ring " not in m.replace("without --ring", "")
+            and json.loads((w22 / "session.json").read_text())["job_round1b"].get("status") == "CANCELLED")
+        w23 = tmpdir()
+        (w23 / "session.json").write_text(json.dumps(dict(ring=good, backend="fake_marrakesh", job_physics=rec21)))
+        R._STATE["workdir"] = w23
+        R.get_service = lambda: RaceSvc(ErrorJob())
+        m = refusal(lambda: R.fetch("physics"))
+        r23 = json.loads((w23 / "session.json").read_text())["job_physics"]
+        cases["fetch of a job that IBM reads as ERROR records it as ended without results"] = (
+            m is not None and m.startswith("REFUSED: the physics job ibm-w ended without results")
+            and r23.get("status") == "ERROR" and "Unable to retrieve job result" in r23.get("error", "")
+            and not (w23 / "physics_counts.json").exists())
+        cases["fetch records IBM's reason for a job that failed, and prints it"] = (
+            "Instance usage limit reached" in str(r23.get("reason")) and m is not None
+            and "IBM reads it as ERROR: Job ibm-w has failed: Instance usage limit reached" in m)
+        w25 = tmpdir()
+        rec25 = dict(id="ibm-q", names=list(R.JOB_1B), backend="fake_marrakesh", ring=good)
+        (w25 / "session.json").write_text(json.dumps(dict(ring=good, backend="fake_marrakesh", job_round1b=rec25)))
+        R._STATE["workdir"] = w25
+        R.get_service = lambda: RaceSvc(BrokenWaitJob("QUEUED"))
+        m = refusal(lambda: R.fetch("round1b"))
+        cases["fetch of a round-1b job not yet ended says that analyze-round1b counts it until fetch records it"] = (
+            m is not None and m.startswith("NOT FETCHED")
+            and "until then analyze-round1b counts it as an earlier round-1b job" in m
+            and json.loads((w25 / "session.json").read_text())["job_round1b"] == rec25)
+        R.get_service = lambda: NoJobSvc()
+        m = refusal(lambda: R.fetch("round1b"))
+        cases["fetch of a job IBM does not return records nothing"] = (
+            m is not None and m.startswith("NOT FETCHED: IBM returned no job ibm-q")
+            and json.loads((w25 / "session.json").read_text())["job_round1b"] == rec25)
     finally:
         R.get_service = _no_service
         R._STATE["workdir"] = tmp
@@ -1147,6 +1260,28 @@ def run_cases():
         (w18 / "session.json").write_text(json.dumps(dict(s18, instance="crn:o")))
         cases["a missing pre-registration is refused"] = refused(
             refusal(lambda: R.submit(R.JOB_1B, shots_b, bep, "round1b")), "does not exist")
+        hw_self, real_hw_b = tmpdir(), R._STATE["hardware_run"]
+        (hw_self / "session.json").write_text(json.dumps(dict(s18, instance="crn:o")))
+        R._STATE["workdir"], R._STATE["hardware_run"] = hw_self, hw_self
+        try:
+            msg = refusal(lambda: R.submit(R.JOB_1B, shots_b, bep, "round1b"))
+        finally:
+            R._STATE["hardware_run"] = real_hw_b
+        cases["a real round 1b job in hardware_run/ itself passes the folder check"] = (
+            msg is not None and "does not exist" in msg and "goes in a folder below" not in msg)
+        pr_out = tmpdir()                              # adopted and committed: only the folder can stop this job
+        made_out = refusal(lambda: prereg_copy(pr_out, status=adopted))
+        R._STATE["prereg_round1b"], R._STATE["prereg_repo"] = pr_out / REL_1B, pr_out
+        out1b = Path(tempfile.mkdtemp(prefix="guards-outside-"))     # not below the stand-in hardware_run/
+        temps.append(out1b)
+        (out1b / "session.json").write_text(json.dumps(dict(s18, instance="crn:o")))
+        R._STATE["workdir"], R._STATE["fake"] = out1b, None
+        msg = refusal(lambda: R.submit(R.JOB_1B, shots_b, bep, "round1b"))
+        cases["a real round 1b job outside hardware_run/ is refused before anything is written"] = (
+            made_out is None and msg is not None and "a real round 1b job goes in a folder below" in msg
+            and not (out1b / "isa_qasm_round1b").exists()
+            and not {"job_round1b", "job_round1b_pending"} & set(json.loads((out1b / "session.json").read_text())))
+        R._STATE["workdir"] = w18
         real_pins_b, R.QASM_SHA256_1B = R.QASM_SHA256_1B, dict(R.QASM_SHA256_1B, P_str_n8="0" * 64)
         try:
             msg = gate(tmpdir(), status=adopted, edit=lambda t: t.replace(
@@ -1173,6 +1308,33 @@ def run_cases():
             msg = refusal(lambda: R.main(["check-round1b", "--backend", "fake_marrakesh", "--workdir", str(w18)]))
         cases["check-round1b says READY when the gate would pass, and submits nothing"] = (
             msg is None and "READY: a real round-1b submission to fake_marrakesh" in shown.getvalue() and nothing_written())
+        shown = io.StringIO()
+        with contextlib.redirect_stdout(shown):
+            msg = refusal(lambda: R.main(["check-round1b", "--backend", "fake_marrakesh", "--workdir", str(out1b)]))
+        cases["check-round1b names a --workdir outside hardware_run/ as a problem"] = (
+            msg is not None and msg.startswith("NOT READY")
+            and "a real round 1b job goes in a folder below" in shown.getvalue())
+        (out1b / "session.json").write_text(json.dumps(s18))
+        shutil.rmtree(out1b / "isa_qasm_round1b", ignore_errors=True)
+        msg = refusal(lambda: R.main(["export-isa", "--job", "round1b", "--workdir", str(out1b)]))
+        cases["export-isa --job round1b outside hardware_run/ is refused before anything is transpiled"] = (
+            msg is not None and msg.startswith("REFUSED: submit-round1b would refuse")
+            and "a real round 1b job goes in a folder below" in msg and not (out1b / "isa_qasm_round1b").exists())
+        w26 = tmpdir()
+        (w26 / "session.json").write_text(json.dumps(dict(s18, backend="fake_torino")))
+        msg = refusal(lambda: R.main(["export-isa", "--job", "round1b", "--workdir", str(w26)]))
+        cases["export-isa --job round1b on another backend than the pre-registration names is refused"] = (
+            msg is not None and "it names backend fake_marrakesh, and this job would go to fake_torino" in msg
+            and not (w26 / "isa_qasm_round1b").exists())
+        w27 = tmpdir()
+        (w27 / "session.json").write_text(json.dumps(s18))
+        real_get_backend, R.get_backend = R.get_backend, (lambda name: bep)
+        try:
+            msg = refusal(lambda: R.main(["export-isa", "--job", "round1b", "--workdir", str(w27)]))
+        finally:
+            R.get_backend = real_get_backend
+        cases["export-isa --job round1b that passes the gate writes the 26 round 1b ISA circuits"] = (
+            msg is None and len(list((w27 / "isa_qasm_round1b").glob("*.qasm"))) == 26)
         msg = gate(tmpdir(), pinned=False, status=adopted)
         cases["a real round 1b submission goes through the submission guard (nothing pinned -> refused)"] = (
             msg is not None and msg.startswith("REFUSED: no IBM Cloud instance is pinned")
@@ -1289,6 +1451,40 @@ def run_cases():
         refused_with(lambda: R.main(["resolve-pending", "--job", "round1b", "--id", "", "--workdir", str(w20)]), "is not a job id")
         and "job_round1b_pending" in json.loads((w20 / "session.json").read_text()))
 
+    # resolve-pending corrects an id it recorded that fetch never fetched, and fetch says how
+    w24 = tmpdir()
+    shots24 = {nm: R._shots_of(nm, "round1b") for nm in R.JOB_1B}
+    pend24 = dict(started_utc="2026-11-10T10:00:00Z", names=list(R.JOB_1B), backend="fake_marrakesh", ring=good,
+                  shots=shots24)
+    (w24 / "session.json").write_text(json.dumps(dict(ring=good, backend="fake_marrakesh", job_round1b_pending=pend24)))
+    refusal(lambda: R.main(["resolve-pending", "--job", "round1b", "--id", "ibm-witness", "--workdir", str(w24)]))
+    R._STATE["workdir"], R._STATE["fake"] = w24, None
+    try:
+        R.get_service = lambda: RaceSvc(OtherJob(len(R.JOB_W)))       # the witness job's 15 results
+        m = refusal(lambda: R.fetch("round1b"))
+        cases["fetch of a job that resolve-pending recorded under a wrong id says how to correct it"] = (
+            m is not None and "it is not this round1b job" in m
+            and "resolve-pending --job round1b --id <the right id>" in m and not (w24 / "round1b_counts.json").exists())
+        m = refusal(lambda: R.main(["resolve-pending", "--job", "round1b", "--id", "ibm-right", "--workdir", str(w24)]))
+        r24 = json.loads((w24 / "session.json").read_text())
+        cases["resolve-pending corrects an id it recorded that fetch never fetched, keeping the id it replaces"] = (
+            m is None and r24.get("job_round1b", {}).get("id") == "ibm-right"
+            and r24["job_round1b"].get("replaced_ids") == ["ibm-witness"]
+            and r24["job_round1b"].get("started_utc") == pend24["started_utc"] and "job_round1b_pending" not in r24)
+        R._STATE["workdir"], R._STATE["fake"] = w24, None
+        R.get_service = lambda: RaceSvc(OtherJob(len(R.JOB_1B), max(shots24.values())))
+        m = refusal(lambda: R.fetch("round1b"))
+        cases["fetch then gets the results of the corrected job"] = (
+            m is None and (w24 / "round1b_counts.json").exists()
+            and "fetched_utc" in json.loads((w24 / "session.json").read_text())["job_round1b"])
+        m = refusal(lambda: R.main(["resolve-pending", "--job", "round1b", "--id", "ibm-other", "--workdir", str(w24)]))
+        cases["resolve-pending never replaces the id of a job whose results were fetched"] = (
+            m is not None and "has no pending round1b submission" in m
+            and json.loads((w24 / "session.json").read_text())["job_round1b"]["id"] == "ibm-right")
+    finally:
+        R.get_service = _no_service
+        R._STATE["workdir"], R._STATE["fake"] = tmp, None
+
     # analyze-round1b: what its verdict is labelled, and what it refuses (the synthetic counts made above)
     w19 = tmpdir()
     for f in ("session.json", "witness_counts.json", "manifest_verified.json", "round1b_counts.json"):
@@ -1302,25 +1498,32 @@ def run_cases():
         s19 = {}
 
     real_boot = R.r1b_bootstrap
+    empty_hw = tmpdir() / "hardware_run"           # a hardware_run/ that holds no other round-1b job
+    empty_hw.mkdir()
 
-    def label(job=None, prereg=None, flags=(), backend="ibm_marrakesh", hardware_run=None):
-        """The label analyze-round1b gives; the bootstrap cut to 3 replicates, since only the label is tested."""
-        (w19 / "session.json").write_text(json.dumps(dict(s19, backend=backend, **({"job_round1b": job} if job else {}))))
-        (w19 / "results_round1b.json").unlink(missing_ok=True)
+    def label(job=None, prereg=None, flags=(), backend="ibm_marrakesh", hardware_run=None, workdir=None, extra=None,
+              full=False):
+        """The label analyze-round1b gives in workdir (by default w19), looking for earlier jobs in hardware_run
+        (by default one that holds none); with full, the whole of results_round1b.json. The bootstrap is cut
+        to 3 replicates, since only the label is tested."""
+        wd = w19 if workdir is None else workdir
+        (wd / "session.json").write_text(json.dumps(dict(s19, backend=backend, **({"job_round1b": job} if job else {}),
+                                                         **(extra or {}))))
+        (wd / "results_round1b.json").unlink(missing_ok=True)
         if prereg is not None:
             R._STATE["prereg_round1b"], R._STATE["prereg_repo"] = prereg, Path(prereg).parent.parent
         real_hw = R._STATE["hardware_run"]
-        if hardware_run is not None:
-            R._STATE["hardware_run"] = hardware_run
+        R._STATE["hardware_run"] = empty_hw if hardware_run is None else hardware_run
         R.r1b_bootstrap = lambda data, nboot=None, seed=R.R1B_BOOT_SEED: real_boot(data, nboot=3, seed=seed)
         try:
-            m = refusal(lambda: R.main(["analyze-round1b", "--workdir", str(w19), *flags]))
+            m = refusal(lambda: R.main(["analyze-round1b", "--workdir", str(wd), *flags]))
         finally:
             R._STATE["prereg_round1b"], R._STATE["prereg_repo"], R._STATE["fake"] = real_prereg, real_prereg_repo, None
             R._STATE["hardware_run"], R.r1b_bootstrap = real_hw, real_boot
-        if m is not None or not (w19 / "results_round1b.json").exists():
+        if m is not None or not (wd / "results_round1b.json").exists():
             return f"refused: {m}"
-        return json.loads((w19 / "results_round1b.json").read_text())["verdict"]["status"]
+        res = json.loads((wd / "results_round1b.json").read_text())
+        return res if full else res["verdict"]["status"]
     pd = tmpdir()
     refusal(lambda: prereg_copy(pd, status=adopted))
     pr = pd / REL_1B
@@ -1345,7 +1548,8 @@ def run_cases():
         changed_code.startswith("NOT as pre-registered") and "code/measurement_manifest.py" in changed_code)
     by_hand = label(dict(rec19, ring_chosen_by="--ring"), pr)
     cases["analyze-round1b labels a job on a ring chosen by hand"] = (
-        by_hand.startswith("NOT as pre-registered") and "the ring was not the one the rings ranking chose" in by_hand)
+        by_hand.startswith("NOT as pre-registered") and "the ring was not the one the rings ranking chose" in by_hand
+        and "changed since the job was submitted" not in by_hand)
     real_tol = R.R1B_TOL
     R.R1B_TOL = 0.05
     try:
@@ -1362,7 +1566,100 @@ def run_cases():
         rec19, id="ibm-first", submitted_utc="2026-11-11T10:00:00Z", fetched_utc="2026-11-11T12:00:00Z"))))
     later = label(rec19, pr, hardware_run=stand2 / "hardware_run")
     cases["analyze-round1b labels a later job under the same pre-registration, after one that returned results"] = (
-        later.startswith("NOT as pre-registered") and "ibm-first" in later)
+        later.startswith("NOT as pre-registered") and "ibm-first" in later and "changed since the job was submitted" not in later)
+
+    def hw_with(*sessions):
+        """A stand-in hardware_run/ with one attempt folder per session.json content."""
+        root = tmpdir() / "hardware_run"
+        root.mkdir()
+        for i, s_ in enumerate(sessions):
+            (root / f"attempt{i}").mkdir()
+            (root / f"attempt{i}" / "session.json").write_text(json.dumps(s_))
+        return root
+    first = dict(rec19, id="ibm-0", submitted_utc="2026-11-11T10:00:00Z", fetched_utc="2026-11-11T12:00:00Z",
+                 preregistration=dict(status="ADOPTED", sha256="1" * 64))
+    lab = label(rec19, pr, hardware_run=hw_with(dict(job_round1b=first)))
+    cases["analyze-round1b labels a job sent after one under another pre-registration that returned results"] = (
+        lab.startswith("NOT as pre-registered") and "ibm-0" in lab and "its results were fetched" in lab
+        and "changed since the job was submitted" not in lab)
+    lab = label(rec19, pr, hardware_run=hw_with(dict(job_round1b=dict(first, submitted_utc="2026-11-13T10:00:00Z"))))
+    cases["analyze-round1b keeps the label of the first job when a later one returned results"] = (
+        lab.startswith("pre-registered"))
+    recovered = {k: v for k, v in rec19.items() if k != "submitted_utc"}
+    recovered.update(started_utc="2026-11-12T10:00:00Z", recovered_from_pending_utc="2026-11-14T11:00:00Z")
+    lab = label(recovered, pr, hardware_run=hw_with(dict(job_round1b=dict(first, submitted_utc="2026-11-13T10:00:00Z"))))
+    cases["analyze-round1b keeps the label of a first job recorded by resolve-pending when a later one returned results"] = (
+        lab.startswith("pre-registered"))
+    lab = label(rec19, pr, hardware_run=hw_with(dict(job_round1b=dict(
+        first, error="RuntimeJobFailureError: Unable to retrieve job result.", status="ERROR"))))
+    cases["analyze-round1b does not count an earlier round-1b job that ended without results"] = (
+        lab.startswith("pre-registered"))
+    lab = label(rec19, pr, hardware_run=hw_with(dict(job_round1b={k: v for k, v in first.items() if k != "fetched_utc"})))
+    cases["analyze-round1b counts an earlier round-1b job that was never fetched"] = (
+        lab.startswith("NOT as pre-registered") and "not fetched" in lab and "changed since the job was submitted" not in lab)
+    lab = label(rec19, pr, hardware_run=hw_with(dict(job_round1b_pending=dict(
+        started_utc="2026-11-11T10:00:00Z", names=list(R.JOB_1B), backend="ibm_marrakesh"))))
+    cases["analyze-round1b counts an earlier round-1b submission that may have reached IBM"] = (
+        lab.startswith("NOT as pre-registered") and "resolve-pending" in lab and "changed since the job was submitted" not in lab)
+    lab = label(rec19, pr, hardware_run=hw_with({"job_round1b_also_ibm-0": first}))
+    cases["analyze-round1b counts an earlier round-1b job kept beside another in its folder"] = (
+        lab.startswith("NOT as pre-registered") and "ibm-0" in lab and "changed since the job was submitted" not in lab)
+    untimed = {k: v for k, v in rec19.items() if k != "submitted_utc"}
+    lab = label(untimed, pr, hardware_run=hw_with(dict(job_round1b=untimed)))
+    cases["analyze-round1b does not take a job whose time is not recorded for an earlier job of its own"] = (
+        lab.startswith("pre-registered"))
+    NOT = "NOT as pre-registered"
+    CH = "changed since the job was submitted"
+    lab = label(rec19, pr, hardware_run=hw_with(dict(job_round1b={k: v for k, v in first.items() if k != "submitted_utc"})))
+    cases["analyze-round1b counts another round-1b job whose time is not recorded as earlier"] = (
+        lab.startswith(NOT) and "ibm-0" in lab and CH not in lab)
+    lab = label(untimed, pr, hardware_run=hw_with(dict(job_round1b=dict(first, submitted_utc="2026-11-13T10:00:00Z"))))
+    cases["analyze-round1b counts every other round-1b job as earlier when the job's own time is not recorded"] = (
+        lab.startswith(NOT) and "ibm-0" in lab and CH not in lab)
+    own = hw_with()                                    # the analysed folder itself below the hardware_run/ scanned
+    shutil.copytree(w19, own / "this")
+    lab = label(rec19, pr, hardware_run=own, workdir=own / "this", extra={"job_round1b_also_ibm-0": first})
+    cases["analyze-round1b counts an earlier round-1b job kept beside the analysed one in its own folder"] = (
+        lab.startswith(NOT) and "ibm-0" in lab and CH not in lab)
+    lab = label(rec19, pr, hardware_run=own, workdir=own / "this")
+    cases["analyze-round1b in the real layout does not take the job for an earlier job of its own"] = (
+        lab.startswith("pre-registered"))
+    top = hw_with()
+    (top / "session.json").write_text(json.dumps(dict(job_round1b=first)))
+    lab = label(rec19, pr, hardware_run=top)
+    cases["analyze-round1b counts an earlier round-1b job recorded in hardware_run/ itself"] = (
+        lab.startswith(NOT) and "ibm-0" in lab and CH not in lab)
+    deep = hw_with()
+    (deep / "round1b" / "attempt2").mkdir(parents=True)
+    (deep / "round1b" / "attempt2" / "session.json").write_text(json.dumps(dict(job_round1b=first)))
+    lab = label(rec19, pr, hardware_run=deep)
+    cases["analyze-round1b counts an earlier round-1b job two folders below hardware_run/"] = (
+        lab.startswith(NOT) and "ibm-0" in lab and CH not in lab)
+    bad = hw_with()
+    (bad / "attempt9").mkdir()
+    (bad / "attempt9" / "session.json").write_text('{"job_round1b": {"id": "ibm-0",}')      # a hand edit's trailing comma
+    lab = label(rec19, pr, hardware_run=bad)
+    cases["analyze-round1b counts a session.json under hardware_run/ that cannot be read"] = (
+        lab.startswith(NOT) and "cannot be read" in lab and CH not in lab)
+    real_walk = R.os.walk
+
+    def walk_locked(top, onerror=None, **kw):
+        """os.walk meeting a folder it cannot list, as a folder at mode 000 is for anyone but root."""
+        if onerror is not None:
+            onerror(PermissionError(13, "Permission denied", str(Path(top) / "locked")))
+        yield from real_walk(top, onerror=onerror, **kw)
+    R.os.walk = walk_locked
+    try:
+        lab = label(rec19, pr, hardware_run=hw_with())
+    finally:
+        R.os.walk = real_walk
+    cases["analyze-round1b counts a folder under hardware_run/ that cannot be listed"] = (
+        lab.startswith(NOT) and "cannot be listed" in lab and CH not in lab)
+    res = label(dict(rec19, local_fake=True), pr, hardware_run=hw_with(dict(job_round1b=first)), full=True)
+    cases["analyze-round1b does not look in hardware_run/ for a rehearsal"] = (
+        isinstance(res, dict) and res["verdict"]["status"].startswith("rehearsal")
+        and res["preregistration"]["earlier_round1b_jobs"] == []
+        and not any("earlier round-1b job" in d for d in res["preregistration"]["deviations"]))
     bad_ref = tmpdir()
     ref = json.loads((R._STATE["bundle_round1b"] / "reference.json").read_text())
     ref["meta"]["theta"] = [0.116298, 0.248276]

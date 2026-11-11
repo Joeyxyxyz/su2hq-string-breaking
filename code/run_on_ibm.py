@@ -5,7 +5,8 @@ run_on_ibm.py -- round-1 runner, with the round-2 (Arm N) and round-1b jobs. Sub
   rings            pick the best-calibrated 12-qubit heavy-hex loop
   export-isa       write the transpiled (ISA) circuits of the witness and physics jobs (or of the
                    job named by --job) as QASM; submits nothing (the folder of a job already
-                   submitted is left as it is)
+                   submitted is left as it is). For a real --job round1b it first runs
+                   submit-round1b's pre-registration gate with this folder and this session's backend
   submit-witness   witness+cal job (register-integrity suite first, R3)
   fetch            retrieve a job's counts to JSON (--job witness|physics|armN|round1b)
   validate         verify the manifest from witness counts (unlocks physics, Arm N and round 1b)
@@ -33,11 +34,12 @@ run_on_ibm.py -- round-1 runner, with the round-2 (Arm N) and round-1b jobs. Sub
                    snapshot), run in local testing mode on qiskit-aer. Nothing is sent to IBM.
   all-armN --synthetic | --fake NAME   the same for the witness and Arm N jobs
   all-round1b --synthetic | --fake NAME   the same for the witness and round-1b jobs
-  check-round1b    the pre-registration gate of a real round-1b submission (--backend NAME), on its
-                   own: run it before the witness job, so that no QPU time is spent on a job the gate
-                   would refuse. Submits nothing and contacts nothing
+  check-round1b    the pre-registration gate of a real round-1b submission (--backend NAME) from
+                   --workdir, on its own: run it before the witness job, so that no QPU time is spent
+                   on a job the gate would refuse. Submits nothing and contacts nothing
   resolve-pending  after a real submission interrupted after the typed yes: --id JOB_ID records the
-                   job found in IBM's job list, --none drops the marker (--job names the job)
+                   job found in IBM's job list, --none drops the marker (--job names the job); --id
+                   also corrects an id it recorded that fetch never fetched
 
 State (session.json, counts, manifest, results) lives in --workdir (default <repo>/hardware_run,
 or <repo>/runs/synthetic and <repo>/runs/fake_NAME for a rehearsal); the bundles are read from
@@ -577,12 +579,23 @@ def _prereg_1b_record(info):
                                  "clean")}
 
 
+def _r1b_folder_problem():
+    """Why this --workdir may not hold a real round-1b job, or None: it must be hardware_run/ or a folder
+    below it, where analyze-round1b looks for earlier round-1b jobs."""
+    hw, wd = Path(_STATE["hardware_run"]).resolve(), Path(_STATE["workdir"]).resolve()
+    if wd == hw or hw in wd.parents:
+        return None
+    return (f"a real round 1b job goes in a folder below {hw}, where analyze-round1b looks for earlier round-1b "
+            f"jobs; this --workdir is {wd}")
+
+
 def prereg_1b_problems(backend_name, names, shots_map):
     """(info, problems): everything that stops a real round-1b submission to backend_name of the job
-    (names, shots_map) at the pre-registration gate. The pre-registration must be adopted, committed with
-    no change since, carry this runner's parameters and circuits hash, and name this backend. The job
-    must be its job (the circuits of JOB_1B, with the shots its block gives), the software the one it
-    fixes, the exact reference this repository's, and the code committed."""
+    (names, shots_map) from this --workdir at the pre-registration gate. The pre-registration must be
+    adopted, committed with no change since, carry this runner's parameters and circuits hash, and name
+    this backend. The job must be its job (the circuits of JOB_1B, with the shots its block gives), the
+    software the one it fixes, the exact reference this repository's, the code committed, and the folder
+    hardware_run/ or one below it."""
     info = read_prereg_1b()
     problems = list(info["problems"])
     if info["backend"] and info["backend"] != backend_name:
@@ -600,6 +613,9 @@ def prereg_1b_problems(backend_name, names, shots_map):
     if Path(_STATE["bundle_round1b"]).resolve() != (REPO / "candidates" / "round1b" / "bundle").resolve():
         problems.append(f"--bundle-round1b names {_STATE['bundle_round1b']}; a real submission uses this repository's "
                         "candidates/round1b/bundle, whose reference the pre-registration names")
+    folder = _r1b_folder_problem()
+    if folder:
+        problems.append(folder)
     code = r1b_code_state()
     if code:
         problems.append("the code is not all committed (" + "; ".join(code[:4]) + (f"; {len(code) - 4} more" if
@@ -620,9 +636,10 @@ def require_prereg_1b(backend_name, names, shots_map):
 
 
 def check_round1b(backend_name):
-    """check-round1b: the pre-registration gate of a real round-1b submission to backend_name, run on its
-    own, before any QPU time is used. Submits nothing and contacts nothing; the witness job, validate and
-    the submission guard (instance, plan, typed yes) still come after it."""
+    """check-round1b: the pre-registration gate of a real round-1b submission to backend_name from this
+    --workdir, run on its own, before any QPU time is used. Submits nothing and contacts nothing; the
+    witness job, validate and the submission guard (instance, plan, typed yes) still come after it, and
+    export-isa --job round1b runs the gate again once rings has chosen the session's backend."""
     info0 = read_prereg_1b()
     pr = info0.get("params") or {}
     try:
@@ -632,7 +649,8 @@ def check_round1b(backend_name):
     info, problems = prereg_1b_problems(backend_name, JOB_1B, shots)
     print(f"check-round1b: {info['path']}, status {info['status']}"
           + (f" {info['adopted_date']} by {info['adopted_by']}" if info["status"] == "ADOPTED" else "")
-          + (f", commit {info['commit'][:12]}" if info["commit"] else "") + f"; backend {backend_name}")
+          + (f", commit {info['commit'][:12]}" if info["commit"] else "") + f"; backend {backend_name}; "
+          f"--workdir {Path(_STATE['workdir']).resolve()}")
     for pb in problems:
         print(f"  - {pb}")
     if problems:
@@ -777,7 +795,7 @@ def submit(names, shots_map, backend, tag):
             if list(names) != JOB_1B or dict(shots_map) != {nm: _shots_of(nm, "round1b") for nm in JOB_1B}:
                 raise SystemExit("REFUSED: this is not the round 1b job (its 26 circuits with their shots)")
             meta["preregistration"] = _prereg_1b_record(read_prereg_1b())
-        else:
+        else:                # the gate, which includes the folder: hardware_run/ or one below it
             meta["preregistration"] = require_prereg_1b(backend.name, names, shots_map)
         meta["code"] = dict(r1b_code_hashes(), repo_commit=_repo_commit())
         meta["ring_chosen_by"] = load_session().get("ring_chosen_by")
@@ -837,6 +855,9 @@ def submit(names, shots_map, backend, tag):
     print(f"submitted {tag}: job_id={job.job_id()}  ({len(names)} circuits)")
 
 
+ENDED_WITHOUT_RESULTS = ("ERROR", "CANCELLED", "FAILED")   # how a job that ended without results reads
+
+
 def fetch(tag):
     s = load_session()
     info = s.get(f"job_{tag}")
@@ -851,12 +872,37 @@ def fetch(tag):
         print(f"{tag}: local fake-backend job; counts were written at submission")
         return
     svc = get_service()
-    job = svc.job(info["id"])
+    fix_id = (f"; if resolve-pending recorded a wrong id, run resolve-pending --job {tag} --id <the right id>"
+              if info.get("recovered_from_pending_utc") else "")
+    try:
+        job = svc.job(info["id"])
+    except Exception as e:  # noqa: BLE001 -- an id IBM does not know (RuntimeJobNotFound), or a dropped connection
+        raise SystemExit(f"NOT FETCHED: IBM returned no job {info['id']} ({type(e).__name__}: "
+                         f"{' '.join(str(e).split())[:200]}). Nothing was recorded: if the connection dropped, run "
+                         f"fetch --job {tag} again{fix_id}")
     try:
         res = job.result()             # waits until the job has run: on the Open Plan, possibly hours
-    except Exception as e:             # an ERROR or CANCELLED job raises: keep what is known, write no counts
-        extra = dict(error=f"{type(e).__name__}: {e}"[:1000], fetched_utc=_utc())
-        for k in ("status", "metrics", "usage"):
+    except Exception as e:             # noqa: BLE001 -- a job that failed or was cancelled, or a wait that broke off
+        err = f"{type(e).__name__}: {e}"[:1000]
+        try:
+            status = str(job.status())
+        except Exception as e2:  # noqa: BLE001
+            status = f"unreadable ({type(e2).__name__})"
+        if not status.rsplit(".", 1)[-1].strip().upper().startswith(ENDED_WITHOUT_RESULTS):
+            # a dropped connection or a timeout while the job waits or runs: it has not ended, so record nothing
+            raise SystemExit(f"NOT FETCHED: no results reached this command for the {tag} job {info['id']} "
+                             f"({err[:300]}), and IBM reads its status as {status}. Only a job that reads ERROR or "
+                             f"CANCELLED has ended without results. Nothing was recorded: run fetch --job {tag} again. "
+                             f"Start a new attempt only after fetch --job {tag} has recorded this job as ended without "
+                             "results (it does so once IBM reads it as failed or cancelled)"
+                             + ("; until then analyze-round1b counts it as an earlier round-1b job" if tag == "round1b"
+                                else ""))
+        extra = dict(error=err, status=status, fetched_utc=_utc())     # it ended without results: keep what is known
+        try:
+            extra["reason"] = job.error_message()    # qiskit-ibm-runtime 0.51: IBM's reason, read with the status
+        except Exception as e2:  # noqa: BLE001
+            extra["reason"] = f"unavailable: {type(e2).__name__}"
+        for k in ("metrics", "usage"):
             try:
                 extra[k] = getattr(job, k)()
             except Exception as e2:  # noqa: BLE001
@@ -864,11 +910,20 @@ def fetch(tag):
         s = load_session()
         s[f"job_{tag}"].update(extra)
         save_session(s)
-        then = ("" if tag == "witness" else
-                f", which first needs rings --backend {info.get('backend')} --ring "
-                f"{','.join(map(str, info.get('ring') or []))}, then submit-witness, fetch --job witness and validate")
-        raise SystemExit(f"REFUSED: the {tag} job {info['id']} ended without results ({extra['error'][:300]}). Its "
-                         f"record is kept in session.json. A new attempt goes in a new --workdir below hardware_run/{then}")
+        if tag == "witness":
+            then = ""
+        elif tag == "round1b":         # rings must rank the rings again: a ring chosen with --ring is a deviation
+            then = (f", which first needs rings --backend {info.get('backend')} without --ring, then submit-witness, "
+                    "fetch --job witness and validate")
+        else:
+            then = (f", which first needs rings --backend {info.get('backend')} --ring "
+                    f"{','.join(map(str, info.get('ring') or []))}, then submit-witness, fetch --job witness and validate")
+        why = extra["reason"]
+        if not (isinstance(why, str) and why.strip() and not why.startswith("unavailable")):
+            why = extra["error"]       # a cancelled job has no reason: the exception says what is known
+        raise SystemExit(f"REFUSED: the {tag} job {info['id']} ended without results (IBM reads it as {status}: "
+                         f"{' '.join(why.split())[:300]}). Its record is kept in session.json. A new attempt goes in a "
+                         f"new --workdir below hardware_run/{then}")
     names = info["names"]
     want = info.get("shots") or {}
     shots = [getattr(getattr(getattr(r, "data", None), "c", None), "num_shots", None) for r in res]
@@ -876,7 +931,7 @@ def fetch(tag):
                                        for n, nm in zip(shots, names)):
         raise SystemExit(f"REFUSED: job {info['id']} returned {len(shots)} results with shots {sorted(set(shots), key=str)}, "
                          f"and the {tag} record names {len(names)} circuits: it is not this {tag} job. Nothing was "
-                         "written")
+                         f"written{fix_id}")
     _write_counts(tag, res, names)
     extra = {}
     for k in ("metrics", "usage"):
@@ -894,23 +949,37 @@ def fetch(tag):
 
 def resolve_pending(job_tag, job_id, none):
     """After an interrupted real submission: record the job that IBM's job list shows (job_id), or drop the
-    marker when the list shows none. fetch then checks that the job's results fit the record."""
+    marker when the list shows none. fetch then checks that the job's results fit the record. An id that
+    resolve-pending recorded and that fetch never fetched (or recorded as ended) can be corrected with
+    another --id; the ids it replaces are kept in the record (replaced_ids)."""
     if job_tag is None or (job_id is None) == (not none):
         raise SystemExit("resolve-pending needs --job and exactly one of --id JOB_ID or --none")
     if job_id is not None and (not job_id.strip() or job_id != job_id.strip() or any(c.isspace() for c in job_id)):
         raise SystemExit(f"REFUSED: {job_id!r} is not a job id; copy the id from your account's job list")
     s = load_session()
     p = s.get(f"job_{job_tag}_pending")
+    rec = s.get(f"job_{job_tag}") or {}
+    unfetched = bool(rec.get("recovered_from_pending_utc") and not (rec.get("fetched_utc") or rec.get("error")))
+    if p is None and unfetched and job_id is not None and job_id != rec.get("id"):
+        # an id that resolve-pending recorded and fetch never fetched: correct it, keeping the id it replaces
+        p = {k: v for k, v in rec.items() if k not in ("id", "local_fake", "recovered_from_pending_utc")}
+        p["replaced_ids"] = [*(rec.get("replaced_ids") or []), rec.get("id")]
+        s.pop(f"job_{job_tag}")
+    hint = (f"; it records job {rec.get('id')}, which resolve-pending recorded and fetch has not fetched: run fetch "
+            f"--job {job_tag}, or resolve-pending --job {job_tag} --id <the right id> if that id is wrong"
+            if unfetched else "")
     if p is None:
-        raise SystemExit(f"REFUSED: session.json in this --workdir has no pending {job_tag} submission")
+        raise SystemExit(f"REFUSED: session.json in this --workdir has no pending {job_tag} submission{hint}")
     if s.get(f"job_{job_tag}"):
         raise SystemExit(f"REFUSED: session.json already records a {job_tag} job ({s[f'job_{job_tag}'].get('id')})")
     if job_id is not None:
         s[f"job_{job_tag}"] = dict(p, id=job_id, local_fake=False, recovered_from_pending_utc=_utc())
-        msg = f"{job_tag}: job {job_id} recorded from the pending submission; now run fetch --job {job_tag}"
+        msg = (f"{job_tag}: job {job_id} recorded from the pending submission"
+               + (f", in place of {', '.join(map(str, p['replaced_ids']))}" if p.get("replaced_ids") else "")
+               + f"; now run fetch --job {job_tag}")
     else:
         msg = f"{job_tag}: pending marker removed; this --workdir may submit the {job_tag} job again"
-    s.pop(f"job_{job_tag}_pending")
+    s.pop(f"job_{job_tag}_pending", None)
     save_session(s)
     print(msg)
 
@@ -1650,28 +1719,62 @@ def r1b_rule(odr, exact):
     return worst, bool(worst <= R1B_TOL + 1e-12)
 
 
-def _r1b_earlier_jobs(job, at_sub):
-    """Round-1b jobs recorded in other folders under hardware_run/ with the same pre-registration file
-    (its sha256), submitted before this one, whose results were fetched without an error: under the
-    pre-registration only the first job with results counts. Each: id, folder, submitted_utc."""
-    if not (job and at_sub and at_sub.get("sha256")):
+def _r1b_sent_utc(rec):
+    """When a round-1b job was sent: its submitted_utc or, for a job that resolve-pending recorded or a
+    pending marker, the time the marker was written, just before sending ("" if neither is recorded)."""
+    return str(rec.get("submitted_utc") or rec.get("started_utc") or "")
+
+
+def _r1b_folder_name(path, root):
+    """path as the records name it: relative to the folder that holds hardware_run/."""
+    try:
+        return str(Path(path).relative_to(Path(root).parent))
+    except ValueError:
+        return str(path)
+
+
+def _r1b_earlier_jobs(job):
+    """The other round-1b jobs recorded under hardware_run/ (in it or any folder below it, sent under any
+    pre-registration or none) that were sent before this one and are not recorded as ended without
+    results: their results were fetched, or they were never fetched, or a submission's marker still waits
+    for resolve-pending. Only the first round-1b job sent can count, so each makes this one a deviation. A
+    job whose time is not recorded counts as earlier, and so does a session.json that cannot be read or a
+    folder that cannot be listed. Each: id, folder, sent_utc, state."""
+    if not job:
         return []
-    here = Path(_STATE["workdir"]).resolve()
-    out = []
+    mine, out = _r1b_sent_utc(job), []
     root = Path(_STATE["hardware_run"])
-    for f in sorted(root.glob("**/session.json")):
-        if f.parent.resolve() == here:
-            continue
+    found, unlisted = [], []
+    for d, _dirs, files in os.walk(root, onerror=unlisted.append):
+        if SESSION in files:
+            found.append(Path(d) / SESSION)
+    for e in unlisted:
+        where = Path(getattr(e, "filename", None) or root)
+        if isinstance(e, FileNotFoundError) and where == root:
+            continue                   # no hardware_run/ at all: no earlier job
+        out.append(dict(id=None, folder=_r1b_folder_name(where, root), sent_utc=None,
+                        state=f"this folder cannot be listed ({type(e).__name__}): check it by hand"))
+    for f in sorted(found):
         try:
-            rec = (json.loads(f.read_text()) or {}).get("job_round1b") or {}
-        except (OSError, ValueError):
+            s = json.loads(f.read_text())
+        except (OSError, ValueError) as e:     # it may record an earlier job: count it, as an unknown time is
+            out.append(dict(id=None, folder=_r1b_folder_name(f.parent, root), sent_utc=None,
+                            state=f"its session.json cannot be read ({type(e).__name__}): check it by hand"))
             continue
-        same = (rec.get("preregistration") or {}).get("sha256") == at_sub.get("sha256")
-        if (same and rec.get("fetched_utc") and not rec.get("error") and rec.get("id") != job.get("id")
-                and str(rec.get("submitted_utc", "")) < str(job.get("submitted_utc", "~"))):
-            out.append(dict(id=rec.get("id"), folder=str(f.parent.relative_to(root.parent)),
-                            submitted_utc=rec.get("submitted_utc")))
-    return sorted(out, key=lambda r: str(r["submitted_utc"]))
+        for key, rec in (s.items() if isinstance(s, dict) else ()):
+            if not (isinstance(rec, dict) and (key in ("job_round1b", "job_round1b_pending")
+                                               or key.startswith("job_round1b_also_"))):
+                continue
+            if rec.get("error") or (rec.get("id") is not None and rec.get("id") == job.get("id")):
+                continue
+            t = _r1b_sent_utc(rec)
+            if t and mine and t >= mine:
+                continue
+            state = ("its submission may have reached IBM: run resolve-pending there" if key == "job_round1b_pending"
+                     else "its results were fetched" if rec.get("fetched_utc") else "not fetched")
+            out.append(dict(id=rec.get("id"), folder=_r1b_folder_name(f.parent, root), sent_utc=t or None,
+                            state=state))
+    return sorted(out, key=lambda r: str(r["sent_utc"] or ""))
 
 
 def analyze_round1b(synthetic=False):
@@ -1680,8 +1783,10 @@ def analyze_round1b(synthetic=False):
     from one joint bootstrap of every count of the job, and one rule on the ODR values. The raw values,
     the 3-sigma readings, the meson number, the reflection asymmetry and t = 4..6 are reported, not gated.
     The verdict is labelled pre-registered only if the job record shows the pre-registration adopted
-    at submission and the file, the runner's parameters and the analysis code (r1b_code_hashes) are
-    unchanged since; a rehearsal is labelled as one."""
+    at submission, the file, the runner's parameters and the analysis code (r1b_code_hashes) are
+    unchanged since, the ring is the one rings ranked first, and no other round-1b job sent earlier is
+    left that is not recorded as ended without results (_r1b_earlier_jobs); a rehearsal is labelled
+    as one, and its results do not depend on what hardware_run/ holds."""
     if not _p("manifest_verified.json").exists():
         raise SystemExit("REFUSED: no verified manifest in this --workdir; run validate first (R2)")
     man = MeasurementManifest.from_json(_p("manifest_verified.json").read_text())
@@ -1789,27 +1894,31 @@ def analyze_round1b(synthetic=False):
     now = _prereg_1b_record(now_info)
     code_now = r1b_code_hashes()
     backend_s = str(s.get("backend") or "")
-    changed = []
-    earlier = _r1b_earlier_jobs(job, at_sub)
+    rehearsal = (synthetic or _STATE["fake"] or job.get("local_fake") or backend_s == "synthetic"
+                 or backend_s.startswith("fake_"))
+    changed, deviations = [], []
+    earlier = [] if rehearsal else _r1b_earlier_jobs(job)     # a rehearsal's results never depend on hardware_run/
     if at_sub and at_sub.get("status") == "ADOPTED":
         if at_sub.get("sha256") != now.get("sha256"):
             changed.append("the pre-registration file")
-        if job.get("ring_chosen_by") != "rings ranking":
-            changed.append(f"the ring was not the one the rings ranking chose ({job.get('ring_chosen_by') or 'not recorded'})")
-        if earlier:
-            changed.append(f"an earlier round-1b job under the same pre-registration returned results "
-                           f"({earlier[0]['id']} in {earlier[0]['folder']}), and only the first counts")
         changed += [f"the runner's parameters ({p})" for p in now_info["problems"] if p.startswith("parameter")]
         sub_code = job.get("code") or {}
         changed += [k for k, v in code_now.items() if sub_code.get(k) != v]
-    if (synthetic or _STATE["fake"] or job.get("local_fake") or backend_s == "synthetic"
-            or backend_s.startswith("fake_")):
+        if job.get("ring_chosen_by") != "rings ranking":
+            deviations.append(f"the ring was not the one the rings ranking chose "
+                              f"({job.get('ring_chosen_by') or 'not recorded'})")
+        if earlier:
+            e0 = earlier[0]
+            deviations.append(f"an earlier round-1b job ({e0['id'] or 'no id recorded'} in {e0['folder']}: {e0['state']}) "
+                              "is not recorded as ended without results, and only the first round-1b job sent can count")
+    if rehearsal:
         label = "rehearsal: not a pre-registered verdict"
-    elif at_sub and at_sub.get("status") == "ADOPTED" and not changed:
+    elif at_sub and at_sub.get("status") == "ADOPTED" and not changed and not deviations:
         label = "pre-registered: adopted when the job was submitted; the file and the code are unchanged since"
     elif at_sub and at_sub.get("status") == "ADOPTED":
-        label = (f"NOT as pre-registered: changed since the job was submitted: {', '.join(changed)}. The submission's "
-                 f"commit was {(job.get('code') or {}).get('repo_commit') or 'not recorded'}")
+        why = ([f"changed since the job was submitted: {', '.join(changed)}"] if changed else []) + deviations
+        label = (f"NOT as pre-registered: {'; '.join(why)}. The submission's commit was "
+                 f"{(job.get('code') or {}).get('repo_commit') or 'not recorded'}")
     else:
         label = "not pre-registered: no adopted pre-registration is recorded for this job"
     verdict = dict(
@@ -1830,8 +1939,8 @@ def analyze_round1b(synthetic=False):
             "the paper's published ibm_torino values against its own classical column (Tables I-III); the "
             "tolerance was set from them (their largest deviation, 0.039, plus a noise margin), so they pass")),
         preregistration=dict(at_submission=at_sub, now=now, code_at_submission=job.get("code"), code_now=code_now,
-                             changed_since_submission=changed, ring_chosen_by=job.get("ring_chosen_by"),
-                             earlier_jobs_with_results_under_it=earlier),
+                             changed_since_submission=changed, deviations=deviations,
+                             ring_chosen_by=job.get("ring_chosen_by"), earlier_round1b_jobs=earlier),
         provenance=dict(
             analyzed_utc=_utc(), synthetic=bool(synthetic), fake_backend=_STATE["fake"],
             job_id=job.get("id"), bootstrap=dict(replicates=R1B_NBOOT, seed=R1B_BOOT_SEED),
@@ -1929,8 +2038,14 @@ def main(argv=None):
                              "a --synthetic session has none")
         if not bname:
             raise SystemExit("REFUSED: export-isa needs the ring and backend in session.json: run rings first")
-        be = get_backend(bname)
         tags = [a.job] if a.job else ["witness", "physics"]
+        if "round1b" in tags and not a.fake and not _recorded(load_session(), "round1b"):
+            # submit-round1b's gate, with this folder and the backend rings chose, before the witness job uses QPU time
+            info, probs = prereg_1b_problems(bname, JOB_1B, {nm: _shots_of(nm, "round1b") for nm in JOB_1B})
+            if probs:
+                raise SystemExit(f"REFUSED: submit-round1b would refuse this folder's round-1b job ({info['path']}): "
+                                 + "; ".join(probs) + ". Nothing was transpiled, and no QPU time has been used")
+        be = get_backend(bname)
         for tag in tags:
             export_isa(JOBS[tag], be, tag)
         print(f"ISA circuits in {' and '.join(str(_p('isa_qasm_' + t)) for t in tags)} (nothing submitted)")

@@ -63,9 +63,19 @@ paper's Eq. (2).
   measurements. For 16,000 shots its defaults give 32 randomizations of 500 shots each.
 * **Order.** The witness job runs first, then validate, then the round-1b job, which is not
   submitted unless the witness passes.
-* **Which job counts.** The first round-1b job submitted under this file that returns results is
-  the pre-registered one. A job that ends without results does not count, and a new attempt may
-  follow it. A later job with results is a deviation, reported beside the first with its reason.
+* **Which job counts.** Only the first round-1b job sent, under this file or any other, can be the
+  pre-registered one. A round-1b job is a deviation, reported beside the first with its reason, if
+  another round-1b job was sent before it (or at a time not recorded) that `fetch` has not recorded
+  as ended without results: one whose results were fetched, one not yet fetched, or a submission
+  that may have reached IBM and awaits `resolve-pending`. A job has ended without results when IBM
+  reads it as failed or cancelled; once `fetch` has recorded that, it no longer counts, and a new
+  attempt may follow it. Every real round-1b job runs in `hardware_run/` or a folder below it,
+  where `analyze-round1b` looks for earlier ones; a record there that cannot be read counts as an
+  earlier job. The runner reads only this file, so a later job sent under another version of it
+  changes this file after the first job was submitted, and a new run of `analyze-round1b` on the
+  first job then labels its verdict NOT as pre-registered too (Section 10). Analyse the first job
+  and commit its folder, with its `results_round1b.json`, before editing this file; analyse it
+  again only at the commit its job record names.
 
 ## 4. The witness
 
@@ -165,7 +175,8 @@ counts as a failure.
   odd under dt → −dt. ODR also mis-corrects noise that acts differently on the physics and the
   reference circuits. In the FakeMarrakesh rehearsals, x = 6 and 7 agree before ODR and differ
   after it.
-* **In simulation** (`results/candidate/round1b_check.json`, 16,000 shots):
+* **In simulation** (16,000 shots unless stated; `results/candidate/round1b_check.json`, except for
+  the FakeMarrakesh item):
   * A perfect device passes in 20 of 20 runs.
   * **A faithful device.** Its noise is one the analysis removes exactly: global depolarizing, with
     keep factors 0.80, 0.65 and 0.55 at t = 1, 2, 3, between the lowest and the median of the
@@ -174,18 +185,22 @@ counts as a failure.
   * **The same device, with fixed deviations added.** With the paper's ibm_torino deviations from
     its classical column added at x = 5..8, it passes in 93.5% of runs (87% at 8000 shots, which is
     why the job has 16,000). With 1.5 times those deviations it passes in 49%.
-  * **Every Trotter angle short.** With every angle 10% short, δ = 0.021, 0.051 and 0.044 at
-    t = 1, 2, 3, which passes on an otherwise noiseless device. With the faithful device's noise
-    it passes in 115 of 200 runs. 5% short passes in 198 of 200 runs, and 15% short (δ = 0.031,
-    0.080, 0.072) in none. ODR cannot see this error, because the reference circuit still returns
-    to its initial state.
+  * **Every Trotter angle short.** With every angle 10% short and no other noise, computed from
+    exact outcome probabilities (no sampling), δ = 0.021, 0.051 and 0.044 at t = 1, 2, 3: within
+    the rule. With the faithful device's noise, at 16,000 shots, it passes in 115 of 200 runs; 5%
+    short passes in 198 of 200 runs, and 15% short (δ = 0.031, 0.080, 0.072 without noise or
+    sampling) in none. ODR cannot see this error, because the reference circuit still returns to
+    its initial state.
   * **The FakeMarrakesh snapshot of 2025-02-26 lies near the tolerance at t = 3.** Through the
     runner at 16,000 shots, δ = 0.023, 0.030 and 0.080, the last at x = 7 (7.6σ): it fails at
     t = 3. An earlier 8000-shot sample of the same noise model gave 0.022, 0.033 and 0.0597: it
     passes the rule, and fails only the 0.04 and 3σ readings. The two samples differ by shot noise
     alone (at most 2.1 combined standard errors). In the 16,000-shot sample the measured profile
     breaks the exact profile's reflection symmetry: at t = 3, D_6 − D_7 = −0.094 ± 0.011. Its
-    mirror-averaged profile's δ is 0.015, 0.012 and 0.033.
+    mirror-averaged profile's δ is 0.015, 0.012 and 0.033. Sources:
+    `results/noise/fake_marrakesh_round1b_results_round1b.json` (16,000 shots),
+    `results/candidate/fake_marrakesh_rehearsal.json` (8000 shots) and
+    `results/noise/fake_marrakesh_round1b_vs_candidate.json` (the two compared).
 
 ## 9. Budget
 
@@ -212,7 +227,8 @@ without twirling or dynamical decoupling, and this runner enables both. The Open
   * after the job was submitted, this file changed;
   * the runner's parameters no longer equal Section 11;
   * any module under `code/`, the exact reference or the paper's tables changed;
-  * the ring was chosen by hand, or an earlier job under this file returned results (Section 3).
+  * the ring was chosen by hand, or another round-1b job sent before it, under any pre-registration,
+    is not recorded as ended without results (Section 3).
 
 ## 11. Parameters
 

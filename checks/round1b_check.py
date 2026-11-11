@@ -109,6 +109,24 @@ def rule_all(est, ref):
     return rows, all(r["within"] for r in rows.values())
 
 
+BACKEND_NAME = r"[A-Za-z0-9][A-Za-z0-9_.-]*"     # a backend's name: one word, as ibm_marrakesh
+
+
+def in_block(lines):
+    """For each line, whether it lies inside the round1b-parameters block (its fences excluded)."""
+    out, inb = [], False
+    for ln in lines:
+        if ln == "```round1b-parameters":
+            inb = True
+            out.append(False)
+        elif inb and ln == "```":
+            inb = False
+            out.append(False)
+        else:
+            out.append(inb)
+    return out
+
+
 def prereg_table(text):
     """The rows '| 1.0 | +0.123 | ... |' of the pre-registration's exact-value table."""
     rows = {}
@@ -148,16 +166,23 @@ def main():
 
     # 2. pre-registration
     info = R.read_prereg_1b()
-    text = Path(R._STATE["prereg_round1b"]).read_text() if info["exists"] else ""
+    # the bytes as the runner reads them (no newline translation), so that a CRLF copy fails here as there
+    text = Path(R._STATE["prereg_round1b"]).read_bytes().decode("utf-8", errors="replace") if info["exists"] else ""
     tab = prereg_table(text)
     want = {f"{n * PP.DT:.1f}": [round(ref["arm_P"][str(n)]["subtracted"][x], 3) for x in R.R1B_SITES]
             for n in R.R1B_GATED_STEPS}
     param_problems = [p for p in info["problems"] if p not in (info["status_problem"], info["git_problem"])]
     lines = text.split("\n")
+    # the file outside its status line and its backend's name (one name, as the runner reads the value), which
+    # adoption may change without a new run
+    blank = [("backend: " if b and ln.startswith("backend: ") and re.fullmatch(BACKEND_NAME, ln[9:].rstrip()) else ln)
+             for ln, b in zip(lines, in_block(lines))]
     rep["preregistration"] = dict(
         path=info["path"], status=info["status"], backend=info["backend"], parameter_problems=param_problems,
         expected_parameters=R.prereg_1b_parameters(), sha256=info["sha256"],
         sha256_outside_line_3=hashlib.sha256("\n".join(lines[:2] + lines[3:]).encode()).hexdigest() if text else None,
+        sha256_outside_line_3_and_backend=(hashlib.sha256("\n".join(blank[:2] + blank[3:]).encode()).hexdigest()
+                                           if text else None),
         other_problems=[p for p in info["problems"] if p not in param_problems],
         table=tab, table_expected=want, table_ok=all(tab.get(t) == v for t, v in want.items()) and len(tab) == len(want))
     prereg_ok = info["exists"] and not param_problems and rep["preregistration"]["table_ok"] and info["backend"] is not None
