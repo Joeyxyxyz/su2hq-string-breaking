@@ -1,6 +1,6 @@
 # Pre-registration, round 1b: the paper's protocol on an IBM Heron device
 
-Status: DRAFT
+Status: ADOPTED 2026-11-23 by Joey Messina
 
 Drafted 2026-11-10 from round 1's draft amendment (PREREGISTRATION_AMENDMENT_1.md, items A to D)
 and DECISIONS.md items 1 to 9. A draft has no force. It takes effect when it is adopted before any
