@@ -1,0 +1,16 @@
+OPENQASM 3.0;
+include "stdgates.inc";
+bit[12] c;
+x $128;
+c[0] = measure $105;
+c[1] = measure $106;
+c[2] = measure $107;
+c[3] = measure $108;
+c[4] = measure $109;
+c[5] = measure $118;
+c[6] = measure $129;
+c[7] = measure $128;
+c[8] = measure $127;
+c[9] = measure $126;
+c[10] = measure $125;
+c[11] = measure $117;

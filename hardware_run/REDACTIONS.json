@@ -1,0 +1,25 @@
+{
+  "about": "Redaction made on 2026-12-01 before publication. hardware_run/SHA256SUMS is the list taken when the evidence was collected and is left unchanged, so its line for round1b/session.json lists the ORIGINAL file's sha256. This is the one declared mismatch; verify.sh checks that it is exactly this one.",
+  "file": "round1b/session.json",
+  "what": "The IBM Cloud service-instance CRN, which embeds the IBM Cloud account ID and the instance ID. It is an identifier, not a credential.",
+  "json_paths": [
+    "instance",
+    "job_witness.instance",
+    "job_round1b.instance"
+  ],
+  "occurrences": 3,
+  "placeholder": "crn:v1:bluemix:public:quantum-computing:us-east:a/REDACTED-ACCOUNT-ID:REDACTED-INSTANCE-ID::",
+  "original": {
+    "sha256": "edc9cc203096eb1a3a0648634cd812dd0ac29227bdea5f89eca2621d7c0e4eec",
+    "size_bytes": 10386,
+    "git_blob": "321fdd714c01dcad8ffa8290611d76e57992e012",
+    "commit": "36f84db635378c2b4533f994b9d03b666b098551",
+    "crn_sha256": "a194202198401bd33698db686b0462be1dadb495bf4d5434eb223956a21a7b77"
+  },
+  "redacted": {
+    "sha256": "3737e2b6990c4b28a3d8bcdde8789e72d82b5be63c94d9d3b02390d61849f005",
+    "size_bytes": 10299
+  },
+  "how_to_check": "Put the original CRN in place of the placeholder (3 times, byte for byte): the file's sha256 is then original.sha256. Its sha256 alone is original.crn_sha256. Nothing else in the file was changed.",
+  "kept_privately": "The original file and the original commit are kept offline by the owner."
+}

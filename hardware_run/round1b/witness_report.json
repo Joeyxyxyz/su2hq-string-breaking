@@ -1,0 +1,196 @@
+{
+ "marginal_suite": {
+  "checks": [
+   [
+    "all_zeros",
+    true,
+    "max marginal=0.028"
+   ],
+   [
+    "walk_0",
+    true,
+    "<bit_0>=0.986 max other=0.029"
+   ],
+   [
+    "walk_1",
+    true,
+    "<bit_1>=0.980 max other=0.024"
+   ],
+   [
+    "walk_2",
+    true,
+    "<bit_2>=0.989 max other=0.026"
+   ],
+   [
+    "walk_3",
+    true,
+    "<bit_3>=0.993 max other=0.029"
+   ],
+   [
+    "walk_4",
+    true,
+    "<bit_4>=0.989 max other=0.027"
+   ],
+   [
+    "walk_5",
+    true,
+    "<bit_5>=0.990 max other=0.035"
+   ],
+   [
+    "walk_6",
+    true,
+    "<bit_6>=0.988 max other=0.030"
+   ],
+   [
+    "walk_7",
+    true,
+    "<bit_7>=0.983 max other=0.028"
+   ],
+   [
+    "walk_8",
+    true,
+    "<bit_8>=0.967 max other=0.022"
+   ],
+   [
+    "walk_9",
+    true,
+    "<bit_9>=0.993 max other=0.024"
+   ],
+   [
+    "walk_10",
+    true,
+    "<bit_10>=0.982 max other=0.032"
+   ],
+   [
+    "walk_11",
+    true,
+    "<bit_11>=0.980 max other=0.026"
+   ]
+  ],
+  "passed": true,
+  "bit_order": "index_from_right"
+ },
+ "preregistered": {
+  "passed": true,
+  "modal_checks": [
+   {
+    "circuit": "all_zeros",
+    "modal_matches": true,
+    "modal_fraction": 0.834
+   },
+   {
+    "circuit": "walk_0",
+    "modal_matches": true,
+    "modal_fraction": 0.837
+   },
+   {
+    "circuit": "walk_1",
+    "modal_matches": true,
+    "modal_fraction": 0.8485
+   },
+   {
+    "circuit": "walk_2",
+    "modal_matches": true,
+    "modal_fraction": 0.831
+   },
+   {
+    "circuit": "walk_3",
+    "modal_matches": true,
+    "modal_fraction": 0.828
+   },
+   {
+    "circuit": "walk_4",
+    "modal_matches": true,
+    "modal_fraction": 0.833
+   },
+   {
+    "circuit": "walk_5",
+    "modal_matches": true,
+    "modal_fraction": 0.826
+   },
+   {
+    "circuit": "walk_6",
+    "modal_matches": true,
+    "modal_fraction": 0.824
+   },
+   {
+    "circuit": "walk_7",
+    "modal_matches": true,
+    "modal_fraction": 0.826
+   },
+   {
+    "circuit": "walk_8",
+    "modal_matches": true,
+    "modal_fraction": 0.8375
+   },
+   {
+    "circuit": "walk_9",
+    "modal_matches": true,
+    "modal_fraction": 0.8395
+   },
+   {
+    "circuit": "walk_10",
+    "modal_matches": true,
+    "modal_fraction": 0.8245
+   },
+   {
+    "circuit": "walk_11",
+    "modal_matches": true,
+    "modal_fraction": 0.845
+   }
+  ],
+  "readout": {
+   "0": {
+    "p1_given_0": 0.01688,
+    "p0_given_1": 0.01712
+   },
+   "1": {
+    "p1_given_0": 0.02813,
+    "p0_given_1": 0.02487
+   },
+   "2": {
+    "p1_given_0": 0.009,
+    "p0_given_1": 0.00925
+   },
+   "3": {
+    "p1_given_0": 0.00937,
+    "p0_given_1": 0.00738
+   },
+   "4": {
+    "p1_given_0": 0.00912,
+    "p0_given_1": 0.01038
+   },
+   "5": {
+    "p1_given_0": 0.015,
+    "p0_given_1": 0.01538
+   },
+   "6": {
+    "p1_given_0": 0.011,
+    "p0_given_1": 0.01238
+   },
+   "7": {
+    "p1_given_0": 0.01438,
+    "p0_given_1": 0.01612
+   },
+   "8": {
+    "p1_given_0": 0.02863,
+    "p0_given_1": 0.0285
+   },
+   "9": {
+    "p1_given_0": 0.00725,
+    "p0_given_1": 0.00638
+   },
+   "10": {
+    "p1_given_0": 0.01875,
+    "p0_given_1": 0.0225
+   },
+   "11": {
+    "p1_given_0": 0.02187,
+    "p0_given_1": 0.01975
+   }
+  },
+  "worst_readout_error": 0.02863,
+  "threshold": 0.05
+ },
+ "at": "2026-11-23T19:21:21Z"
+}

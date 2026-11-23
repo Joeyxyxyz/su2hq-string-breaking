@@ -1,0 +1,377 @@
+{
+ "instance": "crn:v1:bluemix:public:quantum-computing:us-east:a/REDACTED-ACCOUNT-ID:REDACTED-INSTANCE-ID::",
+ "ring_candidates": [
+  {
+   "score": 0.014837283556310706,
+   "err2q": 0.0022793001578732056,
+   "err_readout": 0.025115966796875,
+   "err_readout_worst": 0.060791015625,
+   "ring": [
+    105,
+    106,
+    107,
+    108,
+    109,
+    118,
+    129,
+    128,
+    127,
+    126,
+    125,
+    117
+   ]
+  },
+  {
+   "score": 0.014885512070627813,
+   "err2q": 0.0023427874612528127,
+   "err_readout": 0.02508544921875,
+   "err_readout_worst": 0.060791015625,
+   "ring": [
+    123,
+    124,
+    125,
+    126,
+    127,
+    137,
+    147,
+    146,
+    145,
+    144,
+    143,
+    136
+   ]
+  },
+  {
+   "score": 0.01557601682575132,
+   "err2q": 0.0026670812788763196,
+   "err_readout": 0.02581787109375,
+   "err_readout_worst": 0.1170654296875,
+   "ring": [
+    65,
+    66,
+    67,
+    68,
+    69,
+    78,
+    89,
+    88,
+    87,
+    86,
+    85,
+    77
+   ]
+  },
+  {
+   "score": 0.015720747779765974,
+   "err2q": 0.0056906371026826386,
+   "err_readout": 0.020060221354166668,
+   "err_readout_worst": 0.0509033203125,
+   "ring": [
+    131,
+    132,
+    133,
+    134,
+    135,
+    139,
+    155,
+    154,
+    153,
+    152,
+    151,
+    138
+   ]
+  },
+  {
+   "score": 0.01725969773950249,
+   "err2q": 0.003923516098877491,
+   "err_readout": 0.02667236328125,
+   "err_readout_worst": 0.1326904296875,
+   "ring": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    17,
+    27,
+    26,
+    25,
+    24,
+    23,
+    16
+   ]
+  }
+ ],
+ "ring_chosen_by": "rings ranking",
+ "ring": [
+  105,
+  106,
+  107,
+  108,
+  109,
+  118,
+  129,
+  128,
+  127,
+  126,
+  125,
+  117
+ ],
+ "backend": "ibm_marrakesh",
+ "job_witness": {
+  "id": "dc293b5s2omc738bjo7g",
+  "names": [
+   "all_zeros",
+   "walk_0",
+   "walk_1",
+   "walk_2",
+   "walk_3",
+   "walk_4",
+   "walk_5",
+   "walk_6",
+   "walk_7",
+   "walk_8",
+   "walk_9",
+   "walk_10",
+   "walk_11",
+   "cal_0",
+   "cal_1"
+  ],
+  "backend": "ibm_marrakesh",
+  "ring": [
+   105,
+   106,
+   107,
+   108,
+   109,
+   118,
+   129,
+   128,
+   127,
+   126,
+   125,
+   117
+  ],
+  "instance": "crn:v1:bluemix:public:quantum-computing:us-east:a/REDACTED-ACCOUNT-ID:REDACTED-INSTANCE-ID::",
+  "submitted_utc": "2026-11-23T19:19:08Z",
+  "local_fake": false,
+  "shots": {
+   "all_zeros": 2000,
+   "walk_0": 2000,
+   "walk_1": 2000,
+   "walk_2": 2000,
+   "walk_3": 2000,
+   "walk_4": 2000,
+   "walk_5": 2000,
+   "walk_6": 2000,
+   "walk_7": 2000,
+   "walk_8": 2000,
+   "walk_9": 2000,
+   "walk_10": 2000,
+   "walk_11": 2000,
+   "cal_0": 8000,
+   "cal_1": 8000
+  },
+  "isa_sha256": {
+   "all_zeros": "4a0af0350c102e55d2f775b6960c1afe8fc49e99d69eba7e34a5c4374f1144ad",
+   "walk_0": "333b24acfa4d04ffa73177a22d4394761e96929ca45b0aa5eafd8a2b512b0890",
+   "walk_1": "c8cdadb8fcbb1c62f4bcfa45a210030d81a7f0359c5cfb7f4613af593081ebb7",
+   "walk_2": "1237fa8813c85410b08635e434ceb10d9b443632d6d93748fd1acb8f150c958d",
+   "walk_3": "6da81d18988575e80ca134ae2ce9cf2ab67d86796a87fe04194453c7b4774106",
+   "walk_4": "226ff1ef1f3c90d54c0819d5029f2ac4d8f226660bf991422751b9e7db01fb19",
+   "walk_5": "d47c4e8cdd2602c18e92bc890b661e01dfc61e125e29e0450356b3002893f980",
+   "walk_6": "871ccfc2cdb87e38b81cfa0bd71804c42b143d98680007c78c738c0ba19b3186",
+   "walk_7": "4250edb75bddb0d8c10505a46fc9bf345748a00d466f012625e56ad8c804e8e5",
+   "walk_8": "f3d33a448bd4e032eef908a73bb6b38f84b2cd268c67fc4357b305258ca3fcf8",
+   "walk_9": "e0f73e918949e017a405e6c6bd79ab2ea35fde5b0e9da59f14d1375a284dae6a",
+   "walk_10": "50c0240eb0fcc098de5da2942a52e9920c15cbbddceab94dc2a0b68d2aead057",
+   "walk_11": "f3d97421292c3b5297fb6d78f6e318ff4854c61e73dfab3d72b511b8d4a38a7c",
+   "cal_0": "4a0af0350c102e55d2f775b6960c1afe8fc49e99d69eba7e34a5c4374f1144ad",
+   "cal_1": "a9d2a6fdf8968a3c69e8715cf7f666252043a2cf2ee3c95fd83718c9f763cad8"
+  },
+  "metrics": {
+   "caller": "qiskit_ibm_runtime~sampler.py",
+   "qiskit_version": "qiskit_ibm_runtime-0.51.0,qiskit-2.6.1*,qiskit_aer-0.18.2",
+   "timestamps": {
+    "created": "2026-11-23T19:19:08.664688Z",
+    "finished": "2026-11-23T19:20:08.028877Z",
+    "running": "2026-11-23T19:19:09.802616Z"
+   },
+   "usage": {
+    "qpu_charge_time_seconds": 15,
+    "value": 0.235771,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+     {
+      "value": 0.235771,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 15
+      }
+     }
+    ]
+   },
+   "circuits_execution_time_ns": 11485947136
+  },
+  "usage": 15,
+  "fetched_utc": "2026-11-23T19:21:12Z"
+ },
+ "job_round1b": {
+  "id": "dc295c5hdvas73blr34g",
+  "names": [
+   "P_str_n2",
+   "P_str_n4",
+   "P_str_n6",
+   "P_str_n8",
+   "P_str_n10",
+   "P_str_n12",
+   "P_vac_n2",
+   "P_vac_n4",
+   "P_vac_n6",
+   "P_vac_n8",
+   "P_vac_n10",
+   "P_vac_n12",
+   "P_ref_str_n2",
+   "P_ref_str_n4",
+   "P_ref_str_n6",
+   "P_ref_str_n8",
+   "P_ref_str_n10",
+   "P_ref_str_n12",
+   "P_ref_vac_n2",
+   "P_ref_vac_n4",
+   "P_ref_vac_n6",
+   "P_ref_vac_n8",
+   "P_ref_vac_n10",
+   "P_ref_vac_n12",
+   "cal_0",
+   "cal_1"
+  ],
+  "backend": "ibm_marrakesh",
+  "ring": [
+   105,
+   106,
+   107,
+   108,
+   109,
+   118,
+   129,
+   128,
+   127,
+   126,
+   125,
+   117
+  ],
+  "instance": "crn:v1:bluemix:public:quantum-computing:us-east:a/REDACTED-ACCOUNT-ID:REDACTED-INSTANCE-ID::",
+  "submitted_utc": "2026-11-23T19:23:28Z",
+  "local_fake": false,
+  "shots": {
+   "P_str_n2": 16000,
+   "P_str_n4": 16000,
+   "P_str_n6": 16000,
+   "P_str_n8": 16000,
+   "P_str_n10": 16000,
+   "P_str_n12": 16000,
+   "P_vac_n2": 16000,
+   "P_vac_n4": 16000,
+   "P_vac_n6": 16000,
+   "P_vac_n8": 16000,
+   "P_vac_n10": 16000,
+   "P_vac_n12": 16000,
+   "P_ref_str_n2": 16000,
+   "P_ref_str_n4": 16000,
+   "P_ref_str_n6": 16000,
+   "P_ref_str_n8": 16000,
+   "P_ref_str_n10": 16000,
+   "P_ref_str_n12": 16000,
+   "P_ref_vac_n2": 16000,
+   "P_ref_vac_n4": 16000,
+   "P_ref_vac_n6": 16000,
+   "P_ref_vac_n8": 16000,
+   "P_ref_vac_n10": 16000,
+   "P_ref_vac_n12": 16000,
+   "cal_0": 16000,
+   "cal_1": 16000
+  },
+  "isa_sha256": {
+   "P_str_n2": "92988ad6bb1e738cb462c92d9c3aabe4502d1e18bb3ba66ad102a93e6ba8ea10",
+   "P_str_n4": "f7d11250211c2808e09656ccda95c8008c8e394ff1674b25f7a9d48ef296e3ba",
+   "P_str_n6": "d661ae20f64f0ca8b4be6d0150d19ac53cf117d3cee0d4bc2d37f8108c05c5e9",
+   "P_str_n8": "324e9f20dfc182db9a8923ef7d52bab975577c1b0091e1e762172e9b7aab206b",
+   "P_str_n10": "0c7ab6a6b46a91912dfda90d13457ec4d4a525879fd0b927ad46e48ff5b905c8",
+   "P_str_n12": "51f7ce71a7aebf58db4e3b2854cdcee716bd2414b3f88bd533e48ab45cc9f376",
+   "P_vac_n2": "98220387a52f84d8e164dcfbf73162e17adcf88f9f5a6fc7635f3eb69a109dbd",
+   "P_vac_n4": "cd5da426fd3f0d7128c305b880247e8526e1baac0078830857f9615bb69ab6a6",
+   "P_vac_n6": "9c7d399878a03fc8e0d826e6ca775b607611ddeefe4cb483696b5c5a019c74a8",
+   "P_vac_n8": "73e5039a0e79a7f6e539c018dba7de0f4d6e5b4d1e28943da847a180d4b0bcd2",
+   "P_vac_n10": "b7f4ffb0ef57f4f7e55bfd207a4d8bc1710dd5a9ad8c5ddcc9f6667fe8a9a6f1",
+   "P_vac_n12": "ed0cd9b1ce8120c682f5a92da8147018b02ac90f948afc2a1ab8c1be6bb1f57b",
+   "P_ref_str_n2": "0ed3ca90c01581b20b29bf6f97b3fbac189a2e128e861c08179a4499e0faa779",
+   "P_ref_str_n4": "6f4e612772b3a5dd8355e7be8960c783d6a0d95edd77fc6692f1f98caa72b72e",
+   "P_ref_str_n6": "8a8fa64fe2a35d3ee5046dfa5d92da48d07120f0ab7c01686fccdd6ab0a0c62f",
+   "P_ref_str_n8": "99c3cb9b28e453fcd02a95080a2773a10e40188c5d433ead76723a2f8c524fa5",
+   "P_ref_str_n10": "ffb45d7509e7c7d969b2be4183e3d08848afd60083dc03f1cbd692ad0d4394c7",
+   "P_ref_str_n12": "fe3ac831a27f6955800fbbc90dabdf10ae6cc3a252a9009372f17522348f5f0f",
+   "P_ref_vac_n2": "eaeb15142f8934fa632b3fadec2763770122c6431a821020ad0de3a2c48eb3b7",
+   "P_ref_vac_n4": "5ab22021bf9ddf86d049648881e74b2208346e4af0ff34ba43c042b4b5d00201",
+   "P_ref_vac_n6": "6a486727cec78a5c189951e3ec9e098b8c92c20efef924ea34de0001dbd2bd8b",
+   "P_ref_vac_n8": "ee5067bd4a37bc80059facf0cc61b2f690e311369462d311c706641f7d940303",
+   "P_ref_vac_n10": "8af6a6b2ac8e6033d5b6d9bf5872503ae13c81a28f0dba3dbf3dbfe8ef6f6a06",
+   "P_ref_vac_n12": "eb992ca2ad54f5ffeed2d3a1755178bce5281f2415e600ab7a2440284a6160f7",
+   "cal_0": "4a0af0350c102e55d2f775b6960c1afe8fc49e99d69eba7e34a5c4374f1144ad",
+   "cal_1": "a9d2a6fdf8968a3c69e8715cf7f666252043a2cf2ee3c95fd83718c9f763cad8"
+  },
+  "preregistration": {
+   "path": "preregistration/PREREGISTRATION_round1b.md",
+   "sha256": "fd38108ef1344f51b915675dc815daa6dfff26f75d8ced8235a282a3b8ee769e",
+   "status": "ADOPTED",
+   "adopted_date": "2026-11-23",
+   "adopted_by": "Joey Messina",
+   "backend": "ibm_marrakesh",
+   "commit": "276e82e19acaa49d07bfdd14e7dadedbd7be6009",
+   "clean": true
+  },
+  "code": {
+   "code/circuits_v2.py": "a7880125e5fb39f621c30dc44b6236554e203e8eb38ee5d04ecd71a2c9ab5684",
+   "code/fast_engine.py": "2b74a8729107cb52b940e3e222aa5ca46db01e8f0189233ff98a30375845caf5",
+   "code/make_bundle.py": "80e4d4d2b65971644efd09d8517cc83a22c6b221728e23b41b85e05afe742e52",
+   "code/make_bundle_armN.py": "676733da85b8313467ed2102476c20225bff9b3c8dd75a5e4cbe16a07bb8cd8e",
+   "code/measurement_manifest.py": "0784774cf47a8914a6ff11eae014344340fa72a5fc29dabc6f1ba248d8885a48",
+   "code/paper_protocol.py": "7278fca196f972c1bd1e8b42b22861a547073af3d5009a641bc843838581c09c",
+   "code/run_on_ibm.py": "19c93075042258df870889f8949d82ddb37eab81e63d9c1ed49406cd665a33a8",
+   "reference": "10d9cfff69924a7e0af59ce465ad48a06462b11e2355e34b2038529244d2d977",
+   "paper_tables": "2b7113fd062efdffb589d7dd4fce38d120dfe457f77f003a944b06eb4333c8be",
+   "repo_commit": "276e82e19acaa49d07bfdd14e7dadedbd7be6009"
+  },
+  "ring_chosen_by": "rings ranking",
+  "metrics": {
+   "caller": "qiskit_ibm_runtime~sampler.py",
+   "qiskit_version": "qiskit_ibm_runtime-0.51.0,qiskit-2.6.1*,qiskit_aer-0.18.2",
+   "timestamps": {
+    "created": "2026-11-23T19:23:28.298699Z",
+    "finished": "2026-11-23T19:26:27.703926Z",
+    "running": "2026-11-23T19:23:29.389895Z"
+   },
+   "usage": {
+    "qpu_charge_time_seconds": 123,
+    "value": 2.042798,
+    "unit": "resource_units",
+    "status": "complete",
+    "details": [
+     {
+      "value": 2.042798,
+      "unit": "resource_units",
+      "metric": {
+       "id": "caffe3ca-729c-5750-8777-df63bbf8bfd9",
+       "value": 123
+      }
+     }
+    ]
+   },
+   "circuits_execution_time_ns": 119201394688
+  },
+  "usage": 123,
+  "fetched_utc": "2026-11-23T19:27:35Z"
+ }
+}
