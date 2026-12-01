@@ -207,10 +207,10 @@ as in a clone. In a downloaded archive (the GitHub ZIP, or the git archive depos
 `verify.sh` prints all three as `info` and does not fail. In a shallow clone (`git clone --depth 1`)
 the commits `2f37282` and `276e82e` are missing, and `verify.sh` reports the two checks that need
 them as `info`, with the hint `git fetch --unshallow`. With a receipt that recorded no commit, it
-skips all of these code checks and prints one `info` line. A receipt from `./run.sh` or
-`./run.sh --quick` lacks some rehearsal verdicts, and `./verify.sh` fails on it unless given
-`--allow-partial`. `./verify.sh --network` also re-downloads the paper's arXiv source and
-re-extracts its tables.
+skips step 5's code checks (at the start, during and since the run) and prints one `info` line;
+steps 1 and 6 still make theirs. A receipt from `./run.sh` or `./run.sh --quick` lacks some
+rehearsal verdicts, and `./verify.sh` fails on it unless given `--allow-partial`.
+`./verify.sh --network` also re-downloads the paper's arXiv source and re-extracts its tables.
 
 ### Checking the hardware result by hand
 
@@ -278,7 +278,7 @@ regenerates `bundle/`, `bundle_armN/` and `candidates/round1b/bundle/` in place;
 | `checks/` | Checks written separately from the physics modules, also by Claude Code agents; none shares code with them except where noted |
 | `reference_paper/` | The paper's published tables, extracted from its hash-pinned arXiv v2 source. They carry the CC BY 4.0 licence of the arXiv v2 listing, with the evidence in `SOURCE.md` |
 | `results/` | Everything `run.sh` produced, all of it simulation: logs, JSON, `figures/`, `RUN_RECEIPT.json` and `SHA256SUMS` |
-| `notes/research-2026-11-04/` | The working notes, scripts and outputs of the research passes (Claude Code agents: paper readings, audits, survey, digitized figure values) that the documents cite. Its arXiv abstract page in `literature_metadata/` was saved later, in review round 2. `literature_metadata/` holds third-party API responses under their own terms (NOTICE, section 2); 23 INSPIRE abstracts were removed from `insp_cites_2411.05915.json` and its `.txt` rendering on 2026-12-01 |
+| `notes/research-2026-11-04/` | The working notes, scripts and outputs of the research passes (Claude Code agents: paper readings, audits, survey, digitized figure values) that the documents cite. Its arXiv abstract page in `literature_metadata/` was saved later, in review round 2. `literature_metadata/` holds third-party API responses and arXiv's abstract page, under their own terms, and the record's own query scripts (NOTICE, section 2); 23 INSPIRE abstracts were removed from `insp_cites_2411.05915.json` and its `.txt` rendering on 2026-12-01 |
 | `notes/review-2026-11-04/` | The record of the adversarial review of round 1's write-up by Claude Code agents: every finding, verdict and fix, one file per round (`review_round1.json` to `review_round4.json`), the guard-test mutation harness `guard_mutations.py` with its results in `guard_mutations.json`, and a summary in `README.md` |
 | `notes/review-2026-11-05/` | The record of the adversarial review of the Arm N work by Claude Code agents: each round's findings and verdicts (`review_armN_round1.json`, `review_armN_round2.json`; local paths shortened to placeholders), the guard-test mutation harness `guard_mutations_armN.py` with its results in `guard_mutations_armN.json`, and a summary in `README.md` |
 | `notes/review-2026-11-10/` | The record of the four review rounds of round 1b's hardware path by Claude Code agents (`review_round1b_round1.json` to `review_round1b_round4.json`), and the mutation test of 175 of the runner's checks: round 1's submission guard and other checks, the Arm N review's and round 1b's (`guard_mutations.py`, results in `guard_mutations.json`), with a summary in `README.md` |
@@ -385,10 +385,10 @@ originals are kept offline by the owner.
   review records (DECISIONS.md, item 13).
 * **Removed for licensing.** On 2026-12-01 the 23 abstracts in
   `notes/research-2026-11-04/literature_metadata/insp_cites_2411.05915.json` and its `.txt`
-  rendering that INSPIRE's CC0 waiver does not cover were replaced by notes naming their source
-  and INSPIRE record (NOTICE, section 2b). The saved files, with those abstracts, remain in the
-  git history, in the commits `d26c2f8` to `1380285`; an archive of the files, such as the Zenodo
-  deposit, does not hold them.
+  rendering that INSPIRE's CC0 waiver does not cover were replaced by notes naming their source and
+  INSPIRE record (NOTICE, section 2b). The saved files, with those abstracts, remain in the git
+  history, in the commits `d26c2f8` to `1380285`; an archive of the files, such as the zip deposited
+  on Zenodo, does not hold them, but a clone or a git bundle of the history does.
 
 ## Credits and authorship
 
@@ -415,8 +415,8 @@ originals are kept offline by the owner.
 ## Licence
 
 * **Apache-2.0** ([LICENSE](LICENSE)) for the code and documents authored for this record, and for
-  `notes/` and the data in `results/` and `hardware_run/`, except the third-party material below;
-  LICENSE states its scope.
+  `notes/` and the data in `results/` and `hardware_run/`, except the material NOTICE lists (the
+  items below, and the quotations of NOTICE section 4); LICENSE states its scope.
 * **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/) stays on the paper's published tables
   and digitized figure values, and on every copy of them here, with attribution to A. N. Ciavarella,
   *String breaking in the heavy quark limit with scalable circuits*, arXiv:2411.05915v2. The main

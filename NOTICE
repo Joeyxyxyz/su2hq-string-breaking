@@ -121,15 +121,17 @@ is covered by the Apache-2.0 grant, except where this file says so.
       8 of these papers are also among the arXiv responses (2a). The other two records, 3135552
       and 3185580, are theses without an arXiv e-print, and no abstract of theirs remains. The
       files contain no e-mail address.
-      The saved files (sha256 942b6f05… and 37d07d85…), with the 23 abstracts, remain in this
-      repository's git history, though not in an archive of its files such as the Zenodo deposit:
-      in the 35 commits from d26c2f8 (2026-11-04) to 1380285 (2026-12-01). They were committed
-      before round 1b's pre-registration was written, and taking them out of the history would
-      change the hashes of the pre-registration commit 276e82e and of the receipt's commit
-      2f37282, on which the record's verification rests. The Apache-2.0 grant does not cover
-      them: those taken from articles under a Creative Commons licence stay under that licence,
-      with the article named in the same record, and this record holds no licence for the other
-      six.
+      The saved files, with the 23 abstracts (sha256
+      942b6f05cebebabaf20beab86e18a889a4e33faf6e7a6714c0dffb8abd74345f for the .json and
+      37d07d8555e16769fdd1c5a608ea5f8baac1ce56cc2109de6f6a799232f7e729 for the .txt), remain in
+      this repository's git history, in the 35 commits from d26c2f8 (2026-11-04) to 1380285
+      (2026-12-01), and so in any clone or git bundle of it; an archive of the files, such as the
+      zip deposited on Zenodo, does not hold them. They were committed before round 1b's
+      pre-registration was written, and taking them out of the history would change the hashes of
+      the pre-registration commit 276e82e and of the receipt's commit 2f37282, on which the record's
+      verification rests. The Apache-2.0 grant does not cover them: those taken from articles under
+      a Creative Commons licence stay under that licence, with the article named in the same record,
+      and this record holds no licence for the other six.
 
    c. crossref.json: the Crossref record of DOI 10.1103/PhysRevD.111.054501 (bibliographic
       metadata, the reference list and the publisher's licence fields; no abstract).
@@ -178,7 +180,8 @@ is covered by the Apache-2.0 grant, except where this file says so.
      - as-received/, every file;
      - the parts of these files that remain as received (they were committed unchanged at c9c3d2d,
        and git diff c9c3d2d -- code/ shows every change since; the counts below are git diff's,
-       and without the history each file can be compared with its copy in as-received/):
+       and without the history git diff --no-index against each file's copy in as-received/
+       gives the same counts; GNU diff counts 170 and 296 for make_bundle.py and run_on_ibm.py):
          code/measurement_manifest.py   byte-identical (324 lines)
          code/circuits_v2.py            309 of its 332 lines as received
          code/fast_engine.py            150 of its 155 lines as received
