@@ -1,0 +1,250 @@
+{
+ "recomp": {
+  "method": "Independent recomputation, written from PREREGISTRATION_round1b.md Section 5, steps 1 to 4, and the Section 6 rule. The code was read only to learn the data layout:\n- Counts key character k[11-l] is link l's bit (bit_order index_from_right; manifest_verified.json maps clbit l to link l).\n- Site x uses links x and (x+1) mod 12.\n- The reference circuits' ideal outputs are X_S|0> (links 6, 7, 8 set) for the string and |0> for the vacuum.\n\nInputs were copied read-only to the scratchpad. Their sha256 match the run's provenance: round1b_counts.json 09c30abf..., manifest_verified.json 8867e6f2..., reference.json 10d9cfff.... The pre-registration's sha256 fd38108e... and the hashes of run_on_ibm.py and paper_protocol.py also match the at-submission record in results_round1b.json.\n\nSteps:\n1. All 26 circuits have 16,000 shots. e0[l] = P(bit_l=1) in the round-1b job's cal_0; e1[l] = P(bit_l=0) in its cal_1.\n2. For each pair (x, x+1), the joint 4-outcome distribution (index 2*b_x + b_x+1) is multiplied by (M_x kron M_x+1)^-1, with M = [[1-e0, e1], [e0, 1-e1]]. Negative entries are clipped to 0, the result is renormalized, and <ZZ> = 1 - 2(q01 + q10).\n3. ODR: keep_x = <ZZ>_ref / ideal. The ideal is -1 at x = 5 and 8 for the string reference and +1 everywhere else; for the vacuum it is +1 everywhere. Then <ZZ>_mit = <ZZ>_phys / keep_x and C_x = (1 - <ZZ>_mit)/2, with no value if keep_x < 0.02. This is done separately for string and vacuum at each n.\n4. D_x = C_x(string) - C_x(vacuum).\n5. Rule: delta(t) = max over x = 5..8 of |D_x - exact_x|, with exact = reference.json arm_P[n].subtracted. PASS iff delta <= 0.06 at t = 1, 2, 3 and no gated site lacks a value.\n\nTwo separate implementations were run:\n- recompute_purepy.py: pure Python under system python3 -I -B, with the 2x2 inverses done analytically.\n- crosscheck_numpy.py: venv python -I -B, with integer-based decoding, np.kron and np.linalg.solve, plus an equivalent Pauli-basis formula for the corrected <ZZ>.\n\nBoth are in <scratch>/round1b-recompute/scripts/. The full output is <scratch>/round1b-recompute/out/purepy.json.\n\nNothing in the project was written or run: a find -newer check showed no project file changed, and the evidence hashes are unchanged.",
+  "per_time": [
+   {
+    "t": 1,
+    "sites": [
+     {
+      "x": 5,
+      "d_odr_recomputed": 0.99126542699093,
+      "d_odr_reported": 0.99126542699093,
+      "exact": 0.983577
+     },
+     {
+      "x": 6,
+      "d_odr_recomputed": 0.13922485811151303,
+      "d_odr_reported": 0.13922485811151308,
+      "exact": 0.132492
+     },
+     {
+      "x": 7,
+      "d_odr_recomputed": 0.14686223903971163,
+      "d_odr_reported": 0.14686223903971163,
+      "exact": 0.132492
+     },
+     {
+      "x": 8,
+      "d_odr_recomputed": 0.9914633417574675,
+      "d_odr_reported": 0.9914633417574674,
+      "exact": 0.983577
+     }
+    ],
+    "max_abs_dev_recomputed": 0.01437023903971163,
+    "max_abs_dev_reported": 0.01437023903971163
+   },
+   {
+    "t": 2,
+    "sites": [
+     {
+      "x": 5,
+      "d_odr_recomputed": 0.974378903936699,
+      "d_odr_reported": 0.9743789039366991,
+      "exact": 0.986328
+     },
+     {
+      "x": 6,
+      "d_odr_recomputed": 0.4164261277452526,
+      "d_odr_reported": 0.41642612774525256,
+      "exact": 0.444726
+     },
+     {
+      "x": 7,
+      "d_odr_recomputed": 0.4645401553119051,
+      "d_odr_reported": 0.46454015531190523,
+      "exact": 0.444726
+     },
+     {
+      "x": 8,
+      "d_odr_recomputed": 0.9678104298439176,
+      "d_odr_reported": 0.9678104298439174,
+      "exact": 0.986328
+     }
+    ],
+    "max_abs_dev_recomputed": 0.028299872254747394,
+    "max_abs_dev_reported": 0.02829987225474745
+   },
+   {
+    "t": 3,
+    "sites": [
+     {
+      "x": 5,
+      "d_odr_recomputed": 1.0120644427654404,
+      "d_odr_reported": 1.0120644427654404,
+      "exact": 0.997966
+     },
+     {
+      "x": 6,
+      "d_odr_recomputed": 0.6814902152499013,
+      "d_odr_reported": 0.6814902152499014,
+      "exact": 0.657204
+     },
+     {
+      "x": 7,
+      "d_odr_recomputed": 0.7496295070482548,
+      "d_odr_reported": 0.7496295070482547,
+      "exact": 0.657204
+     },
+     {
+      "x": 8,
+      "d_odr_recomputed": 0.9694659260016317,
+      "d_odr_reported": 0.9694659260016316,
+      "exact": 0.997966
+     }
+    ],
+    "max_abs_dev_recomputed": 0.0924255070482548,
+    "max_abs_dev_reported": 0.0924255070482547
+   },
+   {
+    "t": 4,
+    "sites": [
+     {
+      "x": 5,
+      "d_odr_recomputed": 0.9448368214216019,
+      "d_odr_reported": 0.9448368214216019,
+      "exact": 0.977636
+     },
+     {
+      "x": 6,
+      "d_odr_recomputed": 0.5543002672959705,
+      "d_odr_reported": 0.5543002672959707,
+      "exact": 0.566208
+     },
+     {
+      "x": 7,
+      "d_odr_recomputed": 0.6214327227128978,
+      "d_odr_reported": 0.6214327227128977,
+      "exact": 0.566208
+     },
+     {
+      "x": 8,
+      "d_odr_recomputed": 0.9866662497728161,
+      "d_odr_reported": 0.9866662497728161,
+      "exact": 0.977636
+     }
+    ],
+    "max_abs_dev_recomputed": 0.0552247227128978,
+    "max_abs_dev_reported": 0.05522472271289769
+   },
+   {
+    "t": 5,
+    "sites": [
+     {
+      "x": 5,
+      "d_odr_recomputed": 0.9674028953421846,
+      "d_odr_reported": 0.967402895342185,
+      "exact": 0.986136
+     },
+     {
+      "x": 6,
+      "d_odr_recomputed": 0.30301312992989127,
+      "d_odr_reported": 0.30301312992989116,
+      "exact": 0.313944
+     },
+     {
+      "x": 7,
+      "d_odr_recomputed": 0.37066705923488896,
+      "d_odr_reported": 0.37066705923488896,
+      "exact": 0.313944
+     },
+     {
+      "x": 8,
+      "d_odr_recomputed": 0.9565272649529225,
+      "d_odr_reported": 0.9565272649529223,
+      "exact": 0.986136
+     }
+    ],
+    "max_abs_dev_recomputed": 0.05672305923488896,
+    "max_abs_dev_reported": 0.05672305923488896
+   },
+   {
+    "t": 6,
+    "sites": [
+     {
+      "x": 5,
+      "d_odr_recomputed": 0.9726690089234554,
+      "d_odr_reported": 0.9726690089234553,
+      "exact": 0.985308
+     },
+     {
+      "x": 6,
+      "d_odr_recomputed": 0.06578237529392911,
+      "d_odr_reported": 0.06578237529392933,
+      "exact": 0.098357
+     },
+     {
+      "x": 7,
+      "d_odr_recomputed": 0.11459228658070264,
+      "d_odr_reported": 0.11459228658070286,
+      "exact": 0.098357
+     },
+     {
+      "x": 8,
+      "d_odr_recomputed": 0.9698637198818422,
+      "d_odr_reported": 0.9698637198818428,
+      "exact": 0.985308
+     }
+    ],
+    "max_abs_dev_recomputed": 0.03257462470607089,
+    "max_abs_dev_reported": 0.03257462470607067
+   }
+  ],
+  "verdict_recomputed": "FAIL. delta(t), the largest |D_odr - exact| over x = 5..8, against the 0.06 tolerance:\n- t = 1: 0.014370 (x = 7), within.\n- t = 2: 0.028300 (x = 6), within.\n- t = 3: 0.092426 (x = 7), over 0.06; this is the failure.\n\nAt t = 3, x = 7: D_odr = 0.749630 against exact 0.657204. Every gated site has a value (smallest keep factor at t = 3 is 0.405), so the rule's no-value clause plays no part.\n\nUngated: delta = 0.055225 (x = 7), 0.056723 (x = 7) and 0.032575 (x = 6) at t = 4, 5, 6.",
+  "discrepancies": "None beyond 1e-6. The largest differences between my values and results_round1b.json:\n- D_odr over all 72 site-time points: 7.8e-16 (6.7e-16 at the gated sites x = 5..8).\n- delta(t): 2.2e-16.\n- Readout e0 and e1: 5.6e-17 or less.\n- Raw (readout-corrected, before ODR) profile: 2.2e-16 or less.\n- Keep factors, string and vacuum: 3.3e-16 or less.\n- Meson number, ODR and raw: agree to all printed digits (about 1e-15).\n\nThese are floating-point rounding (summation order) only.\n\nThe exact profile in results_round1b.json equals reference.json arm_P[n].subtracted bit for bit, and it agrees with the pre-registration's table to three decimals.\n\nTwo branches of the procedure were never exercised:\n- Clipping: none of the 288 pair corrections (24 circuits x 12 sites) gave a negative entry after inversion, so the clip-and-renormalize step changed nothing.\n- No-value: no keep factor fell below 0.02 (smallest overall 0.218, at t = 6).\n\nSo the result does not depend on how those branches are implemented.",
+  "summary": "My recomputation of the round-1b point estimates, done from the pre-registration, reproduces results_round1b.json to machine precision (largest difference 7.8e-16 in D_odr) and reproduces the verdict: FAIL.\n\ndelta(t) is 0.014370 at t = 1 (x = 7), 0.028300 at t = 2 (x = 6) and 0.092426 at t = 3 (x = 7). The tolerance is 0.06 at each of t = 1, 2, 3, so the single failing point is t = 3, x = 7. There, D_odr = 0.7496 against exact 0.6572; the other t = 3 sites are 0.014 (x = 5), 0.024 (x = 6) and 0.029 (x = 8) off. Ungated t = 4, 5, 6 give 0.0552, 0.0567 and 0.0326, matching the printout.\n\nTwo independent implementations agree with each other and with the reported values: pure Python with analytic inverses, and numpy with kron/solve plus a Pauli-basis formula. Input hashes match the run's provenance, and nothing in the project was written or run.\n\nDiagnostics only, not part of the rule:\n- The t = 3 failure is not caused by the readout calibration. delta(3) is 0.0930 with no readout correction and 0.0915 with the witness job's calibration instead of the round-1b job's.\n- The failure sits on the string's reflection asymmetry: D6 - D7 = -0.068 at t = 3. The mirror-averaged delta(3) recomputes to 0.0584, matching the reported 0.05836.\n- I did not recompute the bootstrap errors, so I did not check the reported 5.8 sigma.\n\nScripts are in <scratch>/round1b-recompute/scripts/ and the output is <scratch>/round1b-recompute/out/purepy.json."
+ },
+ "reading": {
+  "summary": "The FAIL is real and it is the pre-registered verdict. I recomputed it from round1b_counts.json with my own code, written from the pre-registration's Section 5. No project code was run. Every value and every bootstrap error in results_round1b.json came out identical.\n\nOne gated point fails: x = 7 at t = 3, at +0.092, which is 5.8σ on the bootstrap errors. Claims 1, 3, 4, 5 and 6 hold as worded, with caveats. Claims 2, 7 and 8 need correcting.\n\nMain corrections:\n\n(a) The excess is not odd under the reflection. x = 6 reads +0.024 and x = 7 reads +0.092. That splits into an even part of +0.058 ± 0.011 and an odd part of ±0.034 ± 0.009. The mirror average removes only the odd part, and it still sits 0.058 off, passing by 0.0016. Neither part alone exceeds 0.06; the FAIL needs both.\n\n(b) The excess comes from ODR, not from readout.\n- Before ODR the two sites agree: raw D6 − D7 = +0.013 ± 0.007.\n- Site 7's keep factors (0.470 string, 0.467 vacuum) are 10–13% below site 6's (0.523 and 0.537).\n- Readout correction barely matters: with the witness calibration the x = 7 deviation is 0.0915, and with no correction at all it is 0.0930.\n\n(c) Simulation of the circuits that were sent. I ran an exact density-matrix simulation of the ISA circuits on disk, mapped to links; with no noise they reproduce the exact profile to 3.6e-7.\n- With the same depolarizing noise on every qubit and coupler, the t = 3 result is D6 − D7 = −0.005 and δ = 0.021. Gate order alone does not make the asymmetry.\n- Making link 8 (q127) 1.5 times noisier reproduces the hardware's raw agreement (+0.012), its keep ratio (0.88–0.89) and the asymmetry (D6 − D7 = −0.052, against −0.068 ± 0.018 measured).\n- That model gives x = 7 only +0.041, a pass. Neither model produces the even part.\n- These models have gate noise only: no idle time, T1, crosstalk or coherent errors.\n\n(d) The FakeMarrakesh rehearsal that DECISIONS item 27 cites ran on a different ring, [11,12,13,14,15,19,35,34,33,32,31,18], with no qubit in common with the hardware ring. Its noise model is worse on the link-8 side. It anticipated the circuit position, not these qubits.\n\n(e) The meson-number agreement at t = 3 is a cancellation: +0.051 from x = 5..8 against −0.056 from the other sites.\n\n(f) The profile does not match exact even with x = 7 left out. The full-covariance χ² is 22.4, 28.8 and 27.0 on 11 degrees of freedom at t = 1, 2, 3 (p = 0.02, 0.003, 0.005). Either the bootstrap errors are too small (they leave out twirl variance) or other sites carry real biases. Scaling the errors by √(χ²/dof) puts site 7 at about 3.7σ.\n\n(g) Validity, checked independently. Adoption commit 276e82e (18:34:29Z) came before the witness job (19:19:08Z) and the round-1b job (19:23:28Z). The pre-registration, code, reference and tables are byte-identical now. It is the only real round-1b job anywhere under math/quantum. The ring was the ranking's first, and the ISA files on disk match the job record's hashes.\n- One checklist item was not met. The ranking recorded the chosen ring's worst backend-reported readout error as 0.0608, and every candidate ring was at or above 0.05. README_RUN step 2 says the first ring's must be below 0.05.\n- This is not a deviation under the pre-registration's own text, and the witness measured at most 0.0286.\n\n(h) The paper comparison matches only in the per-time maximum. Sites and signs differ, and t = 3 and t = 4 are worse than the paper's.\n\nWhile I worked, the evidence folder was committed: 0ea5593 at 19:37:13Z, with hardware_run/SHA256SUMS, then CHECKSUMS at 7814579. I did not make those commits; the committed files are the ones I analysed, and the working tree is clean. I wrote nothing in the project.\n\nScripts and logs:\n- <scratch>/round1b-reading/reanalyze.py\n- <scratch>/round1b-reading/chi2_cov.py\n- <scratch>/round1b-reading/readout_sens.py\n- <scratch>/round1b-reading/uniform_noise.py\n- <scratch>/round1b-reading/sim_runs.log\n- <scratch>/round1b-reading/sim_bad15.log",
+  "claims": [
+   {
+    "claim": "1. The FAIL is a single site: x = 7 at t = 3 reads 0.750 against an exact 0.657, +0.092, at about 5.8 sigma. The other gated points are within 0.03.",
+    "verdict": "confirmed",
+    "evidence": "My recomputation from round1b_counts.json reproduces results_round1b.json exactly, bootstrap errors included (maximum difference 0).\n- At t = 3, x = 7 reads 0.7496 against an exact 0.6572: +0.0924, z = +5.76 on the joint bootstrap (200 replicates).\n- It is the only gated point above 0.06. The other 11 are at most 0.0285 off (x = 8 at t = 3, -1.75 sigma) and 0.0283 (x = 6 at t = 2, -3.00 sigma).\n- The point is 0.032 (2.0 sigma) above the tolerance, so it is not a borderline sample.",
+    "correction": "Qualify '5.8 sigma': it uses the bootstrap's errors, which treat shots as independent and leave out twirl-to-twirl variance (pre-registration Section 5). With x = 7 left out, the profile still does not match exact at those errors: full-covariance chi2 is 22.4, 28.8 and 27.0 on 11 dof at t = 1, 2, 3 (p = 0.02, 0.003, 0.005). Scaling the errors by sqrt(chi2/dof) puts x = 7 at about 3.7 sigma. 'Within 0.03' is true, but x = 6 at t = 2 is a 3.0 sigma deviation."
+   },
+   {
+    "claim": "2. Its mirror site x = 6, which has the same exact value, is within 0.025 there. So the excess is odd under the string's reflection, which is site-dependent noise on this ring. The pre-registration named that failure mode in advance.",
+    "verdict": "partly right",
+    "evidence": "- x = 6 at t = 3 reads 0.6815, +0.0243 (+1.9 sigma), so 'within 0.025' is true.\n- The pair (x6, x7) = (+0.024, +0.092) splits into an even part of +0.058 +- 0.011 (5.1 sigma) and an odd part of +-0.034 +- 0.009 (3.8 sigma).\n- The odd component D6 - D7 = -0.068 +- 0.018 is real, and it comes from ODR. Before ODR, raw D6 - D7 is +0.013 +- 0.007. Site 7's keep factors are 0.4695 (string) and 0.4668 (vacuum), against 0.5225 and 0.5373 at site 6. Giving x = 7 site 6's keep factors brings it to +0.001.\n- Uniform-noise simulation of the ISA circuits as sent (depolarizing 0.004 per CZ, 0.0003 per sx/x; keep about 0.46 at t = 3): D6 - D7 = -0.005, delta = 0.021.\n- Link 8 (q127) at 1.5 times that noise: raw D6 - D7 = +0.012, keep ratio x7/x6 = 0.88-0.89, D6 - D7 = -0.052. This matches the hardware's odd part, but leaves x6 at -0.011, x7 at +0.041 and the mirror average at 0.023.\n- Pre-registration Section 8 does name 'site-dependent noise on that ring' and 'ODR also mis-corrects noise that acts differently on the physics and the reference circuits ... x = 6 and 7 agree before ODR and differ after it'. It also says the mirror average and the asymmetries show 'only the part of such noise that is odd'.",
+    "correction": "The excess is not odd. Both x = 6 and x = 7 read high, and the even (mirror-symmetric) part, +0.058, is larger than the odd part, +-0.034. Site-dependent noise, most simply a noisier link 8 (q127), plausibly explains the odd part. It does not explain the even part, which mirror averaging cannot remove and these diagnostics cannot attribute. Neither part alone would exceed 0.06."
+   },
+   {
+    "claim": "3. The mirror-averaged profile is within 0.06 at t = 1, 2, 3 (0.011, 0.015, 0.058). It is reported and not gated, so it does not change the verdict.",
+    "verdict": "confirmed",
+    "evidence": "The mirror-averaged delta is 0.0106 (6/7 pair), 0.0152 (5/8 pair) and 0.0584 (6/7 pair) at t = 1, 2, 3. It is reported without a verdict (pre-registration Sections 7 and 10, DECISIONS item 27, and the results note 'reported, not gated'), so the verdict stays FAIL.",
+    "correction": "Caveat: at t = 3 the mirror average is +0.058 +- 0.011 off (5.1 sigma) and passes 0.06 by only 0.0016. It is not evidence that the averaged profile is accurate. The FakeMarrakesh rehearsal gave 0.033 there and the noisier-link-8 simulation 0.023; the hardware's even deviation is larger than either. Item 27 also says gating on it 'hides exactly the asymmetry that the per-site ODR fails to correct'."
+   },
+   {
+    "claim": "4. The meson number agrees with exact at t = 3, within about 1 sigma.",
+    "verdict": "confirmed",
+    "evidence": "O(t=3) = 1.6675 +- 0.0345 against an exact 1.6718: -0.004, or -0.13 sigma. O = (1/2) sum of D_x over all 12 sites; I checked this definition against the exact and ODR values.",
+    "correction": "Caveat: the agreement is a cancellation. Sites 5..8 add +0.051 to O - O_exact (sites 6 and 7 alone add +0.058), and the other eight sites add -0.056. O's error is 2-3 times a single site's. At t = 2, O is -0.063 +- 0.023 (-2.7 sigma). It does not show that the error is confined to x = 7, and it is not gated."
+   },
+   {
+    "claim": "5. DECISIONS.md item 27 anticipated this. FakeMarrakesh at 16,000 shots was 0.080 off at t = 3, x = 7, and the D_6 - D_7 asymmetry was -0.094 +- 0.011.",
+    "verdict": "confirmed",
+    "evidence": "- Item 27 says the 16,000-shot sample 'is 0.080 off and fails the drafted rule', with D6 - D7 = -0.094 +- 0.011 at t = 3.\n- results/noise/fake_marrakesh_round1b_results_round1b.json has x = 7 at t = 3 at +0.0803 (7.6 sigma) and D6 - D7 = -0.0936 +- 0.0107. The 8000-shot sample was 0.0597.\n- The pattern is the same as on hardware: raw x6 and x7 agree (0.446 and 0.454), and the keep factor at x = 7 is below x = 6.",
+    "correction": "Caveat: item 27 anticipated the circuit position, not these qubits.\n- The rehearsal ring [11,12,13,14,15,19,35,34,33,32,31,18] shares no qubit with the hardware ring.\n- Its noise model is worse on the link-8 side: T2 is 535 us for q35 at link 6, 174 us for q34 and 56 us for q33; CZ error is 0.0018 on links 6-7, 0.0024 on 7-8 and 0.0026 on 8-9.\n- The hardware deviation is more even than the rehearsal's (x6 +0.024 against -0.013; mirror average 0.058 against 0.033) and less asymmetric (-0.068 against -0.094). That part was not anticipated."
+   },
+   {
+    "claim": "6. The verdict is the valid pre-registered one: adopted when submitted, nothing changed since, no deviations, ring chosen by the ranking, and no earlier round-1b job.",
+    "verdict": "confirmed",
+    "evidence": "Checked independently, read only.\n- Adoption commit 276e82e (18:34:29Z) changes only the status line. It comes before the witness job (19:19:08Z) and the round-1b job (19:23:28Z).\n- The pre-registration's sha256 is fd38108e... at that commit, at submission and now. The 7 code modules, reference.json (10d9cfff...) and the paper tables hash the same at submission, at 276e82e and now. There are no tracked changes.\n- The 26 ISA files on disk match the job record's hashes, and the CZ total (19,008) matches 120 + 96n. Submission sets XY4 dynamical decoupling and twirling of gates and measurements.\n- ring_chosen_by is 'rings ranking', and the ring is ring_candidates[0]. The witness passed at 19:21:21Z, before submission.\n- There is one session.json under hardware_run/, with one job_round1b and no pending marker, and no real round-1b job anywhere under math/quantum.\n- The evidence folder was committed during this review (0ea5593 at 19:37:13Z, then CHECKSUMS at 7814579). I did not make those commits. The committed files equal the analysed ones.",
+    "correction": "Caveat: one checklist item was not met.\n- session.json's ranking gives the chosen ring a worst backend-reported readout error of 0.0608, and every candidate ring is at or above 0.05, so every 12-ring on the device fell in the 'ranked last' group.\n- README_RUN step 2 says 'the first ring's must be below 0.05'.\n- Pre-registration Sections 3 and 10 do not make this a deviation (the ranking was followed), and the pre-registered witness test passed with measured readout at most 0.0286. Note it as a gap; it is not grounds to relabel the verdict.\n- The earlier-jobs check covers local records only; I could not check IBM's job list."
+   },
+   {
+    "claim": "7. t = 1 and 2 match the paper's ibm_torino deviations (0.014, 0.028). At t = 5 and 6 this run is closer to exact than the paper (0.057 and 0.033 against 0.086 and 0.114).",
+    "verdict": "partly right",
+    "evidence": "This run's delta against the paper's (paper measured against its own classical column, from reference_paper/ciavarella2025_appendixB_tables.json):\n- t = 1: 0.0144 against 0.0137\n- t = 2: 0.0283 against 0.0281\n- t = 5: 0.0567 against 0.0861\n- t = 6: 0.0326 against 0.1142\nAgainst this project's exact values, the paper's figures are 0.0115, 0.0263, 0.0791 and 0.1176.",
+    "correction": "The match at t = 1 and 2 is in the per-time maximum only.\n- Site by site it differs. At t = 1 the paper is -0.006 to -0.014 at every site and this run +0.007 to +0.014. At t = 2 the paper's worst is x = 8 (-0.028) and this run's is x = 6 (-0.028).\n- Against the same exact values, this run is 25% worse at t = 1.\n- The claim leaves out t = 3 (0.092 against 0.039, 2.4 times worse) and t = 4 (0.055 against 0.046).\n- 'Closer at t = 5 and 6' holds, though this run's per-site errors there are larger (0.016-0.03)."
+   },
+   {
+    "claim": "8. The site-7 excess shows at other times too (t = 2, 4, 5), which points to the same physical qubits.",
+    "verdict": "partly right",
+    "evidence": "- D7 - exact is +0.014 (1.6 sigma), +0.020 (1.8), +0.092 (5.8), +0.055 (2.8), +0.057 (2.6) and +0.016 (0.6) at t = 1..6: positive every time.\n- The odd part (x7 - x6)/2 is +3.9, +3.8, +3.0 and +2.6 sigma at t = 2..5.\n- In simulation, a 1.5 times noisier q127 (link 8) reproduces the t = 3 asymmetry, the raw agreement of x6 and x7, and the keep ratio.\n- Sites 7 and 8, which both use q127, have the lowest keep factors among x = 5..8 at t >= 3.",
+    "correction": "- At t = 2 the site-7 excess is weak (+0.020, 1.8 sigma). That time's asymmetry is driven as much by x = 6 reading low (-0.028, -3.0 sigma).\n- Persistence over time does not single out these qubits: the FakeMarrakesh rehearsal, on a ring with no qubit in common, showed the same x = 7 excess at t = 1..5 (+0.023, +0.030, +0.080, +0.069, +0.049).\n- A noisier q127, or its couplers 128-127 and 127-126, is a plausible fixed cause of the odd part, but it is not shown: no per-qubit calibration for the day is recorded.\n- Readout of q128 and q127 is ruled out: x = 7 is 0.0915 off with the witness calibration and 0.0930 with no readout correction, against 0.0924."
+   }
+  ],
+  "qubits_for_site_7": "Site 7's correlator, C_7 = P(bit_7 != bit_8), uses links 7 and 8: ring[7] = q128 and ring[8] = q127. The ISA files sent confirm this (c[7] = measure $128; c[8] = measure $127), as does the manifest (clbit l -> link l, bit order index_from_right). Site 6 uses q129 and q128, and site 8 uses q127 and q126, so the only coupler site 7 alone uses is 128-127.\n\nWitness cal_0 and cal_1 (8000 shots each):\n- q128: P(1|0) = 0.0144 (115/8000), P(0|1) = 0.0161 (129/8000)\n- q127: P(1|0) = 0.0286 (229/8000), P(0|1) = 0.0285 (228/8000); the worst link in the witness\n\nRound-1b job's cal_0 and cal_1 (16,000 shots each):\n- q128: P(1|0) = 0.0172 (275/16000), P(0|1) = 0.0176 (282/16000)\n- q127: P(1|0) = 0.0229 (367/16000), P(0|1) = 0.0236 (378/16000)\n\nAll are below the 5% threshold, and they do not drive the failure: the x = 7 deviation is 0.0915 with the witness calibration and 0.0930 with no readout correction, against 0.0924. The ranking's backend-reported worst readout error, 0.0608, belongs to a qubit shared by the top two rings, so it is q125, q126 or q127; q127 is the likely one (inference)."
+ }
+}
