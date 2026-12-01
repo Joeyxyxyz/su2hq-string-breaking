@@ -1,0 +1,235 @@
+NOTICE: su2hq-string-breaking
+
+A pre-registered hardware test of SU(2) heavy-quark string-breaking circuits on the IBM Quantum
+processor ibm_marrakesh (2026-11-23; pre-registered result: FAIL), with the simulations, checks and
+review records behind it. Copyright 2026 Joey Messina. This file was prepared on 2026-12-01.
+
+The files authored or generated for this record are licensed under the Apache License, Version 2.0
+(LICENSE). This file names everything in the record that was not authored for it, or whose author
+is not yet established, with the licence, terms or status of each. Nothing named in sections 1 to 4
+is covered by the Apache-2.0 grant, except where this file says so.
+
+
+1. The reference paper's data: CC BY 4.0
+
+   Source: A. N. Ciavarella, "String breaking in the heavy quark limit with scalable circuits",
+   Phys. Rev. D 111, 054501 (2025), https://doi.org/10.1103/PhysRevD.111.054501;
+   arXiv:2411.05915, https://arxiv.org/abs/2411.05915.
+
+   Licence: version 2 of the arXiv listing (2025-02-10) is distributed under the Creative Commons
+   Attribution 4.0 International licence, https://creativecommons.org/licenses/by/4.0/. The
+   evidence is in reference_paper/SOURCE.md and in the saved abstract page (section 2d). The
+   journal version carries the APS default licence; nothing is taken from it. Every value listed
+   below comes from the arXiv v2 source (sha256
+   131cd01db902bfe8016f0956ef66406ed29f8ab0a5cfffd9e07042958bbbae21) or from the vector data of the
+   figures in it.
+
+   Attribution, to be kept with every copy: Data from A. N. Ciavarella, "String breaking in the
+   heavy quark limit with scalable circuits", arXiv:2411.05915v2
+   (https://arxiv.org/abs/2411.05915v2), published as Phys. Rev. D 111, 054501 (2025); licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: the values were
+   transcribed from the TeX source or digitized from the figures' vector data, and arranged as
+   JSON, CSV, text and Python tables; they were not altered. Quantities derived from them (sums,
+   differences, maxima) are labelled where they appear. No endorsement by the paper's author is
+   implied.
+
+   a. The Appendix B tables (Tables I-XVIII, the classical and ibm_torino columns), in full:
+        reference_paper/ciavarella2025_appendixB_tables.json
+            (extracted by checks/extract_paper_tables.py; reference_paper/SOURCE.md describes it)
+        notes/research-2026-11-04/tables_section.md
+        notes/research-2026-11-04/auditor_C_outputs/A_prompt_tables.txt
+        notes/research-2026-11-04/auditor_C_outputs/B_prompt_tables.txt
+        notes/research-2026-11-04/auditor_C_outputs/tables_from_tex.json
+
+   b. Values digitized from the paper's figures (Figs. 1-7, 9-11, 13, 14 and 16), marked as
+      digitized where they appear:
+        notes/research-2026-11-04/reader_A_outputs/figdata/      (13 files)
+        notes/research-2026-11-04/reader_B_digitized/            (36 files)
+        notes/research-2026-11-04/figdata_section.md
+        checks/paper_compare.py, lines 46-53: FIG5_O, FIG6_THETA1 and FIG7_THETA2 (Figs. 5-7,
+            L = 2..10) and FIG13_E0 (Fig. 13)
+        checks/candidate_check.py, line 69, and code/paper_protocol.py, line 61 (a comment): the
+            L = 6 pair of Figs. 6-7
+
+   c. Figures of this record that plot the paper's points:
+        results/figures/fig1_profiles.png and .svg       the published classical column
+        results/figures/fig2_meson_number.png and .svg   the classical column, and the ibm_torino
+                                                         points with their errors
+        results/figures/fig3_rehearsal.png and .svg      the ibm_torino deviations from the paper's
+                                                         own classical column
+      results/figures/fig4_armN plots no data of the paper.
+
+   d. Other copies and quotations. Single values from the tables and figures, and quantities
+      derived from them, are also quoted, and marked as the paper's, in the documents (for example
+      REPORT.md, COMPARISON.md, DECISIONS.md, the pre-registrations and their amendments); in the
+      research notes (paper_extract_A.md, paper_extract_A_body.md and paper_extract_B.md, which
+      also paraphrase the paper with short quotations; physics_audit.md; the scripts and outputs
+      under reader_A_*, reader_B_* and auditor_C_*); in the review records under notes/review-*/
+      and in notes/round1b-hardware-2026-11-23/; in results/ (for example
+      results/checks/paper_compare.json and the paper_ibm_torino_* fields under results/candidate/
+      and results/noise/); and in hardware_run/round1b/results_round1b.json, which stores the
+      paper's per-time ibm_torino deviations next to this run's.
+
+   The paper's values and quotations, wherever they appear, are under CC BY 4.0 with the
+   attribution above. Everything else in the files named in this section is this record's own and
+   under Apache-2.0, except as sections 2 to 4 say.
+
+
+2. Literature metadata: notes/research-2026-11-04/literature_metadata/
+
+   Raw API responses and one web page, saved on 2026-11-04 and 2026-11-05 for the citation checks
+   of the literature survey (notes/research-2026-11-04/survey.md), and kept as saved. The terms
+   below were read on 2026-12-01.
+
+   a. arXiv API responses: arxiv_2402.00840.xml, arxiv_b6.xml, arxiv_batch1.xml to
+      arxiv_batch5.xml, arxiv_farrell_more.xml, srch_1.xml to srch_10.xml, s2srch_1.xml to
+      s2srch_8.xml and s3srch_1.xml to s3srch_10.xml: 36 files, 234 entries for 124 distinct arXiv
+      identifiers, each with its title, authors, abstract, identifiers and categories. No e-print
+      content is included.
+      Terms: arXiv's Terms of Use for arXiv APIs (https://info.arxiv.org/help/api/tou.html) make
+      descriptive metadata about e-prints, which they define to include the title, abstract,
+      authors, identifiers and classification terms, free to use under the Creative Commons CC0 1.0
+      Universal public domain dedication; arXiv's licence page
+      (https://info.arxiv.org/help/license/index.html) applies CC0 1.0 to all metadata. arXiv asks
+      users of its API (https://info.arxiv.org/help/api/index.html) to acknowledge it with this
+      statement, given here as asked: Thank you to arXiv for use of its open access
+      interoperability. This record is not endorsed by arXiv.
+
+   b. INSPIRE responses: insp_cites_2411.05915.json (the 56 INSPIRE records that cite the paper,
+      with 77 abstracts); insp_verify1.json, insp_verify2.json and insp_verify3.json (48 records,
+      bibliographic fields only, no abstracts); and insp_cites_2411.05915.txt, a text rendering of
+      the first file made by insp.py, which repeats one abstract for each of the 56 citing records.
+      Terms: the INSPIRE terms of use (https://help.inspirehep.net/knowledge-base/terms-of-use/,
+      page created 2021-11-18) allow the metadata of the INSPIRE HEP collection to be reused under
+      the CC0 waiver, with conditions for some fields: abstracts are covered only where their
+      source is arXiv or CERN; e-mail addresses may not be downloaded; users must respect copyright
+      and licence conditions. Here 54 of the 77 abstracts have the source arXiv and are covered.
+      The other 23 have the sources APS (14), Springer (4) and five others (one each). The waiver
+      does not cover them, and this record holds no licence for them; the .txt rendering repeats
+      the same 23 among its 56 abstracts. The files contain no e-mail address.
+
+   c. crossref.json: the Crossref record of DOI 10.1103/PhysRevD.111.054501 (bibliographic
+      metadata, the reference list and the publisher's licence fields; no abstract).
+      Terms: Crossref treats bibliographic metadata, references included, as facts that are not
+      subject to copyright, and abstracts as the copyright of the publisher or author
+      (https://www.crossref.org/documentation/retrieve-metadata/, section "Licensing").
+
+   d. arxiv_abs_2411.05915v2.html: arXiv's abstract page for 2411.05915v2, saved on 2026-11-05 at
+      02:03 UTC as the evidence for the paper's licence (sha256
+      a5e016ef935f74828e6887f5df4c2d4978d0852851f3879f2e75a4d4fcc378a3). Its bibliographic data
+      and abstract are arXiv metadata under CC0 1.0 (see 2a), and the paper it describes is under
+      CC BY 4.0 (section 1). The page's own layout and site text are arXiv's; they are kept
+      unmodified only as evidence, and no licence for them is recorded here.
+
+   e. arx.py, insp.py and kw.sh are this record's own query scripts (Apache-2.0).
+
+
+3. The bundles as received: author not yet established
+
+   as-received/ holds these files byte for byte, hashed in as-received/SHA256SUMS (58 files):
+     - round 1: su2hq_round1_bundle.zip (sha256
+       8a8e5ba25df07500b9f90cebfd1c724132b46b63a03b1a91b798e7fc063d4fa4), its extracted tree
+       su2hq_round1_bundle/ (five Python modules, and bundle/ with PREREGISTRATION.md,
+       README_RUN.md, inventory.json, reference.json and 41 OpenQASM files), and loose copies of
+       README_RUN.md and run_on_ibm.py; received on 2026-11-04, the files dated 2026-07-21;
+     - round 2, "Arm N": armN/su2hq_armN_bundle.zip (sha256
+       bafcd07cd46a4ae445b4c33b9afc6ac0ca136fdd1ba74980b5da072763a3d3da) and loose copies of four
+       of its files (armN.py, make_bundle_armN.py, PREREGISTRATION_armN.md, README_armN.md);
+       received on 2026-11-05.
+   No file names an author or carries a copyright or licence notice.
+
+   Who or what produced them:
+   [TO CONFIRM: who or what produced the round-1 bundle and the Arm N package].
+
+   The received code also refers to earlier work: "2025 runs" on IBM hardware
+   (code/measurement_manifest.py, lines 4 and 249) and a retired "1.5-2.5 GeV" claim, which the
+   Arm N pre-registration excludes (bundle_armN/PREREGISTRATION_armN.md, lines 45-48). What they
+   were:
+   [TO CONFIRM: what the "2025 runs" on IBM hardware and the retired "1.5-2.5 GeV" claim in the received code were].
+   This record holds no data from those runs; the test it reports uses only the two jobs of
+   2026-11-23.
+
+   Until who or what produced them is confirmed, the Apache-2.0 grant of LICENSE does not extend
+   to this material, and the record grants no licence for it. That covers:
+     - as-received/, every file;
+     - the parts of these files that remain as received (they were committed unchanged at c9c3d2d,
+       and git diff c9c3d2d -- code/ shows every change since):
+         code/measurement_manifest.py   byte-identical (324 lines)
+         code/circuits_v2.py            309 of its 332 lines as received
+         code/fast_engine.py            150 of its 155 lines as received
+         code/make_bundle.py            175 of its 369 lines as received; it also embeds round 1's
+                                        PREREGISTRATION.md verbatim
+         code/run_on_ibm.py             296 of its 2184 lines as received
+     - from the Arm N package: the alpha code taken over verbatim into code/circuits_v2.py and
+       code/fast_engine.py, and code/make_bundle_armN.py, rewritten from the received file, which
+       embeds PREREGISTRATION_armN.md verbatim;
+     - the regenerated files that are byte-identical to received ones: in bundle/,
+       PREREGISTRATION.md, reference.json, inventory.json and qasm/*.qasm; in bundle_armN/,
+       PREREGISTRATION_armN.md, inventory_armN.json and qasm/*.qasm; in
+       candidates/round1b/bundle/qasm/, round 1's 15 witness and calibration circuits
+       (all_zeros, walk_0 to walk_11, cal_0, cal_1);
+     - hardware_run/round1b/isa_qasm_witness/: those 15 circuits as transpiled for ibm_marrakesh
+       (the witness job ran them unchanged), and cal_0 and cal_1 of
+       hardware_run/round1b/isa_qasm_round1b/.
+   The rest of these files was written for this record and is under Apache-2.0: every change that
+   the diff above shows, and the checklists bundle/README_RUN.md and bundle_armN/README_armN.md.
+   The 24 round-1b physics and reference circuits (candidates/round1b/bundle/qasm/P_*.qasm, and
+   their transpiled forms in hardware_run/round1b/isa_qasm_round1b/) are output of this record's
+   code, which calls the received modules; they copy no received file.
+
+
+4. Other third-party material described or quoted
+
+   - github.com/zhiyaol/string-breaking, a public repository without a licence: COMPARISON.md,
+     notes/research-2026-11-04/paper_extract_B.md (section 15) and physics_audit.md (row R10)
+     describe it, and quote two of its commit messages and short fragments of its code and
+     parameters to identify it. None of its files is included, and nothing from it was used or run.
+   - paper_extract_A.md, paper_extract_A_body.md and paper_extract_B.md (in
+     notes/research-2026-11-04/) quote one short author comment from the TeX source of arXiv v1,
+     which v2 removed. The record does not establish the licence of v1.
+
+
+5. IBM Quantum
+
+   The hardware results in hardware_run/round1b/ were obtained with IBM Quantum services: the
+   register-witness job dc293b5s2omc738bjo7g (created 2026-11-23 19:19:08 UTC, 15 s of QPU time)
+   and the round-1b job dc295c5hdvas73blr34g (created 19:23:28 UTC, 123 s), both on the IBM Quantum
+   processor ibm_marrakesh (Heron r2), on the qubit ring 105, 106, 107, 108, 109, 118, 129, 128,
+   127, 126, 125, 117. The instance identifier (CRN) in hardware_run/round1b/session.json is
+   redacted; hardware_run/REDACTIONS.json records how. IBM plan:
+   [TO CONFIRM: which IBM plan the run used].
+
+   Acknowledgement, in the wording IBM asks authors to use:
+     We acknowledge the use of IBM Quantum services for this work. The views expressed are those
+     of the authors, and do not reflect the official policy or position of IBM or the IBM Quantum
+     team.
+
+   Platform citation, as IBM asks: IBM Quantum. https://quantum.cloud.ibm.com/, 2026.
+
+   IBM and IBM Quantum are trademarks of International Business Machines Corporation. They are
+   named here only to identify the service and the processor; no endorsement by IBM is implied.
+
+
+6. Software used, not included
+
+   env/bootstrap_venv.sh installs the software from PyPI, pinned by sha256 in
+   env/requirements.lock.txt (47 wheels); none of it is copied into the record. qiskit 2.6.1,
+   qiskit-aer 0.18.2 and qiskit-ibm-runtime 0.51.0 are under Apache-2.0; numpy 2.5.4,
+   scipy 1.18.1, matplotlib 3.11.2 and the other wheels are under their own open-source licences,
+   as their package metadata states: all permissive except certifi's, which is MPL-2.0. Qiskit
+   asks to be cited, in the CITATION.bib of its
+   repository, as: A. Javadi-Abhari, M. Treinish, K. Krsulich, C. J. Wood, J. Lishman, J. Gacon,
+   S. Martiel, P. D. Nation, L. S. Bishop, A. W. Cross, B. R. Johnson and J. M. Gambetta,
+   "Quantum computing with Qiskit", arXiv:2405.08810 (2024), doi:10.48550/arXiv.2405.08810.
+
+
+7. Authorship and the use of AI tools
+
+   Joey Messina directed this work, adopted the round-1b pre-registration (commit 276e82e,
+   2026-11-23), approved both IBM job submissions and is responsible for the record. All of this
+   record's own code and documents, its checks, the review records (notes/review-2026-11-04/,
+   notes/review-2026-11-05/, notes/review-2026-11-10/) and both post-run checks
+   (notes/round1b-hardware-2026-11-23/) were made by Claude Code agents (Anthropic) under the
+   owner's direction. "Independent" in the record means separate code, not a separate party; no
+   review was made by an independent human reviewer. Who or what produced the received bundles is
+   the open point of section 3.

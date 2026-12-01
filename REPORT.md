@@ -1,5 +1,27 @@
 # SU(2) heavy-quark string breaking, round 1: reproduction, comparison and refinement
 
+**Note added 2026-12-01.** This report is kept as written between 2026-11-04 and 2026-11-11, when
+all of its work was classical simulation. Its statements that no quantum hardware was used, that
+round 1b is a candidate with a draft pre-registration, and that hardware questions are open
+describe that time; "reproduction" in its title means that the bundle was regenerated and
+checked, not that the paper's experiment was reproduced. On 2026-11-23 round 1b's pre-registration
+was adopted as drafted, in commit
+`276e82e` (18:34:29Z by its self-reported commit time). Round 1b, this project's reconstruction of
+the paper's measurement protocol, then ran as a pre-registered hardware test on `ibm_marrakesh`
+(IBM Quantum, https://quantum.cloud.ibm.com/, 2026), after round 1's witness job, which passed;
+IBM created the two jobs about 45 and 49 minutes after that commit. The result is **FAIL**: the
+largest deviation of the mitigated profile from exact at x = 5..8 is 0.014, 0.028 and 0.092 at
+t = 1, 2, 3, where the rule allows 0.06; at t = 3, site x = 7 reads 0.750 against an exact 0.657.
+The FAIL concerns this device, ring and mitigation, not the paper's physics. The pre-registration
+is recorded in this repository's git history only and is not publicly time-stamped. The run, its
+caveats and how to check it are in [REPORT_round1b_hardware.md](REPORT_round1b_hardware.md). In
+this project, round 1's physics job and Arm N never ran on hardware; round 1's 15 witness and
+calibration circuits ran unchanged as round 1b's witness job. The refinements, checks and reviews
+in this repository, and both post-run checks of the hardware result, were made by Claude Code
+agents under Joey's direction; "independent" in this report means separate code, not a separate
+party. We acknowledge the use of IBM Quantum services for this work. The views expressed are those
+of the authors, and do not reflect the official policy or position of IBM or the IBM Quantum team.
+
 Working copy of 2026-11-04 for the round-1 bundle received by Joey Messina
 (`su2hq_round1_bundle.zip`, sha256 `8a8e5ba2…`; the bundle names no author). The refinements,
 checks and this report were produced with Claude Code under Joey's direction. Everything here is
@@ -202,6 +224,27 @@ plots bootstrap errors for the same quantity. Digitized, they are 0.7 to 3.4 tim
 here, and larger at 10 of the 13 times (`notes/research-2026-11-04/reader_B_digitized/`).
 
 ## 5. Rehearsal on a fake Heron r2 noise model (simulation, not a hardware prediction)
+
+**Note added 2026-12-01.** This section is simulation only and is kept as written before round 1b
+ran on `ibm_marrakesh` on 2026-11-23; the hardware result is in
+[REPORT_round1b_hardware.md](REPORT_round1b_hardware.md). The rehearsals below ran on another ring,
+which shares no qubit with the hardware ring, so they anticipated the circuit position where the
+run failed (x = 7 at t = 3), not these qubits. As in the rehearsals, t = 1 and 2 were within the
+rule on hardware (0.014 and 0.028). Several expectations stated below did not hold:
+* **The size of the t = 3 excess.** 0.092 on hardware, well over the tolerance of 0.06; the two
+  rehearsal samples (0.060 and 0.080) sat near it.
+* **Its shape.** On hardware x = 6 and 7 are +0.024 and +0.092 off at t = 3, so the excess is
+  mostly even under the string's reflection. The rehearsal's was mostly odd, the part this section
+  puts down to site-dependent noise on one ring. The even part is not explained.
+* **The mirror average.** On hardware it removes 46% and 37% of the deviation at t = 2 and 3, not
+  more than half, and is still 0.058 off at t = 3.
+* **The meson number.** On hardware it is 0.063 off at t = 2 and 0.077 off at t = 5. Its agreement
+  at t = 3 (1.667 against 1.672) is a cancellation: the string sites x = 5..8 add +0.051 and the
+  other sites −0.055.
+* **The scale of the paper's deviations.** The hardware's largest deviations are 1.05, 1.01 and
+  2.4 times the paper's at t = 1, 2, 3: not within a factor of 2 at t = 3.
+
+The mirror average and the meson number are diagnostics, reported without a verdict.
 
 **Set-up.**
 * **Path:** the runner's own submission path, run in qiskit-ibm-runtime's local mode on
@@ -478,3 +521,4 @@ its README. In outline:
 | INFERRED | The paper's classical column is a finite-shot simulation of about 1.3×10⁴ shots per circuit. Its residuals against the exact protocol have χ²/dof = 1 at that count; the paper does not say. |
 | SIMULATED (FakeMarrakesh noise model; not a hardware prediction) | On the FakeMarrakesh snapshot, round 1 fails its pre-registered rule for both arms at every t ≤ 3. ODR-lite overshoots, giving values up to 3.0 where the maximum is 1. Round 1b, with the paper's protocol and paper-style ODR, is 0.022 and 0.033 off at t = 1 and 2. At t = 3 it fails both the 3σ rule and the proposed 0.04 tolerance, at one site (x = 7, 0.060 off). It passes the draft's 0.06 rule (0.0597). Through the runner at 16,000 shots, a second sample, it is 0.023, 0.030 and 0.080 off (x = 7), and fails that rule at t = 3. |
 | OPEN | Everything that needs hardware. |
+| HARDWARE (2026-11-23; row added 2026-12-01) | Round 1b's pre-registered test on `ibm_marrakesh`: FAIL at t = 3, x = 7 (0.092 > 0.06; 0.750 against an exact 0.657). The OPEN row above predates it. See [REPORT_round1b_hardware.md](REPORT_round1b_hardware.md). |

@@ -1,5 +1,12 @@
 # SU(2) heavy-quark string breaking, round 2 ("Arm N"): reproduction, checks and refinement
 
+**Note added 2026-12-01.** This report is kept as written between 2026-11-05 and 2026-11-11. Arm N
+was not run on hardware in this project, so "No quantum hardware was used" below still holds for
+it, and "reproduction" in the title means that the package was regenerated and checked, not that
+an experiment was reproduced. The only hardware run in this repository is round 1b's pre-registered
+test on `ibm_marrakesh` on 2026-11-23, result FAIL, whose witness job was round 1's
+([REPORT_round1b_hardware.md](REPORT_round1b_hardware.md)).
+
 Working copy of 2026-11-05 for the Arm N package received by Joey Messina: five files in
 `~/Downloads/quantum/armN`, among them `su2hq_armN_bundle.zip` (sha256 `bafcd07c…`). The package
 names no author. The refinements, checks and this report were produced with Claude Code under

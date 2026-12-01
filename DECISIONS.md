@@ -1,5 +1,14 @@
 # Decisions that need Joey
 
+**Note added 2026-12-01.** This is the project's historical decision log, addressed to its owner,
+Joey Messina; it is not a set of current instructions. Each item keeps the text it had when it
+was written, between 2026-11-04 and 2026-11-11; dated **Outcome** paragraphs, added later, record
+what was decided. Round 1b's pre-registration was adopted as drafted on 2026-11-23 (items 1 and
+25–28), and its pre-registered hardware test ran on `ibm_marrakesh` the same day, with the result
+FAIL ([REPORT_round1b_hardware.md](REPORT_round1b_hardware.md)). Items 12 and 13, and the route of
+item 14, were decided on 2026-12-01; item 11 is still open. The other items have no recorded
+outcome.
+
 Each item says what has to be decided, what the evidence is, and what is recommended. Nothing here
 has been decided on Joey's behalf. What each choice still needs is stated with it:
 * round 1 as pre-registered can be run now;
@@ -43,6 +52,13 @@ has been decided on Joey's behalf. What each choice still needs is stated with i
        need a scrambled circuit added first.
    * **Recommended:** (c). Adopt its draft pre-registration before any data exist (item 25), then
      follow the checklist. Running (a) first is defensible only as a device test.
+
+   **Outcome (2026-11-23):** (c). Round 1b's pre-registration was adopted as drafted (items 25–28)
+   and committed at `276e82e`. Round 1's witness job ran unchanged on `ibm_marrakesh` and passed,
+   and the round-1b job followed on the same ring. Its pre-registered result is FAIL: 0.092 > 0.06
+   at t = 3, site x = 7 (item 28; [REPORT_round1b_hardware.md](REPORT_round1b_hardware.md)).
+   Neither (a) nor (b) was run: in this project round 1's physics job and Arm N never went to
+   hardware, and round 1's 15 witness and calibration circuits ran only as round 1b's witness job.
 
 2. **Arm labels.** The pre-registration calls arm A the "reproduction" and arm B the "improvement".
    Arm B matches the paper's own optimum at 12 sites. Arm A is not a point the paper reports. It
@@ -143,17 +159,39 @@ has been decided on Joey's behalf. What each choice still needs is stated with i
     Claude Code, which prepared this working copy, has not handled it. Approve each hardware
     submission explicitly; the runner also waits for `yes` from a terminal, and no flag skips that.
 
-## Publication (nothing has been created, pushed or uploaded)
+## Publication (written before any release; outcomes of 2026-12-01 added)
+
+When items 11–14 were written, nothing had been created, pushed or uploaded, and that was still so
+on 2026-12-01, when Joey decided items 12 and 13 and the route of item 14: the GitHub repository is
+to be `Joeyxyxyz/su2hq-string-breaking`, and the Zenodo deposit a `git archive` of a tag of it,
+uploaded by Joey, not a zip of the working folder. Item 11 is still open.
 
 11. **Authorship.** The bundle as received names no author. Its checklist is written to you and
     asks you to send results back. For Zenodo and GitHub, who should be credited for the circuits
     and the pre-registration?
+
+    **Still open (2026-12-01).** Who or what produced the two received packages is not yet stated:
+    [TO CONFIRM: who or what produced the round-1 bundle and the Arm N package]. Checked again on
+    2026-12-01, no received file or zip member names an author or carries a copyright or licence
+    line. The received files also mention earlier work that no document here explains:
+    [TO CONFIRM: what the "2025 runs" on IBM hardware and the retired "1.5-2.5 GeV" claim were].
+    Until this item is answered, the licence of item 12 does not extend to the received material,
+    in `as-received/` or wherever it is reused (see `NOTICE`).
+
 12. **Licence.** For the refinements, checks and documents: Apache-2.0? It can cover `as-received/`, the five modules in `code/` and
     `bundle/` only if you wrote them or have their author's permission (item 11). The paper's
     tables in `reference_paper/` and the digitized figure values stay CC BY 4.0, with attribution.
     That is the licence of the arXiv v2 listing, whose abstract page is saved in
     `notes/research-2026-11-04/literature_metadata/`. Crossref lists the APS default licence for
     the journal version, so everything reproduced here comes from the arXiv v2 source.
+
+    **Outcome (2026-12-01):** Apache-2.0 for the code and documents authored for this record
+    (`LICENSE`; it also covers `notes/` and the data in `results/` and `hardware_run/`). The paper's tables and digitized values, and every copy of them in this
+    repository, stay CC BY 4.0 with attribution; `NOTICE` lists each of those paths. `CITATION.cff`
+    says how to cite the record. Whether the licence can also cover `as-received/` and the material
+    taken from it (the received parts of `code/`, and `bundle/` and `bundle_armN/`) waits on
+    item 11.
+
 13. **GitHub repository.** This working copy is a local git repository with no remote. Create a
     public repository and push only on your explicit approval. Name suggestion:
     `su2hq-string-breaking`. The deposit would be every tracked file, including `results/`,
@@ -182,6 +220,24 @@ has been decided on Joey's behalf. What each choice still needs is stated with i
       `./verify.sh` compares the tree with the commit that `results/RUN_RECEIPT.json` records, so
       a clone of the rewritten history fails it until a new run. Decide on the history before the
       first push.
+
+    **Outcome (2026-12-01):**
+    * **The CRN.** `hardware_run/` was hashed and committed with the CRN on 2026-11-23, before the
+      CRN had been decided: in `36f84db`, with `CHECKSUMS.sha256` updated in `7655793`. On
+      2026-12-01, before any push, those two commits were re-made as `0ea5593` and `7814579`, with
+      the CRN's three occurrences in `hardware_run/round1b/session.json` replaced by a placeholder.
+      `hardware_run/SHA256SUMS` is unchanged and still lists the original file's sha256.
+      `hardware_run/REDACTIONS.json` declares that one mismatch and records the original file's
+      sha256, size, git blob and commit, with a sha256 commitment to the CRN; `./verify.sh` accepts
+      that mismatch and no other. The original commits are kept offline, outside this repository.
+    * **The history.** Kept as it is, because the hardware job record and the run receipt name
+      `276e82e` and `2f37282`, which a rewrite would change. So a push publishes everything listed
+      above except the CRN, in the current files or in the history: the e-mail address as the
+      author of every commit up to `7814579`, the user name and local paths, and the two instance
+      names. Commits from `102942c` on use a GitHub noreply address.
+    * **The repository.** `Joeyxyxyz/su2hq-string-breaking` on GitHub. It had not been created on
+      2026-12-01; it is created and pushed only on Joey's approval.
+
 14. **Zenodo.** A metadata draft can be written when you decide items 1, 11 and 12. Upload only
     on your approval.
 
@@ -319,6 +375,20 @@ site-dependent noise the analysis does not remove exactly.
     **Recommended:** adopt it with your choices on items 26 to 28, before any round-1b data exist.
     The checklist's step 0 has the commands.
 
+    **Outcome (2026-11-23):** adopted as drafted, with the drafted choices of items 26 to 28. Only
+    the status line changed. It reads `Status: ADOPTED 2026-11-23 by Joey Messina`, and the rest of
+    the text has been fixed since `2f37282` (2026-11-11). The adoption commit, `276e82e`, has the
+    commit time 18:34:29Z, which is self-reported: git takes it from the committer's clock. IBM
+    created the witness job at 19:19:08Z and the round-1b job at 19:23:28Z, about 45 and 49 minutes
+    later. The pre-registration is recorded in this repository's git history only, and is not
+    publicly time-stamped. The job record keeps the file's sha256 and commit, the code's hashes and
+    how the ring was chosen, and `analyze-round1b` labelled the verdict pre-registered, with no
+    deviation and no earlier round-1b job in `hardware_run/` (it reads local records only). The
+    verdict is FAIL (item 28). After the run, two re-implementations of the analysis, written by
+    Claude Code agents, gave the same numbers from the raw counts
+    (`notes/round1b-hardware-2026-11-23/`); "independent" there means separate code, not a separate
+    party.
+
 26. **Shots.** The job's shots set how well the rule tells devices apart.
     * At 8000 shots per circuit, a device as accurate as the paper's passes the drafted rule in
       87% of simulated runs; at 16,000 in 93.5%.
@@ -329,6 +399,10 @@ site-dependent noise the analysis does not remove exactly.
 
     **Recommended:** 16,000, as drafted: about 2.7 min of the Open Plan's 10 min per 28 days, with
     both jobs.
+
+    **Outcome (2026-11-23):** 16,000, as drafted. IBM recorded 15 s of QPU time for the witness job
+    and 123 s for the round-1b job; the quick formula gave 17 s and 148 s. The job record does not
+    say which plan the instance is on: [TO CONFIRM: which IBM plan the run used].
 
 27. **Backend, and what round 1b leaves out.** The draft names `ibm_marrakesh` (Heron r2); the
     paper used `ibm_torino` (Heron r1). Item 8's command lists what your account offers once
@@ -352,6 +426,27 @@ site-dependent noise the analysis does not remove exactly.
     rule per site as drafted. Gating on the mirror average instead is defensible, as a stand-in for
     layout randomisation, but it hides exactly the asymmetry that the per-site ODR fails to
     correct; it can be switched on your word, before adoption.
+
+    **Outcome (2026-11-23):** `ibm_marrakesh`, as drafted, with no layout randomisation and the
+    rule per site; the mirror average was not gated.
+    * **The ring** was the ranking's first: qubits [105, 106, 107, 108, 109, 118, 129, 128, 127,
+      126, 125, 117]. The checklist's step 2 asks for a first ring whose worst readout error, as the
+      backend reports it, is below 0.05. The chosen ring's was 0.0608, and all five candidates that
+      day were at or above 0.05. The pre-registration only ranks such rings last, so this is a gap
+      in following the checklist, not a deviation from the pre-registration. The witness measured
+      at most 0.0286 on this ring.
+    * **The rehearsal.** The FakeMarrakesh rehearsals ran on another ring, [11, 12, 13, 14, 15, 19,
+      35, 34, 33, 32, 31, 18], which shares no qubit with this one. They anticipated the circuit
+      position of the failure, x = 7 at t = 3, not these qubits. Their excess was mostly odd under
+      the string's reflection. On hardware, x = 6 and 7 are +0.024 and +0.092 off at t = 3: the
+      excess is mostly even, which nothing here anticipated or explains.
+    * **The mirror average,** an ungated diagnostic, is 0.011, 0.015 and 0.058 at t = 1, 2, 3. It
+      removes only the odd part, and is not evidence of accuracy.
+    * **Other differences from the paper's protocol:** 32 randomizations of 500 shots per circuit
+      against 80 twirls × 8000 shots per time slice; tensored pair readout inversion against TREX;
+      per-site ODR on Z_x Z_x+1, this project's reading of the paper's Ref. [34]; angles recomputed
+      from Eq. (7), since the paper does not print them; times up to t = 6, where the paper goes to
+      t = 13; and Heron r2 against the paper's `ibm_torino` (Heron r1).
 
 28. **The tolerance.** The paper's own data deviate from its classical column by up to 0.039 at
     these sites and times. On the faithful device this job's shot noise adds 0.007–0.013 per point
@@ -382,3 +477,13 @@ site-dependent noise the analysis does not remove exactly.
 
     **Recommended:** 0.06 for a test that a reproduction should pass, and 0.04 reported beside it,
     as drafted. Choose 0.04 as the rule if a PASS should mean "at least as accurate as the paper".
+
+    **Outcome (2026-11-23):** 0.06 as the rule, with 0.04 reported beside it, as drafted. On
+    hardware δ = 0.014, 0.028 and 0.092 at t = 1, 2, 3, so the result is FAIL by the absolute rule:
+    0.092 > 0.06 at t = 3, where site x = 7 reads 0.750 against an exact 0.657. The 0.04 reading
+    fails at t = 3 only. As this item says, a FAIL is evidence that the device, on one fixed ring
+    with this mitigation, was less accurate here than the paper's layout-randomised run. The FAIL
+    concerns this device, ring and mitigation, not the paper's physics. Against the paper's
+    `ibm_torino` data, the largest deviation per time is of similar size at t = 1 and 2 (0.014 and
+    0.028 in both), though not site by site, and 2.4 times the paper's at t = 3 (0.092 against
+    0.039), on a different device and ring and with different mitigation.

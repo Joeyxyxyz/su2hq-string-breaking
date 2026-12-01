@@ -1,0 +1,3 @@
+# Check every file out byte for byte, with no end-of-line conversion, so that the sha256 lists
+# (CHECKSUMS.sha256 and the SHA256SUMS files) verify and the bash scripts run on every platform.
+* -text

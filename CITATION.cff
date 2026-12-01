@@ -1,0 +1,111 @@
+cff-version: 1.2.0
+message: >-
+  If you use this record, please cite it as below. The reference paper's tables, and every copy
+  of them in this record, are by A. N. Ciavarella and are used under CC BY 4.0: cite that paper
+  too (NOTICE lists the files).
+type: dataset
+title: >-
+  A pre-registered hardware test of SU(2) heavy-quark string-breaking circuits on
+  ibm_marrakesh (result: FAIL)
+authors:
+  - family-names: Messina
+    given-names: Joey
+abstract: >-
+  A pre-registered hardware test of 12-qubit SU(2) heavy-quark string-breaking circuits, run
+  with a reconstruction of the measurement protocol of A. N. Ciavarella, Phys. Rev. D 111,
+  054501 (2025), on one fixed qubit ring. The pre-registered rule: at t = 1, 2 and 3, the
+  mitigated charge at the string sites x = 5..8 must lie within 0.06 of the circuits' exact
+  values. On 2026-11-23 the IBM Quantum processor ibm_marrakesh ran a register-witness job
+  (PASS) and the 26-circuit test job. The largest deviations at t = 1, 2 and 3 were 0.014,
+  0.028 and 0.092. The result is FAIL: 0.092 > 0.06 at t = 3, where site x = 7 reads 0.750
+  against an exact 0.657. The FAIL concerns this device, ring and mitigation, not the paper's
+  physics. The pre-registration was adopted in this repository's git history only (276e82e,
+  18:34:29Z, about 45 minutes before the witness job at 19:19:08Z and 49 before the test job
+  at 19:23:28Z; commit times are self-reported); it was not publicly time-stamped. The
+  bootstrap error bars are probably too small, and mirror averaging and the meson number are
+  ungated diagnostics. All of this record's own code, its checks, the reviews and both
+  post-run checks were made by Claude Code agents under the author's direction;
+  "independent" in the record means separate code, not a separate party.
+keywords:
+  - quantum simulation
+  - lattice gauge theory
+  - SU(2) gauge theory
+  - string breaking
+  - heavy quarks
+  - quantum computing
+  - IBM Quantum
+  - ibm_marrakesh
+  - pre-registration
+  - error mitigation
+  - operator decoherence renormalization
+  - negative result
+  - AI-assisted research
+license: Apache-2.0
+repository-code: "https://github.com/Joeyxyxyz/su2hq-string-breaking"
+url: "https://github.com/Joeyxyxyz/su2hq-string-breaking"
+version: "1.0.0"
+references:
+  - type: article
+    authors:
+      - family-names: Ciavarella
+        given-names: Anthony N.
+    title: String breaking in the heavy quark limit with scalable circuits
+    journal: Physical Review D
+    volume: 111
+    issue: 5
+    start: "054501"
+    year: 2025
+    doi: "10.1103/PhysRevD.111.054501"
+    identifiers:
+      - type: other
+        value: "arXiv:2411.05915"
+        description: >-
+          The arXiv preprint. Version 2 is under CC BY 4.0; the tables in this record come from
+          its source.
+    notes: >-
+      This record reconstructs the paper's measurement protocol, and includes its Appendix B
+      tables and values digitized from its figures under CC BY 4.0 (see NOTICE).
+  - type: generic
+    authors:
+      - family-names: Javadi-Abhari
+        given-names: Ali
+      - family-names: Treinish
+        given-names: Matthew
+      - family-names: Krsulich
+        given-names: Kevin
+      - family-names: Wood
+        given-names: Christopher J.
+      - family-names: Lishman
+        given-names: Jake
+      - family-names: Gacon
+        given-names: Julien
+      - family-names: Martiel
+        given-names: Simon
+      - family-names: Nation
+        given-names: Paul D.
+      - family-names: Bishop
+        given-names: Lev S.
+      - family-names: Cross
+        given-names: Andrew W.
+      - family-names: Johnson
+        given-names: Blake R.
+      - family-names: Gambetta
+        given-names: Jay M.
+    title: Quantum computing with Qiskit
+    year: 2024
+    doi: "10.48550/arXiv.2405.08810"
+    identifiers:
+      - type: other
+        value: "arXiv:2405.08810"
+    notes: >-
+      Qiskit's own citation (its CITATION.bib). This record used qiskit 2.6.1, qiskit-aer 0.18.2
+      and qiskit-ibm-runtime 0.51.0.
+  - type: website
+    authors:
+      - name: IBM Quantum
+    title: IBM Quantum
+    url: "https://quantum.cloud.ibm.com/"
+    year: 2026
+    notes: >-
+      The platform citation IBM asks for. The record's two hardware jobs ran on the IBM Quantum
+      processor ibm_marrakesh on 2026-11-23.
