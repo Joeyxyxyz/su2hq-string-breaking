@@ -201,12 +201,13 @@ code paths now differ from the receipt's commit, untracked files included. The c
 `bundle/README_RUN.md` and `candidates/round1b/bundle/README_RUN.md` are written by
 `code/make_bundle.py` and `code/paper_protocol.py`, so an edit to either also needs a new run.
 
-That comparison, and step 1's check that `CHECKSUMS.sha256` lists every tracked file, need this
-folder to be the top of its own git repository, as in a clone. In a downloaded archive (the GitHub
-ZIP, or the git archive deposited on Zenodo), `verify.sh` prints them as `info` and does not fail.
-In a shallow clone (`git clone --depth 1`) the receipt's commit is missing, and `verify.sh` reports
-that comparison as `info`, with the hint `git fetch --unshallow`. With a receipt that recorded no
-commit, it skips all of these code checks and prints one `info` line. A receipt from `./run.sh` or
+That comparison, step 1's check that `CHECKSUMS.sha256` lists every tracked file, and step 6's check
+of the pre-registration commit `276e82e` need this folder to be the top of its own git repository,
+as in a clone. In a downloaded archive (the GitHub ZIP, or the git archive deposited on Zenodo),
+`verify.sh` prints all three as `info` and does not fail. In a shallow clone (`git clone --depth 1`)
+the commits `2f37282` and `276e82e` are missing, and `verify.sh` reports the two checks that need
+them as `info`, with the hint `git fetch --unshallow`. With a receipt that recorded no commit, it
+skips all of these code checks and prints one `info` line. A receipt from `./run.sh` or
 `./run.sh --quick` lacks some rehearsal verdicts, and `./verify.sh` fails on it unless given
 `--allow-partial`. `./verify.sh --network` also re-downloads the paper's arXiv source and
 re-extracts its tables.
@@ -277,7 +278,7 @@ regenerates `bundle/`, `bundle_armN/` and `candidates/round1b/bundle/` in place;
 | `checks/` | Checks written separately from the physics modules, also by Claude Code agents; none shares code with them except where noted |
 | `reference_paper/` | The paper's published tables, extracted from its hash-pinned arXiv v2 source. They carry the CC BY 4.0 licence of the arXiv v2 listing, with the evidence in `SOURCE.md` |
 | `results/` | Everything `run.sh` produced, all of it simulation: logs, JSON, `figures/`, `RUN_RECEIPT.json` and `SHA256SUMS` |
-| `notes/research-2026-11-04/` | The working notes, scripts and outputs of the research passes (Claude Code agents: paper readings, audits, survey, digitized figure values) that the documents cite. Its arXiv abstract page in `literature_metadata/` was saved later, in review round 2 |
+| `notes/research-2026-11-04/` | The working notes, scripts and outputs of the research passes (Claude Code agents: paper readings, audits, survey, digitized figure values) that the documents cite. Its arXiv abstract page in `literature_metadata/` was saved later, in review round 2. `literature_metadata/` holds third-party API responses under their own terms (NOTICE, section 2); 23 INSPIRE abstracts were removed from `insp_cites_2411.05915.json` and its `.txt` rendering on 2026-12-01 |
 | `notes/review-2026-11-04/` | The record of the adversarial review of round 1's write-up by Claude Code agents: every finding, verdict and fix, one file per round (`review_round1.json` to `review_round4.json`), the guard-test mutation harness `guard_mutations.py` with its results in `guard_mutations.json`, and a summary in `README.md` |
 | `notes/review-2026-11-05/` | The record of the adversarial review of the Arm N work by Claude Code agents: each round's findings and verdicts (`review_armN_round1.json`, `review_armN_round2.json`; local paths shortened to placeholders), the guard-test mutation harness `guard_mutations_armN.py` with its results in `guard_mutations_armN.json`, and a summary in `README.md` |
 | `notes/review-2026-11-10/` | The record of the four review rounds of round 1b's hardware path by Claude Code agents (`review_round1b_round1.json` to `review_round1b_round4.json`), and the mutation test of 175 of the runner's checks: round 1's submission guard and other checks, the Arm N review's and round 1b's (`guard_mutations.py`, results in `guard_mutations.json`), with a summary in `README.md` |
@@ -360,11 +361,12 @@ owner, and they stay as the run left them. Before using them:
 
 ## Redaction
 
-One value was redacted before publication: the IBM Cloud service-instance CRN, three times in
-`hardware_run/round1b/session.json`. It identifies the IBM Cloud account and instance; it is not a
-credential. On 2026-12-01 it was replaced byte for byte by a placeholder, and the two commits that
-had added the evidence were re-made: `0ea5593` replaces `36f84db` (the evidence) and `7814579`
-replaces `7655793` (the checksums). The originals are kept offline by the owner.
+One value was redacted for privacy before publication: the IBM Cloud service-instance CRN, three
+times in `hardware_run/round1b/session.json`. It identifies the IBM Cloud account and instance; it
+is not a credential. On 2026-12-01 it was replaced byte for byte by a placeholder, and the two
+commits that had added the evidence were re-made: `0ea5593` replaces `36f84db` (the evidence, with
+the new `hardware_run/REDACTIONS.json`) and `7814579` replaces `7655793` (the checksums). The
+originals are kept offline by the owner.
 
 * `hardware_run/SHA256SUMS` is the list taken when the evidence was collected and was not changed,
   so its line for `round1b/session.json` gives the original file's sha256, `edc9cc20…`. That is the
@@ -376,11 +378,17 @@ replaces `7655793` (the checksums). The originals are kept offline by the owner.
   and metrics, and the submission and fetch times. Anyone given the CRN in confidence can put it
   back in place of the placeholder and check that the file's sha256 is `edc9cc20…` again.
 * The rest of the git history is published as it was made: the hardware evidence names commit
-  `276e82e`, and the run receipt names `2f37282`. Nothing else was redacted, so the record keeps:
-  the owner's e-mail address, as author of the commits up to `7814579` and in one review record; a
-  user name and local paths in `as-received/SHA256SUMS`, some research notes and review records,
-  and older commits; and two IBM instance names in the received files and three review records
-  (DECISIONS.md, item 13).
+  `276e82e`, and the run receipt names `2f37282`. Nothing else was redacted for privacy, so the
+  record keeps: the owner's e-mail address, as author of the commits up to `7814579` and in one
+  review record; a user name and local paths in `as-received/SHA256SUMS`, some research notes and
+  review records, and older commits; and two IBM instance names in the received files and three
+  review records (DECISIONS.md, item 13).
+* **Removed for licensing.** On 2026-12-01 the 23 abstracts in
+  `notes/research-2026-11-04/literature_metadata/insp_cites_2411.05915.json` and its `.txt`
+  rendering that INSPIRE's CC0 waiver does not cover were replaced by notes naming their source
+  and INSPIRE record (NOTICE, section 2b). The saved files, with those abstracts, remain in the
+  git history, in the commits `d26c2f8` to `1380285`; an archive of the files, such as the Zenodo
+  deposit, does not hold them.
 
 ## Credits and authorship
 
@@ -407,12 +415,16 @@ replaces `7655793` (the checksums). The originals are kept offline by the owner.
 ## Licence
 
 * **Apache-2.0** ([LICENSE](LICENSE)) for the code and documents authored for this record, and for
-  `notes/` and the data in `results/` and `hardware_run/`; LICENSE states its scope.
+  `notes/` and the data in `results/` and `hardware_run/`, except the third-party material below;
+  LICENSE states its scope.
 * **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/) stays on the paper's published tables
   and digitized figure values, and on every copy of them here, with attribution to A. N. Ciavarella,
   *String breaking in the heavy quark limit with scalable circuits*, arXiv:2411.05915v2. The main
   copy is `reference_paper/`, whose `SOURCE.md` gives the evidence for that licence;
   [NOTICE](NOTICE) lists every path.
+* **Literature metadata.** The arXiv, INSPIRE and Crossref responses and arXiv's abstract page for
+  v2 in `notes/research-2026-11-04/literature_metadata/` keep their own terms, which NOTICE
+  section 2 gives; the Apache-2.0 grant does not cover them.
 * **The received material.** Whether the Apache-2.0 grant also covers the round-1 bundle and the
   Arm N package as received (`as-received/`), and the files here that keep their text, depends on
   who or what produced them (see [Credits and authorship](#credits-and-authorship)). NOTICE lists
@@ -425,6 +437,9 @@ authors, and do not reflect the official policy or position of IBM or the IBM Qu
 
 Both jobs ran on the IBM Quantum processor `ibm_marrakesh` on 2026-11-23. Platform: IBM Quantum,
 https://quantum.cloud.ibm.com/, 2026.
+
+The literature survey used arXiv's API: Thank you to arXiv for use of its open access
+interoperability.
 
 ## How to cite
 

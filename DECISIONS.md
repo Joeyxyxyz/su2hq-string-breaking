@@ -186,11 +186,17 @@ uploaded by Joey, not a zip of the working folder. Item 11 is still open.
     the journal version, so everything reproduced here comes from the arXiv v2 source.
 
     **Outcome (2026-12-01):** Apache-2.0 for the code and documents authored for this record
-    (`LICENSE`; it also covers `notes/` and the data in `results/` and `hardware_run/`). The paper's tables and digitized values, and every copy of them in this
-    repository, stay CC BY 4.0 with attribution; `NOTICE` lists each of those paths. `CITATION.cff`
-    says how to cite the record. Whether the licence can also cover `as-received/` and the material
-    taken from it (the received parts of `code/`, and `bundle/` and `bundle_armN/`) waits on
-    item 11. The owner confirmed Apache-2.0 for the data on 2026-12-01.
+    (`LICENSE`; it also covers `notes/`, apart from the literature metadata of NOTICE section 2,
+    and the data in `results/` and `hardware_run/`). The paper's tables and digitized values, and
+    every copy of them in this repository, stay CC BY 4.0 with attribution; `NOTICE` lists each of
+    those paths. `CITATION.cff` says how to cite the record. Whether the licence can also cover
+    `as-received/` and the material taken from it (the received parts of `code/`, and `bundle/`
+    and `bundle_armN/`) waits on item 11. On 2026-12-01 the owner confirmed that Apache-2.0 also
+    covers `notes/` and the data in `results/` and `hardware_run/`. The owner also chose to remove
+    from `notes/research-2026-11-04/literature_metadata/insp_cites_2411.05915.json` and its `.txt`
+    rendering the 23 INSPIRE abstracts that INSPIRE's CC0 waiver does not cover (NOTICE 2b; they
+    remain in the history, item 13), and to keep the saved arXiv abstract page as the evidence of
+    the v2 licence (NOTICE 2d).
 
 13. **GitHub repository.** This working copy is a local git repository with no remote. Create a
     public repository and push only on your explicit approval. Name suggestion:
@@ -233,13 +239,19 @@ uploaded by Joey, not a zip of the working folder. Item 11 is still open.
     * **The history.** Kept as it is, because the hardware job record and the run receipt name
       `276e82e` and `2f37282`, which a rewrite would change. So a push publishes everything listed
       above except the CRN, in the current files or in the history: the e-mail address as the
-      author of every commit up to `7814579`, the user name and local paths, and the two instance
-      names. Commits from `102942c` on use a GitHub noreply address.
+      author of every commit up to `7814579`, the user name and local paths, the two instance names,
+      and, in the commits `d26c2f8` to `1380285`, the 23 INSPIRE abstracts removed from the current
+      files on 2026-12-01 (item 12). Commits from `102942c` on use a GitHub noreply address.
     * **The repository.** `Joeyxyxyz/su2hq-string-breaking` on GitHub. It had not been created on
       2026-12-01; it is created and pushed only on Joey's approval.
 
 14. **Zenodo.** A metadata draft can be written when you decide items 1, 11 and 12. Upload only
     on your approval.
+
+    **Outcome (2026-12-01):** the deposit will be the `git archive` zip of the tag `v1.0.0`
+    (version 1.0.0, as in `CITATION.cff`), with the resource type Dataset and the licence
+    Apache-2.0, and CC BY 4.0 for the paper's tables where the form allows. The upload is Joey's;
+    on 2026-12-01 nothing was tagged or uploaded yet.
 
 ## Housekeeping
 

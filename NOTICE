@@ -79,7 +79,8 @@ is covered by the Apache-2.0 grant, except where this file says so.
 
    Raw API responses and one web page, saved on 2026-11-04 and 2026-11-05 for the citation checks
    of the literature survey (notes/research-2026-11-04/survey.md), and kept as saved, except that
-   23 abstracts were removed from two of them (2b). The terms below were read on 2026-12-01.
+   23 abstracts were removed from insp_cites_2411.05915.json and from its text rendering
+   insp_cites_2411.05915.txt (2b). The terms below were read on 2026-12-01.
 
    a. arXiv API responses: arxiv_2402.00840.xml, arxiv_b6.xml, arxiv_batch1.xml to
       arxiv_batch5.xml, arxiv_farrell_more.xml, srch_1.xml to srch_10.xml, s2srch_1.xml to
@@ -96,26 +97,39 @@ is covered by the Apache-2.0 grant, except where this file says so.
       interoperability. This record is not endorsed by arXiv.
 
    b. INSPIRE responses: insp_cites_2411.05915.json (the 56 INSPIRE records that cite the paper,
-      with 77 abstracts); insp_verify1.json, insp_verify2.json and insp_verify3.json (48 records,
-      bibliographic fields only, no abstracts); and insp_cites_2411.05915.txt, a text rendering of
-      the first file made by insp.py, which repeats one abstract for each of the 56 citing records.
+      saved with 77 abstracts, 23 of which are now replaced by notes, as below); insp_verify1.json,
+      insp_verify2.json and insp_verify3.json (48 hits for 45 distinct records, bibliographic
+      fields only, no abstracts); and insp_cites_2411.05915.txt, a text rendering of the first file
+      made by insp.py, which shows the first abstract of each of the 56 citing records, or the note
+      that now replaces it.
       Terms: the INSPIRE terms of use (https://help.inspirehep.net/knowledge-base/terms-of-use/,
       page created 2021-11-18) allow the metadata of the INSPIRE HEP collection to be reused under
       the CC0 waiver, with conditions for some fields: abstracts are covered only where their
       source is arXiv or CERN; e-mail addresses may not be downloaded; users must respect copyright
       and licence conditions. Here 54 of the 77 abstracts have the source arXiv and are covered.
-      The other 23 have the sources APS (14), Springer (4) and five others (one each). The waiver
-      does not cover them, and this record holds no licence for them, so on 2026-12-01 they were
-      removed. In the .json each is replaced by a note that gives its source and the address of
-      its INSPIRE record, and every other byte is as saved. The .txt is insp.py's rendering of the
-      edited .json (insp.py --abs reproduces the saved .txt byte for byte from the saved .json),
-      so 23 of its lines changed. The papers' own arXiv abstracts, often with much the same text,
-      are among the arXiv responses (2a). The files contain no e-mail address.
-      The saved files, with the 23 abstracts, remain in this repository's history, in the commits
-      from d26c2f8 (2026-11-04) to the one before their removal. They were committed before the
-      pre-registration, and taking them out of the history would change the hashes of the
-      pre-registration commit 276e82e and of the receipt's commit 2f37282, on which the record's
-      verification rests. The Apache-2.0 grant does not cover them.
+      The other 23 have the sources APS (14), Springer (4) and five others (one each), and the
+      waiver does not cover them. INSPIRE lists CC BY 4.0 for the published versions of 16 of
+      them and CC BY-NC-ND 4.0 for one (read on 2026-12-01); for the other six (three APS articles
+      and three theses) it lists no open licence for the version the abstract comes from.
+      All 23 were removed on 2026-12-01. In the .json each is replaced by a note that gives its
+      source and the address of its INSPIRE record, and every other byte is as saved. The .txt is
+      insp.py's rendering of the edited .json (insp.py --abs reproduces the saved .txt byte for
+      byte from the saved .json), so 23 of its lines changed: insp.py prints only a record's first
+      abstract, and in each of these records the removed abstract came first. For 21 of the 23
+      records the .json keeps INSPIRE's arXiv-sourced abstract of the same paper, which the waiver
+      covers, often with much the same text (for 2849430, 2874148 and 2896174 the same text);
+      8 of these papers are also among the arXiv responses (2a). The other two records, 3135552
+      and 3185580, are theses without an arXiv e-print, and no abstract of theirs remains. The
+      files contain no e-mail address.
+      The saved files (sha256 942b6f05… and 37d07d85…), with the 23 abstracts, remain in this
+      repository's git history, though not in an archive of its files such as the Zenodo deposit:
+      in the 35 commits from d26c2f8 (2026-11-04) to 1380285 (2026-12-01). They were committed
+      before round 1b's pre-registration was written, and taking them out of the history would
+      change the hashes of the pre-registration commit 276e82e and of the receipt's commit
+      2f37282, on which the record's verification rests. The Apache-2.0 grant does not cover
+      them: those taken from articles under a Creative Commons licence stay under that licence,
+      with the article named in the same record, and this record holds no licence for the other
+      six.
 
    c. crossref.json: the Crossref record of DOI 10.1103/PhysRevD.111.054501 (bibliographic
       metadata, the reference list and the publisher's licence fields; no abstract).
@@ -127,8 +141,9 @@ is covered by the Apache-2.0 grant, except where this file says so.
       02:03 UTC as the evidence for the paper's licence (sha256
       a5e016ef935f74828e6887f5df4c2d4978d0852851f3879f2e75a4d4fcc378a3). Its bibliographic data
       and abstract are arXiv metadata under CC0 1.0 (see 2a), and the paper it describes is under
-      CC BY 4.0 (section 1). The page's own layout and site text are arXiv's; they are kept
-      unmodified only as evidence, and no licence for them is recorded here.
+      CC BY 4.0 (section 1). The page's own layout, site text and icons are arXiv's or its
+      suppliers'; they are kept unmodified only as evidence, and no licence for them is recorded
+      here.
 
    e. arx.py, insp.py and kw.sh are this record's own query scripts (Apache-2.0).
 
@@ -162,13 +177,14 @@ is covered by the Apache-2.0 grant, except where this file says so.
    to this material, and the record grants no licence for it. That covers:
      - as-received/, every file;
      - the parts of these files that remain as received (they were committed unchanged at c9c3d2d,
-       and git diff c9c3d2d -- code/ shows every change since):
+       and git diff c9c3d2d -- code/ shows every change since; the counts below are git diff's,
+       and without the history each file can be compared with its copy in as-received/):
          code/measurement_manifest.py   byte-identical (324 lines)
          code/circuits_v2.py            309 of its 332 lines as received
          code/fast_engine.py            150 of its 155 lines as received
-         code/make_bundle.py            175 of its 369 lines as received; it also embeds round 1's
+         code/make_bundle.py            169 of its 369 lines as received; it also embeds round 1's
                                         PREREGISTRATION.md verbatim
-         code/run_on_ibm.py             296 of its 2184 lines as received
+         code/run_on_ibm.py             293 of its 2184 lines as received
      - from the Arm N package: the alpha code taken over verbatim into code/circuits_v2.py and
        code/fast_engine.py, and code/make_bundle_armN.py, rewritten from the received file, which
        embeds PREREGISTRATION_armN.md verbatim;
