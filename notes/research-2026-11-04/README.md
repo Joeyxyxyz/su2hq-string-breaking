@@ -16,7 +16,7 @@ statement in the documents that cites them can be checked. They are not peer rev
 | `reader_A_tools/`, `reader_A_outputs/` | Reader A's scripts (a whitelist QASM parser and simulator, statistics checks) and their outputs |
 | `reader_B_scripts/`, `reader_B_digitized/` | Reader B's scripts, including the PDF vector digitizer, and the digitized values of Figs. 1–7, 9–11, 13, 14 and 16 |
 | `auditor_C_scripts/`, `auditor_C_outputs/` | Auditor C's scripts and outputs: `fit_frames.out` (the arm-A fit), `compare_tables.out`, `overlap_check.out` (Fig. 5), `odr_lite_noise*` |
-| `literature_metadata/` | The arXiv-API and INSPIRE responses the survey's citation checks rest on, the Crossref record of the paper, the paper's arXiv abstract page for v2 (`arxiv_abs_2411.05915v2.html`, saved for its licence line during review round 2, at 2026-11-05 02:03 UTC), and the small query scripts. The Semantic Scholar count was read through WebFetch and is not saved. |
+| `literature_metadata/` | The arXiv-API and INSPIRE responses the survey's citation checks rest on, the Crossref record of the paper, the paper's arXiv abstract page for v2 (`arxiv_abs_2411.05915v2.html`, saved for its licence line during review round 2, at 2026-11-05 02:03 UTC), and the small query scripts. The Semantic Scholar count was read through WebFetch and is not saved. On 2026-12-01 the 23 abstracts that INSPIRE's CC0 waiver does not cover were removed from `insp_cites_2411.05915.json` and `.txt` (NOTICE, section 2b). |
 
 **Not copied** (licensing or size):
 * the PDFs and TeX sources of the paper and of the other papers;

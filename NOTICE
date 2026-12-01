@@ -78,8 +78,8 @@ is covered by the Apache-2.0 grant, except where this file says so.
 2. Literature metadata: notes/research-2026-11-04/literature_metadata/
 
    Raw API responses and one web page, saved on 2026-11-04 and 2026-11-05 for the citation checks
-   of the literature survey (notes/research-2026-11-04/survey.md), and kept as saved. The terms
-   below were read on 2026-12-01.
+   of the literature survey (notes/research-2026-11-04/survey.md), and kept as saved, except that
+   23 abstracts were removed from two of them (2b). The terms below were read on 2026-12-01.
 
    a. arXiv API responses: arxiv_2402.00840.xml, arxiv_b6.xml, arxiv_batch1.xml to
       arxiv_batch5.xml, arxiv_farrell_more.xml, srch_1.xml to srch_10.xml, s2srch_1.xml to
@@ -105,8 +105,17 @@ is covered by the Apache-2.0 grant, except where this file says so.
       source is arXiv or CERN; e-mail addresses may not be downloaded; users must respect copyright
       and licence conditions. Here 54 of the 77 abstracts have the source arXiv and are covered.
       The other 23 have the sources APS (14), Springer (4) and five others (one each). The waiver
-      does not cover them, and this record holds no licence for them; the .txt rendering repeats
-      the same 23 among its 56 abstracts. The files contain no e-mail address.
+      does not cover them, and this record holds no licence for them, so on 2026-12-01 they were
+      removed. In the .json each is replaced by a note that gives its source and the address of
+      its INSPIRE record, and every other byte is as saved. The .txt is insp.py's rendering of the
+      edited .json (insp.py --abs reproduces the saved .txt byte for byte from the saved .json),
+      so 23 of its lines changed. The papers' own arXiv abstracts, often with much the same text,
+      are among the arXiv responses (2a). The files contain no e-mail address.
+      The saved files, with the 23 abstracts, remain in this repository's history, in the commits
+      from d26c2f8 (2026-11-04) to the one before their removal. They were committed before the
+      pre-registration, and taking them out of the history would change the hashes of the
+      pre-registration commit 276e82e and of the receipt's commit 2f37282, on which the record's
+      verification rests. The Apache-2.0 grant does not cover them.
 
    c. crossref.json: the Crossref record of DOI 10.1103/PhysRevD.111.054501 (bibliographic
       metadata, the reference list and the publisher's licence fields; no abstract).

@@ -190,7 +190,7 @@ uploaded by Joey, not a zip of the working folder. Item 11 is still open.
     repository, stay CC BY 4.0 with attribution; `NOTICE` lists each of those paths. `CITATION.cff`
     says how to cite the record. Whether the licence can also cover `as-received/` and the material
     taken from it (the received parts of `code/`, and `bundle/` and `bundle_armN/`) waits on
-    item 11.
+    item 11. The owner confirmed Apache-2.0 for the data on 2026-12-01.
 
 13. **GitHub repository.** This working copy is a local git repository with no remote. Create a
     public repository and push only on your explicit approval. Name suggestion:
