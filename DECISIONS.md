@@ -6,7 +6,7 @@ was written, between 2026-11-04 and 2026-11-11; dated **Outcome** paragraphs, ad
 what was decided. Round 1b's pre-registration was adopted as drafted on 2026-11-23 (items 1 and
 25–28), and its pre-registered hardware test ran on `ibm_marrakesh` the same day, with the result
 FAIL ([REPORT_round1b_hardware.md](REPORT_round1b_hardware.md)). Items 12 and 13, and the route of
-item 14, were decided on 2026-12-01; item 11 is still open. The other items have no recorded
+item 14, were decided on 2026-12-01, and item 11 on 2026-12-08. The other items have no recorded
 outcome.
 
 Each item says what has to be decided, what the evidence is, and what is recommended. Nothing here
@@ -164,19 +164,27 @@ has been decided on Joey's behalf. What each choice still needs is stated with i
 When items 11–14 were written, nothing had been created, pushed or uploaded, and that was still so
 on 2026-12-01, when Joey decided items 12 and 13 and the route of item 14: the GitHub repository is
 to be `Joeyxyxyz/su2hq-string-breaking`, and the Zenodo deposit a `git archive` of a tag of it,
-uploaded by Joey, not a zip of the working folder. Item 11 is still open.
+uploaded by Joey, not a zip of the working folder. Item 11 was answered on 2026-12-08.
 
 11. **Authorship.** The bundle as received names no author. Its checklist is written to you and
     asks you to send results back. For Zenodo and GitHub, who should be credited for the circuits
     and the pre-registration?
 
-    **Still open (2026-12-01).** Who or what produced the two received packages is not yet stated:
-    [TO CONFIRM: who or what produced the round-1 bundle and the Arm N package]. Checked again on
+    **Outcome (2026-12-08).** Joey Messina made them with Claude (Anthropic), an AI assistant;
+    Anthropic's terms assign to the user any rights Anthropic has in its outputs. Confirmed by Joey
+    Messina on 2026-12-08.
+    The licence of item 12 therefore extends to the received material. Before that answer, checked on
     2026-12-01, no received file or zip member names an author or carries a copyright or licence
-    line. The received files also mention earlier work that no document here explains:
-    [TO CONFIRM: what the "2025 runs" on IBM hardware and the retired "1.5-2.5 GeV" claim were].
-    Until this item is answered, the licence of item 12 does not extend to the received material,
-    in `as-received/` or wherever it is reused (see `NOTICE`).
+    line. The received files also mention earlier work, the "2025 runs" on IBM hardware and a
+    retired "1.5-2.5 GeV" claim, answered on the same date:
+    They were Joey Messina's own experiments on IBM Quantum hardware in 2025, a project carried out
+    by Joey Messina with Grok (xAI); Claude (Anthropic) audited the work near its end, before the
+    first Zenodo upload in July 2025. They are reported in Zenodo records 10.5281/zenodo.15763702
+    (July 2025; IBM Quantum Classic, 3 to 127 qubits; mass gaps given as 0.5-2.3 GeV) and
+    10.5281/zenodo.17370031 (October 2025; IBM Brisbane, 127 qubits; glueball masses given as
+    1.85-2.30 GeV). The "1.5-2.5 GeV" claim refers to those physical-unit masses, which were read
+    from measured bitstrings; the Arm N pre-registration retires it. Confirmed by Joey Messina on
+    2026-12-08.
 
 12. **Licence.** For the refinements, checks and documents: Apache-2.0? It can cover `as-received/`, the five modules in `code/` and
     `bundle/` only if you wrote them or have their author's permission (item 11). The paper's
@@ -191,7 +199,8 @@ uploaded by Joey, not a zip of the working folder. Item 11 is still open.
     copy of them in this repository, stay CC BY 4.0 with attribution; `NOTICE` lists each of those
     paths. `CITATION.cff` says how to cite the record. Whether the licence can also cover
     `as-received/` and the material taken from it (the received parts of `code/`, and `bundle/` and
-    `bundle_armN/`) waits on item 11. On 2026-12-01 the owner confirmed that Apache-2.0 also covers
+    `bundle_armN/`) waited on item 11; on 2026-12-08 it was settled: Apache-2.0 covers them too
+    (NOTICE section 3). On 2026-12-01 the owner confirmed that Apache-2.0 also covers
     `notes/`, apart from that literature metadata, and the data in `results/` and `hardware_run/`.
     The owner also chose to remove from
     `notes/research-2026-11-04/literature_metadata/insp_cites_2411.05915.json` and its `.txt`
@@ -416,7 +425,8 @@ site-dependent noise the analysis does not remove exactly.
 
     **Outcome (2026-11-23):** 16,000, as drafted. IBM recorded 15 s of QPU time for the witness job
     and 123 s for the round-1b job; the quick formula gave 17 s and 148 s. The job record does not
-    say which plan the instance is on: [TO CONFIRM: which IBM plan the run used].
+    say which plan the instance is on: the Open Plan (IBM Quantum's free plan), confirmed by Joey
+    Messina on 2026-12-08.
 
 27. **Backend, and what round 1b leaves out.** The draft names `ibm_marrakesh` (Heron r2); the
     paper used `ibm_torino` (Heron r1). Item 8's command lists what your account offers once

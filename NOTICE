@@ -5,8 +5,8 @@ processor ibm_marrakesh (2026-11-23; pre-registered result: FAIL), with the simu
 review records behind it. Copyright 2026 Joey Messina. This file was prepared on 2026-12-01.
 
 The files authored or generated for this record are licensed under the Apache License, Version 2.0
-(LICENSE). This file names everything in the record that was not authored for it, or whose author
-is not yet established, with the licence, terms or status of each. Nothing named in sections 1 to 4
+(LICENSE). This file names everything in the record that was not authored for it, with the
+licence, terms or status of each. Nothing named in sections 1 to 4
 is covered by the Apache-2.0 grant, except where this file says so.
 
 
@@ -150,7 +150,7 @@ is covered by the Apache-2.0 grant, except where this file says so.
    e. arx.py, insp.py and kw.sh are this record's own query scripts (Apache-2.0).
 
 
-3. The bundles as received: author not yet established
+3. The bundles as received: made by Joey Messina with Claude; Apache-2.0
 
    as-received/ holds these files byte for byte, hashed in as-received/SHA256SUMS (58 files):
      - round 1: su2hq_round1_bundle.zip (sha256
@@ -164,19 +164,27 @@ is covered by the Apache-2.0 grant, except where this file says so.
        received on 2026-11-05.
    No file names an author or carries a copyright or licence notice.
 
-   Who or what produced them:
-   [TO CONFIRM: who or what produced the round-1 bundle and the Arm N package].
+   Who produced them:
+   Joey Messina made them with Claude (Anthropic), an AI assistant; Anthropic's terms assign to the
+   user any rights Anthropic has in its outputs. Confirmed by Joey Messina on 2026-12-08.
 
    The received code also refers to earlier work: "2025 runs" on IBM hardware
    (code/measurement_manifest.py, lines 4 and 249) and a retired "1.5-2.5 GeV" claim, which the
    Arm N pre-registration excludes (bundle_armN/PREREGISTRATION_armN.md, lines 45-48). What they
    were:
-   [TO CONFIRM: what the "2025 runs" on IBM hardware and the retired "1.5-2.5 GeV" claim in the received code were].
+   They were Joey Messina's own experiments on IBM Quantum hardware in 2025, a project carried out
+   by Joey Messina with Grok (xAI); Claude (Anthropic) audited the work near its end, before the
+   first Zenodo upload in July 2025. They are reported in Zenodo records 10.5281/zenodo.15763702
+   (July 2025; IBM Quantum Classic, 3 to 127 qubits; mass gaps given as 0.5-2.3 GeV) and
+   10.5281/zenodo.17370031 (October 2025; IBM Brisbane, 127 qubits; glueball masses given as
+   1.85-2.30 GeV). The "1.5-2.5 GeV" claim refers to those physical-unit masses, which were read
+   from measured bitstrings; the Arm N pre-registration retires it. Confirmed by Joey Messina on
+   2026-12-08.
    This record holds no data from those runs; the test it reports uses only the two jobs of
    2026-11-23.
 
-   Until who or what produced them is confirmed, the Apache-2.0 grant of LICENSE does not extend
-   to this material, and the record grants no licence for it. That covers:
+   Because Joey Messina produced them, the Apache-2.0 grant of LICENSE also covers this material
+   (decided 2026-12-08). For provenance, the material comprises:
      - as-received/, every file;
      - the parts of these files that remain as received (they were committed unchanged at c9c3d2d,
        and git diff c9c3d2d -- code/ shows every change since; the counts below are git diff's,
@@ -225,7 +233,7 @@ is covered by the Apache-2.0 grant, except where this file says so.
    processor ibm_marrakesh (Heron r2), on the qubit ring 105, 106, 107, 108, 109, 118, 129, 128,
    127, 126, 125, 117. The instance identifier (CRN) in hardware_run/round1b/session.json is
    redacted; hardware_run/REDACTIONS.json records how. IBM plan:
-   [TO CONFIRM: which IBM plan the run used].
+   the Open Plan (IBM Quantum's free plan), confirmed by Joey Messina on 2026-12-08.
 
    Acknowledgement, in the wording IBM asks authors to use:
      We acknowledge the use of IBM Quantum services for this work. The views expressed are those

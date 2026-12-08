@@ -209,5 +209,6 @@ this record that were authored or generated for it (code, checks, scripts, docum
 results in results/ and the hardware-run evidence in hardware_run/) except in compliance with the
 License. The License does not cover the material listed in NOTICE, which gives the licence, terms
 or status of each item: chiefly the reference paper's tables and every copy of them (CC BY 4.0,
-with attribution), the raw literature metadata, and the bundles in as-received/ with the parts of
-other files that remain as received. The full text of the License is above.
+with attribution) and the raw literature metadata. Since 2026-12-08 the License also covers the
+bundles in as-received/ and the parts of other files that remain as received, which Joey Messina
+made with Claude (Anthropic) (NOTICE section 3). The full text of the License is above.

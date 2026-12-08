@@ -71,7 +71,7 @@ come from.
 | Item | Value | Source |
 |---|---|---|
 | Backend | `ibm_marrakesh`, IBM Heron r2 (per qiskit-ibm-runtime 0.51.0's FakeMarrakesh configuration) | `session.json`; COMPARISON.md §1 |
-| IBM plan | [TO CONFIRM: which IBM Quantum plan the instance that ran both jobs was on; `session.json` does not record it] | |
+| IBM plan | Open Plan (IBM Quantum's free plan) for the instance that ran both jobs; `session.json` does not record it | Joey Messina, 2026-12-08 |
 | Ring | `[105, 106, 107, 108, 109, 118, 129, 128, 127, 126, 125, 117]`; link l runs on `ring[l]` in both jobs | `session.json`; `manifest_verified.json` |
 | How the ring was chosen | First place in the runner's `rings` ranking, not by hand (`ring_chosen_by: "rings ranking"`) | `session.json` |
 | Software | qiskit 2.6.1, qiskit-ibm-runtime 0.51.0, qiskit-aer 0.18.2, numpy 2.5.4, scipy 1.18.1, on CPython 3.14.4 | `env/pip-freeze.txt`; README.md; `session.json` (`metrics.qiskit_version`) |
@@ -498,7 +498,8 @@ byte for byte, and check that the file's sha256 is then `edc9cc20…4eec`.
   unreviewed. Section 6.2 lists what the second post-run check corrected.
 * **Received material.** The round-1 bundle (received 2026-11-04) and the Arm N package (received
   2026-11-05) name no author.
-  [TO CONFIRM: who or what produced the round-1 bundle and the Arm N package]
+  Joey Messina made them with Claude (Anthropic), an AI assistant; Anthropic's terms assign to the
+  user any rights Anthropic has in its outputs. Confirmed by Joey Messina on 2026-12-08.
   This run uses round 1's 15 witness and calibration circuits unchanged. Five of the seven code
   modules that the job record hashes began as round-1 files: `code/measurement_manifest.py`,
   unchanged, and
@@ -508,7 +509,14 @@ byte for byte, and check that the file's sha256 is then `edc9cc20…4eec`.
   out of lessons from "2025 runs" on IBM hardware. The Arm N pre-registration
   (`bundle_armN/PREREGISTRATION_armN.md`) puts out of scope a "1.5-2.5 GeV" claim from what it calls
   the 2025 bitstring era, and a retired mean-bitstring extraction.
-  [TO CONFIRM: what the 2025 runs on IBM hardware were (whose, on which device, with which circuits), and what the retired 1.5-2.5 GeV claim was]
+  They were Joey Messina's own experiments on IBM Quantum hardware in 2025, a project carried out
+  by Joey Messina with Grok (xAI); Claude (Anthropic) audited the work near its end, before the
+  first Zenodo upload in July 2025. They are reported in Zenodo records 10.5281/zenodo.15763702
+  (July 2025; IBM Quantum Classic, 3 to 127 qubits; mass gaps given as 0.5-2.3 GeV) and
+  10.5281/zenodo.17370031 (October 2025; IBM Brisbane, 127 qubits; glueball masses given as
+  1.85-2.30 GeV). The "1.5-2.5 GeV" claim refers to those physical-unit masses, which were read
+  from measured bitstrings; the Arm N pre-registration retires it. Confirmed by Joey Messina on
+  2026-12-08.
   Neither enters this test. Its analysis uses only this run's counts, the exact
   reference and the paper's tables, and no quantity here is in physical units. These files are
   receipt code paths and stay unchanged.

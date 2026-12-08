@@ -349,11 +349,18 @@ owner, and they stay as the run left them. Before using them:
   sets aside a "2025 bitstring-era" claim of "1.5-2.5 GeV" and a retired mean-bitstring
   extraction. No data from those runs is in this record, and nothing here uses or supports that
   claim.
-  [TO CONFIRM: what the "2025 runs" on IBM hardware were (whose, on which device, with which circuits) and what the retired "1.5-2.5 GeV" claim was]
+  They were Joey Messina's own experiments on IBM Quantum hardware in 2025, a project carried out
+  by Joey Messina with Grok (xAI); Claude (Anthropic) audited the work near its end, before the
+  first Zenodo upload in July 2025. They are reported in Zenodo records 10.5281/zenodo.15763702
+  (July 2025; IBM Quantum Classic, 3 to 127 qubits; mass gaps given as 0.5-2.3 GeV) and
+  10.5281/zenodo.17370031 (October 2025; IBM Brisbane, 127 qubits; glueball masses given as
+  1.85-2.30 GeV). The "1.5-2.5 GeV" claim refers to those physical-unit masses, which were read
+  from measured bitstrings; the Arm N pre-registration retires it. Confirmed by Joey Messina on
+  2026-12-08.
 * **The hardware run:** both jobs went to `ibm_marrakesh` through IBM Quantum Platform, with
   qiskit-ibm-runtime 0.51.0's SamplerV2 and the pre-registered options: dynamical decoupling (XY4),
   Pauli twirling of gates and measurements, and transpilation at optimization level 1 with seed 7.
-  IBM plan: [TO CONFIRM: which IBM Quantum plan the run used]; `session.json` does not record it.
+  IBM plan: the Open Plan (IBM Quantum's free plan), confirmed by Joey Messina on 2026-12-08; `session.json` does not record it.
 * **Environment:** CPython 3.14.4 (Ubuntu 26.04), numpy 2.5.4, scipy 1.18.1, qiskit 2.6.1,
   qiskit-aer 0.18.2, qiskit-ibm-runtime 0.51.0, matplotlib 3.11.2 (`env/pip-freeze.txt`). Every
   wheel is listed by sha256 in `env/requirements.lock.txt`. The runner refuses a real submission on
@@ -396,7 +403,8 @@ originals are kept offline by the owner.
   round-1b pre-registration and ran the hardware test on 2026-11-23.
 * **The round-1 bundle and the Arm N package** were received as downloads on 2026-11-04 and
   2026-11-05. Neither names an author or carries a copyright or licence line.
-  [TO CONFIRM: who or what produced the round-1 bundle and the Arm N package]. They are kept
+  Joey Messina made them with Claude (Anthropic), an AI assistant; Anthropic's terms assign to the
+  user any rights Anthropic has in its outputs. Confirmed by Joey Messina on 2026-12-08. They are kept
   unchanged in `as-received/`; CHANGES.md lists every change made here to their code, and
   `git diff c9c3d2d -- code/` shows each line.
 * **The earlier IBM hardware runs of 2025** that the received code cites are described under
@@ -425,10 +433,10 @@ originals are kept offline by the owner.
 * **Literature metadata.** The arXiv, INSPIRE and Crossref responses and arXiv's abstract page for
   v2 in `notes/research-2026-11-04/literature_metadata/` keep their own terms, which NOTICE
   section 2 gives; the Apache-2.0 grant does not cover them.
-* **The received material.** Whether the Apache-2.0 grant also covers the round-1 bundle and the
-  Arm N package as received (`as-received/`), and the files here that keep their text, depends on
-  who or what produced them (see [Credits and authorship](#credits-and-authorship)). NOTICE lists
-  those files.
+* **The received material.** The round-1 bundle and the Arm N package as received (`as-received/`),
+  and the files here that keep their text, are also under Apache-2.0: Joey Messina made them with
+  Claude (see [Credits and authorship](#credits-and-authorship)). NOTICE section 3 lists those
+  files.
 
 ## Acknowledgement
 
