@@ -9,7 +9,7 @@ title: >-
   ibm_marrakesh (result: FAIL)
 authors:
   - family-names: Messina
-    given-names: Joey
+    given-names: Joseph L
 abstract: >-
   A pre-registered hardware test of 12-qubit SU(2) heavy-quark string-breaking circuits, run
   with a reconstruction of the measurement protocol of A. N. Ciavarella, Phys. Rev. D 111,
@@ -44,6 +44,11 @@ license: Apache-2.0
 repository-code: "https://github.com/Joeyxyxyz/su2hq-string-breaking"
 url: "https://github.com/Joeyxyxyz/su2hq-string-breaking"
 version: "1.0.0"
+doi: "10.5281/zenodo.24987650"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24987650"
+    description: The Zenodo archive of release v1.0.0.
 references:
   - type: article
     authors:

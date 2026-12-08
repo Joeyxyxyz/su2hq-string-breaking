@@ -451,9 +451,10 @@ interoperability.
 
 ## How to cite
 
-* **This record:** Joey Messina, *A pre-registered hardware test of SU(2) heavy-quark
-  string-breaking circuits on ibm_marrakesh (result: FAIL)* (2026),
-  https://github.com/Joeyxyxyz/su2hq-string-breaking, archived on Zenodo.
+* **This record:** Joseph L Messina, *A pre-registered hardware test of SU(2) heavy-quark
+  string-breaking circuits on ibm_marrakesh (result: FAIL)* (2026), version 1.0.0, Zenodo,
+  doi:10.5281/zenodo.24987650 (https://doi.org/10.5281/zenodo.24987650); source at
+  https://github.com/Joeyxyxyz/su2hq-string-breaking.
   [CITATION.cff](CITATION.cff) has the full metadata; GitHub shows it under "Cite this repository".
 * **The reference experiment:** A. N. Ciavarella, *String breaking in the heavy quark limit with
   scalable circuits*, Phys. Rev. D 111, 054501 (2025), doi:10.1103/PhysRevD.111.054501,
